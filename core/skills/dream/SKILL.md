@@ -3,6 +3,9 @@ name: dream
 status: active
 approved_by: human:kaikaikid
 approved: 2026-11-18
+sources:
+  - resource: "记忆治理裁决（2026-11-18 团队裁决：dream 归康娜，archivist 转只读记忆核对）"
+    note: "不指向仓内开发件；安装面只带本技能自己的文件"
 description: >
   康娜的记忆整理技能：后台把任务痕迹整理成记忆候选，批量去重、查冲突、补来源，
   在用户或 routine 触发时写入统一记忆 API；不做热路径写入、不在对话中途抢写。
