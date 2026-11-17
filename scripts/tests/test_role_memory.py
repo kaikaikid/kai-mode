@@ -53,7 +53,7 @@ def test_coordinator_can_write(tmp_path):
 
 
 def test_every_other_role_is_refused(tmp_path):
-    """archivist 也不行——它已改只读 memory-audit。写者唯一性不是礼貌，是拒写。"""
+    """archivist 也不行——它已改只读 memory-check（记忆核对）。写者唯一性不是礼貌，是拒写。"""
     log = tmp_path / "mem.jsonl"
     for role in ("archivist", "engineer", "reviewer", "researcher",
                  "architect", "designer", "writer", "康娜", "kanna", ""):
