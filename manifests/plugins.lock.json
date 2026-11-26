@@ -11,22 +11,28 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "ede0e987867bb518b5135c7ac77caaa1c71f09dc5a1b11467339c9554ee3f1dc",
+      "digest": "2e7f5e58a8552887ab46c370fb54294499d2a9cf40e748c9e888edcddd12c57e",
       "skills": {
-        "BOOK": "1.0.1",
-        "dream": "0.2.0",
+        "BOOK": "1.0.0",
+        "dream": "0.1.0",
         "gold": "0.9.1",
-        "harness-audit": "0.2.2",
+        "harness-audit": "0.2.1",
         "how": "0.1.0",
         "kai-handoff": "0.3.6",
         "kai-persona-deep": "0.2.0",
         "principles": "1.1.0",
         "role-entry": "0.1.0",
         "set-kai-mode": "7.0.0",
-        "sharpen": "0.1.1",
-        "staff": "4.2.1",
+        "sharpen": "0.1.0",
+        "staff": "4.2.0",
         "upgrade-kai-mode": "0.2.1",
-        "why": "0.1.0"
+        "why": "0.1.0",
+        "卓尔游侠": "0.3.0",
+        "圣骑士": "0.3.0",
+        "德鲁伊": "0.3.0",
+        "游学者": "0.3.0",
+        "矮人工匠": "0.3.0",
+        "符文法师": "0.3.0"
       }
     },
     "dna": {
@@ -38,10 +44,10 @@
     },
     "engine": {
       "version": "0.6.0",
-      "digest": "355d4f86fc4ce12417f56b4aa92f5834774ec04b7543c4c239bcea9da7126071",
+      "digest": "a48f00c1957380264d8006833e18d84bf098202b1c50cd6febecd3041a823484",
       "skills": {
-        "fleet": "0.9.1",
-        "pk": "0.1.2"
+        "fleet": "0.9.0",
+        "pk": "0.1.1"
       }
     },
     "intake": {
@@ -61,19 +67,19 @@
     },
     "studio": {
       "version": "1.1.0",
-      "digest": "b1c176c1d3381bf7be81a2001630af6e10798684fe0c796cf979ae47214d4155",
+      "digest": "27d72938038126ddb642261c93ac63de0542fc0efd10d69d488ff63c2240e300",
       "skills": {
         "accessibility-audit": "1.0.0",
         "alt-text": "1.0.0",
-        "astryx-ui": "0.1.1",
+        "astryx-ui": "0.1.0",
         "design-critique": "1.1.0",
         "design-handoff": "1.0.0",
-        "director": "2.0.1",
-        "final-review": "2.3.1",
-        "lead-artist": "2.0.1",
-        "lead-writer": "2.0.1",
-        "marketing": "2.0.1",
-        "producer": "2.0.1",
+        "director": "2.0.0",
+        "final-review": "2.3.0",
+        "lead-artist": "2.0.0",
+        "lead-writer": "2.0.0",
+        "marketing": "2.0.0",
+        "producer": "2.0.0",
         "prototype-demo": "1.0.0",
         "security-review-desk": "1.0.0"
       }

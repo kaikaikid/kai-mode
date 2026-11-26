@@ -25,11 +25,11 @@
       }
     },
     {
-      "canon_sha256": "75aa1351744d5f9fe3393a97abe09df22b2b6dd5f285b85f104e30debcf2300e",
+      "canon_sha256": "470aafed482283aadcd309dc140e7556dcc36b7b0cefbd344dbfa6308b2eaf0e",
       "canon_version": "1.6.0",
       "persona_depth_sha256": "d7298c4cfea1a06c81e2fb4f1010b9060a0d670dcfb20786234f8e66d71aef38",
       "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
-      "persona_sha256": "016bec96082ca704aa87a83c30f2ddec0265c53b2946d48846e5c816bf695814",
+      "persona_sha256": "f0c161ab48b9e4237f99e3b9f9bd823fef2ea604aead7c0435956600f4b0a0a7",
       "profession_id": "coordinator",
       "profession_name": "协调调度",
       "skin_sha256": "6c56361a3dbfad1e948dcdb0b052f8829b3154f34a5015b6c8038804a0a1b7a1",

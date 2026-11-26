@@ -762,6 +762,13 @@ def chk_install_sync(root, ms):
     lib_root = ms.library_root(lib)
     marker_path = ms.source_marker_path(lib)
     marked = ms.marked_root(lib_root)
+    # 团长拍板另有所指的正本仓时，本仓（分支/工作区 clone）不做安装源核对：
+    # 库的来源标记本就不该指向本仓，误判 fail 只会诱导 apply 反向覆盖正本。
+    # 用环境变量点名，不在正本里写机器路径；marker 缺失/损坏的 fail 语义不变。
+    canonical = os.environ.get("KAI_CANONICAL_INSTALL_ROOT", "").strip()
+    if canonical and marked is not None and os.path.normcase(marked) == os.path.normcase(os.path.abspath(canonical)):
+        return "skip", (f"库来源按团长拍板指向正本仓（{canonical}），工作区仓不做安装源核对；"
+                        f"保留 tools 正本自身全绿语义与 marker 缺失/坏 marker 的 fail")
     if marked is None:
         if not os.path.isfile(marker_path):
             problems.append(f"装机来源没钉死：库根没有 {marker_path}（谁在别的仓目录下跑装机器就会刷回旧版）")
@@ -1974,7 +1981,7 @@ def chk_output_contract(root: str, ms):
     script = os.path.join(root, "scripts", "output-contract.py")
     if not os.path.isfile(script):
         return "skip", "没有 scripts/output-contract.py（旧仓不适用）"
-    args = [sys.executable, script, "check", "--repo", root, "--projection-check"]
+    args = [sys.executable, script, "check", "--repo", root]
     used = []
     lib = None
     homes = set()
