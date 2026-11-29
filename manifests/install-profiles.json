@@ -16,7 +16,8 @@
         "principles",
         "how",
         "why",
-        "sharpen"
+        "sharpen",
+        "card-output"
       ]
     },
     "full": {
@@ -53,7 +54,8 @@
         "dream",
         "how",
         "why",
-        "sharpen"
+        "sharpen",
+        "card-output"
       ]
     }
   }
