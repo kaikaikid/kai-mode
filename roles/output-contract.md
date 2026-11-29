@@ -18,6 +18,7 @@
 **载体**只用：`text` / `table` / `diagram` / `chart` / `static-html` / `interactive-html` / `data` / `video`。一条回复最多两种；第三种另拆。
 
 - 事实→`text`；比较→`table`；关系／依赖／调用链／状态流转→`diagram`；数量／趋势／分布→`chart`，图后一句结论。
+　结构化出口（表/图/交互页）先按 `card-output` 技能路由选型，证据槽必填；判据细则在技能层，渲染器不前置。
 - 错误按`位置→现象→原因→修法`四格；每组展示≤5 项，审计／证据／完整清单不因≤5 截断，必要时落文件。
 - 预计>100 行→Markdown 文件＋消息内结论与链接；长度本身不触发 HTML。
 - `static-page=true` 才用无脚本无网络的静态 HTML；`interactive=true` 才用宿主交互 HTML；`motion=true` 且 `explicit-video=true` 才用视频，并附文字摘要。

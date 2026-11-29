@@ -151,6 +151,10 @@ def _kill_tree(pid: int) -> None:
 def _ship(s: dict[str, Any], root: "Path") -> tuple[bool, str]:
     """发货：merge → 收尾门 → push → 关票。失败返回 (False, 原因)。"""
     cfg = _coding_config(root)
+    # 票面 commit_policy=no_commit：成果留在树上正是预期，发货时内核代为提交收口，
+    # 不再让团长手动代提交再 resume。
+    no_commit = any((t.get("commit_policy") or "").strip() == "no_commit"
+                    for t in s.get("tasks", []))
     # 未提交成果不可丢：merge 拿的是分支，worktree.remove 会删树——
     # worktree 里有任何未提交改动（含 untracked）都必须先拦下。
     wt = s.get("worktree") or ""
@@ -158,8 +162,17 @@ def _ship(s: dict[str, Any], root: "Path") -> tuple[bool, str]:
         porc = worktree._git("status", "--porcelain", cwd=wt, check=False).stdout
         dirty = [ln for ln in porc.splitlines() if ln.strip()]
         if dirty:
-            return False, ("worktree has uncommitted changes (shipping would destroy them); "
-                           "commit first: " + " | ".join(dirty[:5]))
+            if not no_commit:
+                return False, ("worktree has uncommitted changes (shipping would destroy them); "
+                               "commit first: " + " | ".join(dirty[:5]))
+            add = worktree._git("add", "-A", cwd=wt, check=False)
+            cmt = worktree._git("commit", "-m",
+                                f"chore(travel/{s['run_id']}): kernel commit on behalf "
+                                "of no-commit ticket", cwd=wt, check=False)
+            if add.returncode != 0 or cmt.returncode != 0:
+                return False, ("no-commit ticket: kernel commit on behalf failed: "
+                               + ((cmt.stderr or cmt.stdout).strip()[:300] or "unknown git error"))
+            st.record_event(s, "commit_on_behalf", worktree=wt, files=len(dirty))
     ok, msg = worktree.ship(s["run_id"], s["base_branch"], root, finish_cmd=cfg.get("finish_cmd"))
     ship = {"ok": ok, "message": msg}
     if ok:
@@ -479,6 +492,8 @@ def cmd_plan(args: argparse.Namespace) -> None:
                 "tier": t.get("tier", "medium"),
                 "deps": t.get("deps", []),
                 "touchset": t.get("touchset", []),
+                # 发货收口策略：no_commit＝worker 不自行提交，ship 时内核代提交。
+                "commit_policy": t.get("commit_policy", ""),
                 "ac": t.get("ac", []),
                 # #C 返工：任务卡双栏——ac（可机检）之外另带 expected_output
                 # （交付物形状／位置／证据形态）；缺省 ""＝旧任务行为不变。
@@ -849,6 +864,27 @@ def cmd_review_native(args: argparse.Namespace) -> dict:
         return card
 
 
+def _normalize_defects(defects: Any) -> list[str]:
+    """defects 形状归一：str / str[] / dict[] 都收成 str[]，读取端不再炸 join。
+    dict 取 id/title 前缀＋description/detail/reason/message 正文，缺了整条 JSON 序列化。"""
+    if defects is None:
+        return []
+    if isinstance(defects, str):
+        return [defects] if defects.strip() else []
+    if not isinstance(defects, list):
+        return [str(defects)]
+    out: list[str] = []
+    for item in defects:
+        if isinstance(item, dict):
+            key = item.get("id") or item.get("title") or ""
+            desc = (item.get("description") or item.get("detail") or item.get("reason")
+                    or item.get("message") or json.dumps(item, ensure_ascii=False))
+            out.append(f"{key}: {desc}" if key else str(desc))
+        else:
+            out.append(str(item))
+    return out
+
+
 def cmd_verdict(args: argparse.Namespace) -> None:
     """把 native 审查裁决写回：accept -> accepted；return -> returned（3 次转 blocked）；defer -> 记入团长队列。
     验收放给AI：accept即过；defer只把"要团长拍板的事"挂起、不阻塞施工。
@@ -882,7 +918,7 @@ def cmd_verdict(args: argparse.Namespace) -> None:
     verdict = rep.get("verdict")
     if verdict not in {"accept", "return", "defer"}:
         _err(f"invalid verdict: {verdict!r} (expected accept/return/defer)")
-    defects = rep.get("defects", [])
+    defects = _normalize_defects(rep.get("defects", []))
     reason = rep.get("reason", "") or rep.get("notes", "")
     # defer 专用：要团长拍板的事项列表
     deferred_items = rep.get("deferred_items", [])  # [{id, question, reason, role, priority}]

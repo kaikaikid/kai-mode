@@ -9,8 +9,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -273,7 +276,55 @@ def check_contract(args) -> int:
                 if norm_hash(read_text(p)) != want:
                     diffs.append(f"principles copy drift: {p}")
 
-    # 6. Canonical/install parity.
+    # 6b. Projection reproducibility: generated landings must be reproducible
+    # from kai-mode canon. Re-render into a temp dir and compare the shared
+    # contract blocks; a bot-side hand edit cannot pass this gate.
+    if args.projection_check is False:
+        do_projection = False
+    elif args.projection_check is True:
+        do_projection = True
+    else:
+        do_projection = bool(agent) and (repo / "scripts" / "render-roles.py").is_file()
+    if agent and do_projection and len(blocks) == len(BLOCK_RELS):
+        renderer = repo / "scripts" / "render-roles.py"
+        if not renderer.is_file():
+            diffs.append("projection renderer missing: scripts/render-roles.py")
+        else:
+            with tempfile.TemporaryDirectory(prefix="kai-projection-") as tmp:
+                dest = Path(tmp)
+                try:
+                    p = subprocess.run(
+                        [sys.executable, str(renderer), "--root", str(repo), "render",
+                         "--host", "claude", "--skin", "guild", "--dest", str(dest),
+                         "--with-primary"],
+                        cwd=str(repo), capture_output=True, text=True,
+                        encoding="utf-8", errors="replace",
+                    )
+                except (OSError, ValueError) as exc:
+                    diffs.append(f"projection render failed: {exc}")
+                else:
+                    if p.returncode != 0:
+                        diffs.append(f"projection render rc={p.returncode}: {(p.stderr or p.stdout or '').strip()[:300]}")
+                    else:
+                        rendered = {}
+                        for f in dest.glob("*.md"):
+                            txt = read_text(f)
+                            if not is_generated(txt):
+                                continue
+                            for r in BLOCK_RELS:
+                                if blocks[r] not in txt:
+                                    diffs.append(f"projection/{f.name}: missing {r}")
+                            rendered[f.name] = txt
+                        expected_names = set(rendered)
+                        if not expected_names:
+                            diffs.append("projection renderer produced no generated contracts")
+                        for f in expected_names:
+                            txt = rendered[f]
+                            for r in BLOCK_RELS:
+                                if txt.count(blocks[r]) != 1:
+                                    diffs.append(f"projection/{f}: {r} appears {txt.count(blocks[r])} times (want 1)")
+
+    # 7. Canonical/install parity.
     parity = [
         NEW_CONTRACT_REL, ENVELOPE_REL, SUMMARY_REL, "roles/summary-slots.json",
         "core/skills/principles/SKILL.md", "core/skills/gold/SKILL.md",
@@ -477,6 +528,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--shared-root")
     c.add_argument("--agent-root")
     c.add_argument("--library-root")
+    c.add_argument("--projection-check", action="store_true", default=None,
+                   help="require re-render projection reproducibility (default: when renderer exists)")
     c.add_argument("--json", action="store_true")
     c.set_defaults(func=check_contract)
     r = sub.add_parser("route")

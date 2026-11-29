@@ -92,6 +92,17 @@ def merge(run_id: str, base: str, root: Path | None = None) -> tuple[bool, str]:
     return True, "merged"
 
 
+def push_matches_remote(base: str, root: Path | None = None) -> bool:
+    """push 退出码不可信时的对账：fetch 后本地 base 与 origin/base 指针一致才算真推上去了。"""
+    root = root or repo_root()
+    f = _git("fetch", "origin", base, cwd=root, check=False)
+    if f.returncode != 0:
+        return False
+    local = _git("rev-parse", "--verify", base, cwd=root, check=False).stdout.strip()
+    remote = _git("rev-parse", "--verify", f"origin/{base}", cwd=root, check=False).stdout.strip()
+    return bool(local and remote and local == remote)
+
+
 def ship(run_id: str, base: str, root: Path | None = None,
          finish_cmd: str | None = None) -> tuple[bool, str]:
     """发货：切到 base → 合并 run 分支 → 跑收尾门 → push。
@@ -100,10 +111,14 @@ def ship(run_id: str, base: str, root: Path | None = None,
     幂等：run 分支已合入 base 则直接跳过 merge，不重复跑收尾门/push。
     """
     root = root or repo_root()
+    br = branch_name(run_id)
     # 幂等键：run 分支 HEAD 已是 base 祖先 => 上次发货已生效，只补 push
-    anc = _git("merge-base", "--is-ancestor", branch_name(run_id), base,
-               cwd=root, check=False)
+    anc = _git("merge-base", "--is-ancestor", br, base, cwd=root, check=False)
     already_merged = (anc.returncode == 0)
+    if _git("rev-parse", "--verify", "--quiet", br, cwd=root, check=False).returncode != 0:
+        # 分支引用已不在（并后清理／接力丢分支）：merge/rebase 都无从谈起，
+        # 按「已发货」收账——只补收尾外的 push，不再卡 run。
+        already_merged = True
     # 只拦「已跟踪文件的改动」；untracked（如 tasks.json / 配置）不阻塞发货。
     porc = _git("status", "--porcelain", cwd=root, check=False).stdout
     tracked_dirty = [ln for ln in porc.splitlines() if ln.strip() and not ln.startswith("??")]
@@ -115,7 +130,7 @@ def ship(run_id: str, base: str, root: Path | None = None,
         if r.returncode != 0:
             return False, f"checkout {base} failed: {(r.stderr or r.stdout).strip()[:300]}"
     if not already_merged:
-        r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", branch_name(run_id), cwd=root, check=False)
+        r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", br, cwd=root, check=False)
         if r.returncode != 0:
             _git("merge", "--abort", cwd=root, check=False)
             # 自动 rebase 一次：把 run 分支 rebase 到 base 上再重试合并
@@ -125,14 +140,13 @@ def ship(run_id: str, base: str, root: Path | None = None,
                 rb = _git("rebase", base, cwd=wt, check=False)
                 if rb.returncode == 0:
                     rebased = True
+                    r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", br, cwd=root, check=False)
+                    if r.returncode != 0:
+                        _git("merge", "--abort", cwd=root, check=False)
+                        return False, f"merge conflict after rebase: {(r.stderr or r.stdout).strip()[:400]}"
                 else:
                     _git("rebase", "--abort", cwd=wt, check=False)
-            if rebased:
-                r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", branch_name(run_id), cwd=root, check=False)
-                if r.returncode != 0:
-                    _git("merge", "--abort", cwd=root, check=False)
-                    return False, f"merge conflict after rebase: {(r.stderr or r.stdout).strip()[:400]}"
-            else:
+            if not rebased:
                 return False, f"merge conflict (rebase failed): {(r.stderr or r.stdout).strip()[:400]}"
     if finish_cmd and not already_merged:
         import subprocess as _sp
@@ -141,11 +155,17 @@ def ship(run_id: str, base: str, root: Path | None = None,
         if g.returncode != 0:
             return False, f"finish gate failed (rc={g.returncode}): {(g.stdout + g.stderr).strip()[:400]}"
     remotes = _git("remote", cwd=root, check=False).stdout.split()
+    push_note = ""
     if "origin" in remotes:
         p = _git("push", "origin", base, cwd=root, check=False)
         if p.returncode != 0:
-            return False, f"push origin {base} failed: {(p.stderr or p.stdout).strip()[:400]}"
+            # 退出码会假阴性（收尾门／钩子输出大、网络抖动）：fetch 后 rev-parse 对账，
+            # refs 实际一致就按推送成功收账，refs 真没到才判失败。
+            if not push_matches_remote(base, root):
+                return False, f"push origin {base} failed: {(p.stderr or p.stdout).strip()[:400]}"
+            push_note = (f"push rc={p.returncode} but origin/{base} matches local "
+                         "(verified via rev-parse); ")
     # 尽量把工作区恢复到来之前的分支，减少对用户的干扰
     if cur != base:
         _git("checkout", cur, cwd=root, check=False)
-    return True, "shipped"
+    return True, (push_note + "shipped") if push_note else "shipped"
