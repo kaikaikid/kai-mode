@@ -6,17 +6,17 @@ approved: 2026-11-08
 sources: []
 description: >
   武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。
-  归 泰兰德·语风（designer）调用；也可由主 AI 人格派给她。
+  归 岸边露伴（造境艺术家）调用；用户点名时直接调用。
   产出＝分镜表 ＋ 动态分镜 ＋ 成片 ＋ 声音与字幕规格。
   不改文字定稿、不改视觉风格。
   触发：`/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」。
-version: 2.0.0
-updated: 2026-11-08
+version: 2.0.1
+updated: 2026-11-27
 allowed-tools: Read Grep Bash(git:*)
 compatibility: Host-agnostic
 metadata:
   alias: 分镜成片
-  weapon_of: designer
+  weapon_of: artist
 ---
 
 # 分镜成片（武器）

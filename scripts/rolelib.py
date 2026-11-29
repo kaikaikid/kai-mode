@@ -23,10 +23,12 @@ META_KEYS = ("role_id", "canon_version", "kind", "access_need", "model_tier", "e
 SKIN_KEYS = ("name", "identity", "personality")
 SKINS = ("generic", "guild")
 INPUT_CONTRACT_REL = "roles/input-contract.md"
-OUTPUT_ROUTING_REL = "roles/output-routing.md"
+OUTPUT_CONTRACT_REL = "roles/output-contract.md"
 ENVELOPE_HEADER_REL = "roles/envelope-header.md"
 SUMMARY_CONVENTION_REL = "roles/summary-convention.md"
 SUMMARY_SLOTS_REL = "roles/summary-slots.json"
+PERSON_ROLE_IDS_REL = "adapters/role-person-ids.json"
+PERSON_ROLE_ID_SCHEMA = "kai-person-role-ids/1"
 SUMMARY_SLOT_KEYS = ("title", "done", "open", "ask", "none", "tone_cap")
 SUMMARY_SLOT_SOURCE_KEYS = ("done", "open", "ask")
 ACCESS = ("read_only", "writable")
@@ -166,6 +168,64 @@ def load_hosts(root: Path) -> dict:
     if not p.is_file():
         raise RoleError("缺宿主投影表：adapters/role-hosts.json")
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def person_role_ids_path(root: Path) -> Path:
+    return Path(root) / PERSON_ROLE_IDS_REL
+
+
+def load_person_role_ids(root: Path) -> dict[str, dict]:
+    """人物卡 ID 映射层（ADR-0038 二阶段）：读 adapters/role-person-ids.json。
+
+    返回 {person_role_id: entry}。文件不存在时返回空 dict；损坏/不合规时抛错。
+    本层只登记 person_role_id ↔ class_id ↔ 兼容 role_id，不写固定席位数。
+    """
+    p = person_role_ids_path(root)
+    if not p.is_file():
+        return {}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise RoleError(f"人物卡映射层不是合法 JSON：{e}") from e
+    if data.get("schema") != PERSON_ROLE_ID_SCHEMA:
+        raise RoleError(f"人物卡映射层 schema 不符：{data.get('schema')!r}"
+                        f"（应为 {PERSON_ROLE_ID_SCHEMA!r}）")
+    entries = data.get("entries")
+    if not isinstance(entries, list):
+        raise RoleError("人物卡映射层缺 entries 数组")
+    out: dict[str, dict] = {}
+    for i, e in enumerate(entries, 1):
+        rid = str((e or {}).get("person_role_id") or "").strip()
+        if not rid:
+            raise RoleError(f"人物卡映射层第 {i} 条缺 person_role_id")
+        if rid in out:
+            raise RoleError(f"人物卡映射层 person_role_id 重复：{rid!r}")
+        compat = (e or {}).get("compatibility_role_id")
+        if compat is not None and compat not in ROLE_IDS:
+            raise RoleError(f"人物卡映射层 {rid!r} 的 compatibility_role_id 不在旧 ROLE_IDS：{compat!r}")
+        out[rid] = e
+    return out
+
+
+def resolve_role_id(root: Path, role_id: str) -> str:
+    """把新人物卡 ID 解析到现行渲染键；旧 role_id 原样通过。
+
+    本函数只做别名解析，不改正本主键。`kona → coordinator` 这类显式兼容才允许；
+    没有兼容键的人物卡（如 `ellen_joe`）会得到明确缺件，不猜默认。
+    """
+    if role_id in ROLE_IDS:
+        return role_id
+    people = load_person_role_ids(root)
+    e = people.get(role_id)
+    if e is None:
+        raise RoleError(f"没有这个角色：{role_id!r}")
+    compat = e.get("compatibility_role_id")
+    if compat not in ROLE_IDS:
+        raise RoleError(
+            f"{role_id!r} 缺 compatibility_role_id（ADR-0038 二阶段未迁移主键前，"
+            f"无法用该人物卡直接渲染）"
+        )
+    return compat
 
 
 # ── dispatch preset：加载 / 解析 / 校验（框架默认 → 项目覆盖 → 缺件）──────────
@@ -567,14 +627,14 @@ def load_envelope_spec(root: Path) -> str:
     return text
 
 
-def load_output_routing(root: Path) -> str:
-    """载体路由唯一家：roles/output-routing.md。渲染器逐字前置，各角色不复述。"""
-    p = Path(root) / OUTPUT_ROUTING_REL
+def load_output_contract(root: Path) -> str:
+    """输出契约唯一家：roles/output-contract.md。渲染器逐字前置，各角色不复述。"""
+    p = Path(root) / OUTPUT_CONTRACT_REL
     if not p.is_file():
-        raise RoleError(f"缺载体路由：{OUTPUT_ROUTING_REL}")
+        raise RoleError(f"缺输出契约：{OUTPUT_CONTRACT_REL}")
     text = p.read_text(encoding="utf-8").strip()
     if not text:
-        raise RoleError(f"载体路由是空的：{OUTPUT_ROUTING_REL}")
+        raise RoleError(f"输出契约是空的：{OUTPUT_CONTRACT_REL}")
     return text
 
 
@@ -659,7 +719,7 @@ def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> st
     # 「没有输入契约／没有信封规格」的提示词。缺失由 validate() 兜住。
     input_block = load_input_contract(root)
     envelope_block = load_envelope_spec(root)
-    routing_block = load_output_routing(root)
+    output_contract_block = load_output_contract(root)
     # 失败关闭：体例与措辞表缺了就抛，不静默产出「没有总结体例」的提示词——
     # 体例恒在常驻层是设计，不是可选装饰。
     conv = load_summary_convention(root)
@@ -677,7 +737,7 @@ def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> st
         "",
         envelope_block,
         "",
-        routing_block,
+        output_contract_block,
         "",
         conv,
         "",
@@ -690,17 +750,20 @@ def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> st
 
 
 def render_prompt(root: Path, role_id: str, skin: str) -> str:
-    """派发时现读：从正本与皮肤现组装一份角色提示词。改正本立刻生效，零同步成本。"""
-    if role_id not in ROLE_IDS:
-        raise RoleError(f"没有这个角色：{role_id!r}")
+    """派发时现读：从正本与皮肤现组装一份角色提示词。改正本立刻生效，零同步成本。
+
+    `role_id` 可以是旧渲染键（如 `coordinator`），也可以是映射层里的
+    `person_role_id`（如 `kona`）；后者先经 `resolve_role_id()` 解析。
+    """
+    rid = resolve_role_id(root, role_id)
     canon = load_canon(root)
-    if role_id not in canon:
-        raise RoleError(f"缺正本：roles/canon/{role_id}.md")
+    if rid not in canon:
+        raise RoleError(f"缺正本：roles/canon/{rid}.md")
     sk = load_skin(root, skin)
-    entry = (sk.get("roles") or {}).get(role_id)
+    entry = (sk.get("roles") or {}).get(rid)
     if entry is None:
-        raise RoleError(f"皮肤 {skin} 缺角色 {role_id}")
-    return render_body(canon[role_id], sk, entry, skin)
+        raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
+    return render_body(canon[rid], sk, entry, skin)
 
 
 def render_specialist_profile(root: Path, role_id: str, skin: str) -> str:
@@ -758,21 +821,20 @@ def render_contract_body(canon: dict, skin_meta: dict, entry: dict, skin_name: s
 def render_contract_prompt(root: Path, role_id: str, skin: str) -> str:
     """无人格契约投影：给「只做契约内的事」的执行子代理现拼一份。
 
-    只覆盖七个可派发角色。主 AI 人格不是子代理（它面向用户、要调度），
-    拿它出无人格契约等于把它变成一条执行腿，所以直接拒。
+    `role_id` 可以是旧渲染键，也可以是映射层里的 person_role_id；
+    后者先经 `resolve_role_id()` 解析。主 AI 人格仍不是子代理。
     """
-    if role_id not in ROLE_IDS:
-        raise RoleError(f"没有这个角色：{role_id!r}")
-    if role_id == PRIMARY_ID:
-        raise RoleError("主 AI 人格不是子代理：无人格契约投影只覆盖七个可派发角色")
+    rid = resolve_role_id(root, role_id)
+    if rid == PRIMARY_ID:
+        raise RoleError("主 AI 人格不是子代理：无人格契约投影只覆盖可派发角色")
     canon = load_canon(root)
-    if role_id not in canon:
-        raise RoleError(f"缺正本：roles/canon/{role_id}.md")
+    if rid not in canon:
+        raise RoleError(f"缺正本：roles/canon/{rid}.md")
     sk = load_skin(root, skin)
-    entry = (sk.get("roles") or {}).get(role_id)
+    entry = (sk.get("roles") or {}).get(rid)
     if entry is None:
-        raise RoleError(f"皮肤 {skin} 缺角色 {role_id}")
-    return render_contract_body(canon[role_id], sk, entry, skin)
+        raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
+    return render_contract_body(canon[rid], sk, entry, skin)
 
 
 def render_contracts_pack(root: Path, skin: str) -> str:
@@ -786,48 +848,39 @@ def render_contracts_pack(root: Path, skin: str) -> str:
 
 
 def render_primary(root: Path, skin: str) -> str:
-    """主 AI 人格的会话提示词：本角色正文 ＋ 一张「可调出谁」的调度表。
+    """主 AI 人格的会话提示词：本角色正文 ＋ 调度指针。
 
-    默认对话激活的就是它；它自己不是可派发的子代理。
+    常驻名单随宿主与项目编制变化，不在框架正本里复制旧职业表；
+    需要能力时按当前 roster 派活，或用 Skill／工具／fresh subagent。
     """
-    canon = load_canon(root)
-    sk = load_skin(root, skin)
-    entries = sk.get("roles") or {}
     head = render_prompt(root, PRIMARY_ID, skin)
-    rows = ["", "## 可调出的角色", "",
-            "这些按需调出：用户点名可以直接调，你也可以自己派。只读角色拿不到写权限时，"
-            "其改动会被内核判 returned，所以别派只读角色去改文件。", "",
-            "| role_id | 名字 | 管什么 | 读写 |", "|---|---|---|---|"]
-    for rid in DISPATCHABLE_IDS:
-        e = entries.get(rid) or {}
-        need = canon[rid]["meta"].get("access_need", "")
-        rows.append(f"| {rid} | {e.get('name', '')} | {description_for(e.get('name', ''), canon[rid]['body'])[len(e.get('name','')) + 1:]} "
-                    f"| {'只读' if need == 'read_only' else '可写'} |")
-    return head + "\n".join(rows) + "\n"
+    return head + (
+        "\n## 调度指针\n\n"
+        "当前常驻名单与 agent id 以项目／宿主 roster 为准；不要按已退役的旧职业名点人。"
+        "需要研究、架构、工程、设计、写作或审查能力时，优先用对应 Skill／工具；"
+        "必须独立上下文时再起 fresh subagent，深度固定 1 层。\n"
+    )
 
 
 def render_depth(root: Path, role_id: str) -> str:
     """深度人格层（按需层）：从 roles/persona/<role_id>.json 的 depth 块现读现拼。
 
     这一层**默认不进 system prompt**——只有显式调用本函数才产出。
-    人格本体（identity＋personality＋四块职责）必须留在常驻提示词里；
-    深度材料按需取，理由见 roles/README.md（宿主定义文件开局一次性读入，没有动态 include，
-    只放指针等于开局没人格）。
+    `role_id` 可以是旧渲染键，也可以是映射层里的 person_role_id；后者先解析。
     """
-    if role_id not in ROLE_IDS:
-        raise RoleError(f"没有这个角色：{role_id!r}")
+    rid = resolve_role_id(root, role_id)
     import sys as _sys
     _sys.path.insert(0, str(Path(__file__).resolve().parent))
     import persona as persona_lib
-    data = persona_lib.load(Path(root), role_id)
+    data = persona_lib.load(Path(root), rid)
     depth = data.get("depth")
     if not depth:
-        raise RoleError(f"{role_id} 没有 depth 块（深度人格层未接入）")
+        raise RoleError(f"{rid} 没有 depth 块（深度人格层未接入）")
     lines = [
-        f"# 深度人格层 · {role_id}",
+        f"# 深度人格层 · {rid}",
         "",
         f"> depth_version={depth.get('depth_version', '')}｜{depth.get('layer', '')}",
-        f"> 取用口：scripts/render-roles.py depth --role {role_id}",
+        f"> 取用口：scripts/render-roles.py depth --role {rid}",
         "> 按需载入，不进 system prompt；人格本体仍在常驻层。",
         "",
     ]
@@ -975,7 +1028,7 @@ def validate(root: Path) -> list[str]:
                 bad.append(f"{rel} {rid} identity 里没写出名字「{e['name']}」"
                            f"（子代理看不到自己的类型名，必须写进正文）")
 
-    for contract_rel in (INPUT_CONTRACT_REL, OUTPUT_ROUTING_REL, ENVELOPE_HEADER_REL,
+    for contract_rel in (INPUT_CONTRACT_REL, OUTPUT_CONTRACT_REL, ENVELOPE_HEADER_REL,
                          SUMMARY_CONVENTION_REL):
         p = Path(root) / contract_rel
         if not p.is_file():
@@ -1022,6 +1075,10 @@ def validate(root: Path) -> list[str]:
         else:
             if not cfg.get("own_cli"):
                 bad.append(f"{rel} 无定义文件层必须给出本宿主自己的 CLI（ADR-0033 D3）")
+    try:
+        load_person_role_ids(root)
+    except RoleError as e:
+        bad.append(str(e))
     bad.extend(projection_problems(root))
     bad.extend(preset_problems(root))
     return bad

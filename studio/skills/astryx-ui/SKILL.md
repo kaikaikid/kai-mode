@@ -7,13 +7,13 @@ sources: []
 description: >
   只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx 设计系统；
   不接 Vue、不改造既有 Kai-vass 页面、不做全局安装。触发：新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册。
-version: 0.1.0
-updated: 2026-11-14
+version: 0.1.1
+updated: 2026-11-27
 allowed-tools: Read Grep Bash
 compatibility: Host-agnostic
 metadata:
   alias: Astryx 进场
-  audience: 泰兰德·语风（designer）、布莱恩·铜须（engineer）
+  audience: 岸边露伴（造境艺术家）、项目 worker（实现与验证）
 ---
 
 # astryx-ui —— 新 React 界面才进场的组件库
@@ -34,7 +34,7 @@ Kai-vass 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有�
 2. 目标不是 Vue／现有 Kai-vass 前端，也不是「只评审既有界面」。
 3. 用户没有指定其它组件库或手写 HTML/CSS。
 
-任一不满足 ⇒ 不调用 Astryx，按项目既有栈与团队技能走（泰兰德用 design-critique／design-handoff 等，布莱恩按项目工程规范）。**不为 Vue 活引入 Astryx，不把通用 UI 触发词当进场许可。**
+任一不满足 ⇒ 不调用 Astryx，按项目既有栈与团队技能走（岸边露伴用 design-critique／design-handoff 等，项目 worker 按项目工程规范）。**不为 Vue 活引入 Astryx，不把通用 UI 触发词当进场许可。**
 
 ## 怎么走
 
@@ -51,4 +51,4 @@ Kai-vass 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有�
 - 不替用户做观感取舍；主题定制走主题包／主题编辑器，不写 `:root` 覆盖。
 - 目标项目缺 React 19＋或包管理器异常 ⇒ 按三格登记（缺什么／卡在哪步／要谁拍），不降级硬上。
 - 只引本机已部署的 v0.7.16 事实；组件数量、props、模板名一律以 CLI 现场输出为准。
-- 队友使用范围：泰兰德（界面与体验）与布莱恩（实现与验证）；其它角色需要时由康娜转派，不自行扩散触发。
+- 队友使用范围：岸边露伴（界面与体验）与项目 worker（实现与验证）；其它角色需要时由项目团长转派，不自行扩散触发。

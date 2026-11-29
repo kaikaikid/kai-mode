@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -16,8 +17,10 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+WORKTREE = Path(__file__).resolve().parents[2]
+REPO = Path(os.environ.get("KAI_MODE_REPO", WORKTREE)).resolve()
+SCRIPTS = WORKTREE / "scripts"
+ROOT_ARGS = ["--root", str(REPO)]
 
 
 def _load_rolelib():
@@ -41,7 +44,7 @@ def repo_copy(tmp_path):
     shutil.copytree(REPO / "roles" / "canon", tmp_path / "roles" / "canon")
     shutil.copytree(REPO / "roles" / "skins", tmp_path / "roles" / "skins")
     shutil.copytree(REPO / "roles" / "presets", tmp_path / "roles" / "presets")
-    for name in ("input-contract.md", "output-routing.md", "envelope-header.md",
+    for name in ("input-contract.md", "output-contract.md", "envelope-header.md",
                  "summary-convention.md", "summary-slots.json"):
         shutil.copy2(REPO / "roles" / name, tmp_path / "roles" / name)
     (tmp_path / "adapters").mkdir()
@@ -515,13 +518,14 @@ def test_pack_contains_six_dispatchable_roles():
     assert pack.count("<!-- kai-role") == 6
 
 
-def test_primary_prompt_carries_dispatch_table():
-    """主 AI 人格的会话提示词要自带「能调出谁」，否则它不知道怎么派。"""
+def test_primary_prompt_carries_dispatch_pointer():
+    """主 AI 人格的会话提示词只带调度指针，不复制已退役职业表。"""
     p = rl.render_primary(REPO, "guild")
-    assert "## 可调出的角色" in p
-    for rid in rl.DISPATCHABLE_IDS:
-        assert rid in p
-    assert "只读角色拿不到写权限时" in p
+    assert "## 调度指针" in p
+    assert "当前常驻名单与 agent id 以项目／宿主 roster 为准" in p
+    assert "## 可调出的角色" not in p
+    assert "卓尔游侠" not in p
+    assert "提里奥·弗丁" not in p
 
 
 # ── 给别的 AI 做初始化：bootstrap 卡片与落点 ────────────────────────────────
@@ -551,7 +555,7 @@ def test_bootstrap_card_dispatch_line_follows_host_capability():
 def test_bootstrap_cli_writes_roles_table_card_and_is_idempotent(host, expected_dir, tmp_path):
     proj = tmp_path / "p"
     proj.mkdir()
-    cmd = [sys.executable, str(SCRIPTS / "render-roles.py"), "bootstrap",
+    cmd = [sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, "bootstrap",
            "--project", str(proj), "--host", host, "--skin", "generic"]
     r1 = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True,
                         encoding="utf-8", errors="replace")
@@ -577,7 +581,7 @@ def test_bootstrap_card_never_lands_inside_a_scanned_agent_dir(tmp_path):
     """说明卡不能放进宿主的 agent 目录：那边会被扫成「代理定义」，多出一个空壳代理。"""
     proj = tmp_path / "q"
     proj.mkdir()
-    r = subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), "bootstrap",
+    r = subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, "bootstrap",
                         "--project", str(proj), "--host", "qoder", "--skin", "generic"],
                        cwd=str(REPO), capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
@@ -590,7 +594,7 @@ def test_bootstrap_card_never_lands_inside_a_scanned_agent_dir(tmp_path):
 def test_bootstrap_dry_run_writes_nothing(tmp_path):
     proj = tmp_path / "d"
     proj.mkdir()
-    r = subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), "bootstrap",
+    r = subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, "bootstrap",
                         "--project", str(proj), "--host", "codex", "--skin", "guild",
                         "--dry-run"], cwd=str(REPO), capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
@@ -732,8 +736,8 @@ def test_render_fails_closed_without_envelope_spec(repo_copy):
 
 
 def test_render_fails_closed_without_output_routing(repo_copy):
-    """载体路由缺失同样抛——八类载体清单只有这一个家。"""
-    (repo_copy / "roles" / "output-routing.md").unlink()
+    """输出契约缺失同样抛——输出契约只有这一个家。"""
+    (repo_copy / "roles" / "output-contract.md").unlink()
     with pytest.raises(rl.RoleError):
         rl.render_prompt(repo_copy, "reviewer", "guild")
 
@@ -745,8 +749,7 @@ def test_shared_blocks_present_in_order_and_canon_never_copies_them():
     """
     banned = ("`schema_version`", "`idempotency_key`", "`fact` 必带 `evidence_refs`",
               "Writing（文字）", "Video（视频）",
-              "状态词只用：完成 / 部分完成 / 阻塞 / 失败",
-              "roles/envelope-header.md", "roles/output-routing.md")
+              "状态词只用：完成 / 部分完成 / 阻塞 / 失败")
     for rid in rl.ROLE_IDS:
         text = (REPO / "roles" / "canon" / f"{rid}.md").read_text(encoding="utf-8")
         for b in banned:
@@ -757,7 +760,7 @@ def test_shared_blocks_present_in_order_and_canon_never_copies_them():
             blocks = [
                 out.index(rl.load_input_contract(REPO)),
                 out.index(rl.load_envelope_spec(REPO)),
-                out.index(rl.load_output_routing(REPO)),
+                out.index(rl.load_output_contract(REPO)),
                 out.index(rl.load_summary_convention(REPO)),
             ]
             assert i_id < blocks[0], f"{rid}/{sk} 人格应排在共享契约前"
@@ -893,11 +896,11 @@ def test_summary_derived_gate_is_not_masked_by_another_fence(repo_copy):
     assert _summary_derived_status(repo_copy) == "fail"
 
 
-def test_summary_derived_gate_tolerates_list_bullets(repo_copy):
-    """模板行加个列表符是纯排版，不该误报（N-c）。"""
+def test_summary_derived_gate_tolerates_gold_short_pointer(repo_copy):
+    """gold 只留短指针即可，不再要求围栏模板块。"""
     _write_gold(repo_copy,
-                "```markdown\n## 💰 一句话交差\n- 搞定~搞定~：<结果>\n"
-                "- 还欠着：<差什么>\n- 等你拍板：<事项>\n```\n")
+                "工作正文在前；回报格式与三槽总结由角色常驻层 `roles/output-contract.md` "
+                "与 `roles/summary-slots.json` 前置，本技能不复述。\n")
     assert _summary_derived_status(repo_copy) == "ok"
 
 # ── 落点对照门：装配面的指纹漂了必须红 ────────────────────────────────────

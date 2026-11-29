@@ -165,7 +165,9 @@
       "summary": "卓尔游侠",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "圣骑士",
@@ -176,7 +178,9 @@
       "summary": "圣骑士",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "德鲁伊",
@@ -187,7 +191,9 @@
       "summary": "德鲁伊",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "游学者",
@@ -198,7 +204,9 @@
       "summary": "游学者",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "矮人工匠",
@@ -209,7 +217,9 @@
       "summary": "矮人工匠",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "符文法师",
@@ -220,7 +230,9 @@
       "summary": "符文法师",
       "plugin": "core",
       "version": "1.4.0",
-      "since": "1.4.0"
+      "since": "1.4.0",
+      "status": "retired",
+      "_note": "19 个旧职业席位已清退；保留文件作历史，不再按职业名点人或默认安装。"
     },
     {
       "name": "flight-info",

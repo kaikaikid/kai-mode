@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,8 +19,10 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+WORKTREE = Path(__file__).resolve().parents[2]
+REPO = Path(os.environ.get("KAI_MODE_REPO", WORKTREE)).resolve()
+SCRIPTS = WORKTREE / "scripts"
+ROOT_ARGS = ["--root", str(REPO)]
 
 
 def _load_rolelib():
@@ -108,13 +111,12 @@ def test_contract_prompt_has_no_personality():
 
 def test_contract_prompt_has_no_summary_or_routing():
     conv = rl.load_summary_convention(REPO)
-    routing = rl.load_output_routing(REPO)
+    contract = rl.load_output_contract(REPO)
     for rid in rl.DISPATCHABLE_IDS:
         out = rl.render_contract_prompt(REPO, rid, "guild")
         assert conv not in out, f"{rid} 混进了总结体例"
-        assert routing not in out, f"{rid} 混进了载体路由"
+        assert contract not in out, f"{rid} 混进了输出契约"
         assert "## 我的总结措辞" not in out, f"{rid} 混进了总结措辞"
-        assert "roles/output-routing.md" not in out
 
 
 # ── 稳定与同源 ─────────────────────────────────────────────────────────────
@@ -148,7 +150,7 @@ def test_contract_pack_is_the_six_prompts_in_order():
 
 # ── CLI：contracts --role / --pack / --json / 默认皮肤 guild ───────────────
 def _run(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), *args],
+    return subprocess.run([sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, *args],
                           cwd=str(REPO), capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 

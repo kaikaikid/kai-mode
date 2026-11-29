@@ -40,7 +40,7 @@ Sub-agents inherit the session's effort by default (currently max). To avoid was
 
 Rule: never omit `effort` and let it inherit max. Pass it explicitly per task type.
 
-Outputs follow the L1–L4 carrier ladder (text → diagram → single-file HTML → explainer video, cheapest first). Source of truth: `core/skills/principles/SKILL.md`（§7 输出）.
+Outputs follow `roles/output-contract.md` (D0–D3 depth; carrier enum and hard rules there).
 
 ## Red lines (the only hard stops; everything else is a default)
 
@@ -76,7 +76,7 @@ skill runs gold's method. Source of truth: `docs/adr/0033-guild-role-layer.md`
 | Run-level protocol (slots, fail/retry counts, receipt, shipping) | `engine/skills/fleet/SKILL.md` | pointer |
 | Dispatch (when to delegate, context budget, report shape) | `engine/skills/fleet/SKILL.md` | pointer |
 | Method (how to explore / review / plan / implement) | 宿主中央库上游原版（按名调用；索引见 `docs/method-pointers.md`） | pointer |
-| Output structure (which carrier: L1 text / L2 diagram / L3 single-file HTML / L4 explainer video) | `core/skills/principles/SKILL.md`（§7 输出） | pointer |
+| Output contract (depth D0–D3; carrier enum and hard rules) | `roles/output-contract.md` | pointer |
 | Host differences (launcher per role, how a persona becomes a native agent file, permissions, model) | `adapters/README.md` + `adapters/<host>.md` | pointer |
 | Artifact packaging (dev records vs host payload vs project scaffold) | `manifests/package-layout.json` + `docs/package-layout.md` | pointer |
 | Agent global data layout (non-project data root, per-agent override, project boundary) | `docs/agent-data-layout.md` | pointer in adapters |

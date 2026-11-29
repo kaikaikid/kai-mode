@@ -1,6 +1,6 @@
 ---
 name: 卓尔游侠
-status: active
+status: retired
 approved_by: human:kaikaikid
 approved: 2026-11-09
 sources:

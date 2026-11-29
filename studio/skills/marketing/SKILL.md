@@ -6,11 +6,11 @@ approved: 2026-11-08
 sources: []
 description: >
   武器｜物料投放：把作品包装成能到达受众的物料，排渠道与投放节奏，回收数据。
-  归 游学者周卓（writer）调用；也可由主 AI 人格派给他。
+  归 岸边露伴（造境艺术家）在创作任务中调用；用户点名时直接调用。
   不改作品内容、不替创作者定风格；没有渠道就登记缺件，不假装已发布。
   触发：`/marketing`，或说「宣发」「投放」「物料」「渠道」「推一下」。
-version: 2.0.0
-updated: 2026-11-08
+version: 2.0.1
+updated: 2026-11-27
 allowed-tools: Read Grep Bash(git:*)
 compatibility: Host-agnostic
 metadata:

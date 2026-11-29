@@ -1,6 +1,6 @@
 ---
 name: role-entry
-status: active
+status: retired
 approved_by: human:kaikaikid
 approved: 2026-11-19
 sources: []

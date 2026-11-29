@@ -6,17 +6,17 @@ approved: 2026-11-08
 sources: []
 description: >
   武器｜视觉成稿：风格板、角色、色彩、版面、成稿。
-  归 泰兰德·语风（designer）调用；也可由主 AI 人格派给她。
+  归 岸边露伴（造境艺术家）调用；用户点名时直接调用。
   产出＝风格板 ＋ 色脚本 ＋ 角色三视图 ＋ 接口卡；观感类判断交用户。
   不改故事结构、不改节奏。
   触发：`/artist`，或说「画」「风格板」「角色设定」「排版」「配色」。
-version: 2.0.0
-updated: 2026-11-08
+version: 2.0.1
+updated: 2026-11-27
 allowed-tools: Read Grep Bash(git:*)
 compatibility: Host-agnostic
 metadata:
   alias: 视觉成稿
-  weapon_of: designer
+  weapon_of: artist
 ---
 
 # 视觉成稿（武器）

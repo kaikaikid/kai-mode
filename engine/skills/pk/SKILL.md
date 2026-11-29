@@ -8,8 +8,8 @@ description: >
   通用对比分析 PK：对项目/图像/文章等多对象做维度化对比，输出图表与结论。
   不做：不改代码、不开票、不走施工流水线、不做单对象评审。
   触发：`/pk`、`/PK`、`/对比`，或用户说「PK」「对比」「比一比」「PK 一下」。
-version: 0.1.1
-updated: 2026-11-05
+version: 0.1.2
+updated: 2026-11-27
 allowed-tools: Read Grep Bash(git:*) Bash(python:*)
 compatibility: Host-agnostic; needs diagram-design skill for Tier 2+ charts
 metadata:
@@ -27,7 +27,7 @@ dependencies:
 
 - 人工：`/pk`、`/PK`、`/对比`，或用户说「PK」「对比」「比一比」「PK 一下」。
 - 定时：无。
-- 上游：无；用户直接调用。康娜只推荐命令，不自动起。
+- 上游：无；用户可直接调用。项目团长只推荐命令，不自动起。
 
 ## 输入与输出
 

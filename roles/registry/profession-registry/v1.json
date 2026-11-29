@@ -25,11 +25,11 @@
       }
     },
     {
-      "canon_sha256": "851263cccf7b80035a673c7e5646131e4ebb6e290187e50f68fd5a8fcde554e9",
+      "canon_sha256": "75aa1351744d5f9fe3393a97abe09df22b2b6dd5f285b85f104e30debcf2300e",
       "canon_version": "1.6.0",
       "persona_depth_sha256": "d7298c4cfea1a06c81e2fb4f1010b9060a0d670dcfb20786234f8e66d71aef38",
       "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
-      "persona_sha256": "f0c161ab48b9e4237f99e3b9f9bd823fef2ea604aead7c0435956600f4b0a0a7",
+      "persona_sha256": "016bec96082ca704aa87a83c30f2ddec0265c53b2946d48846e5c816bf695814",
       "profession_id": "coordinator",
       "profession_name": "协调调度",
       "skin_sha256": "6c56361a3dbfad1e948dcdb0b052f8829b3154f34a5015b6c8038804a0a1b7a1",
@@ -105,7 +105,7 @@
       }
     },
     {
-      "canon_sha256": "ebd80793267039f00c88f5b670f2ee11c9d1e53f207d3afbff7821ff191d9165",
+      "canon_sha256": "9daf54a73eb7f1e62afad3a1564f53d79b84cf586ce1cb42294dbb10febdd80f",
       "canon_version": "1.2.2",
       "persona_depth_sha256": "4569250b80b95815d10a3f9bd5c0bc207a2ec6c33d2014a4eb3bfdf3ecdbe25e",
       "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",

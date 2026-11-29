@@ -1906,7 +1906,7 @@ def chk_persona(root: str, ms):
 def chk_spec_shared(root: str, ms):
     """共享契约一个家：canon 不许抄共享块，渲染必须四块都在且顺序正确。
 
-    机器面规格（信封头三行、claims 四类、载体八类、状态词）现在住共享块，
+    机器面规格（信封头三行、claims 四类、状态词）与输出契约（详略 D0–D3、载体枚举）现在住共享块，
     由渲染器逐字前置。canon 里若还抄一份，就是第二个可写家——八份各抄一遍
     必然漂；抄之前那句「见 roles/xxx.md」更是死指针（子代理没有读仓的工具）。
     """
@@ -1925,7 +1925,6 @@ def chk_spec_shared(root: str, ms):
         "`schema_version`", "`idempotency_key`", "`fact` 必带 `evidence_refs`",
         "Writing（文字）", "Video（视频）",
         "状态词只用：完成 / 部分完成 / 阻塞 / 失败",
-        "roles/envelope-header.md", "roles/output-routing.md",
     )
     for rid in _rl.ROLE_IDS:
         p = _P(root) / "roles" / "canon" / f"{rid}.md"
@@ -1941,7 +1940,7 @@ def chk_spec_shared(root: str, ms):
     heads = (
         ("## 输入契约", _rl.load_input_contract(_P(root))),
         ("## 信封规格", _rl.load_envelope_spec(_P(root))),
-        ("## 载体路由", _rl.load_output_routing(_P(root))),
+        ("## 输出契约", _rl.load_output_contract(_P(root))),
         ("## 总结体例", _rl.load_summary_convention(_P(root))),
     )
     for rid in _rl.ROLE_IDS:
@@ -1963,11 +1962,66 @@ def chk_spec_shared(root: str, ms):
             if rendered.find("## identity") > pos[0]:
                 errs.append(f"{rid}/{sk} 的 identity 排在共享契约之后（人格应在前）")
             if any(pos[i] >= pos[i + 1] for i in range(len(pos) - 1)):
-                errs.append(f"{rid}/{sk} 共享块顺序不对（应按 输入契约→信封规格→载体路由→总结体例）")
+                errs.append(f"{rid}/{sk} 共享块顺序不对（应按 输入契约→信封规格→输出契约→总结体例）")
     if errs:
         return "fail", "共享契约一个家不过： " + "；".join(errs[:6])
     return "ok", (f"canon 零抄写（{len(_rl.ROLE_IDS)} 份）；"
                   f"四块共享契约在 {len(_rl.ROLE_IDS)}×{len(_rl.SKINS)} 份渲染里齐全且顺序正确")
+
+
+def chk_output_contract(root: str, ms):
+    """Reuse the single output-contract CLI; discover external roots, never hardcode them."""
+    script = os.path.join(root, "scripts", "output-contract.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/output-contract.py（旧仓不适用）"
+    args = [sys.executable, script, "check", "--repo", root, "--projection-check"]
+    used = []
+    lib = None
+    homes = set()
+    if ms is not None:
+        try:
+            lib = ms.find_library()
+            if lib and os.path.isdir(lib):
+                args += ["--library-root", lib]
+                used.append("library")
+                try:
+                    marked = ms.marked_root(ms.library_root(lib))
+                except Exception:
+                    marked = None
+                if marked and os.path.isdir(marked):
+                    args += ["--installed-copy", marked]
+                    used.append("install")
+                for face in ms.find_kai_faces(lib):
+                    homes.add(os.path.dirname(os.path.dirname(face)))
+        except Exception as exc:
+            return "fail", f"外部根发现失败：{exc}"
+    if lib and not homes:
+        homes.add(os.path.expanduser("~"))
+    for home in sorted(homes):
+        candidate = os.path.join(home, "OpenBot", "Agents")
+        if os.path.isdir(candidate):
+            args += ["--agent-root", candidate]
+            used.append("agent")
+            break
+    for home in sorted(homes):
+        candidate = os.path.join(home, "OpenBot", "Shared", "kai-team")
+        if os.path.isdir(candidate):
+            args += ["--shared-root", candidate]
+            used.append("shared")
+            break
+    if not used:
+        return "skip", "output-contract repo-only：未发现外部 library/agent/shared roots（安装面未验）"
+    try:
+        p = subprocess.run(args, cwd=root, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+    except (OSError, ValueError) as exc:
+        return "fail", f"跑不动 output-contract：{exc}"
+    out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
+    if p.returncode == 0:
+        return "ok", "output-contract 全过（repo＋" + "＋".join(used) + "）"
+    if p.returncode == 2:
+        return "fail", "output-contract 参数/解析失败"
+    return "fail", out[:500] or "output-contract 违规"
 
 
 def chk_depth_publish(root: str, ms):
@@ -2042,8 +2096,9 @@ def chk_summary_derived(root: str, ms):
 
     判据是**位置性**的，不��「标记词字面出现过就算」——那会让散文里的「搞定／还欠着／
     等你拍板」把模板本身的漂移盖住（prose 里出现过，模板已经改了，门还是绿的）。
-    - gold/SKILL.md：围栏模板块里必须有一行以「## <表情> <动作短语>」开头，
-      并分别有一行以当前三个槽位标记词开头。
+    - roles/summary-convention.md：三槽语义、顺序、指向 summary-slots.json 的指针。
+    - roles/summary-slots.json：各角色槽位标记与标题短语（唯一家）。
+    - gold/SKILL.md：只许短指针，不要求模板块；不得硬编码 coordinator 的标记词或退役标签。
     - gold/references/commands.md：角色无关的通用表述，不许硬编码康娜的标记词，
       且必须指向唯一家。
     - eval-cases.md：COM-01 与 COM-05 **逐行**判，各行各自要含现行标记词。
@@ -2072,39 +2127,33 @@ def chk_summary_derived(root: str, ms):
         return "fail", "summary-slots.json 缺 coordinator 的槽位标记词或标题动作短语"
 
     bad = []
+    conv_path = os.path.join(root, "roles", "summary-convention.md")
+    if not os.path.isfile(conv_path):
+        bad.append("roles/summary-convention.md：文件不在")
+    else:
+        conv = open(conv_path, encoding="utf-8").read()
+        for phrase in ("三槽", "本次结论", "未完成项", "待用户决定", "roles/summary-slots.json"):
+            if phrase not in conv:
+                bad.append(f"roles/summary-convention.md：缺固定语义/指针「{phrase}」")
+    for rid, slot in (data.get("roles") or {}).items():
+        for key in ("title", "done", "open", "ask", "none", "tone_cap"):
+            if not str(slot.get(key) or "").strip():
+                bad.append(f"summary-slots.json：{rid} 缺 {key}")
+        for key in ("done", "open", "ask"):
+            if not str((slot.get("slot_sources") or {}).get(key) or "").strip():
+                bad.append(f"summary-slots.json：{rid} 缺 slot_sources.{key}")
+
     gold = os.path.join(root, "core", "skills", "gold", "SKILL.md")
     if os.path.isfile(gold):
-        with open(gold, encoding="utf-8") as fh:
-            text = fh.read()
-        blocks = _fenced_blocks(text)
-        head = f"## {emoji} {title}" if emoji else f"## {title}"
-        # 用标题行锚定「那个模板块」——不能搜「任一围栏行」，否则一个无关围栏块
-        # 就能把真模板的漂移盖住（实测 N-a）。
-        tmpl, tmpl_i = None, -1
-        for i, b in enumerate(blocks):
-            if any(_norm_fence_line(l).startswith("## ") for l in b):
-                tmpl, tmpl_i = b, i
-                break
-        if tmpl is None:
-            bad.append("gold/SKILL.md：找不到总结模板块（应以标题行「## <表情> <动作短语>」锚定）")
-        else:
-            if not any(_norm_fence_line(l).startswith(head) for l in tmpl):
-                bad.append(f"gold/SKILL.md：模板块里没有标题行「{head}」")
-            for k in ("done", "open", "ask"):
-                if not any(_norm_fence_line(l).startswith(f"{marks[k]}：") for l in tmpl):
-                    bad.append(f"gold/SKILL.md：模板块里没有以「{marks[k]}：」开头的行"
-                               f"（措辞漂移了；另一个围栏块里有也不算）")
-            for i, b in enumerate(blocks):
-                if i == tmpl_i:
-                    continue
-                for k in ("done", "open", "ask"):
-                    if any(marks[k] in l for l in b):
-                        bad.append(f"gold/SKILL.md：第 {i + 1} 个围栏块携带了标记词"
-                                   f"「{marks[k]}」——只有总结模板块可以带它")
-                        break
+        text = open(gold, encoding="utf-8").read()
         hit = RETIRED_SUMMARY_RE.search(text)
         if hit:
             bad.append(f"gold/SKILL.md：仍有退役标签「{hit.group(0)}」")
+        for k in ("done", "open", "ask", "none"):
+            if marks[k] and marks[k] in text:
+                bad.append(f"gold/SKILL.md：硬编码了 coordinator 的槽位词「{marks[k]}」；只许短指针")
+        if not any(ptr in text for ptr in ("roles/output-contract.md", "roles/summary-convention.md", "roles/summary-slots.json")):
+            bad.append("gold/SKILL.md：缺指向输出契约/总结体例/措辞唯一家的短指针")
     else:
         bad.append("gold/SKILL.md：文件不在")
 
@@ -2173,7 +2222,7 @@ def chk_summary_derived(root: str, ms):
                         break
     if bad:
         return "fail", "派生体例漂移： " + "；".join(bad[:6])
-    return "ok", "gold 模板／commands／eval-cases 都跟 summary-slots.json 逐位一致，退役标签零命中"
+    return "ok", "summary-convention／summary-slots 派生一致；gold 仅短指针；commands／eval-cases 对齐，退役标签零命中"
 
 
 def chk_emoji_derivation(root: str, ms):
@@ -2944,6 +2993,7 @@ CHECKS = (
     ("landing-compare", "落点对照（agent 指纹与现渲一致）", chk_landing_compare),
     ("persona-layer", "人格层契约（原初内核只读 / ego 只放引用 / 记忆走 shaman）", chk_persona),
     ("spec-shared", "共享契约一个家（canon 零抄写 / 四块共享块齐全有序）", chk_spec_shared),
+    ("output-contract", "输出契约门禁（唯一家／指纹／副本／安装一致／路由）", chk_output_contract),
     ("depth-publish", "深度层投影（安装面资源与 persona 正本逐字一致）", chk_depth_publish),
     ("summary-derived", "派生体例（gold／eval-cases 的总结措辞跟唯一家一致）", chk_summary_derived),
     ("slot-binding", "槽位绑定（点名的机器面字段还活着）", chk_slot_binding),

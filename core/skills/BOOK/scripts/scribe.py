@@ -43,7 +43,7 @@ CONFIG_BASE = CONFIG_PATH.parent if "SCRIBE_CONFIG" in os.environ else AGENT_ROO
 
 DEFAULT_CONFIG = {
     "store": "记录",
-    "author": "可莉",
+    "author": "艾莲·乔（鲨鱼妹）",
     "github": {"repo": "", "branch": "main", "path": "日记"},
     "feishu": {"folder_token": "", "wiki_token": "", "as": "bot"},
     "notion": {"parent_page_id": "", "data_source_id": ""},
@@ -176,7 +176,7 @@ def cmd_new(cfg, a):
         "tags": [t for t in (a.tags or "").split(",") if t.strip()],
         "mood": a.mood or "",
         "source": a.source or "chat",
-        "author": cfg.get("author", "可莉"),
+        "author": cfg.get("author", "艾莲·乔（鲨鱼妹）"),
         "sinks": {"local": str(path)},
     }
     meta = {k: v for k, v in meta.items() if v not in ("", None) or k in ("id", "date", "title")}

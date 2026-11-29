@@ -34,7 +34,7 @@ kai-mode 不是 OpenBot 私有项目。团长明确要求后续可装到 CC 桌�
 
 ### D2 只有 coordinator 有人格皮肤
 
-`roles/skins/*` 的 identity/personality 只对 `coordinator` 生效。七个 dispatchable 角色使用 `render_contract_prompt`：极简身份句＋`roles/input-contract.md`＋`roles/envelope-header.md`＋canon 四块；不含 personality、summary 体例/措辞、output-routing。角色名与 role_id 保留，用于追溯和派活，不再承载性格。
+`roles/skins/*` 的 identity/personality 只对 `coordinator` 生效。七个 dispatchable 角色使用 `render_contract_prompt`：极简身份句＋`roles/input-contract.md`＋`roles/envelope-header.md`＋canon 四块；不含 personality、summary 体例/措辞、output-contract。角色名与 role_id 保留，用于追溯和派活，不再承载性格。
 
 ### D3 康娜人格整合
 

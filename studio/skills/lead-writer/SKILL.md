@@ -6,12 +6,12 @@ approved: 2026-11-08
 sources: []
 description: >
   武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。
-  归 游学者周卓（writer）调用；也可由主 AI 人格派给他。
+  归 岸边露伴（造境艺术家）在创作任务中调用；用户点名时直接调用。
   产出＝稿子 ＋ 语感指南 ＋ 逐条证据；技术句要回交专业角色核对。
   不排版、不定色、不改视觉与节奏。
   触发：`/writer`，或说「写稿」「改文案」「剧本」「台词」。
-version: 2.0.0
-updated: 2026-11-08
+version: 2.0.1
+updated: 2026-11-27
 allowed-tools: Read Grep Bash(git:*)
 compatibility: Host-agnostic
 metadata:

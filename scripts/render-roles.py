@@ -374,21 +374,23 @@ def main() -> int:
     bs.add_argument("--dry-run", action="store_true", help="只报告将做什么，不写盘")
     pp = sub.add_parser("prompt", help="现读组装角色提示词（零同步，不写盘）")
     pp.add_argument("--skin", required=True, choices=rolelib.SKINS)
-    pp.add_argument("--role", choices=rolelib.ROLE_IDS)
+    pp.add_argument("--role",
+                    help="旧渲染键或人物卡映射层里的 person_role_id（如 coordinator/kona）")
     pp.add_argument("--primary", action="store_true",
                     help="主 AI 人格的会话提示词（含可调出角色表）")
     pp.add_argument("--pack", action="store_true", help="可派发角色拼成一份（默认七个）")
     pp.add_argument("--with-primary", action="store_true", help="包里也带上主 AI 人格")
     ct = sub.add_parser("contracts", help="无人格契约投影（只做契约内的事的执行子代理）")
     ct.add_argument("--skin", default="guild", choices=rolelib.SKINS)
-    ct.add_argument("--role", choices=rolelib.DISPATCHABLE_IDS,
-                    help="单个角色（主 AI 人格不是子代理，不在其中）")
+    ct.add_argument("--role",
+                    help="旧渲染键或人物卡映射层里的 person_role_id（如 engineer/reinhardt）")
     ct.add_argument("--pack", action="store_true", help="七个可派发契约拼成一份包")
     # 子命令自己的 --json：放在子命令后面也能用；SUPPRESS 保证它不会把顶层 --json 覆盖成 False。
     ct.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                     help="机器可读回执")
     dp = sub.add_parser("depth", help="打印深度人格层（按需，默认不进 system prompt）")
-    dp.add_argument("--role", required=True, choices=rolelib.ROLE_IDS)
+    dp.add_argument("--role", required=True,
+                    help="旧渲染键或人物卡映射层里的 person_role_id")
     sp = sub.add_parser("render", help="渲染到目标目录（一律覆盖，不做 stale 判断）")
     sp.add_argument("--host", required=True, choices=rolelib.HOSTS)
     sp.add_argument("--skin", required=True, choices=rolelib.SKINS)

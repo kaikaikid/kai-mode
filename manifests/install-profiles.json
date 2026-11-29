@@ -1,7 +1,7 @@
 {
   "schema": "kai-mode-install-profiles/1",
   "version": 3,
-  "_note": "安装档位正本。只列 install:auto 条目；core 是最小闭环，full 是当前全部自动件。手动件（harness-audit）不在此表，按需单独装。技能清单由 marketplace 的插件目录派生，本文件只写档位成员。",
+  "_note": "安装档位正本。只列 install:auto 条目；core 是最小闭环，full 是当前全部自动件。手动件（harness-audit）不在此表，按需单独装。技能清单由 marketplace 的插件目录派生，本文件只写档位成员；旧专家唤醒入口按退役标记处理，不进自动安装档位",
   "profiles": {
     "core": {
       "description": "最小闭环：康娜入口、安装、执行内核。",
@@ -48,12 +48,6 @@
         "marketing",
         "principles",
         "pk",
-        "卓尔游侠",
-        "符文法师",
-        "矮人工匠",
-        "德鲁伊",
-        "游学者",
-        "圣骑士",
         "dna-flywheel",
         "astryx-ui",
         "dream",

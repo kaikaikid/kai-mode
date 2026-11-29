@@ -12,12 +12,15 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+WORKTREE = Path(__file__).resolve().parents[2]
+REPO = Path(os.environ.get("KAI_MODE_REPO", WORKTREE)).resolve()
+SCRIPTS = WORKTREE / "scripts"
+ROOT_ARGS = ["--root", str(REPO)]
 
 
 def _load_rolelib():
@@ -74,7 +77,7 @@ def test_default_mode_is_unchanged():
 def test_cli_render_contract_only_dry_run(tmp_path):
     dest = tmp_path / "landing"
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / "render-roles.py"), "--json", "render",
+        [sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, "--json", "render",
          "--host", HOST, "--skin", SKIN, "--dest", str(dest),
          "--contract-only", "--with-primary", "--dry-run"],
         cwd=str(REPO), capture_output=True, text=True, encoding="utf-8",

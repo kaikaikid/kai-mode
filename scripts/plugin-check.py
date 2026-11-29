@@ -28,6 +28,7 @@ FRONTMATTER_VERSION_RE = re.compile(r"^version:\s*([^\s#]+)\s*$", re.M)
 EXCLUDE_DIRS = {"tests", "__pycache__", ".pytest_cache"}
 EXCLUDE_SUFFIXES = (".pyc", ".pyo")
 MANUAL_SKILLS = {"harness-audit", "BOOK"}
+REGISTRY_REL = "registry.json"
 LOCK_REL = "manifests/plugins.lock.json"
 PROFILES_REL = "manifests/install-profiles.json"
 LOCK_SCHEMA = "kai-mode-plugins-lock/1"
@@ -79,7 +80,8 @@ def frontmatter(text: str):
 
 
 def discover(root: str):
-    """返回 (plugins, problems)。plugins[name] = {dir, version, skills{name: version}}"""
+    """返回 (plugins, problems)。plugins[name] = {dir, version, skills{name: version}}。
+    registry 标 retired 的技能保留在文件里作历史，但不进入安装面发现。"""
     market_path = os.path.join(root, ".claude-plugin", "marketplace.json")
     if not os.path.isfile(market_path):
         return None, [f"缺市场清单：{market_path}"]
@@ -165,6 +167,21 @@ def discover(root: str):
         if not skills:
             problems.append(f"{name}：一个技能都没有")
         plugins[name] = {"dir": plugin_dir, "version": version, "skills": skills}
+
+    # registry 标 retired 的技能不进入安装面/锁文件。
+    retired = set()
+    registry_path = os.path.join(root, *REGISTRY_REL.split("/"))
+    if os.path.isfile(registry_path):
+        try:
+            registry = read_json(registry_path)
+            retired = {s.get("name") for s in registry.get("skills", [])
+                       if isinstance(s, dict) and s.get("status") == "retired"}
+        except (OSError, ValueError):
+            pass
+    for info in plugins.values():
+        for skill in list(info["skills"]):
+            if skill in retired:
+                del info["skills"][skill]
 
     # 技能名跨插件唯一
     seen = {}

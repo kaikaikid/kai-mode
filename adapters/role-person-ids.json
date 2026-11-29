@@ -1,0 +1,73 @@
+{
+  "schema": "kai-person-role-ids/1",
+  "version": 1,
+  "note": "冒险公会人物卡 ID 映射层。本文件不锁席位数；新增成员按条目追加。旧 class_id/旧 role_id 只作兼容或职业模板引用，不作为现行人物身份键。",
+  "policy": {
+    "seat_count_lock": false,
+    "seat_numbers": "not-fixed",
+    "new_member_flow": [
+      "role_card",
+      "roster",
+      "permission_matrix",
+      "person_role_id_mapping"
+    ]
+  },
+  "entries": [
+    {
+      "person_role_id": "kona",
+      "display_name": "康娜",
+      "class_id": "leader",
+      "compatibility_role_id": "coordinator",
+      "openbot_agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
+      "status": "approved"
+    },
+    {
+      "person_role_id": "reinhardt",
+      "display_name": "莱恩·逐星",
+      "class_id": "engineer",
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
+      "status": "approved"
+    },
+    {
+      "person_role_id": "ellen_joe",
+      "display_name": "艾莲·乔",
+      "class_id": null,
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-1232d150-e32b-40d1-8263-30f612424b99",
+      "status": "draft"
+    },
+    {
+      "person_role_id": "snow",
+      "display_name": "琼恩·雪诺",
+      "class_id": "watchman",
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a",
+      "status": "approved"
+    },
+    {
+      "person_role_id": "nordrassil",
+      "display_name": "诺兹多姆",
+      "class_id": null,
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-30bc9422-4107-4038-ba14-c68b7ffbee23",
+      "status": "approved"
+    },
+    {
+      "person_role_id": "koichi_araki",
+      "display_name": "岸边露伴",
+      "class_id": null,
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
+      "status": "approved"
+    },
+    {
+      "person_role_id": "wrathion",
+      "display_name": "拉希奥",
+      "class_id": null,
+      "compatibility_role_id": null,
+      "openbot_agent_id": "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23",
+      "status": "approved"
+    }
+  ]
+}

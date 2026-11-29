@@ -1,6 +1,6 @@
 ---
 name: 矮人工匠
-status: active
+status: retired
 approved_by: human:kaikaikid
 approved: 2026-11-09
 sources:
