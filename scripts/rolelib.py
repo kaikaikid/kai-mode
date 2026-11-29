@@ -733,6 +733,16 @@ def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> st
         "## personality",
         entry["personality"].strip(),
         "",
+    ]
+    # 口味属角色（人物皮），不属职业模板：generic 皮不带 output_taste 就不渲。
+    taste = str(entry.get("output_taste") or "").strip()
+    if taste:
+        parts += [
+            "## 输出口味",
+            taste,
+            "",
+        ]
+    parts += [
         input_block,
         "",
         envelope_block,
