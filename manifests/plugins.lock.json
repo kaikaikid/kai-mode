@@ -11,11 +11,11 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "9eab43a8a127fab86e2ec15943aa42bb9344a387151add1994e80f8b47bb489f",
+      "digest": "ee0e721a47f852dc1621440fb29e85da3a2a73bd18304710970acd24d0df13bd",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.0.0",
-        "dream": "0.2.0",
+        "dream": "0.3.0",
         "gold": "0.9.1",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
