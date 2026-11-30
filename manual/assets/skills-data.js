@@ -4,11 +4,41 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "BOOK",
+    "oneLine": "BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理会长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互卡片呈现，可把同一条记录推送到 GitHub、飞书、Notion。",
+    "trigger": "BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 GitHub/飞书/Notion",
+    "command": "",
+    "version": "1.0.1"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "card-output",
+    "oneLine": "对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。",
+    "trigger": "比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "dream",
+    "oneLine": "记忆与框架维护者的后台记忆整理技能：把任务痕迹整理成记忆候选，批量去重、查冲突、补来源， 在用户手动派活或定期任务触发时写入统一记忆 API；",
+    "trigger": "dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来（手动派活或定期任务触发）",
+    "command": "",
+    "version": "0.3.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "gold",
     "oneLine": "康娜的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
     "trigger": "默认入口；/gold（旧名 /bridge 兼容）；说「开工」「发货」「清理脏文件」",
     "command": "/gold",
-    "version": "0.8.0"
+    "version": "0.9.1"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -18,7 +48,17 @@ window.KAI_SKILLS = [
     "oneLine": "给技能和文档做体检，找重叠、过期和该退役的东西。",
     "trigger": "说「体检」；手动安装",
     "command": "手动技能",
-    "version": "0.2.1"
+    "version": "0.2.2"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "how",
+    "oneLine": "只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。",
+    "trigger": "/how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」",
+    "command": "",
+    "version": "0.1.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -48,7 +88,17 @@ window.KAI_SKILLS = [
     "oneLine": "七条原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件登记、仪式随规模、输出挑载体。",
     "trigger": "自动带入",
     "command": "",
-    "version": "1.0.0"
+    "version": "1.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "role-entry",
+    "oneLine": "按需加载专家角色 profile：只做触发与指针，不复制契约。",
+    "trigger": "点名专家角色，或要调研、架构、设计、写作",
+    "command": "",
+    "version": "0.1.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -64,11 +114,21 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "sharpen",
+    "oneLine": "开工前锐化：把模糊需求收敛成 5 行锐化卡（目标一句话/真正的验收/放开与补上的约束/外部核验点）。",
+    "trigger": "/sharpen、「开工前先锐化」「这活到底要什么」",
+    "command": "",
+    "version": "0.1.1"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "staff",
     "oneLine": "参谋部：把模糊需求收敛成规划表与拆票草案。",
     "trigger": "由康娜调用；说「先规划」「想清楚再做」",
     "command": "/staff",
-    "version": "4.2.0"
+    "version": "4.2.1"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -84,71 +144,11 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
-    "skill": "卓尔游侠",
-    "oneLine": "唤醒 崔希丝（卓尔游侠 · researcher）子代理的薄入口。",
-    "trigger": "/卓尔游侠（命令）；自然语言「叫崔希丝」「叫卓尔游侠」也认；researcher 是工程标识（subagent_type）",
-    "command": "/卓尔游侠",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "圣骑士",
-    "oneLine": "唤醒 提里奥·弗丁（圣骑士 · reviewer）子代理的薄入口。",
-    "trigger": "/圣骑士（命令）；自然语言「叫提里奥·弗丁」「叫圣骑士」也认；reviewer 是工程标识（subagent_type）",
-    "command": "/圣骑士",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "德鲁伊",
-    "oneLine": "唤醒 泰兰德·语风（德鲁伊 · designer）子代理的薄入口。",
-    "trigger": "/德鲁伊（命令）；自然语言「叫泰兰德·语风」「叫德鲁伊」也认；designer 是工程标识（subagent_type）",
-    "command": "/德鲁伊",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "游学者",
-    "oneLine": "唤醒 游学者{{PASSWORD_0ce908ba}}（游学者 · writer）子代理的薄入口。",
-    "trigger": "/游学者（命令）；自然语言「叫游学者{{PASSWORD_0ce908ba}}」「叫游学者」也认；writer 是工程标识（subagent_type）",
-    "command": "/游学者",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "矮人工匠",
-    "oneLine": "唤醒 布莱恩·铜须（矮人工匠 · engineer）子代理的薄入口。",
-    "trigger": "/矮人工匠（命令）；自然语言「叫布莱恩·铜须」「叫矮人工匠」也认；engineer 是工程标识（subagent_type）",
-    "command": "/矮人工匠",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "符文法师",
-    "oneLine": "唤醒 瑞兹（符文法师 · architect）子代理的薄入口。",
-    "trigger": "/符文法师（命令）；自然语言「叫瑞兹」「叫符文法师」也认；architect 是工程标识（subagent_type）",
-    "command": "/符文法师",
-    "version": "0.3.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "青铜龙",
-    "oneLine": "唤醒 克罗米（青铜龙 · archivist）子代理的薄入口。",
-    "trigger": "/青铜龙（命令）；自然语言「叫克罗米」「叫青铜龙」也认；archivist 是工程标识（subagent_type）",
-    "command": "/青铜龙",
-    "version": "0.3.0"
+    "skill": "why",
+    "oneLine": "只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。",
+    "trigger": "/why、「为什么这样」「当时为什么选它」「这阈值哪来的」「回归/复盘根因」",
+    "command": "",
+    "version": "0.1.0"
   },
   {
     "group": "看板",
@@ -214,11 +214,21 @@ window.KAI_SKILLS = [
     "group": "武器集",
     "plugin": "武器集",
     "pluginId": "studio",
+    "skill": "astryx-ui",
+    "oneLine": "只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx 设计系统；",
+    "trigger": "新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册",
+    "command": "",
+    "version": "0.1.1"
+  },
+  {
+    "group": "武器集",
+    "plugin": "武器集",
+    "pluginId": "studio",
     "skill": "design-critique",
     "oneLine": "武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件。",
     "trigger": "/critique；说「评审这个界面」「先改哪里」",
     "command": "/design-critique",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "group": "武器集",
@@ -238,7 +248,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜分镜成片：分镜、节奏、声音、成片。",
     "trigger": "/director；说「分镜」「剪辑」「成片」",
     "command": "/director",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   {
     "group": "武器集",
@@ -248,7 +258,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜交付终审：独立验收，只判不修，出 accept/return/defer。",
     "trigger": "/review；说「终审」「验收」",
     "command": "/final-review",
-    "version": "2.2.0"
+    "version": "2.3.1"
   },
   {
     "group": "武器集",
@@ -258,7 +268,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜视觉成稿：风格板、角色、色彩、版面、成稿。",
     "trigger": "/artist；说「画」「风格板」「配色」",
     "command": "/lead-artist",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   {
     "group": "武器集",
@@ -268,7 +278,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。",
     "trigger": "/writer；说「写稿」「改文案」",
     "command": "/lead-writer",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   {
     "group": "武器集",
@@ -278,7 +288,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜物料投放：包装成能到达受众的物料，排渠道、回收数据。",
     "trigger": "/marketing；说「宣发」「投放」",
     "command": "/marketing",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   {
     "group": "武器集",
@@ -288,7 +298,7 @@ window.KAI_SKILLS = [
     "oneLine": "武器｜立项排期：把创作委托拆成阶段、排期与验收标准。",
     "trigger": "/producer；说「立项」「排期」",
     "command": "/producer",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   {
     "group": "武器集",
@@ -318,7 +328,7 @@ window.KAI_SKILLS = [
     "oneLine": "执行内核：一张票一个 run，宿主子代理施工，门点验收。",
     "trigger": "由康娜调用；说「开个 run」「跑起来」",
     "command": "",
-    "version": "0.9.0"
+    "version": "0.9.1"
   },
   {
     "group": "执行内核",
@@ -328,6 +338,16 @@ window.KAI_SKILLS = [
     "oneLine": "通用对比分析：多对象维度化对比，出图表与结论。",
     "trigger": "/pk；说「对比」「比一比」",
     "command": "",
-    "version": "0.1.1"
+    "version": "0.1.2"
+  },
+  {
+    "group": "DNA 飞轮",
+    "plugin": "DNA 飞轮",
+    "pluginId": "dna",
+    "skill": "dna-flywheel",
+    "oneLine": "DNA 飞轮：视觉 DNA 阅卷的数据工程入口。",
+    "trigger": "说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」",
+    "command": "",
+    "version": "0.1.0"
   }
 ];
