@@ -1,0 +1,95 @@
+{
+  "schema": "memory-bindings/v1",
+  "contract_version": "1.0.0",
+  "updated": "2026-12-01",
+  "note": "role_id / 人物 -> Hindsight bank 的绑定正本。这是唯一可编辑源；roles/registry/role-registry/v1.json 里的 memory 段由 scripts/export-role-registry.py 从这里生成，手改 registry 会被重新导出覆盖且 doctor 会红。未确认的一律留 null + status，禁止臆造 bank_id。",
+  "source_refs": [
+    "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Guild + 当前项目库）",
+    "handoff/2026-12/kai-mode-role-id-mapping-draft.md",
+    "handoff/2026-12/plan-hindsight-into-kaimode.md §3.4-3"
+  ],
+  "shared_read": [
+    "agent-30bc9422",
+    "kai-mode",
+    "kai-vass",
+    "personal"
+  ],
+  "banks": {
+    "agent-30bc9422": "Guild Bank（全员共享，7 位团员与外部顾问都读）",
+    "personal": "个人兜底库",
+    "kai-mode": "kai-mode 项目上下文库",
+    "kai-vass": "kai-vass 项目上下文库",
+    "assistant:kona": "康娜",
+    "assistant:reinhardt": "莱恩·逐星",
+    "assistant:nordrassil": "诺兹多姆",
+    "assistant:snow": "琼恩·雪诺",
+    "assistant:koichi_araki": "岸边露伴",
+    "assistant:wrathion": "参谋长拉希奥",
+    "assistant:ellen_joe": "艾莲·乔"
+  },
+  "agents": {
+    "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4": {
+      "display_name": "康娜",
+      "role_id": "coordinator",
+      "role_skin": "guild",
+      "bank_id": "assistant:koichi_araki",
+      "status": "pending",
+      "reason": "AGENTS.md 记录的是 assistant:koichi_araki，但账面另有 assistant:kona 属康娜；两处冲突，待会长确认后改本行，不做代码侧兜底。"
+    },
+    "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef": {
+      "display_name": "莱恩·逐星",
+      "role_id": "coordinator",
+      "role_skin": "generic",
+      "bank_id": "assistant:reinhardt",
+      "status": "confirmed"
+    },
+    "agent-30bc9422-4107-4038-ba14-c68b7ffbee23": {
+      "display_name": "诺兹多姆",
+      "role_id": "coordinator",
+      "role_skin": "guild",
+      "bank_id": "assistant:nordrassil",
+      "status": "confirmed"
+    },
+    "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
+      "display_name": "琼恩·雪诺",
+      "role_id": "reviewer",
+      "role_skin": "guild",
+      "bank_id": "assistant:snow",
+      "status": "confirmed"
+    },
+    "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
+      "display_name": "岸边露伴",
+      "role_id": "researcher",
+      "role_skin": "guild",
+      "bank_id": "assistant:koichi_araki",
+      "status": "confirmed"
+    },
+    "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
+      "display_name": "参谋长拉希奥",
+      "role_id": "architect",
+      "role_skin": "guild",
+      "bank_id": "assistant:wrathion",
+      "status": "confirmed"
+    },
+    "agent-1232d150-e32b-40d1-8263-30f612424b99": {
+      "display_name": "艾莲·乔",
+      "role_id": "designer",
+      "role_skin": "guild",
+      "bank_id": "assistant:ellen_joe",
+      "status": "confirmed"
+    },
+    "agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7": {
+      "display_name": "可莉",
+      "role_id": "engineer",
+      "role_skin": "guild",
+      "bank_id": null,
+      "status": "deferred",
+      "reason": "本轮迁移按施工单跳过该 agent，等身份层正本补齐后再绑。"
+    }
+  },
+  "pending": [
+    "康娜与岸边露伴都指向 assistant:koichi_araki，且账面另有 assistant:kona：需会长确认康娜是否改绑 assistant:kona。",
+    "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 暂留 null（status=unbound），等 role_id -> 人物 的正本映射落地后再绑，避免把某人的私库挂到公共职业模板上。",
+    "writer 职业目前无对应 agent，未绑。"
+  ]
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hindsight 记忆审查台</title>
+<style>
+  :root { --bg:#f6f8fa; --card:#fff; --ink:#0f172a; --sub:#64748b; --line:#e2e8f0; --accent:#2563eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 'Microsoft YaHei','PingFang SC',sans-serif; }
+  header { padding:16px 24px; background:#0f172a; color:#fff; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:2px 0 0; font-size:12px; color:#94a3b8; }
+  main { max-width:1000px; margin:0 auto; padding:16px 24px 48px; }
+  .banks { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .banks button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:8px 14px; cursor:pointer; font-size:13px; }
+  .banks button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .stats { font-size:12px; color:var(--sub); margin-bottom:10px; }
+  .bar { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .bar input[type=text] { flex:1; min-width:240px; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; }
+  .bar select, .bar button { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:8px 12px; font-size:13px; }
+  .bar button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  .card .meta { font-size:11px; color:var(--sub); margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 12px; }
+  .card .text { white-space:pre-wrap; word-break:break-word; }
+  .badge { display:inline-block; border-radius:6px; padding:1px 8px; font-size:11px; background:#e2e8f0; color:#334155; margin-right:4px; }
+  .badge.world{background:#dbeafe;color:#1e40af}.badge.experience{background:#dcfce7;color:#166534}.badge.observation{background:#fef3c7;color:#92400e}.badge.invalid{background:#fee2e2;color:#991b1b}
+  .card .tag { display:inline-block; font-size:11px; color:#475569; background:#f1f5f9; border-radius:6px; padding:1px 7px; margin:0 4px 2px 0; }
+  .scores { font-size:11px; color:var(--accent); }
+  .empty { color:var(--sub); text-align:center; padding:32px 0; }
+  .err { color:#b91c1c; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hindsight 记忆审查台（只读）</h1>
+  <p>四库长期记忆 · 数据真源 pg0 hindsight-512 · 经本地代理访问 127.0.0.1:8888</p>
+</header>
+<main>
+  <div class="banks" id="banks"></div>
+  <div class="stats" id="stats">加载中…</div>
+  <div class="bar">
+    <input id="q" type="text" placeholder="全文搜索（text / context）…">
+    <select id="type">
+      <option value="">全部类型</option>
+      <option value="world">world 稳定事实</option>
+      <option value="experience">experience 经历</option>
+      <option value="observation">observation 归纳规律</option>
+    </select>
+    <button class="primary" id="go">检索</button>
+    <button id="recallBtn" title="语义召回（走 Hindsight recall 管线）">语义召回</button>
+  </div>
+  <div id="list"><div class="empty">选择一个 Bank 开始</div></div>
+</main>
+<script>
+const BANKS = [
+  { id: 'agent-30bc9422', label: 'Guild｜公会公共规范' },
+  { id: 'personal', label: 'Personal｜会长个人' },
+  { id: 'kai-vass', label: 'Kai-vass｜项目库' },
+  { id: 'kai-mode', label: 'Kai-mode｜项目库' },
+];
+let cur = BANKS[0].id;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderBanks() {
+  document.getElementById('banks').innerHTML = BANKS.map(b =>
+    `<button data-id="${b.id}" class="${b.id===cur?'active':''}">${esc(b.label)}</button>`).join('');
+  document.querySelectorAll('.banks button').forEach(el => el.onclick = () => { cur = el.dataset.id; renderBanks(); load(); });
+}
+
+async function loadStats() {
+  try {
+    const rs = await Promise.all(BANKS.map(b => fetch('/api/banks/' + b.id + '/memories/list?limit=1').then(r => r.json())));
+    document.getElementById('stats').textContent =
+      BANKS.map((b, i) => `${b.label.split('｜')[0]}: ${rs[i]?.total ?? '?'} 条`).join(' · ');
+  } catch { document.getElementById('stats').textContent = '统计获取失败'; }
+}
+
+function card(m, scores) {
+  const meta = [];
+  if (m.occurred_start) meta.push('发生: ' + String(m.occurred_start).slice(0, 10));
+  if (m.mentioned_at) meta.push('记录: ' + String(m.mentioned_at).replace('T', ' ').slice(0, 16));
+  if (m.document_id) meta.push('文档: ' + m.document_id);
+  if (m.chunk_id) meta.push('chunk: ' + m.chunk_id.slice(0, 24));
+  const ev = m.metadata?.evidence_refs || m.metadata?.evidence || '';
+  if (ev) meta.push('证据: ' + ev);
+  const st = m.state === 'invalidated' ? `<span class="badge invalid">已失效${m.invalidation_reason ? ': ' + esc(m.invalidation_reason) : ''}</span>` : '';
+const tags = (m.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const sc = scores ? `<div class="scores">final ${(+scores.final).toFixed(2)} · semantic ${(+scores.semantic).toFixed(2)} · keyword ${(+scores.keyword).toFixed(2)}</div>` : '';
+  return `<div class="card"><div class="text">${esc(m.text)}</div>
+    <div style="margin-top:6px"><span class="badge ${esc(m.fact_type||'')}">${esc(m.fact_type||'')}</span>${st}${tags}</div>
+    <div class="meta">${meta.map(esc).join(' · ')}</div>${sc}</div>`;
+}
+
+async function list() {
+  const q = document.getElementById('q').value.trim();
+  const t = document.getElementById('type').value;
+  const u = `/api/banks/${cur}/memories/list?limit=100` + (q ? `&q=${encodeURIComponent(q)}` : '') + (t ? `&type=${t}` : '');
+  try {
+    const r = await fetch(u); const j = await r.json();
+    const items = j.items || j.memories || j.memory_units || [];
+    document.getElementById('list').innerHTML = items.length
+      ? items.map(m => card(m)).join('')
+      : '<div class="empty">没有命中的记忆</div>';
+  } catch (e) { document.getElementById('list').innerHTML = `<div class="err">加载失败：${esc(e)}</div>`; }
+}
+
+async function recall() {
+  const q = document.getElementById('q').value.trim() || 'kai-mode runtime canon';
+  document.getElementById('list').innerHTML = '<div class="empty">语义召回中…</div>';
+  try {
+    const r = await fetch(`/api/banks/${cur}/memories/recall`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ query: q, max_tokens: 4000 })
+    });
+    const j = await r.json();
+    const items = (j.results || []).map(x => ({ ...x, text: x.text ?? x.content }));
+    document.getElementById('list').innerHTML = items.length
+      ? items.map(m => card(m, m.scores)).join('')
+      : '<div class="empty">召回为空</div>';
+  } catch (e) { document.getElementById('list').innerHTML = `<div class="err">召回失败：${esc(e)}</div>`; }
+}
+
+document.getElementById('go').onclick = list;
+document.getElementById('recallBtn').onclick = recall;
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') list(); });
+renderBanks(); loadStats(); list();
+</script>
+</body>
+</html>

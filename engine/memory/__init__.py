@@ -1,11 +1,13 @@
-"""记忆账本核心（ADR-0037 D1–D5/D7/D9）。
+"""记忆层（2026-12-01 起：本体是 Hindsight，旧账本已退役）。
 
-- `ledger`：SQLite WAL 追加式账本；`memory_events` 是真相，`memory_current` 是派生视图。
-- `engine`：检索/索引适配器；默认 FTS5，Qdrant/OpenViking 只留接口桩。
-- `cli`：`kai memory ...` 命令面。
-- `daemon` / `mcp` / `tokens`：本机回环服务、stdio 适配器与每 agent token。
+现行形态：
+- 服务本体：`engine/memory/hindsight/`（EG2 embedding + Hindsight API + review UI + FTS 层）
+- 启动/停止/查状态：`engine/memory/hindsight/start-memory.ps1`（无参启动，`-Status` 只查，`-Stop` 停）
+- 路径：`engine/memory/memory.paths`（唯一事实来源），读端 `memory_paths.py`；运行数据全在仓外
+- 旧账本引擎（ledger/engine/cli/daemon/mcp/tokens）：`engine/memory/archive/`，只读存档，不再启用
 
-真相在账本，索引随时可重建；网络面只监听回环，用法见 `docs/memory-service.md`。
+口径见 handoff/2026-12/plan-hindsight-into-kaimode.md；docs/memory-service.md 与
+docs/memory-ledger.md 带 Superseded 声明，ADR-0037 已置 retired 状态头。
 """
 
-__all__ = ["ledger", "engine", "cli", "daemon", "mcp", "tokens"]
+__all__ = ["memory_paths"]

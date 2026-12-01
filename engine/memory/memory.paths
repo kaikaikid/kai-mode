@@ -1,0 +1,22 @@
+# engine/memory/memory.paths — 记忆服务运行数据指针（唯一事实来源）
+# 迁移单：handoff/2026-12/plan-hindsight-into-kaimode.md（2026-12-01）
+# 规矩：仓内不存运行数据。搬家只改这一个文件；脚本与 FTS 模块一律读这里，禁止再写死绝对路径。
+# 解析优先级：环境变量 KAI_MEMORY_PATHS 指定本文件 → 本文件默认位置 → engine/memory/memory_paths.py 内置兜底。
+
+# pg0 实例（数据库本体）
+pg0_instance=hindsight-512
+pg0_instances_root=D:\kaikaikid\data\kai-mode\memory\pg0\instances
+pg0_data_dir=D:\kaikaikid\data\kai-mode\memory\pg0\instances\hindsight-512\data
+
+# FTS 派生索引（可重建）
+fts_index=D:\kaikaikid\data\kai-mode\memory\fts.sqlite3
+
+# 8788 旧账本只读归档
+ledger_archive=D:\kaikaikid\data\kai-mode\memory\ledger-retired.db
+tokens_archive=D:\kaikaikid\data\kai-mode\memory\tokens.retired.json
+
+# 备份
+backup_root=D:\kaikaikid\data\kai-mode\memory\backup-20261201
+
+# venv（本轮不搬家，只留指针；可用环境变量 KAI_HINDSIGHT_VENV 覆盖）
+venv=D:\kaikaikid\tools\hindsight-venv

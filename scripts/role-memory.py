@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""角色经验记忆：追加式日志，单写者，可回滚，留审计。
+"""【DEPRECATED 2026-12-01】旧账本写入工具，仅为历史数据兼容读保留，不再是记忆正路。
+
+记忆服务已迁到 Hindsight（`engine/memory/hindsight/start-memory.ps1`）。本文件不删，原因是
+`roles/persona/coordinator.json` 的 `memory.adapter=shaman` 仍按旧口径指向它；等角色身份层
+（`role_id` → Hindsight bank）正式落地后，本文件与 `scripts/tests/test_role_memory.py` 一并退役。
+迁移单：handoff/2026-12/plan-hindsight-into-kaimode.md §3.4。
+
+角色经验记忆：追加式日志，单写者，可回滚，留审计。
 
 裁决：docs/adr/0033-guild-role-layer.md D5；写者迁移见 docs/adr/0035-universal-role-projection.md D4
 （记忆治理归萨满的 `dream` skill，`coordinator` 旧记录兼容读）。

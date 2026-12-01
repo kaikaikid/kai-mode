@@ -30,7 +30,12 @@ import rolelib  # noqa: E402
 
 SCHEMA_PROFESSION = "profession-registry/v1"
 SCHEMA_ROLE = "role-registry/v1"
-CONTRACT_VERSION = "1.0.0"
+# 版本策略：新增字段 = 次版本 +1（向后兼容，消费方按旧键读不受影响）；
+# 删改既有字段语义 = 主版本 +1，并同步 kai-vass #2011/#2012/#2013 三个消费方。
+# 1.1.0: 每条 role 增加 memory 段；文档顶层增加 memory 段（绑定正本见 roles/memory-bindings.json）。
+CONTRACT_VERSION = "1.1.0"
+SCHEMA_MEMORY_BINDINGS = "memory-bindings/v1"
+MEMORY_BINDINGS_FILE = "roles/memory-bindings.json"
 ADR = "0034"
 CONSUMERS = (
     "kai-vass#2011 后端切源（registry 为 seed 唯一来源）",
@@ -55,6 +60,28 @@ def _header(schema: str) -> dict:
     }
 
 
+def load_memory_bindings(root: Path) -> dict:
+    """读绑定正本 roles/memory-bindings.json。
+
+    正本是唯一可编辑源：bank 归属、人物映射、待确认项都写在这里，registry 只做派生。
+    缺文件不抛异常——registry 仍能导出，但 memory 段全为空绑定，doctor 会把它记成待办。
+    """
+    path = Path(root) / MEMORY_BINDINGS_FILE
+    if not path.exists():
+        return {
+            "schema": SCHEMA_MEMORY_BINDINGS,
+            "shared_read": [],
+            "banks": {},
+            "agents": {},
+            "pending": [f"未找到绑定正本 {MEMORY_BINDINGS_FILE}"],
+        }
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if doc.get("schema") != SCHEMA_MEMORY_BINDINGS:
+        raise SystemExit(
+            f"{MEMORY_BINDINGS_FILE}: schema 应为 {SCHEMA_MEMORY_BINDINGS}，"f"实为 {doc.get('schema')!r}")
+    return doc
+
+
 def build_registries(root: Path) -> dict[str, dict]:
     """返回 {相对输出路径: JSON 对象}；纯函数，供 doctor 对账复用。"""
     root = Path(root)
@@ -64,6 +91,7 @@ def build_registries(root: Path) -> dict[str, dict]:
     slots = json.loads(
         (Path(root) / "roles" / "summary-slots.json").read_text(encoding="utf-8"))
     slots_roles = slots.get("roles") or {}
+    memory = load_memory_bindings(root)
 
     def common(rid: str, skin_name: str) -> dict:
         skin = skins[skin_name]
@@ -81,6 +109,14 @@ def build_registries(root: Path) -> dict[str, dict]:
             "persona_depth_sha256": _sha_json(p.get("depth")),
             "summary_slots_sha256": _sha_json(slots_roles.get(rid)),
             "team": dict(TEAM_PLACEHOLDER),
+            # bank_id 恒为 None：canon 的 role_id 是职业模板而非人物，把某人私库挂到公共
+            # 职业模板上会让 7 个职业互相污染。人物级绑定记在顶层 memory.agents 里。
+            "memory": {
+                "bank_id": None,
+                "shared_read": list(memory.get("shared_read") or []),
+                "status": "unbound",
+                "bindings_ref": MEMORY_BINDINGS_FILE,
+            },
         }
 
     professions = []
@@ -103,6 +139,15 @@ def build_registries(root: Path) -> dict[str, dict]:
     profession_doc["professions"] = professions
     role_doc = _header(SCHEMA_ROLE)
     role_doc["roles"] = roles
+    role_doc["memory"] = {
+        "schema": memory.get("schema"),
+        "updated": memory.get("updated"),
+        "shared_read": list(memory.get("shared_read") or []),
+        "banks": dict(memory.get("banks") or {}),
+        "agents": dict(memory.get("agents") or {}),
+        "pending": list(memory.get("pending") or []),
+        "bindings_ref": MEMORY_BINDINGS_FILE,
+    }
     return {
         "profession-registry/v1.json": profession_doc,
         "role-registry/v1.json": role_doc,

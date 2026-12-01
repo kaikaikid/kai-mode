@@ -11,16 +11,17 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "4586a10147eedb42053b092ab5606c55cc34cd0ad5a9afd4d5a94f450cfbdced",
+      "digest": "c36dcc810d0dc2043774e05c3e621bdb2be88d875de6613fb603b5b5871e91eb",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
+        "dream": "0.3.0",
         "gold": "0.9.1",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
         "kai-handoff": "0.3.6",
         "kai-persona-deep": "0.2.0",
-        "principles": "1.2.0",
+        "principles": "1.1.0",
         "role-entry": "0.1.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
@@ -37,8 +38,8 @@
       }
     },
     "engine": {
-      "version": "0.6.1",
-      "digest": "f941a2339be086b049495331f9eefb12a9bd1e156b0dbd0d81f9e05eeb716928",
+      "version": "0.7.0",
+      "digest": "d0671852b47e39c3e6f5c1ab33fb81e29ac7191ef85f2ab41aeb2476e4c5eeea",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"

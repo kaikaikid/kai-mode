@@ -4,7 +4,11 @@
 
 ## Status
 
-**proposed（草案）** —— 2026-11-19 设计会话收敛，待团长复核后转 accepted。
+**retired（2026-12-01）** —— 被 Hindsight 方案取代，见 `handoff/2026-12/plan-hindsight-into-kaimode.md`。
+旧账本引擎已移至 `engine/memory/archive/`（只读存档），现行记忆服务见 `engine/memory/hindsight/start-memory.ps1`。
+以下原状态与正文保留不改，仅供追溯。
+
+原状态：**proposed（草案）** —— 2026-11-19 设计会话收敛，待团长复核后转 accepted。
 计划：`handoff/20-plan/2026-11/2026-11-19-role-memory-convergence-plan.md`（§八、§九）。
 
 ## Context
