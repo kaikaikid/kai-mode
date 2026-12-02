@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.43.0（2026-11-16 调度层与角色契约补齐：coordinator 1.3.0 加分权拍板表／中断恢复三态／轮首状态卡；任务卡加 `expected_output` 双栏；`rolelib` 拦顶级块越界、`doctor` 新增落点对照；输入契约补消息语义四分法；终审前加设计观感走查；researcher／architect／reviewer 三角色补只读探索／Critic／三层审计；新增 `astryx-ui`、`BOOK`（原书记官）、`dna-flywheel`；7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
+> **状态：0.44.0（2026-12-03 记忆契约切至 Hindsight：8 份 persona `memory.adapter` 由 shaman 改 hindsight、白名单强校验；诺兹多姆职能后台化为三 job（`dream-nightly`／`memory-audit-weekly`／`skill-drift`）＋ `docs/jobs.md` 正本说明；7 插件 35 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
