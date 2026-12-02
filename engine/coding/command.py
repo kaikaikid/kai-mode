@@ -3,9 +3,9 @@
 职责边界（ADR-0047）：
 - 本层只回答两件事：一条命令需要哪些能力（needs）、进出时该做什么；
 - 不承载任何业务逻辑，build_parser 与 cmd_* 薄壳仍留在 cli.py；
-- state.lock 是 O_EXCL 文件锁、不可重入，因此"lock"在第一段（纯结构重构）
-  仅作声明与验收口径，实际加锁仍由命令体自持（ctx.lock()）；出口统一持锁
-  在第二段上提，届时命令体不再自己 lock。
+- state.lock 是 O_EXCL 文件锁、不可重入；第二段起"lock"由出口统一持锁
+  （dispatch 按 needs 持锁一次），命令体里的 ctx.lock() 在已持锁时退化成
+  空上下文——既保住原有分段落锁的书写位置，也避免嵌套加锁死锁。
 
 needs 词表：
     sweep    进入前清扫过期心跳与孤儿目录（state.sweep）
@@ -13,16 +13,18 @@ needs 词表：
     lock     需要独占 .coding/lock
     promote  退出后惰性调度：把 queued 的 run 塞进空槽（cli.promote_queued）
 
-needs 表当前记的是"现状真实能力"：过渡期所有命令进出都走 sweep/promote，
-与重构前 main() 的 sweep → func → promote_queued 完全一致。只读命令的
-promote 收窄属行为变更，留到第二段单独验收，本段不动。
+第一段（纯结构重构）needs 表照抄现状：所有命令进出都走 sweep/promote，与
+重构前 main() 的 sweep → func → promote_queued 一致；第二段（行为变更）把
+写命令的锁上提到出口（exclusive）、只读命令出口不再 promote、14 个命令补装
+超时判定。写命令之间共享一把锁，凡 needs 含 lock 的命令都受同一临界区保护。
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, NoReturn
 
@@ -44,10 +46,31 @@ class Ctx:
     args: argparse.Namespace
     root: Path
     command: str = ""
+    # 出口是否已持锁：持锁期间 lock() 退化为空上下文，防止嵌套加锁死锁
+    _locked: bool = field(default=False, repr=False, compare=False)
 
     def lock(self, timeout: float = 30.0):
-        """独占 .coding/lock（文件锁，不可重入，勿嵌套）。"""
+        """取锁；出口已持锁时返回空上下文（文件锁不可重入，禁止嵌套）。"""
+        if self._locked:
+            return contextlib.nullcontext()
         return st.lock(self.root, timeout)
+
+    def exclusive(self, timeout: float = 30.0):
+        """出口统一持锁：进入时置位，期间命令体的 lock() 全部退化。"""
+
+        @contextlib.contextmanager
+        def _guard():
+            if self._locked:
+                yield
+                return
+            with st.lock(self.root, timeout):
+                self._locked = True
+                try:
+                    yield
+                finally:
+                    self._locked = False
+
+        return _guard()
 
     def state(self, run_id: str | None = None, verify: bool = True) -> dict[str, Any]:
         """加载 state；run_id 缺省取 args.run_id。"""
@@ -90,19 +113,20 @@ COMMANDS: dict[str, tuple[str, ...]] = {
     "resume": ("sweep", "run", "lock", "promote"),
     "context": ("sweep", "run", "lock", "promote"),
     "usage": ("sweep", "run", "lock", "promote"),
-    # 无人值守：状态由 auto 模块在各自锁内维护
-    "auto": ("sweep", "run", "lock", "promote"),
-    # 只读命令：不加载 state、不持锁（过渡期仍随出口 promote，与重构前一致）
-    "dirty": ("sweep", "promote"),
-    "park": ("sweep", "promote"),
-    "unpark": ("sweep", "promote"),
-    "next": ("sweep", "promote"),
-    "status": ("sweep", "promote"),
-    "gc": ("sweep", "promote"),
-    "doctor": ("sweep", "promote"),
-    "emit": ("sweep", "promote"),
-    "tick": ("sweep", "promote"),
-    "assimilate": ("sweep", "promote"),
+    # 无人值守：锁由 auto 模块在各自锁内维护，出口不再持锁（否则嵌套死锁）
+    "auto": ("sweep", "run", "promote"),
+    # 只读命令：不加载 state、不持锁、出口不推 run（第二段收窄；改造前任何命令
+    # 出口都会 promote_queued，只读轮询会顺带把 queued 提上来，属隐式副作用）
+    "dirty": ("sweep",),
+    "park": ("sweep",),
+    "unpark": ("sweep",),
+    "next": ("sweep",),
+    "status": ("sweep",),
+    "gc": ("sweep",),
+    "doctor": ("sweep",),
+    "emit": ("sweep",),
+    "tick": ("sweep",),
+    "assimilate": ("sweep",),
 }
 
 NEEDS_VOCAB = ("sweep", "run", "lock", "promote")
@@ -124,7 +148,7 @@ def fail(msg: str) -> NoReturn:
 
 
 def dispatch(args: argparse.Namespace, root: Path | None = None) -> None:
-    """统一出口：sweep → handler → promote，异常转统一错误出口。"""
+    """统一出口：sweep → (持锁) handler → promote，异常转统一错误出口。"""
     name = str(getattr(args, "cmd", "") or "")
     parts = needs_of(name)
     ctx = ctx_for(args, root, name)
@@ -132,7 +156,11 @@ def dispatch(args: argparse.Namespace, root: Path | None = None) -> None:
         if "sweep" in parts:
             st.sweep(ctx.root)
         handler = args.func  # type: ignore[attr-defined]
-        handler(args, ctx)
+        if "lock" in parts:
+            with ctx.exclusive():
+                handler(args, ctx)
+        else:
+            handler(args, ctx)
         if "promote" in parts:
             promote = EXITS.get("promote")
             if promote is not None:

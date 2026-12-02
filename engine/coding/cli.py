@@ -79,13 +79,17 @@ def _timeout_minutes(cfg: dict[str, Any]) -> int:
         return 0
 
 
-def _check_timeouts(s: dict[str, Any], root: Path) -> None:
+def _check_timeouts(s: dict[str, Any], root: Path) -> int:
     """按配置判 running session 超时（W1.2）：超时 → task 转 failed＋`session_timeout` 事件＋
-    `timeout` 原因码；不自动重派（有副作用操作留人工）。无配置则不启用、不偷偷生效。"""
+    `timeout` 原因码；不自动重派（有副作用操作留人工）。无配置则不启用、不偷偷生效。
+
+    返回判定为超时的 session 数（0 表示 state 未改动）——调用方据此决定是否落账，
+    避免每个命令都无脑 `_save`。"""
     minutes = _timeout_minutes(_coding_config(root))
     if minutes <= 0:
-        return
+        return 0
     limit = minutes * 60
+    changed = 0
     for sess in s.get("sessions", []):
         if sess.get("status") != "running":
             continue
@@ -93,6 +97,7 @@ def _check_timeouts(s: dict[str, Any], root: Path) -> None:
         if not started or (time.time() - started) < limit:
             continue
         t = next((x for x in s.get("tasks", []) if x.get("id") == sess.get("task_id")), None)
+        changed += 1
         sess["status"] = "timeout"
         sess["timed_out_at"] = time.time()
         st.record_event(s, "session_timeout", session_id=sess.get("id"),
@@ -104,6 +109,7 @@ def _check_timeouts(s: dict[str, Any], root: Path) -> None:
             # 保留 t["session_id"]：迟到报告要靠它定位 session，走 late_result_ignored 分支；
             # 任务已 failed，claim 的幂等重放只认 running，不会被复用。
             s["resume"]["next_action"] = f"task {t['id']} session timeout; needs a human"
+    return changed
 
 
 ISSUE_RE = re.compile(r"https?://github\.com/[\w.-]+/[\w.-]+/issues/(\d+)|(?<![\w#])#(\d+)")
@@ -480,6 +486,8 @@ def cmd_plan(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_plan 也判超时
+            _save(s)
         if s["phase"] not in {"planning", "design", "queued"}:
             _err(f"cannot plan in phase {s['phase']}")
         raw = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
@@ -526,6 +534,8 @@ def cmd_gate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_gate 也判超时
+            _save(s)
         g = args.gate
         if g not in {"g0", "g1", "g2"}:
             _err("gate must be g0, g1 or g2")
@@ -688,6 +698,8 @@ def cmd_release(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_release 也判超时
+            _save(s)
         t = _task(s, args.task_id)
         sid = t.get("session_id")
         if not sid:
@@ -716,6 +728,8 @@ def cmd_block(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_block 也判超时
+            _save(s)
         t = _task(s, args.task_id)
         if t.get("status") in {"accepted", "abandoned"}:
             _err(f"task {t['id']} is terminal ({t.get('status')}); states kept, record an event instead")
@@ -846,6 +860,8 @@ def cmd_review_native(args: argparse.Namespace, ctx: "command.Ctx | None" = None
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_review_native 也判超时
+            _save(s)
         if s.get("phase") in st.TERMINAL_PHASES:
             _err(f"run is terminal ({s['phase']}); review rejected")
         t = _task(s, args.task_id)
@@ -941,6 +957,8 @@ def cmd_verdict(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
 
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_verdict 也判超时
+            _save(s)
         if s.get("phase") in st.TERMINAL_PHASES:
             _err(f"run is terminal ({s['phase']}); verdict rejected")
         t = _task(s, args.task_id)
@@ -1009,6 +1027,8 @@ def cmd_accept(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_accept 也判超时
+            _save(s)
         t = _task(s, args.task_id)
         if t.get("status") != "review":
             _err(f"task {t['id']} is {t.get('status')}, not review")
@@ -1025,6 +1045,8 @@ def cmd_return(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_return 也判超时
+            _save(s)
         t = _task(s, args.task_id)
         if t.get("status") != "review":
             _err(f"task {t['id']} is {t.get('status')}, not review")
@@ -1047,6 +1069,8 @@ def cmd_reopen(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_reopen 也判超时
+            _save(s)
         t = _task(s, args.task_id)
         # 第三次 return 锁死的任务不自动重开；显式人工解锁走 --unlock：
         # 清 return_locked 与 blocked 原因码、回 pending，记事件留痕。
@@ -1077,6 +1101,8 @@ def cmd_stop(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
     with ctx.lock():
         # verify=False：被篡改的 run 也必须能停机杀进程，诊断面不因验签失灵
         s = ctx.state(verify=False)
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_stop 也判超时
+            _save(s)
         # 停机先杀人再改状态：只杀 sessions 里登记的 running pid，绝不按镜像名扫杀
         killed = []
         for sess in s.get("sessions", []):
@@ -1106,6 +1132,8 @@ def cmd_confirm(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_confirm 也判超时
+            _save(s)
         hs = s.setdefault("handoffs", [])
         h = next((x for x in hs if x.get("id") == args.handoff_id), None)
         if h is None:
@@ -1133,6 +1161,8 @@ def cmd_resume(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_resume 也判超时
+            _save(s)
         if s["phase"] == "queued":
             ok, why = scheduler.can_start(s, root)
             if not ok:
@@ -1232,6 +1262,8 @@ def cmd_context(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     root = _root()
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_context 也判超时
+            _save(s)
     budget = s.get("budget") or {}
     manifest = {
         "run_id": s["run_id"],
@@ -1311,6 +1343,8 @@ def cmd_usage(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
     }
     with ctx.lock():
         s = ctx.state()
+        if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_usage 也判超时
+            _save(s)
         s.setdefault("usage_log", []).append(row)
         total = max(0, sum(int(r.get("input_tokens", 0) or 0) + int(r.get("output_tokens", 0) or 0)
                             for r in s["usage_log"]))

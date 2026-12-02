@@ -1,6 +1,6 @@
 # ADR-0047：执行内核命令层显式声明 needs，统一进出口
 
-- 状态：Accepted（第一段已落地，第二段待做）
+- 状态：Accepted（两段均已落地）
 - 日期：2026-12-02
 - 相关：ADR-0043（分支前缀）、候选 D 架构评审（cli.py 1600 行无命令层）
 - 触发：架构评审候选 D —— 31 个命令的能力需求靠"每条命令体自己记得调"，无人从结构上校验
@@ -48,7 +48,23 @@ promote_queued(_root())
 
 ### 5. 两段式，第一段零行为变化
 - **第一段（本次已落地）**：纯结构重构。needs 表记"现状真实能力"，进出口仍是 sweep→func→promote，命令体内锁与加载位置一行不动，仅把 `st.lock(root)`/`st.load(...)` 换成 `ctx.lock()`/`ctx.state()`（两者是直通封装）。验收口径：改造前后同一批测试全绿、CLI 输出与退出码不变。
-- **第二段（待做）**：lock 从命令体上提到出口（`needs` 含 `lock` 时由 dispatch 持锁）、16 个漏装命令补 `_check_timeouts`、`--run` 改 `required=True`（Q6-B，不加 `find_run` 兜底）、只读命令的 `promote` 收窄。这些都会改变可观测行为，单独提交、单独验收。
+- **第二段（本次已落地）**：可观测行为变更，单独提交验收——
+  1. lock 从命令体上提到出口：`needs` 含 `lock` 时由 `dispatch` 经 `Ctx.exclusive()` 持锁一次，命令体原有的 `with ctx.lock():` 在已持锁时退化为 `nullcontext`（`state.lock` 是 O_EXCL 文件锁、不可重入，不退让就死锁）。锁的书写位置不变，不会因为统一上提把分段落锁改成分段无锁。
+  2. `auto` 不声明 `lock`：`auto.py` 里 `st.lock` 有 8 处自有锁段（drive/cmd_auto），出口再持锁会自锁，故 auto 的 needs 为 `("sweep","run","promote")`。
+  3. 14 个加载 state 的命令补 `_check_timeouts`（plan / gate / release / block / review_native / verdict / accept / return / reopen / stop / confirm / resume / context / usage）。`_check_timeouts` 改为返回命中数，`if _check_timeouts(s, ctx.root): _save(s)`——没命中不写盘，避免每个命令都无脑落账。
+  4. 只读命令（dirty/park/unpark/next/status/gc/doctor/emit/tick/assimilate）出口不再 `promote`，needs 收窄为 `("sweep",)`。
+  5. Q6-B（`--run` 改 `required=True`）经核实**否决**，理由见下节。
+
+### 5.1 Q6-B 的否决依据（核实后的现状）
+评审当时的假设是"`--run` 缺省 `None` 会静默走 `runs/None/state.json`"。落地前逐处核对：
+
+| 入口形态 | 处数 | 现状 |
+|---|---|---|
+| 位置参数 `add_argument("run_id")` | 18 | argparse 本身就必填，不存在 `None` |
+| `add_argument("run_id", nargs="?")` | 1（`next`） | 命令体已显式分支：`args.run_id` 为空则走 `st.list_runs(root)`，不 load |
+| `--run`（`emit` / `assimilate`） | 2 | 只做事件归属与合并目标，两命令均不调 `state.load` |
+
+即"`load(None)`"在现状下无可达路径；而把 `emit`/`assimilate` 的 `--run` 改成 `required=True`，只会把"发一条无归属事件""合并到默认目标"这两种既有用法变成报错——无对应收益，故不做。`find_run` 兜底同样不加。
 
 ### 6. 第一段的 needs 表照抄现状，不顺手收窄
 只读命令（`status`/`next`/`doctor`/`gc` 一族）改造前也会在 `main` 末尾触发 `promote_queued`，即"只读命令会推 run"。这是既有副作用，属行为变更，留给第二段；本段若顺手砍掉，就无法用"零行为变化"验收结构重构。
@@ -78,3 +94,18 @@ promote_queued(_root())
 | doctor --json | 40 ok / 2 skip / 0 红 | 40 ok / 2 skip / 0 红 |
 | CLI 冒烟 | — | `status`/`doctor`/`next`/`--help` 输出与 rc=0 不变，31 命令注册齐全 |
 | `st.lock(` / `st.load(` 残留 | 21 / 19 | 0 / 0 |
+
+## 验收读数（第二段）
+
+| 项 | 读数 |
+|---|---|
+| engine + scripts 测试 | 521 passed / 2 skipped / 2 failed（同上 `test_kernel_ship_fixes` 环境红） |
+| board 测试 | 120 passed |
+| 新增护栏测试 | `engine/tests/test_command_layer.py` 6 passed（needs 对齐、出口持锁一次且命令体退化、只读不推 run、可重入不阻塞、未声明命令硬失败、超时返回计数） |
+| 出口持锁实证 | handler 内 `ctx._locked=True`，handler 内两次 `with ctx.lock()` 触发 0 次真实加锁，退出后复位 `False` |
+| CLI 冒烟 | `status` → `no runs` rc=0；`doctor` → `{"problems": [], "sessions": []}` |
+
+## 遗留
+
+- `cmd_next` 不在补装范围：它是只读命令（不持锁），补装超时等于无锁写盘，与并发命令交叉写风险高于收益；超时判定由写命令与 `auto` 覆盖。
+- 锁粒度从"命令体分段短锁"变为"整个命令体一把锁"，单命令持有时间变长（含 git 操作）。单用户 CLI 场景可接受；若将来出现并发宿主，需按命令再切分临界区。
