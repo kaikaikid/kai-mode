@@ -1,7 +1,7 @@
 ---
 role_id: engineer
 canon_version: 1.2.2
-kind: core
+kind: specialist
 access_need: writable
 model_tier: standard
 effort: high

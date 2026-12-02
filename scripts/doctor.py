@@ -2494,7 +2494,7 @@ def chk_role_canon(root: str, ms):
 
 
 def chk_role_projection(root: str, ms):
-    """投影分层（ADR-0036 D3）：主 AI 会话 prompt / 核心 2 agent 目录 / 专家 4 profiles。"""
+    """投影双轨（ADR-0042 D2）：主 AI 会话 prompt 进 .ai/roles/_primary.md，职能子代理进宿主 agent 目录。"""
     from pathlib import Path as _P
     rl = _load_rolelib(root)
     if rl is None or not os.path.isdir(os.path.join(root, "roles")):
@@ -2507,8 +2507,7 @@ def chk_role_projection(root: str, ms):
     if est["over"]:
         return "fail", (f"可发现预算超限：估算 {est['tokens_est']} token > {est['limit']}"
                         f"（字符数/4；先裁描述，不裁契约）")
-    return "ok", (f"核心 2 → dest_dir（{'、'.join(rl.CORE_IDS)}）；"
-                  f"专家 4 → profiles_dir（{'、'.join(rl.SPECIALIST_IDS)}）；"
+    return "ok", (f"职能子代理 → 宿主 agent 目录（{'、'.join(rl.dispatchable_for_target('bot'))}）；"
                   f"主 AI 走会话 prompt 不进 agent 目录；"
                   f"可发现预算估算 {est['tokens_est']}/{est['limit']} token（估算）")
 

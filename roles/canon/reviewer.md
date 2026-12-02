@@ -1,7 +1,7 @@
 ---
 role_id: reviewer
 canon_version: 1.5.2
-kind: core
+kind: specialist
 access_need: read_only
 model_tier: strong
 effort: max

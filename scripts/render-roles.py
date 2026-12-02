@@ -75,19 +75,30 @@ def cmd_render(args: argparse.Namespace) -> int:
     if kind and with_primary:
         print("--kind 分层渲染不接受 --with-primary：主 AI 不进 agent 目录", file=sys.stderr)
         return 2
+    target = getattr(args, "target", None)
     files = rolelib.render_all(root, args.host, args.skin,
                                with_primary=with_primary,
                                contract_only=getattr(args, "contract_only", False),
-                               kind=kind)
+                               kind=kind, target=target)
     cfg = rolelib.load_hosts(root)["hosts"][args.host]
+    prim_cfg = cfg.get("primary") or {}
     if args.dest:
         dest = Path(args.dest).resolve()
+        primary_dest = dest
+    elif target:
+        dest = (Path.cwd() / str(cfg.get("dest_dir") or ".ai/roles")).resolve()
+        primary_dest = (Path.cwd() / str(prim_cfg.get("dir") or ".ai/roles")).resolve()
     else:
         base = cfg.get("profiles_dir") if kind == "specialist" else cfg.get("dest_dir")
         dest = (Path.cwd() / str(base or ".ai/roles")).resolve()
+        primary_dest = dest
+
+    def dest_for(name: str) -> Path:
+        """主 AI 人格是会话级文件，不进宿主的 agent 目录。"""
+        return primary_dest if name.startswith("_primary") else dest
     plan = {"new": [], "overwrite": [], "same": []}
     for name, text in sorted(files.items()):
-        p = dest / name
+        p = dest_for(name) / name
         if not p.exists():
             plan["new"].append(name)
         elif p.read_bytes() == text.encode("utf-8"):
@@ -96,17 +107,20 @@ def cmd_render(args: argparse.Namespace) -> int:
             plan["overwrite"].append(name)
     backup = None
     if not args.dry_run:
-        dest.mkdir(parents=True, exist_ok=True)
+        for name in files:
+            dest_for(name).mkdir(parents=True, exist_ok=True)
         if plan["overwrite"]:
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            backup = dest / ".backups" / stamp
-            backup.mkdir(parents=True, exist_ok=True)
             for name in plan["overwrite"]:
-                shutil.copy2(dest / name, backup / name)
+                bdir = dest_for(name) / ".backups" / stamp
+                bdir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dest_for(name) / name, bdir / name)
+            backup = dest / ".backups" / stamp
         for name, text in sorted(files.items()):
-            (dest / name).write_bytes(text.encode("utf-8"))
+            (dest_for(name) / name).write_bytes(text.encode("utf-8"))
     receipt = {
-        "host": args.host, "skin": args.skin, "dest": str(dest), "kind": kind,
+        "host": args.host, "skin": args.skin, "target": target,
+        "dest": str(dest), "primary_dest": str(primary_dest), "kind": kind,
         "select_key": cfg.get("select_key"), "agent_file": bool(cfg.get("agent_file")),
         "readonly_via": cfg.get("readonly_via"), "dry_run": args.dry_run,
         "backup": str(backup) if backup else None,
@@ -115,7 +129,8 @@ def cmd_render(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=2))
     else:
-        kind_label = f"｜kind {kind}" if kind else "｜kind 全部可派发"
+        kind_label = (f"｜产品形态 {target}" if target
+                  else (f"｜kind {kind}" if kind else "｜全部可派发职能"))
         print(f"宿主 {args.host}｜皮肤 {args.skin}{kind_label}｜落点 {dest}")
         print(f"选择键={receipt['select_key']}｜定义文件层={receipt['agent_file']}｜只读靠={receipt['readonly_via']}")
         for key, label in (("new", "新增"), ("overwrite", "备份后覆盖"), ("same", "内容相同（照写）")):
@@ -255,12 +270,15 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
     prim_cfg = cfg.get("primary") or {}
     primary_path = project / str(prim_cfg.get("dir") or ".ai/roles") / str(prim_cfg.get("file") or "_primary.md")
 
-    # 三层投影：核心 2 → dest_dir；专家 4 → profiles_dir（渲染缓存，标 generated）；
-    # 主 AI → 会话级 prompt 文件，不进 agent 目录。
-    core_files = rolelib.render_all(root, args.host, args.skin, kind="core")
-    spec_files = rolelib.render_all(root, args.host, args.skin, kind="specialist")
-    primary_files = {primary_path.name: rolelib.render_primary(root, args.skin)}
-    targets = [(dest, core_files), (profiles, spec_files), (primary_path.parent, primary_files)]
+    # 两处落点：职能子代理 → dest_dir；主 AI 人格 → 会话级文件（不进 agent 目录）。
+    # 装哪些职能由产品形态定：bot 类七个具名子代理；非 bot 类只装有装机模板的职能、且走无人格契约投影。
+    target = getattr(args, "target", None)
+    files = rolelib.render_all(root, args.host, args.skin, target=target)
+    agent_files = {n: x for n, x in files.items() if not n.startswith("_primary")}
+    primary_files = {primary_path.name: x for n, x in files.items() if n.startswith("_primary")}
+    if not primary_files:
+        primary_files = {primary_path.name: rolelib.render_primary(root, args.skin)}
+    targets = [(dest, agent_files), (primary_path.parent, primary_files)]
 
     def put(path: Path, text: str) -> str:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -302,10 +320,10 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
         card_path.parent.mkdir(parents=True, exist_ok=True)
         card_path.write_text(card, encoding="utf-8")
 
-    all_names = sorted([*core_files, *spec_files, *primary_files])
+    all_names = sorted([*agent_files, *primary_files])
     receipt = {
-        "project": str(project), "host": args.host, "skin": args.skin,
-        "core_dir": str(dest), "profiles_dir": str(profiles),
+        "project": str(project), "host": args.host, "skin": args.skin, "target": target,
+        "agent_dir": str(dest), "profiles_dir": str(profiles),
         "primary_file": str(primary_path), "role_files": all_names,
         "host_table": str(tpath), "bootstrap_card": str(card_path),
         "dry_run": args.dry_run, **plan,
@@ -313,9 +331,9 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=2))
     else:
-        print(f"初始化完成：宿主 {args.host}｜皮肤 {args.skin}｜项目 {project}")
-        print(f"核心 2（宿主 agent 目录）：{dest}")
-        print(f"专家 4（按需 profile，标 generated）：{profiles}")
+        print(f"初始化完成：宿主 {args.host}｜皮肤 {args.skin}"
+              f"｜产品形态 {target or '未指定'}｜项目 {project}")
+        print(f"职能子代理（进宿主 agent 目录，共 {len(agent_files)} 份）：{dest}")
         print(f"主 AI 会话 prompt（不进 agent 目录）：{primary_path}")
         for key, label in (("new", "新增"), ("overwrite", "备份后覆盖"), ("same", "内容相同")):
             print(f"  {label}（{len(plan[key])}）：{', '.join(plan[key]) or '—'}")
@@ -370,10 +388,14 @@ def main() -> int:
     bs = sub.add_parser("bootstrap", help="给一个项目做初始化：角色文件＋宿主映射＋说明卡")
     bs.add_argument("--project", required=True, help="目标项目根")
     bs.add_argument("--host", required=True, choices=rolelib.HOSTS)
-    bs.add_argument("--skin", required=True, choices=rolelib.SKINS)
+    bs.add_argument("--skin", choices=rolelib.SKINS)
+    bs.add_argument("--target", choices=rolelib.TARGETS,
+                    help="产品形态：bot 装完整人格，nonbot 只装一个主对话人格＋契约子代理（自动定皮肤与投影方式）")
     bs.add_argument("--dry-run", action="store_true", help="只报告将做什么，不写盘")
     pp = sub.add_parser("prompt", help="现读组装角色提示词（零同步，不写盘）")
-    pp.add_argument("--skin", required=True, choices=rolelib.SKINS)
+    pp.add_argument("--skin", choices=rolelib.SKINS)
+    pp.add_argument("--target", choices=rolelib.TARGETS,
+                    help="产品形态：bot 装完整人格，nonbot 只装一个主对话人格＋契约子代理（自动定皮肤与投影方式）")
     pp.add_argument("--role",
                     help="旧渲染键或人物卡映射层里的 person_role_id（如 coordinator/kona）")
     pp.add_argument("--primary", action="store_true",
@@ -385,6 +407,8 @@ def main() -> int:
     ct.add_argument("--role",
                     help="旧渲染键或人物卡映射层里的 person_role_id（如 engineer/reinhardt）")
     ct.add_argument("--pack", action="store_true", help="七个可派发契约拼成一份包")
+    ct.add_argument("--target", choices=rolelib.TARGETS,
+                    help="产品形态：bot 装完整人格，nonbot 只装一个主对话人格＋契约子代理（自动定皮肤与投影方式）")
     # 子命令自己的 --json：放在子命令后面也能用；SUPPRESS 保证它不会把顶层 --json 覆盖成 False。
     ct.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                     help="机器可读回执")
@@ -393,7 +417,9 @@ def main() -> int:
                     help="旧渲染键或人物卡映射层里的 person_role_id")
     sp = sub.add_parser("render", help="渲染到目标目录（一律覆盖，不做 stale 判断）")
     sp.add_argument("--host", required=True, choices=rolelib.HOSTS)
-    sp.add_argument("--skin", required=True, choices=rolelib.SKINS)
+    sp.add_argument("--skin", choices=rolelib.SKINS)
+    sp.add_argument("--target", choices=rolelib.TARGETS,
+                    help="产品形态：bot 装完整人格，nonbot 只装一个主对话人格＋契约子代理（自动定皮肤与投影方式）")
     sp.add_argument("--dest", help="目标目录（缺省：core 用 dest_dir，specialist 用 profiles_dir）")
     sp.add_argument("--kind", choices=("core", "specialist"),
                     help="分层渲染：core 3 → agent 目录；specialist 4 → profiles（标 generated）")
@@ -409,6 +435,13 @@ def main() -> int:
     ps.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                     help="机器可读回执")
     args = p.parse_args()
+    # --target 是产品形态总开关：定了形态就由 resolve_target 同时定死皮肤与是否契约投影。
+    if getattr(args, "target", None):
+        args.skin, _co = rolelib.resolve_target(args.target)
+        if hasattr(args, "contract_only"):
+            args.contract_only = args.contract_only or _co
+    elif hasattr(args, "skin") and not args.skin:
+        args.skin = "guild"
     return {"validate": cmd_validate, "render": cmd_render, "emit-table": cmd_emit_table,
             "prompt": cmd_prompt, "contracts": cmd_contracts, "preset": cmd_preset,
             "bootstrap": cmd_bootstrap, "depth": cmd_depth}[args.cmd](args)

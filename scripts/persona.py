@@ -19,7 +19,7 @@ import os
 import re
 from pathlib import Path
 
-ROLE_IDS = ("coordinator", "researcher", "architect", "engineer",
+ROLE_IDS = ("primary", "coordinator", "researcher", "architect", "engineer",
             "designer", "writer", "reviewer")
 REQUIRED_TOP = ("role_id", "persona_version", "identity_core", "id", "ego", "superego", "memory")
 MEMORY_SCOPE = {"task_fact", "preference", "skill", "relationship", "failure_lesson"}

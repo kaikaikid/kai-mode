@@ -166,7 +166,22 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 ### 8. 子代理模板（可选）
 
 模板正本在本技能 `agents/`（四自建 ＋ 三内置覆盖），只写模型、权限、轮次上限；判据不住这里。
-安装命令、落点规则、新会话才生效的验收见
+**职能命名以这七份为唯一正本**，`roles/canon/` 的职能正本与之对齐，不另造名字。
+
+**装几份按产品形态定**（`render-roles.py bootstrap --target`）：
+
+| 产品形态 | 装什么 | 人格 |
+|---|---|---|
+| `bot`（有 bot 身份，要独立记忆库与职业层） | 七份具名子代理全装 | 完整人格；职位槽由 `role-registry` ＋ 皮肤给 |
+| `nonbot`（普通项目里当助手） | 只装有模板的四份：`researcher`、`architect`（→`Plan`）、`engineer`（→`implementer`）、`reviewer`；`coordinator`／`designer`／`writer` 无模板不装 | 只有主对话人格一份；子代理走无人格契约投影 |
+
+**职业层（职位）只在 `bot` 类生效**：非 bot 不建职位槽，`profession` 只当职能定位。
+
+```
+python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot
+```
+
+安装命令细节、落点规则、新会话才生效的验收见
 [`references/host-install.md`](references/host-install.md)「子代理模板」。
 
 ## 卸载 V1（下线腿）

@@ -39,14 +39,14 @@ roles/
   registry/            派生登记（生成物；手改即红）
 ```
 
-`role_id` 是稳定标识，不随皮肤变：`coordinator` `researcher` `architect` `engineer`
+`role_id` 是稳定标识，不随皮肤变：`primary` `coordinator` `researcher` `architect` `engineer`
 `designer` `writer` `reviewer`。
 
-**其中一个不是子代理**：`coordinator`（康娜）是**主 AI 人格**——默认对话激活的就是它，
-`kind: primary`。另外六个分两层：`engineer`／`reviewer` 是 `kind: core`，
-渲染成宿主 agent 定义（常驻可发现、按需调用）；`researcher`／`architect`／`designer`／`writer`
-是 `kind: specialist`，渲染成 `.ai/roles/profiles/` 的按需 profile，不进 agent 目录。
-主 AI 人格单独出 `_primary` 会话 prompt，是**会话级**人格，不是候选项（也不进 agent 目录）。
+**`primary` 是主 AI 人格，不是子代理**：默认对话激活的就是它，`kind: primary`，
+渲染成 `_primary.md` 会话 prompt，是**会话级**人格（不是候选项，不进 agent 目录）。
+其余七个 `coordinator`／`researcher`／`architect`／`engineer`／`designer`／`writer`／`reviewer`
+全是 `kind: specialist`——都是可派发的职能子代理，渲染成宿主 agent 定义（ADR-0042 D1）。
+`.ai/roles/profiles/` 不再是装机落点；`profiles_dir` 只作历史兼容目录存在。
 
 ## 正本 frontmatter（六键，固定顺序）
 
@@ -63,9 +63,9 @@ effort: high
 
 - `access_need` 只是**声明角色需要什么**，不授权。实际权限按 ADR-0033 D7 取交集：
   宿主无关三样（工作树隔离／范围校验／发货单点）永远生效，宿主工具白名单是加分项。
-- `kind` 只有三档：`primary`（主 AI 人格，有且只有 `coordinator`）／`core`（`engineer`／`reviewer`，
-  进宿主 agent 目录）／`specialist`（`researcher`／`architect`／`designer`／`writer`，
-  进 `.ai/roles/profiles/` 按需加载）。尺子会拦「两个 primary」「把主 AI 人格标成其它档」与错配的 kind。
+- `kind` 只有三档：`primary`（主 AI 人格，有且只有 `primary`）／`core`（历史档位，现役无角色使用）／
+  `specialist`（七个职能子代理，按 `--target` 决定装哪几份，见 ADR-0042）。
+  尺子会拦「两个 primary」「把主 AI 人格标成其它档」与错配的 kind。
 - `model_tier` 是宿主中立档位（`fast` / `standard` / `strong` / `inherit`），
   由投影表翻成宿主认的值；`effort` 用通用档位词，宿主不认就不写该字段。
 - `canon_version` 改动必须升版；产物头部的指纹记版本与 hash，用来对账，不用来判断过期。
@@ -186,7 +186,8 @@ python scripts/render-roles.py render --host qoder --skin generic --kind special
 - **主 AI 人格的提示词自带一张「可调出角色」表**（role_id／名字／管什么／读写），
   这样它不需要额外读文档就知道该派谁。表由正本现拼，不手写。
 - 可派发包默认**不含**主 AI 人格：它是会话级人格，混进候选项会变成「派自己」。
-- 专家 4 的 profile 由入口 skill `core/skills/role-entry/` 按需读取（只做触发与指针，不复制契约）。
+- 装几份职能由产品形态定（`render-roles.py bootstrap --target`）：`bot` 类七份具名子代理全装、
+  带完整人格与职业层；`nonbot` 类只装有装机模板的四份职能、且子代理走无人格契约投影。
 
 - `render` ＝ 同一份现拼结果前面加宿主 frontmatter（字段与值按 `adapters/role-hosts.json` 翻译）。
 - **没有 stale 巡检**（2026-11-08 用户令）：派生物只是缓存。装／升级一律重渲染覆盖，
@@ -222,15 +223,14 @@ python scripts/render-roles.py preset --name content-small --project <项目根>
 **给一个项目（或一台别的 AI）做初始化，一条命令：**
 
 ```bash
-python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --skin <皮肤>
+python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot
 ```
 
 它做三件事，都写进那个项目里：
 
 | 落点 | 是什么 |
 |---|---|
-| `<宿主 dest_dir>/`（如 `.qoder/agents/`、`.ai/roles/`） | **核心 2** 的宿主 agent 定义 |
-| `<宿主 profiles_dir>/`（默认 `.ai/roles/profiles/`） | **专家 4** 的按需 profile（渲染缓存，标 generated） |
+| `<宿主 dest_dir>/`（如 `.qoder/agents/`、`.ai/roles/`） | **职能子代理**的宿主 agent 定义：`bot` 类七份具名，`nonbot` 类四份契约投影 |
 | `<项目>/.ai/roles/_primary.md` | **主 AI 会话 prompt**（会话级人格，不进 agent 目录） |
 | `<项目>/.coding/host-programs.json` | 宿主→程序名映射，内核据此拦跨宿主借兵 |
 | `<项目>/.ai/BOOTSTRAP.md` | **给那个 AI 看的说明卡**：开局带谁、能调谁、怎么派、不许做什么 |

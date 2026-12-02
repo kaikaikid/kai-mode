@@ -445,8 +445,10 @@ def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
         print(f"人格层腿一{verb}：宿主未记牢（第 8 问留空＝「本机当前宿主」，"
               "这句话脚本读不出来，不猜）。补法：填实际宿主后重跑本步。")
         return []
+    # 产品形态由皮肤推：guild＝bot 类（具名角色＋职业层），generic＝nonbot 类（单人格）
+    target = {"guild": "bot", "generic": "nonbot"}.get(skin, skin)
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "render-roles.py"),
-           "bootstrap", "--project", repo, "--host", host, "--skin", skin]
+           "bootstrap", "--project", repo, "--host", host, "--target", target]
     if dry_run:
         cmd.append("--dry-run")
     p = subprocess.run(cmd, capture_output=True, text=True,
@@ -577,7 +579,7 @@ def main() -> int:
     print("  3) 跑 python <kai-mode 仓>/scripts/doctor.py 确认本仓绿；在目标仓跑一次康娜自证")
     print("  4) 在项目 CLAUDE.md / AGENTS.md 写上「默认入口＝康娜」，见 set-kai-mode 第 3 步")
     print("  5) 人格层：上面若打过「皮肤未拍板」或「宿主未记牢」，腿一就没装。拍板后可单独补跑")
-    print("     python <kai-mode 仓>/scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --skin <皮肤>")
+    print("     python <kai-mode 仓>/scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot")
     print("     两条腿都取不到时新会话按普通会话处理并登记 persona-source-unreachable（不报错、不编人格）")
     return 0
 

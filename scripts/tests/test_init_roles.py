@@ -43,7 +43,16 @@ def _load_init():
     return mod
 
 
+def _load_rolelib():
+    p = REPO / "scripts" / "rolelib.py"
+    spec = importlib.util.spec_from_file_location("_kai_rolelib_17", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 ip = _load_init()
+rl = _load_rolelib()
 
 
 def _run_gen(tmp_path: Path, **over):
@@ -98,11 +107,10 @@ def test_decided_pair_installs_roles_and_records_the_skin(tmp_path):
     p, proj = _e2e(tmp_path, _write_answers(tmp_path))
     assert p.returncode == 0, p.stderr[-400:]
     agents = proj / ".qoder" / "agents"
-    core_names = sorted(f.name for f in agents.iterdir())
-    assert core_names == ["engineer.md", "reviewer.md"], core_names
-    profiles = proj / ".ai" / "roles" / "profiles"
-    assert sorted(f.name for f in profiles.iterdir()) == [
-        "architect.md", "designer.md", "researcher.md", "writer.md"]
+    # ADR-0042 D2/D4：bot 类七份职能子代理全部进宿主 agent 目录，profiles 不再是装机落点
+    agent_names = sorted(f.name for f in agents.iterdir())
+    assert agent_names == sorted(f"{r}.md" for r in rl.DISPATCHABLE_IDS), agent_names
+    assert not (proj / ".ai" / "roles" / "profiles").exists()
     primary = proj / ".ai" / "roles" / "_primary.md"
     assert primary.is_file(), "主 AI 会话 prompt 不进 agent 目录"
     head = primary.read_text(encoding="utf-8")

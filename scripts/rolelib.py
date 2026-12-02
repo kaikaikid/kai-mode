@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROLE_IDS = (
-    "coordinator", "researcher", "architect", "engineer",
+    "primary", "coordinator", "researcher", "architect", "engineer",
     "designer", "writer", "reviewer",
 )
 CANON_BLOCKS = ("mission", "boundaries", "workflow", "output_contract")
@@ -34,22 +34,50 @@ SUMMARY_SLOT_SOURCE_KEYS = ("done", "open", "ask")
 ACCESS = ("read_only", "writable")
 KINDS = ("primary", "core", "specialist")
 # 角色 → kind 的固定映射（ADR-0036 D1）：kind 只扩枚举，不新增 frontmatter 键。
-# 主 AI 人格有且只有 coordinator；核心 2 进宿主 agent 目录；专家 4 走按需 profile。
+# 主 AI 人格有且只有 primary 一份——人格不再借用任何职能 id；
+# 七个职能一律 specialist，走按需 profile／无人格契约投影，可按产品形态增减。
 KIND_BY_ROLE = {
-    "coordinator": "primary",
-    "engineer": "core",
-    "reviewer": "core",
+    "primary": "primary",
+    "coordinator": "specialist",
+    "engineer": "specialist",
+    "reviewer": "specialist",
     "researcher": "specialist",
     "architect": "specialist",
     "designer": "specialist",
     "writer": "specialist",
 }
 # 主 AI 人格：默认对话激活的就是它，不渲染成可派发的子代理定义。
-PRIMARY_ID = "coordinator"
+# 人格与职能解耦——主对话人格是谁由皮肤层（skins 的 primary 段）决定，正本不带人物名。
+PRIMARY_ID = "primary"
 CORE_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "core")
 SPECIALIST_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "specialist")
 # 兼容别名：可派发 = 核心 + 专家（不含主 AI 人格）；旧调用点仍可用。
 DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
+
+# ── 产品形态分轨（bot / 非 bot）────────────────────────────────────────────
+# 同一套正本，两种装法。区别只在「人格几份」与「职位层装不装」，正本一个字都不改。
+#   bot    ：多个 agent 各有独立记忆库（role-registry 的 memory.agents），彼此要认得出
+#            对话对象，因此每个人格都要具名 → 用具名皮肤，职位（职业层）在这一侧生效。
+#   非 bot ：只装一个主对话人格 + 若干职能子代理，职能子代理只做契约内的事、
+#            不面向用户说话 → 用通用职业名皮肤，职业层不装，子代理默认不穿人格皮。
+TARGETS = ("bot", "nonbot")
+TARGET_SKIN = {"bot": "guild", "nonbot": "generic"}
+# 非 bot 类：可派发角色默认走 `render_contract_only`（无人格契约投影）。
+TARGET_CONTRACT_ONLY = {"bot": False, "nonbot": True}
+# 职能 id → 装机侧子代理模板名（唯一正本：skills/set-kai-mode/agents/）。
+# 非 bot 类只装这张表里有映射的职能；None = 该职能不进非 bot 类产品（缺模板，不硬凑）。
+# 注：agents/ 下另有 Explore / Plan / general-purpose 三份是「覆盖宿主内置代理」，
+# 属宿主层，不占职能命名；adjudicator 的裁决权在本框架里归 primary 的拍板权表 + 审查职能。
+HOST_AGENT_BY_ROLE = {
+    "researcher": "researcher",
+    "engineer": "implementer",
+    "reviewer": "reviewer",
+    "architect": "Plan",
+    "coordinator": None,
+    "designer": None,
+    "writer": None,
+}
+COVER_BUILTIN_AGENTS = ("Explore", "Plan", "general-purpose")
 TIERS = ("fast", "standard", "strong", "inherit")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 HOSTS = ("qoder", "claude", "codex", "opencode", "copilot", "cursor")
@@ -73,7 +101,7 @@ PRESET_ISOLATION_KEYS = ("worktree", "review")
 PRESET_MEMORY_KEYS = ("read", "write")
 PRESET_OUTPUT_KEYS = ("label_by_role", "final_owner")
 PRESET_REVIEW_VALUES = ("separate", "none")
-# 可发现预算（ADR-0036 D2）：主 AI 角色表 + 核心 2 描述 + 专家 4 触发词；无 tokenizer 时按 字符/4 估算。
+# 可发现预算（ADR-0036 D2）：主 AI 角色表 + 职能子代理描述与触发词；无 tokenizer 时按 字符/4 估算。
 DISCOVERABLE_TOKEN_LIMIT = 15000
 
 FM_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.S)
@@ -425,7 +453,7 @@ def projection_problems(root: Path) -> list[str]:
         dest = _rel_norm(cfg.get("dest_dir"))
         prof = _rel_norm(cfg.get("profiles_dir"))
         if not prof:
-            bad.append(f"{rel} 缺 profiles_dir（专家 4 的按需落点）")
+            bad.append(f"{rel} 缺 profiles_dir（历史兼容落点，双轨后装机不再写入）")
         prim = cfg.get("primary")
         if not isinstance(prim, dict):
             bad.append(f"{rel} 缺 primary（主 AI 人格的会话级落点）")
@@ -450,7 +478,7 @@ def projection_problems(root: Path) -> list[str]:
 
 
 def discoverable_estimate(root: Path, skin: str = "guild") -> dict:
-    """可发现预算：主 AI 角色表 + 核心 2 描述 + 专家 4 触发词（无数据时用描述代估）。
+    """可发现预算：主 AI 角色表 + 职能子代理描述与触发词（无数据时用描述代估）。
 
     没有 tokenizer，按字符数 / 4 估算并标 estimate=True；超限裁描述，不裁契约。
     """
@@ -462,10 +490,8 @@ def discoverable_estimate(root: Path, skin: str = "guild") -> dict:
     primary = render_primary(root, skin)
     table = primary.split("## 可调出的角色", 1)[-1] if "## 可调出的角色" in primary else ""
     parts["primary_table"] = len(table)
-    parts["core_descriptions"] = sum(
-        len(description_for((entries.get(r) or {}).get("name", ""), canon[r]["body"]))
-        for r in CORE_IDS
-    )
+    # v2.4 起核心档取消，七份职能全走 specialist_triggers；键名保留给读端
+    parts["core_descriptions"] = 0
     parts["specialist_triggers"] = sum(
         len(description_for((entries.get(r) or {}).get("name", ""), canon[r]["body"]))
         for r in SPECIALIST_IDS
@@ -777,7 +803,7 @@ def render_prompt(root: Path, role_id: str, skin: str) -> str:
 
 
 def render_specialist_profile(root: Path, role_id: str, skin: str) -> str:
-    """专家 profile：渲染缓存（`.ai/roles/profiles/<role_id>.md`），标 generated。
+    """专家 profile：历史渲染缓存（`.ai/roles/profiles/<role_id>.md`），标 generated；装机已不再写入。
 
     专家不进宿主 agent 目录（防止宿主自动派活），所以不加宿主 frontmatter；正文仍走
     同一个组装点 `render_prompt`，与现读结果逐字相同，只在前面加一行生成物标记。
@@ -904,12 +930,36 @@ def render_depth(root: Path, role_id: str) -> str:
     return "\n".join(lines)
 
 
-def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
-               contract_only: bool = False, kind: str | None = None) -> dict[str, str]:
-    """返回 {文件名: 文本}。默认渲染七个可派发角色（核心 + 专家）；`kind` 可分层过滤。
+def resolve_target(target: str) -> tuple[str, bool]:
+    """产品形态 → (皮肤, 是否走无人格契约投影)。
 
-    `kind="core"`：只出核心 2（进宿主 dest_dir，带宿主 frontmatter）；
-    `kind="specialist"`：只出专家 4 的 profile（纯正文 + generated 标记，不进 agent 目录）。
+    bot    ：多个 agent 各有独立记忆库，彼此要认得出对话对象 → 具名皮肤 + 保留完整人格。
+    非 bot ：只装一个主对话人格，职能子代理只做契约内的事、不面向用户 → 通用职业名 + 契约投影。
+    """
+    if target not in TARGETS:
+        raise RoleError(f"未知产品形态 {target!r}：可选 {TARGETS}")
+    return TARGET_SKIN[target], TARGET_CONTRACT_ONLY[target]
+
+
+def dispatchable_for_target(target: str) -> tuple[str, ...]:
+    """该形态实际要装的职能子代理。非 bot 类只装有装机模板的职能（缺模板不硬凑）。"""
+    if target not in TARGETS:
+        raise RoleError(f"未知产品形态 {target!r}：可选 {TARGETS}")
+    if target == "bot":
+        return DISPATCHABLE_IDS
+    return tuple(r for r in DISPATCHABLE_IDS if HOST_AGENT_BY_ROLE.get(r))
+
+
+def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
+               contract_only: bool = False, kind: str | None = None,
+               target: str | None = None) -> dict[str, str]:
+    """返回 {文件名: 文本}。默认渲染七个可派发角色；`kind` 可分层过滤。
+
+    `target="bot"/"nonbot"`：一次定死产品形态——皮肤与是否契约投影都由 `resolve_target`
+    决定（传了 target 就以它为准，忽略 skin/contract_only 的入参），并且只出该形态要装的职能。
+
+    `kind="core"`：核心档已取消（ADR-0042），恒出空集，留着只为让旧调用当场变空而不是悄悄改名；
+    `kind="specialist"`：只出七份职能的 profile（纯正文 + generated 标记，不进 agent 目录）。
     主 AI 人格不是子代理：默认对话激活的就是它，要用就单独 `--with-primary` 出 `_primary.md`。
     正文一律走同一个组装点。
 
@@ -921,6 +971,8 @@ def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
         raise RoleError(f"投影表里没有宿主 {host!r}")
     if kind is not None and kind not in ("core", "specialist"):
         raise RoleError(f"kind 只能是 core / specialist：{kind!r}")
+    if target is not None:
+        skin, contract_only = resolve_target(target)
     cfg = hosts["hosts"][host]
     canon = load_canon(root)
     sk = load_skin(root, skin)
@@ -930,8 +982,12 @@ def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
         ids = CORE_IDS
     elif kind == "specialist":
         ids = SPECIALIST_IDS
+    elif target is not None:
+        ids = ((PRIMARY_ID,) + dispatchable_for_target(target)) if with_primary else dispatchable_for_target(target)
+    elif with_primary:
+        ids = ROLE_IDS
     else:
-        ids = ROLE_IDS if with_primary else DISPATCHABLE_IDS
+        ids = DISPATCHABLE_IDS
     out: dict[str, str] = {}
     for rid in ids:
         if rid not in canon:
@@ -940,7 +996,8 @@ def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
             raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
         if rid == PRIMARY_ID:
             body = render_primary(root, skin)
-            name = f"_primary{suffix}"
+            # 主 AI 人格是会话级文件，不是宿主 agent 定义：文件名不跟宿主 suffix 变
+            name = "_primary.md"
             out[name] = role_frontmatter(cfg, canon[rid], entries[rid]) + body
             continue
         if kind == "specialist":
@@ -1135,21 +1192,21 @@ def render_bootstrap(root: Path, host: str, skin: str) -> str:
         desc = description_for(e.get("name", ""), canon[rid]["body"])
         desc = desc.split("：", 1)[1] if "：" in desc else desc
         role_kind = KIND_BY_ROLE.get(rid, "")
-        path = f"{dest}/{rid}{suffix}" if rid in CORE_IDS else f"{prof}/{rid}.md"
+        path = f"{dest}/{rid}{suffix}" if cfg.get("agent_file") else f"{prof}/{rid}.md"
         lines.append(f"| {rid} | {role_kind} | {e.get('name', '')} | {desc} | "
                      f"{'只读' if need == 'read_only' else '可写'} | `{path}` |")
     lines += ["", "## 2. 派活怎么派（本宿主）", ""]
     if cfg.get("agent_file"):
         lines += [
-            f"- 把核心 2 份文件放到 `{dest}/`，宿主会把它们当可派发的定义"
-            f"（选择键：{cfg.get('select_key')}）。",
-            f"- 专家 4 在 `{prof}/`：**不要放进 `{dest}/`**，由入口 skill 按需读取，防宿主自动派活。",
+            f"- 把职能子代理放到 `{dest}/`，宿主会把它们当可派发的定义"
+            f"（选择键：{cfg.get('select_key')}）：bot 类七份、nonbot 类四份。",
+            f"- 主 AI 人格**不进 `{dest}/`**：写进会话级 `{cfg['primary']['dir']}/_primary.md`，由会话激活。",
         ]
     else:
         lines += [
             f"- 本宿主**没有 agent 定义文件层**：把 `{dest}/<role_id>{suffix}` 整段拼进派发提示词即可，",
             "  格式与定义文件的正文完全一样（同一个组装点）。",
-            f"- 专家 4 在 `{prof}/`，按需读取；不要整包塞进每次派发。",
+            f"- 主 AI 人格**不进 agent 目录**：写进会话级 `{cfg['primary']['dir']}/_primary.md`。",
         ]
     lines.append(
         "- dispatch preset：项目覆盖放 `.ai/presets/*.json`，任务图只写 `\"preset\": \"<名字>\"`；"

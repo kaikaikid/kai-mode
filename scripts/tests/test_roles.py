@@ -67,33 +67,33 @@ def test_real_repo_canon_validates():
     assert rl.validate(REPO) == []
 
 
-def test_seven_roles_two_skins_six_hosts():
+def test_eight_roles_two_skins_six_hosts():
     canon = rl.load_canon(REPO)
     assert set(canon) == set(rl.ROLE_IDS)
-    assert len(canon) == 7
+    assert len(canon) == 8
     for skin in rl.SKINS:
         assert set(rl.load_skin(REPO, skin)["roles"]) == set(rl.ROLE_IDS)
     assert set(rl.load_hosts(REPO)["hosts"]) == set(rl.HOSTS)
 
 
-def test_exactly_one_primary_and_it_is_the_coordinator():
-    """康娜是主 AI 人格，不是可派发的子代理——由 kind 字段机械定住。"""
+def test_exactly_one_primary_and_it_is_the_primary_canon():
+    """主 AI 人格是与职能解耦的 `primary` 正本，不是可派发的子代理——由 kind 字段机械定住。"""
     canon = rl.load_canon(REPO)
     primaries = [rid for rid, c in canon.items() if c["meta"].get("kind") == "primary"]
-    assert primaries == [rl.PRIMARY_ID] == ["coordinator"]
+    assert primaries == [rl.PRIMARY_ID] == ["primary"]
     assert rl.PRIMARY_ID not in rl.DISPATCHABLE_IDS
-    assert len(rl.DISPATCHABLE_IDS) == 6
+    assert len(rl.DISPATCHABLE_IDS) == 7
 
 
-def test_kind_splits_core_two_and_specialist_four():
-    """ADR-0036 D1：kind 三档；核心 2 进 agent 目录，专家 4 走 profile。"""
+def test_kind_splits_primary_and_specialist_seven():
+    """ADR-0042 D1：kind 只剩 primary 与 specialist；七份职能全部降为 specialist。"""
     canon = rl.load_canon(REPO)
     kinds = {rid: c["meta"]["kind"] for rid, c in canon.items()}
     assert kinds == rl.KIND_BY_ROLE
-    assert set(rl.CORE_IDS) == {"engineer", "reviewer"}
-    assert set(rl.SPECIALIST_IDS) == {"researcher", "architect", "designer", "writer"}
-    assert set(rl.CORE_IDS) | set(rl.SPECIALIST_IDS) == set(rl.DISPATCHABLE_IDS)
-    assert not (set(rl.CORE_IDS) & set(rl.SPECIALIST_IDS))
+    assert rl.KIND_BY_ROLE[rl.PRIMARY_ID] == "primary"
+    assert set(rl.CORE_IDS) == set()
+    assert set(rl.SPECIALIST_IDS) == set(rl.DISPATCHABLE_IDS)
+    assert rl.PRIMARY_ID not in rl.DISPATCHABLE_IDS
 
 
 def test_canon_has_exactly_four_blocks_in_order():
@@ -141,10 +141,10 @@ def test_ac08_filenames_stable_across_skins():
 @pytest.mark.parametrize("host", rl.HOSTS)
 @pytest.mark.parametrize("skin", rl.SKINS)
 def test_ac02_render_is_idempotent(host, skin, tmp_path):
-    """渲染两遍结果一样：派生物没有「旧版」这个概念，重渲染就是全部。默认只出六个可派发角色。"""
+    """渲染两遍结果一样：派生物没有「旧版」这个概念，重渲染就是全部。默认只出七个可派发职能。"""
     first = rl.render_all(REPO, host, skin)
-    assert len(first) == 6
-    assert "coordinator.md" not in first and "_primary.md" not in first
+    assert len(first) == 7
+    assert "_primary.md" not in first
     for name, text in first.items():
         (tmp_path / name).write_bytes(text.encode("utf-8"))
     second = rl.render_all(REPO, host, skin)
@@ -155,7 +155,7 @@ def test_ac02_render_is_idempotent(host, skin, tmp_path):
 
 def test_ac02_with_primary_adds_only_the_session_agent(host="qoder"):
     files = rl.render_all(REPO, host, "guild", with_primary=True)
-    assert len(files) == 7
+    assert len(files) == 8
     prim = next(n for n in files if n.startswith("_primary"))
     body = _body_of(files[prim])
     assert body == rl.render_primary(REPO, "guild")
@@ -235,10 +235,15 @@ def test_canon_fingerprint_matches_normalized_git_blob():
     dirty = []
     for p in sorted((REPO / "roles" / "canon").glob("*.md")):
         rel = p.relative_to(REPO).as_posix()
-        blob = subprocess.run(
-            ["git", "show", f"HEAD:{rel}"], cwd=REPO, capture_output=True, check=True
-        ).stdout
-        want = rl.sha256_bytes(blob.replace(b"\r\n", b"\n"))
+        got = subprocess.run(
+            ["git", "show", f"HEAD:{rel}"], cwd=REPO, capture_output=True, check=False
+        )
+        if got.returncode != 0:
+            # HEAD 里还没有的正本（本轮新增），只与归一后的工作树字节对账
+            dirty.append(p.name)
+            assert canon[p.stem]["sha256"] == rl.sha256_normalized(p.read_bytes()), p.name
+            continue
+        want = rl.sha256_bytes(got.stdout.replace(b"\r\n", b"\n"))
         if canon[p.stem]["sha256"] == want:
             continue
         dirty.append(p.name)
@@ -322,23 +327,32 @@ def test_qoder_readonly_is_pinned_as_not_hard():
     assert rl.load_hosts(REPO)["hosts"]["qoder"]["readonly_hard"] == "no"
 
 
-# ── 分层投影：核心 2 → agent 目录；专家 4 → profiles（标 generated）───────────
+# ── 双轨：bot 七份具名子代理；nonbot 四份无人格契约投影 ───────────────────────
 @pytest.mark.parametrize("host", rl.HOSTS)
-def test_render_kind_core_and_specialist_split(host):
-    core = rl.render_all(REPO, host, "guild", kind="core")
-    spec = rl.render_all(REPO, host, "guild", kind="specialist")
+def test_render_target_bot_and_nonbot(host):
+    """ADR-0042 D2：产品形态一次定死皮肤、投影方式与装几份职能。"""
     suffix = rl.load_hosts(REPO)["hosts"][host].get("suffix", ".md")
-    assert set(core) == {f"{r}{suffix}" for r in rl.CORE_IDS}
+    bot = rl.render_all(REPO, host, "guild", target="bot", with_primary=True)
+    nonbot = rl.render_all(REPO, host, "guild", target="nonbot", with_primary=True)
+    assert set(bot) == {"_primary.md"} | {f"{r}{suffix}" for r in rl.DISPATCHABLE_IDS}
+    assert set(nonbot) == {"_primary.md"} | {f"{r}{suffix}" for r in rl.dispatchable_for_target("nonbot")}
+    assert set(rl.dispatchable_for_target("nonbot")) == {"researcher", "architect", "engineer", "reviewer"}
+    for name, text in nonbot.items():
+        if name.startswith("_primary"):
+            continue
+        assert "人格" not in text, f"nonbot/{name} 是无人格契约投影，不该出现「人格」"
+
+
+@pytest.mark.parametrize("host", rl.HOSTS)
+def test_render_kind_specialist_only(host):
+    spec = rl.render_all(REPO, host, "guild", kind="specialist")
     assert set(spec) == {f"{r}.md" for r in rl.SPECIALIST_IDS}
-    assert "_primary.md" not in core and "_primary.md" not in spec
+    assert "_primary.md" not in spec
     for name, text in spec.items():
         assert text.startswith("<!-- generated: kai-role-profile;"), name
         assert not text.startswith("---"), f"{name} 是 profile，不该带宿主 frontmatter"
         rid = Path(name).stem
         assert rl.render_prompt(REPO, rid, "guild") in text, f"{name} 正文不是同一个组装点"
-    for name, text in core.items():
-        if rl.load_hosts(REPO)["hosts"][host].get("agent_file"):
-            assert text.startswith("---"), f"{host}/{name} 核心角色应有宿主 frontmatter"
 
 
 def test_projection_config_keeps_specialists_out_of_agent_dirs():
@@ -461,14 +475,13 @@ def test_role_boundary_gate_allows_engineer_diff_artifact(repo_copy):
     assert status == "ok", msg
 
 
-def test_role_entry_skill_exists_and_points_at_profiles():
-    skill = REPO / "core" / "skills" / "role-entry" / "SKILL.md"
-    text = skill.read_text(encoding="utf-8")
+def test_role_entry_skill_is_retired_and_points_at_bootstrap():
+    """ADR-0042：profiles 不再是装机落点，入口技能退役成指针，别回去复制契约。"""
+    text = (REPO / "core" / "skills" / "role-entry" / "SKILL.md").read_text(encoding="utf-8")
     assert text.startswith("---\nname: role-entry\n")
-    for rid in rl.SPECIALIST_IDS:
-        assert f"`{rid}`" in text, rid
-    assert ".ai/roles/profiles/<role_id>.md" in text
-    assert "## mission" not in text, "入口 skill 不该复制专家契约"
+    assert "status: retired" in text
+    assert "bootstrap" in text and "--target" in text
+    assert "## mission" not in text, "退役技能不该复制专家契约"
 
 
 def test_doctor_projection_and_preset_checks_are_wired_and_green():
@@ -493,7 +506,7 @@ def test_prompt_equals_body_of_rendered_file():
             for rid in rl.DISPATCHABLE_IDS:
                 fname = next(n for n in files if n.startswith(rid))
                 assert _body_of(files[fname]) == rl.render_prompt(REPO, rid, skin), f"{host}/{rid}"
-    assert rl.render_primary(REPO, "guild").startswith("<!-- kai-role role_id=coordinator")
+    assert rl.render_primary(REPO, "guild").startswith("<!-- kai-role role_id=primary")
 
 
 def test_prompt_tracks_canon_without_any_file(repo_copy):
@@ -510,12 +523,12 @@ def test_prompt_tracks_canon_without_any_file(repo_copy):
     assert rl.render_prompt(repo_copy, "reviewer", "generic") != before
 
 
-def test_pack_contains_six_dispatchable_roles():
+def test_pack_contains_seven_dispatchable_roles():
     pack = rl.render_pack(REPO, "guild")
     for rid in rl.DISPATCHABLE_IDS:
         assert f"role={rid}" in pack
-    assert "role=coordinator" not in pack, "主 AI 人格不该混进可派发包"
-    assert pack.count("<!-- kai-role") == 6
+    assert f"role={rl.PRIMARY_ID}" not in pack, "主 AI 人格不该混进可派发包"
+    assert pack.count("<!-- kai-role") == 7
 
 
 def test_primary_prompt_carries_dispatch_pointer():
@@ -529,13 +542,13 @@ def test_primary_prompt_carries_dispatch_pointer():
 
 
 # ── 给别的 AI 做初始化：bootstrap 卡片与落点 ────────────────────────────────
-def test_bootstrap_card_names_primary_and_all_six():
+def test_bootstrap_card_names_primary_and_all_seven():
+    primary_name = rl.load_skin(REPO, "guild")["roles"][rl.PRIMARY_ID]["name"]
     for host in rl.HOSTS:
         card = rl.render_bootstrap(REPO, host, "guild")
-        assert "主 AI 人格是 **康娜**" in card, host
+        assert f"主 AI 人格是 **{primary_name}**" in card, host
         for rid in rl.DISPATCHABLE_IDS:
             assert f"| {rid} |" in card, f"{host}/{rid}"
-        assert "role_id=coordinator" not in card or True  # 主 AI 人格不当可派发列
         assert "不跨宿主借兵" in card and "记忆只有一个写者" in card
         assert "## 5. 指纹" in card
 
@@ -556,17 +569,16 @@ def test_bootstrap_cli_writes_roles_table_card_and_is_idempotent(host, expected_
     proj = tmp_path / "p"
     proj.mkdir()
     cmd = [sys.executable, str(SCRIPTS / "render-roles.py"), *ROOT_ARGS, "bootstrap",
-           "--project", str(proj), "--host", host, "--skin", "generic"]
+           "--project", str(proj), "--host", host, "--target", "nonbot"]
     r1 = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True,
                         encoding="utf-8", errors="replace")
     assert r1.returncode == 0, r1.stderr
     roles = proj / expected_dir
-    core_names = {f"{r}.md" for r in rl.CORE_IDS}
-    # opencode 没有 agent 文件层，主 AI 会话 prompt 与核心提示词同住 .ai/roles（仍不进 agent 目录）。
-    expected_core = core_names | ({"_primary.md"} if expected_dir == ".ai/roles" else set())
-    assert {p.name for p in roles.glob("*.md")} == expected_core, "核心 2 才进 agent 目录"
-    profiles = proj / ".ai" / "roles" / "profiles"
-    assert {p.name for p in profiles.glob("*.md")} == {f"{r}.md" for r in rl.SPECIALIST_IDS}
+    # nonbot 只装带装机模板的四份；opencode 没有 agent 文件层，主 AI 与之同住 .ai/roles。
+    expected_agents = {f"{r}.md" for r in rl.dispatchable_for_target("nonbot")}
+    expected = expected_agents | ({"_primary.md"} if expected_dir == ".ai/roles" else set())
+    assert {p.name for p in roles.glob("*.md")} == expected, "只装该形态的职能子代理"
+    assert not (proj / ".ai" / "roles" / "profiles").exists(), "profiles 不再是装机落点"
     primary = proj / ".ai" / "roles" / "_primary.md"
     assert primary.is_file() and "skin=generic" in primary.read_text(encoding="utf-8")
     assert (proj / ".coding" / "host-programs.json").is_file()
@@ -574,7 +586,8 @@ def test_bootstrap_cli_writes_roles_table_card_and_is_idempotent(host, expected_
     r2 = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True,
                         encoding="utf-8", errors="replace")
     assert r2.returncode == 0
-    assert "新增（0）" in r2.stdout and "内容相同（7）" in r2.stdout
+    writes = 1 + len(rl.dispatchable_for_target("nonbot"))  # 职能子代理 + 主 AI 人格
+    assert "新增（0）" in r2.stdout and f"内容相同（{writes}）" in r2.stdout
 
 
 def test_bootstrap_card_never_lands_inside_a_scanned_agent_dir(tmp_path):
@@ -657,14 +670,14 @@ def test_reverse_host_without_own_cli_is_red(repo_copy):
 def test_reverse_second_primary_is_red(repo_copy):
     """只许一个主 AI 人格：给别人也标 primary，尺子必须红。"""
     p = repo_copy / "roles" / "canon" / "reviewer.md"
-    p.write_text(p.read_text(encoding="utf-8").replace("kind: core", "kind: primary"),
+    p.write_text(p.read_text(encoding="utf-8").replace("kind: specialist", "kind: primary"),
                  encoding="utf-8")
     bad = rl.validate(repo_copy)
     assert any("主 AI 人格只能是" in b for b in bad), bad
 
 
 def test_reverse_primary_marked_specialist_is_red(repo_copy):
-    p = repo_copy / "roles" / "canon" / "coordinator.md"
+    p = repo_copy / "roles" / "canon" / f"{rl.PRIMARY_ID}.md"
     p.write_text(p.read_text(encoding="utf-8").replace("kind: primary", "kind: specialist"),
                  encoding="utf-8")
     bad = rl.validate(repo_copy)

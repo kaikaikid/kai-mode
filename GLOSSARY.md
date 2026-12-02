@@ -11,8 +11,11 @@
 - **工作区**：`kai-mode-Control/` 根——开发者及其 AI 的开发面；除 `kai-mode/` 外全是开发期脚手架、治理与过渡产物。
 - **开发期数据**：不进仓库的运行/施工产物：会话转录、日志、DB、缓存、验证报告、agent 数据、工作区 handoff 实例。
 
-- **主 AI 人格**：默认对话激活的那个角色，本仓是**康娜**（通用职业名：协调调度）。
+- **主 AI 人格**：默认对话激活的那个角色，`role_id=primary`——本仓是**艾莲·乔**（鲨鱼妹，
+  `guild` 皮肤）／通用皮肤下叫私人书记官；她的私人记录走 `BOOK` 技能。
   她不是可派发的子代理；`gold` 是她的**方法正文**（接单／清场／施工／发货），不是另一个角色。
+  旧的「康娜」口径已随 ADR-0042 退到 `bot` 类：在 `bot` 产品里康娜仍是 `coordinator` 这个职能角色，
+  不再独占主人格。
 - **职业**：角色层的底座——做什么：职责四块（mission/boundaries/workflow/output_contract）逐字共用
   ＋ 配哪些技能 ＋ 能力档位（access_need/model_tier/effort）。正本住 `roles/canon/`，改要升版；
   全员同一份、只读。跟职业走，不跟人走。
@@ -25,9 +28,13 @@
 - **角色模板**：稳定的身份、职责、专业方法、行为边界与输出契约；版本化唯一正本，
   不承载派活规则、不授予权限。按 ADR-0034 拆成两层：**职业**（底座）与**角色**（脸）；
   底座正本住 `roles/canon/`，脸住 `roles/skins/` 与 `roles/persona/`。
-- **可派发角色**：按需调出的六个专业角色。核心 2（`engineer`／`reviewer`，`kind: core`）
-  进宿主 agent 目录、常驻可发现；专家 4（`researcher`／`architect`／`designer`／`writer`，`kind: specialist`）
-  走 `.ai/roles/profiles/` 按需加载。用户点名可调，主 AI 人格也可自己派。
+- **可派发角色**：按需调出的职能子代理，全部 `kind: specialist`，进宿主 agent 目录、可发现不求常驻。
+  职能名以 `core/skills/set-kai-mode/agents/` 七份模板为唯一正本。装几份看产品形态：
+  `bot` 类七份具名全装；`nonbot` 类只装有模板的四份（`researcher`／`architect`→`Plan`／
+  `engineer`→`implementer`／`reviewer`），其余无模板不装。用户点名可调，主 AI 人格也可自己派。
+- **主 AI 人格**：`role_id=primary` 的唯一对话面，会话级 prompt，不进 agent 目录，不参与派发候选。
+- **产品形态**：`bot`（有 bot 身份、独立记忆库与职业层）与 `nonbot`（普通项目里当助手）两类。
+  **职业层（职位）只在 `bot` 类生效**；`nonbot` 的 `profession` 只是职能定位，不建职位槽。
 - **dispatch preset**：一次任务里「谁一起上」的组合（任务侧一对多），不是角色契约。
   框架默认住 `roles/presets/`，项目覆盖住 `.ai/presets/`；任务图只写 preset 名字。
 - **角色唤醒入口**：中文默认，技能名即命令——`/卓尔游侠`、`/符文法师`、`/矮人工匠`、`/德鲁伊`、
@@ -98,9 +105,9 @@
 
 ## 角色加载与记忆（2026-11-19）
 
-- **primary / core / specialist**：角色加载档位。`primary` 只有 coordinator（主 AI，会话级 prompt，不进 agent 目录）；`core` 是 engineer / reviewer（进宿主 agent 目录，常驻可发现）；`specialist` 是 researcher / architect / designer / writer（渲染成 specialist profile，按需加载）。
+- **primary / specialist**：角色加载档位（ADR-0042）。`primary` 只有 `primary` 一份（主 AI 人格，会话级 prompt，不进 agent 目录，不参与派发）；`specialist` 是七个职能子代理（coordinator / researcher / architect / engineer / designer / writer / reviewer），按产品形态决定装哪几份；`core` 保留为历史档位，现役无角色使用。
 - **常驻**：角色定义已安装 + 短描述可发现；不是常驻进程，也不是每会话注入完整契约。
-- **specialist profile**：一个专家角色按需渲染出的契约（role 侧，一对一）。
+- **specialist profile**：一个职能子代理按需渲染出的契约（role 侧，一对一）；`profiles_dir` 只作历史兼容，装机不再写入。
 - **dispatch preset**：一次任务里把多个角色放进同一会话的组合（task 侧，一对多）。
 - **task card**：这一单的任务卡；preset 只写名字，任务卡写 brief／AC／touchset。
 - **记忆账本**：append-only 的真相层；memory_events + memory_current；证据、回滚、单写者。
