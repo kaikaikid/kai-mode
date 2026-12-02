@@ -1,0 +1,24 @@
+{
+  "name": "skill-drift",
+  "title": "技能漂移对账（每日，只报告）",
+  "owner": "job（原：诺兹多姆 技能治理职能，2026-12-02 后台化）",
+  "schedule": {
+    "kind": "daily",
+    "time": "09:00",
+    "timezone": "Asia/Shanghai",
+    "missed_policy": "run-once"
+  },
+  "command": [
+    "python",
+    "D:\\kaikaikid\\tools\\magpie\\scripts\\kai-mode-skill-governance.py",
+    "weekly"
+  ],
+  "timeout_sec": 1800,
+  "retry": {
+    "max_retries": 3,
+    "intervals_sec": [600, 1800, 3600]
+  },
+  "enabled": true,
+  "ignore_exit_code": true,
+  "notes": "复用既有脚本（在 magpie 仓），不新写；本 job 只做每日跑腿与结果留痕，只报告不改技能。weekly 子命令在检测到漂移时返回非零，故声明 ignore_exit_code=true：成败看是否跑完，漂移结论看报告 status=red 与 state/jobs/skill-drift.status.json。跨仓依赖：magpie 仓若搬迁需同步改 command 路径。"
+}
