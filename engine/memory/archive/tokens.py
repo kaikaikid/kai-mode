@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# 仅历史兼容：shaman token 契约属已退役的 8788 记忆服务，现行写入走 Hindsight MCP，勿在新代码引用
 WRITER_ROLE = "shaman"
 ROLE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
 TOKEN_PREFIX = "kmt_"

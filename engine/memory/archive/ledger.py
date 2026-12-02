@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
+# 仅历史兼容：shaman 写者契约属已退役的 8788 记忆服务，现行写入走 Hindsight MCP，勿在新代码引用
 WRITER_ROLE = "shaman"
 
 V1_KINDS = ("task_fact", "failure_lesson", "preference")

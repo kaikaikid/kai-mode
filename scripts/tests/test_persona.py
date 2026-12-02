@@ -1,4 +1,4 @@
-"""人格层契约测试：七份 persona、内核只读、ego 只放引用、记忆走 shaman。"""
+"""人格层契约测试：七份 persona、内核只读、ego 只放引用、记忆走 hindsight。"""
 import json
 import sys
 from pathlib import Path
@@ -35,10 +35,10 @@ def test_ego_holds_refs_only():
             assert len(str(ref)) <= 200, f"{rid} ego.refs 内联了长文本"
 
 
-def test_memory_goes_through_shaman_and_stays_external():
+def test_memory_goes_through_hindsight_and_stays_external():
     for rid in persona.ROLE_IDS:
         mem = persona.load(REPO, rid)["memory"]
-        assert mem["adapter"] == "shaman"
+        assert mem["adapter"] == "hindsight"
         assert mem["storage"] == "external"
         assert mem["write_policy"] == "candidate_only"
         assert set(mem["scope"]) <= persona.MEMORY_SCOPE

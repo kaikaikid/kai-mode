@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_896fa6b9ee4511f1961f525400f8a581
+    ReservedCode1: UWPEDBhhzfufO00uHezQN87uYs6Wl3V1J5LqizsqLiZNhGQ+piWbeQXMRMywgL+nZBOiDH617UNr3yjrsmSTjbnmmDZxl1OA1cpcjjgqO6hehESsTwNtN0FTvoiDuNfGMSjffx/2XMCev5gjqV/ganvCx8v+tuBKrGafqoGcoyn0eL9dfn5uX64LXqw=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_896fa6b9ee4511f1961f525400f8a581
+    ReservedCode2: UWPEDBhhzfufO00uHezQN87uYs6Wl3V1J5LqizsqLiZNhGQ+piWbeQXMRMywgL+nZBOiDH617UNr3yjrsmSTjbnmmDZxl1OA1cpcjjgqO6hehESsTwNtN0FTvoiDuNfGMSjffx/2XMCev5gjqV/ganvCx8v+tuBKrGafqoGcoyn0eL9dfn5uX64LXqw=
+---
+
 ## 核心目标
 给"资源"（图稿、素材、外部链接）一个独立的溯源索引：一条资源能回答它出自哪个项目、依据哪几条记忆。不改 Hindsight 本体、不动原生工具、不写入任何人物仓库。
 
@@ -38,3 +49,4 @@
 - 未做批量导入：既有 398 份 documents / 19091 条 links 中的资源出处尚未回填。
 - 未做审核流：写入无条件生效，`memory-bindings.json` 的 `write_rules` 硬约束在此路径上暂未强制。
 - 未接入 `doctor` 检查项：索引文件缺失或损坏不产生红灯。
+*（内容由AI生成，仅供参考）*

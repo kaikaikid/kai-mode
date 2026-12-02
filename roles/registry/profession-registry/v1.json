@@ -23,7 +23,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "6a3e9203eb158b45d6e71372a264b9ea0edb712a1471338e3aabc79c23034707",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "c81a8549a073da5ab1354bffb5f1d3ff861a0a604d9091f9cb046234366ca28e",
       "profession_id": "architect",
       "profession_name": "架构分析",
@@ -50,7 +50,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "d7298c4cfea1a06c81e2fb4f1010b9060a0d670dcfb20786234f8e66d71aef38",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "016bec96082ca704aa87a83c30f2ddec0265c53b2946d48846e5c816bf695814",
       "profession_id": "coordinator",
       "profession_name": "协调调度",
@@ -77,7 +77,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "893d5d00e5fdcd01e9f5cd596478f7602d34badc6ce936c207040e84eb3a1b8f",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "c1d35a8ed48e2db1755754f99e2c9b110986e64be69e8cbd52cfb6834b0cf1f4",
       "profession_id": "designer",
       "profession_name": "视觉设计",
@@ -104,7 +104,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "3ae13040fe61c5cbb2a635b9f76e0d7a916ff5f9b1e73459cf17bab7579e35fa",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "0c3b5c1a265e68d285df694294e234e8372782db2669064b9246ea66482dfa86",
       "profession_id": "engineer",
       "profession_name": "工程开发",
@@ -131,7 +131,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "persona_memory_sha256": "e6680f841755f690da9590d04d2ba8f4774a43b7a42f7f7fbec33defc1fe61bd",
+      "persona_memory_sha256": "947686ead8f1d0621b2e0f0cb028c87eefb4cbba182fb188a772ce888f6ea540",
       "persona_sha256": "6b5b8a68767f87ce1a9951458c322776f2d4fcc2480ad444e536e1a0120b75db",
       "profession_id": "primary",
       "profession_name": "私人书记官",
@@ -158,7 +158,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "d59a8c22ca5411f3b17987f9af6417df20e228076c1253b823ff4000f1ed2558",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "632fb900bd791dfa4256fc59badbb1c6a14505ffcb642c9d449d32f184150618",
       "profession_id": "researcher",
       "profession_name": "情报调研",
@@ -185,7 +185,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "55f7d7d6bd3383f822d4bf49c3cbc024e56d3932df59ae790a59c552f846eda5",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "a90b22bedc20431a941030a9ab19d997beac1ca1f3192a7116d0c42cf8e51e89",
       "profession_id": "reviewer",
       "profession_name": "质量审查",
@@ -212,7 +212,7 @@
         "status": "unbound"
       },
       "persona_depth_sha256": "4569250b80b95815d10a3f9bd5c0bc207a2ec6c33d2014a4eb3bfdf3ecdbe25e",
-      "persona_memory_sha256": "db40631394a074d485fd9e289e0c06810ab8eea44546fc2446a30f93e434b1c3",
+      "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
       "persona_sha256": "93d0eb7fed266a5bdc0653703f68f947c0ced1f4009df4c9b37119cb973714dc",
       "profession_id": "writer",
       "profession_name": "文档写作",

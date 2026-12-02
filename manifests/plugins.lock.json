@@ -11,11 +11,11 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "ad4d845a09450b9c8e59040b390b68ce3d012079d364debf2eea4a32c7e8c445",
+      "digest": "9c4934487287e2615f827fbb2e8a1f7fc2c5fa6b981576ee1c45f1896f25247f",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
-        "dream": "0.3.0",
+        "dream": "0.4.0",
         "gold": "0.9.1",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
@@ -39,7 +39,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "ab867d3eea8611179b4c84fa99de8bc4bb9aca4728fa268ba529f57dfe6592d9",
+      "digest": "afd066d0b96f35793004f2fa76c6c2a43bdb8a016d576c531bd87f650c136481",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"

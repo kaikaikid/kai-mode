@@ -40,7 +40,10 @@ AIGC:
 - **唯一归属**：一条记忆只进一个库，不做多库复制。需要跨库可见时用检索规则，不用复制。
 - **人物仓库红线**：项目事实一律不得进 `assistant:*`。同一事件若同时含项目事实与人物反应，拆两条：项目事实进项目库，人物反应进人物仓库。
 - **私人记录不进 Hindsight**：纯私人叙述走 BOOK（`persona.primary.memory.note`：「私人记录走 BOOK，不自动晋升长期记忆」）。
-- **写入权**：只有 shaman 写库；各角色只提候选（`write_policy=candidate_only`）。
+- **写入权**：写库由**后台 job `dream-nightly`**（`scripts/dream.py`，走 Hindsight MCP）承担；
+  各角色只提候选（`write_policy=candidate_only`）。`shaman` 是历史兼容的写者标识
+  （`engine/memory/archive/` 下的旧账本仍保留该写者契约，仅作历史兼容），
+  不再代表某个在编角色。
 - **职业模板不绑库**：`canon` 的 7 个 `role_id` 是职业模板不是人物，`registry` 中 `memory.bank_id` 恒为 `null`（`status=unbound`），不得把某人私库挂到公共职业模板上。
 - **皮肤不另开库**：同一角色在不同皮肤下的名字共用一个人物仓库。`primary` 在 `guild` 皮肤叫艾莲·乔、在 `generic` 皮肤叫私人书记官，**共用一个库 `assistant:ellen_joe`**，不为皮肤新建 bank。
 - **一个角色两个面**：`generic` 面的「私人书记官」不是第二个角色，是同一个 `primary` 的产品发布面。同一 persona、同一记忆连续体、同一 bank；随皮肤变的只有**名字与语气**，不变的是**职能、边界、对会长的称呼（会长）、记录口径（用本人话、不装公文体）**。记忆连续性不按皮肤切分——在 guild 面记下的约定，在 generic 面同样有效，反之亦然。对外交付文本一律用当前皮肤的名字，两个名字不得在同一份交付里混用。

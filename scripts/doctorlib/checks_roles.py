@@ -270,7 +270,7 @@ def chk_landing_compare(root: str, ms):
 
 
 def chk_persona(root: str, ms):
-    """人格层契约：七份 persona；原初内核只读、ego 只放引用、记忆只走 shaman。"""
+    """人格层契约：七份 persona；原初内核只读、ego 只放引用、记忆只走 hindsight。"""
     from pathlib import Path as _P
     pdir = os.path.join(root, "roles", "persona")
     if not os.path.isdir(pdir):
@@ -346,7 +346,7 @@ def chk_persona(root: str, ms):
     n = len(depth_roles)
     tail = f"；深度层按需 {n}/{len(_p.ROLE_IDS)} 份已接入" if n else "；深度层未接入"
     return "ok", (f"{len(_p.ROLE_IDS)} 份人格层：原初内核只读、ego 只放引用、"
-                  f"记忆走 shaman（外部存储）{tail}")
+                  f"记忆走 hindsight（外部存储）{tail}")
 
 
 def chk_role_boundary(root: str, ms):

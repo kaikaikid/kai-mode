@@ -99,7 +99,7 @@ CHECKS = (
     ("role-boundary", "角色边界对账（coordinator 只调度，产物无 diff）", chk_role_boundary),
     ("role-registry", "registry 与正本一致（profession/role v1）", chk_role_registry),
     ("landing-compare", "落点对照（agent 指纹与现渲一致）", chk_landing_compare),
-    ("persona-layer", "人格层契约（原初内核只读 / ego 只放引用 / 记忆走 shaman）", chk_persona),
+    ("persona-layer", "人格层契约（原初内核只读 / ego 只放引用 / 记忆走 hindsight）", chk_persona),
     ("spec-shared", "共享契约一个家（canon 零抄写 / 四块共享块齐全有序）", chk_spec_shared),
     ("output-contract", "输出契约门禁（唯一家／指纹／副本／安装一致／路由）", chk_output_contract),
     ("depth-publish", "深度层投影（安装面资源与 persona 正本逐字一致）", chk_depth_publish),
