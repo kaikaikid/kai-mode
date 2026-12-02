@@ -78,7 +78,7 @@ export PATH="$PWD/engine/bin:$PATH"
 
 ```
 run 集合 (fleet, fleet_id = TRAVEL_HOST 或 git config 推断)
-├── run 1 — 独立 worktree + 分支 travel/<run-id>
+├── run 1 — 独立 worktree + 分支 run-<run-id>
 │   └── 子代理槽
 ├── run 2
 │   └── 子代理槽

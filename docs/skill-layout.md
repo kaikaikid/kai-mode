@@ -148,7 +148,7 @@ Claude Code 与 Qoder 两份 `plugin.json` 的 `name`／`version` 必须一致�
 - 人读面：给人看的那份（如自包含 HTML）。
 - 机读面：给 AI / 脚本读的那份（如 JSON 摘要层）。
 - **AI 只读机读层**：不 grep HTML、不正则解析页面、不从页面里抠数据。
-- 例：[`board/skills/flight-info/SKILL.md`](../board/skills/flight-info/SKILL.md) —— AI 读 `board.json`，人读 `index.html`。
+- 例：[`board/skills/board/SKILL.md`](../board/skills/board/SKILL.md) —— AI 读 `board.json`，人读 `index.html`。
 
 ## 9. 验证入口
 

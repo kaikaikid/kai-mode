@@ -43,7 +43,7 @@ def write_state(root: Path, *, run_id: str = "r-nat", tasks: list[dict] | None =
     state = {
         "run_id": run_id, "phase": phase, "issue": "#7 native 占位",
         "priority": "normal", "fleet_id": "host-1", "ship_limit": 2, "crew_limit": 5,
-        "base_branch": "main", "branch": f"travel/{run_id}",
+        "base_branch": "main", "branch": f"run-{run_id}",
         "worktree": str(root),
         "gates": {"g0": "approved", "g1": "skipped", "g2": "pending"},
         "tasks": tasks if tasks is not None else [task()],

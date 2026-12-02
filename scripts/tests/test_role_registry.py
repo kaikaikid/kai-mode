@@ -23,7 +23,17 @@ def _load(name: str, path: Path):
 
 
 export = _load("_test_registry_export", REPO / "scripts" / "export-role-registry.py")
-doctor = _load("_test_registry_doctor", REPO / "scripts" / "doctor.py")
+
+
+def _load_checks():
+    """判据住家：doctor 已拆包，角色面检查在 scripts/doctorlib/checks_roles.py。"""
+    if str(REPO / "scripts") not in sys.path:
+        sys.path.insert(0, str(REPO / "scripts"))
+    from doctorlib import checks_roles
+    return checks_roles
+
+
+doctor = _load_checks()
 
 
 def _root(tmp_path: Path) -> Path:
@@ -113,8 +123,36 @@ def test_registry_has_pointers_not_bodies(tmp_path):
     assert required <= prof_keys and required <= role_keys
     assert len(docs["profession-registry/v1.json"]["professions"]) == 8  # 主 AI 人格 primary ＋ 七职能
     assert len(docs["role-registry/v1.json"]["roles"]) == 16  # 八角色 × 两套皮肤
-    text = (out / REGISTRY_REL[0]).read_text(encoding="utf-8") + \
-           (out / REGISTRY_REL[1]).read_text(encoding="utf-8")
-    for forbidden in ("mission", "boundaries", "workflow", "output_contract",
-                      "personality", "identity_core"):
-        assert forbidden not in text, forbidden
+    # 判据是「注册档只放指针、不放正文」：禁的是正文小节（键名或 markdown 标题），
+    # 不是这个字串出现在别处——裸子串会把 permission_matrix 里的 mission 判成正文。
+    forbidden = ("mission", "boundaries", "workflow", "output_contract",
+                 "personality", "identity_core")
+
+    def _keys(node, acc):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                acc.add(k)
+                _keys(v, acc)
+        elif isinstance(node, list):
+            for v in node:
+                _keys(v, acc)
+        return acc
+
+    def _strings(node, acc):
+        if isinstance(node, dict):
+            for v in node.values():
+                _strings(v, acc)
+        elif isinstance(node, list):
+            for v in node:
+                _strings(v, acc)
+        elif isinstance(node, str):
+            acc.append(node)
+        return acc
+
+    for rel in REGISTRY_REL:
+        keys = _keys(docs[rel], set())
+        for word in forbidden:
+            assert word not in keys, f"{rel} 里出现正文字段名：{word}"
+        for s in _strings(docs[rel], []):
+            for word in forbidden:
+                assert f"## {word}" not in s, f"{rel} 的值里抄了正文小节：{word}"

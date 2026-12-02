@@ -28,7 +28,7 @@
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `flight-info` | 看板展示形态（Flight Information）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。 采集… | /flight-info信息（兼容口令）、刷新任务看板、看现在在施工什么、给这个仓装一块板 | `board/skills/flight-info/SKILL.md` |
+| `board` | 看板展示形态（Board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。 采集… | /看板、刷新任务看板、看现在在施工什么、给这个仓装一块板 | `board/skills/board/SKILL.md` |
 
 ## intake · 想法池（1）
 

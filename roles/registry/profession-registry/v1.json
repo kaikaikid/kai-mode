@@ -36,7 +36,7 @@
       }
     },
     {
-      "canon_sha256": "cebce8f598ae3921e48e819b8b27b7584bddc85d3144c3b49e367e7271f2e332",
+      "canon_sha256": "0a2a05466ce015feb9753f6be7444089b0c185f7663e7d7703156209bb206535",
       "canon_version": "1.6.0",
       "memory": {
         "bank_id": null,
@@ -90,7 +90,7 @@
       }
     },
     {
-      "canon_sha256": "1f0083a514320d56134f4402602d28e20ac190ea3f833b0be48db77c3ee529c0",
+      "canon_sha256": "c06a90865719fc52cf7f1ad15c8e4ee61ef73dc2a032b8575870e2d477a4a4b8",
       "canon_version": "1.2.2",
       "memory": {
         "bank_id": null,
@@ -111,6 +111,33 @@
       "skin_sha256": "3e3e672705398fff8ae96c1e1cfa0261fd97bbdce6dfd5ecd9ee746bf4517202",
       "skin_version": "1.2.0",
       "summary_slots_sha256": "040582c867e226f458e924f2e9d5da91498945698035dcb1d2e897b28b9de7c0",
+      "team": {
+        "status": "pending",
+        "team_id": null
+      }
+    },
+    {
+      "canon_sha256": "54bc59aeb79b830819c22253966af68ae4409aaaf7f0eba7002e7067c633a60b",
+      "canon_version": "1.0.0",
+      "memory": {
+        "bank_id": null,
+        "bindings_ref": "roles/memory-bindings.json",
+        "shared_read": [
+          "agent-30bc9422",
+          "kai-mode",
+          "kai-vass",
+          "personal"
+        ],
+        "status": "unbound"
+      },
+      "persona_depth_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "persona_memory_sha256": "e6680f841755f690da9590d04d2ba8f4774a43b7a42f7f7fbec33defc1fe61bd",
+      "persona_sha256": "6b5b8a68767f87ce1a9951458c322776f2d4fcc2480ad444e536e1a0120b75db",
+      "profession_id": "primary",
+      "profession_name": "私人书记官",
+      "skin_sha256": "936de6368bc30ecdd0ec7359ff0fda3c8ebdf9217935afaa3c307b71441dd411",
+      "skin_version": "1.2.0",
+      "summary_slots_sha256": "1651550c9a7342e4eeb9b9813ffcae3d9ebf07e6a8cc1416d5feb3b5f308ab1f",
       "team": {
         "status": "pending",
         "team_id": null
@@ -144,7 +171,7 @@
       }
     },
     {
-      "canon_sha256": "807790658bf56c595d5c2c8f629a92841c9b9bb1b5288045dc42874ed2b0bac7",
+      "canon_sha256": "12a286dba2467d218cbf1fefdf6725ea9ce59ef52fb40eb6f95c8de6fd209c7b",
       "canon_version": "1.5.2",
       "memory": {
         "bank_id": null,

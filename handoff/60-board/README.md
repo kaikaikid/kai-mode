@@ -72,7 +72,7 @@ python <本技能目录>/scripts/handoff-board.py archive              # 归月 
 | 数据层（本文） | `handoff/60-board/**` | AI / 脚本 | 卡片，脚本写 |
 | 展示层 | 板库 `<output.root>/<板名>/` | 人读 `index.html`；AI 只读 `board.json` | 渲染脚本生成 |
 
-- 展示层技能：`flight-info`（按宿主技能目录解析；造板 / 刷新 / 归档用同目录的 `scripts/`）。
+- 展示层技能：`board`（按宿主技能目录解析；造板 / 刷新 / 归档用同目录的 `scripts/`）。
 - **关联靠触发层，不靠共享文件**：git 钩子（`post-commit` / `post-merge`）只打脏标记，刷新由「有脏才刷」执行 ——
   装配命令见该技能说明（`scripts/install_hook.py --repo-root <仓根> --apply`）。零 token、跨 agent。
 - **单向**：展示层只读、不写回卡片，不改票面。**卡片永远是正本，板是镜子。**

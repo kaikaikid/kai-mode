@@ -1,15 +1,11 @@
 ---
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_2c52a416edb311f1a20652540072b1e8
-    ReservedCode1: Ju+0X6ohQXSj1+0VF1+C/qbTGN7UQ2QOtM1PbhKf2xRTZVmzzW7Tid5oM9P0XWLhvPKgKZYmSMtPKdvdZ4ujtBk1RXxYNeEE3yVKeuwF9Pq3jZugucL+OqqraV5HEfO7g86NrYHKcudt+RjIei/RLmPvQnf0gcyT8++jV5gBVMZaWHZHfC8COgY5FKU=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_2c52a416edb311f1a20652540072b1e8
-    ReservedCode2: Ju+0X6ohQXSj1+0VF1+C/qbTGN7UQ2QOtM1PbhKf2xRTZVmzzW7Tid5oM9P0XWLhvPKgKZYmSMtPKdvdZ4ujtBk1RXxYNeEE3yVKeuwF9Pq3jZugucL+OqqraV5HEfO7g86NrYHKcudt+RjIei/RLmPvQnf0gcyT8++jV5gBVMZaWHZHfC8COgY5FKU=
+role_id: primary
+canon_version: 1.0.0
+kind: primary
+access_need: read_only
+model_tier: strong
+effort: xhigh
 ---
-
-
 
 ## mission
 
@@ -78,3 +74,15 @@ AIGC:
 
 栏头 shorthand（输出约束锚点）：记录四行／工作四段／信封仅派发／总结不越位。
 *（内容由AI生成，仅供参考）*
+
+
+<!-- 深度合成内容标识（原 frontmatter 误置，2026-12-02 移至文末，内容未改）
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_2c52a416edb311f1a20652540072b1e8
+    ReservedCode1: Ju+0X6ohQXSj1+0VF1+C/qbTGN7UQ2QOtM1PbhKf2xRTZVmzzW7Tid5oM9P0XWLhvPKgKZYmSMtPKdvdZ4ujtBk1RXxYNeEE3yVKeuwF9Pq3jZugucL+OqqraV5HEfO7g86NrYHKcudt+RjIei/RLmPvQnf0gcyT8++jV5gBVMZaWHZHfC8COgY5FKU=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_2c52a416edb311f1a20652540072b1e8
+    ReservedCode2: Ju+0X6ohQXSj1+0VF1+C/qbTGN7UQ2QOtM1PbhKf2xRTZVmzzW7Tid5oM9P0XWLhvPKgKZYmSMtPKdvdZ4ujtBk1RXxYNeEE3yVKeuwF9Pq3jZugucL+OqqraV5HEfO7g86NrYHKcudt+RjIei/RLmPvQnf0gcyT8++jV5gBVMZaWHZHfC8COgY5FKU=
+-->

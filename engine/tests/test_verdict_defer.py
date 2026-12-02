@@ -27,7 +27,7 @@ def write_state(root: Path, *, phase: str = "reviewing") -> Path:
     state = {
         "run_id": "r-def", "phase": phase, "issue": "#9 defer",
         "priority": "normal", "fleet_id": "host-1", "ship_limit": 1, "crew_limit": 5,
-        "base_branch": "main", "branch": "travel/r-def", "worktree": str(root),
+        "base_branch": "main", "branch": "run-r-def", "worktree": str(root),
         "gates": {"g0": "approved", "g1": "skipped", "g2": "pending"},
         "tasks": [{"id": "t1", "title": "t1", "brief": "do t1", "tier": "light",
                    "deps": [], "touchset": ["t1.py"], "ac": ["t1 ok"], "ui": False,

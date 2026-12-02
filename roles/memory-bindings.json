@@ -1,8 +1,8 @@
 {
   "schema": "memory-bindings/v1",
-  "contract_version": "1.0.0",
-  "updated": "2026-12-01",
-  "note": "role_id / 人物 -> Hindsight bank 的绑定正本。这是唯一可编辑源；roles/registry/role-registry/v1.json 里的 memory 段由 scripts/export-role-registry.py 从这里生成，手改 registry 会被重新导出覆盖且 doctor 会红。未确认的一律留 null + status，禁止臆造 bank_id。",
+  "contract_version": "1.1.0",
+  "updated": "2026-12-02",
+  "note": "role_id/人物->Hindsight bank绑定正本，唯一可编辑源；roles/registry/role-registry/v1.json里memory段由scripts/export-role-registry.py生成，手改registry会被重新导出覆盖且doctor会红；未确认的一律留null+status，禁止臆造bank_id。bank划分与写入判据唯一家：roles/memory-bank-policy.md（四层：冒险公会/项目/人物仓库/用户）。",
   "source_refs": [
     "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Guild + 当前项目库）",
     "handoff/2026-12/kai-mode-role-id-mapping-draft.md",
@@ -15,26 +15,26 @@
     "personal"
   ],
   "banks": {
-    "agent-30bc9422": "Guild Bank（全员共享，7 位团员与外部顾问都读）",
-    "personal": "个人兜底库",
-    "kai-mode": "kai-mode 项目上下文库",
-    "kai-vass": "kai-vass 项目上下文库",
-    "assistant:kona": "康娜",
-    "assistant:reinhardt": "莱恩·逐星",
-    "assistant:nordrassil": "诺兹多姆",
-    "assistant:snow": "琼恩·雪诺",
-    "assistant:koichi_araki": "岸边露伴",
-    "assistant:wrathion": "参谋长拉希奥",
-    "assistant:ellen_joe": "艾莲·乔"
+    "agent-30bc9422": "冒险公会 Bank（全员共享，7位团员与外部顾问都读）",
+    "personal": "用户库（会长本人偏好、口径、身份背景兜底）",
+    "kai-mode": "项目库：kai-mode 项目上下文",
+    "kai-vass": "项目库：kai-vass 项目上下文",
+    "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
+    "assistant:reinhardt": "人物仓库：莱恩·逐星",
+    "assistant:nordrassil": "人物仓库：诺兹多姆",
+    "assistant:snow": "人物仓库：琼恩·雪诺",
+    "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
+    "assistant:wrathion": "人物仓库：拉希奥",
+    "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）"
   },
   "agents": {
     "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4": {
       "display_name": "康娜",
       "role_id": "coordinator",
       "role_skin": "guild",
-      "bank_id": "assistant:koichi_araki",
-      "status": "pending",
-      "reason": "AGENTS.md 记录的是 assistant:koichi_araki，但账面另有 assistant:kona 属康娜；两处冲突，待会长确认后改本行，不做代码侧兜底。"
+      "bank_id": "assistant:kona",
+      "status": "confirmed",
+      "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona（status=approved），绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。"
     },
     "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef": {
       "display_name": "莱恩·逐星",
@@ -62,7 +62,8 @@
       "role_id": "researcher",
       "role_skin": "guild",
       "bank_id": "assistant:koichi_araki",
-      "status": "confirmed"
+      "status": "confirmed",
+      "reason": "本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。"
     },
     "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
       "display_name": "参谋长拉希奥",
@@ -73,23 +74,76 @@
     },
     "agent-1232d150-e32b-40d1-8263-30f612424b99": {
       "display_name": "艾莲·乔",
-      "role_id": "designer",
+      "role_id": "primary",
       "role_skin": "guild",
       "bank_id": "assistant:ellen_joe",
-      "status": "confirmed"
+      "status": "confirmed",
+      "reason": "2026-12-02 纠正身份键：艾莲·乔是 primary（skins/guild.json 的 primary 名），此前误记 designer（guild 皮肤下 designer 是泰兰德·语风）；generic 皮肤下 primary 名私人书记官，二者是同一角色共用一个库，皮肤不另开 bank。"
     },
     "agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7": {
       "display_name": "可莉",
       "role_id": "engineer",
       "role_skin": "guild",
       "bank_id": null,
-      "status": "deferred",
-      "reason": "本轮迁移按施工单跳过该 agent，等身份层正本补齐后再绑。"
+      "status": "retired",
+      "reason": "已退役：不在 adapters/role-person-ids.json 正本条目内（正本仅 kona/reinhardt/ellen_joe/snow/nordrassil/koichi_araki/wrathion 七人）；engineer 席位暂标 vacant，库冻结保留不删。"
     }
   },
   "pending": [
-    "康娜与岸边露伴都指向 assistant:koichi_araki，且账面另有 assistant:kona：需会长确认康娜是否改绑 assistant:kona。",
-    "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 暂留 null（status=unbound），等 role_id -> 人物 的正本映射落地后再绑，避免把某人的私库挂到公共职业模板上。",
-    "writer 职业目前无对应 agent，未绑。"
+    "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-vass（Hindsight 服务未启动时无法执行，待会长给窗口期与逐库确认）。",
+    "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共职业模板上。",
+    "writer 职业目前无对应 agent，未绑。",
+    "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待会长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。"
+  ],
+  "policy_ref": "roles/memory-bank-policy.md",
+  "layers": {
+    "guild": {
+      "bank_ids": [
+        "agent-30bc9422"
+      ],
+      "name": "冒险公会",
+      "accepts": "跨项目全员共享：宪章、流程规范、协作约定、通用技术口径",
+      "rejects": "单项目施工细节、个人私事"
+    },
+    "project": {
+      "bank_ids": [
+        "kai-mode",
+        "kai-vass"
+      ],
+      "name": "项目库",
+      "accepts": "项目上下文：架构决策、施工单进展、代码位置、项目内约定、踩坑修复",
+      "rejects": "跨项目通用规范(升L1)、人物关系与性格",
+      "note": "项目id即bank_id；有项目归属时的默认写入目标"
+    },
+    "person": {
+      "bank_ids": [
+        "assistant:kona",
+        "assistant:reinhardt",
+        "assistant:nordrassil",
+        "assistant:snow",
+        "assistant:koichi_araki",
+        "assistant:wrathion",
+        "assistant:ellen_joe"
+      ],
+      "name": "人物仓库",
+      "accepts": "只放关于该人物本人：关系、性格、沟通习惯、对某人的约定",
+      "rejects": "任何项目事实(项目库被掏空的主因)"
+    },
+    "user": {
+      "bank_ids": [
+        "personal"
+      ],
+      "name": "用户库",
+      "accepts": "会长本人偏好、口径、表达要求、身份背景",
+      "rejects": "项目事实、其他成员私事"
+    }
+  },
+  "write_rules": [
+    "1. 有明确项目归属 -> 写该项目库（默认目标）",
+    "2. 跨项目仍成立且与具体活无关 -> 写 各层 冒险公会 agent-30bc9422",
+    "3. 内容主体是某人物本人（关系/性格/约定） -> 写该人物仓库 assistant:<person_role_id>",
+    "4. 主体是会长本人 -> 写 personal",
+    "5. 无法判定 -> 不写，留 bank_id=null + status=pending + reason，禁止臆造 bank_id",
+    "硬约束：一条记忆只进一个库，不做多库复制；人物仓库绝不收项目事实；纯私人叙述走 BOOK 不进 Hindsight；只有 shaman 能写，各角色只提候选；canon 职业模板 bank_id 恒 null；皮肤不另开 bank。"
   ]
 }

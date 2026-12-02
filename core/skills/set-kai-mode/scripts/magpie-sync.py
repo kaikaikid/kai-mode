@@ -66,7 +66,7 @@ REGISTRY_SKILLS_DEFAULT = {
     "loop_dir": os.path.join(".ai", "skills", "loop"),
 }
 # 老根目录回落清单（无 registry.json 时用；值＝上面缺省布局的逐名展开）。
-# 「地勤／塔台／机长／副机长／二副／航班信息」是 V1 时代的目录名，**不是现行口径**：  # canon:allow-retired
+# 「地勤／塔台／机长／副机长／二副／看板」是 V1 时代的目录名，**不是现行口径**：  # canon:allow-retired
 # 这张表是退役 V1 装机面的反查表，uninstall-v1.py 与 retire_registry_entries() 靠它找旧目录。
 FAMILIES = {
     "kai-mode": os.path.join(".ai", "skills", "project-skills", "kai-mode"),
@@ -77,7 +77,7 @@ FAMILIES = {
     "机长": os.path.join(".ai", "skills", "project-skills", "机长"),  # canon:allow-retired
     "副机长": os.path.join(".ai", "skills", "project-skills", "副机长"),  # canon:allow-retired
     "二副": os.path.join(".ai", "skills", "project-skills", "二副"),  # canon:allow-retired
-    "航班信息": os.path.join(".ai", "skills", "project-skills", "航班信息"),  # canon:allow-retired
+    "航班信息": os.path.join(".ai", "skills", "project-skills", "航班信息"),  # canon:allow-retired 旧目录反查用
 }
 # 正本根认两种布局：项目仓落点（实例 registry.skills，缺省同上）与框架仓 `skills/<名>`。
 ANCHOR_MARKERS = (
@@ -119,8 +119,8 @@ BACKUP_DIR = ".backups"
 BACKUP_KEEP = 5
 RETIRED_DIR = ".retired"
 # 角色改名的一次性迁移：旧中文目录 → 新英文目录。只在显式 --retire-legacy 时移动/摘链。
-# 键是历史目录名，**不是现行口径**；「航班信息」同时是 flight-info 的中文兼容口令，  # canon:allow-retired
-# 所以它既在退役表里、也仍是有效入口——这是一处已知的语义重叠，别把任一侧单独挪走。
+# 键是历史目录名，**不是现行口径**；「看板」是 board 的中文正名（不是口令），  # canon:allow-retired
+# 旧口径「航班信息」只作退役表里的历史目录反查字面，不再作为入口别名。  # canon:allow-retired
 LEGACY_ALIASES = {
     "塔台": "tower",  # canon:allow-retired
     "机长": "pilot",  # canon:allow-retired
@@ -128,11 +128,28 @@ LEGACY_ALIASES = {
     "二副": "second-officer",  # canon:allow-retired
     "第二副机长": "second-officer",  # canon:allow-retired
     "地勤": "ground-crew",  # canon:allow-retired
-    "航班信息": "flight-info",  # canon:allow-retired
-    "set-航班信息": "flight-info",  # canon:allow-retired
+    "看板": "board",
+    "set-看板": "board",
+    "航班信息": "board",  # canon:allow-retired 旧目录反查用
+    "set-航班信息": "board",  # canon:allow-retired 旧目录反查用
     "bridge": "gold",   # 旧技能名 → gold
     "guild": "gold",   # 短暂用过的技能名 → gold
 }
+
+
+def _unlink(link: str) -> None:
+    """解除一个链接：目录符号链接要走 rmdir，用 os.remove 在 Windows 上抛 WinError 5。
+
+    注意不能靠 os.path.isdir 判型——旧目录已被搬走时链接是悬空的，isdir 会是 False，
+    但 rmdir 仍能解除它；所以先按目录方式试，不行再按文件链接删。
+    """
+    if os.path.islink(link):
+        try:
+            os.rmdir(link)
+            return
+        except OSError:
+            pass
+    os.remove(link)
 
 
 def library_root(library: str) -> str:
@@ -493,7 +510,7 @@ def install_plan(root: str, profile: str | None = None) -> dict:
 
 def family_candidates(name: str, plan: dict | None = None, root: str | None = None) -> list:
     """某技能的候选源目录（相对正本根）：① 装机源（注册表 source，缺省读配置实例
-    registry.skills）② 注册表 path（框架仓布局，如 `skills/flight-info`）③ `skills/<名>`；
+    registry.skills）② 注册表 path（框架仓布局，如 `skills/board`）③ `skills/<名>`；
     去重保序（去重按归一化后的路径算：`skills/x` 与 `skills\\x` 是同一个目录）。"""
     info = (plan or {}).get(name) or {}
     out, seen = [], set()
@@ -878,7 +895,7 @@ def retire_legacy(library: str, home: str | None = None, dry: bool = False) -> t
                 if dry:
                     unlinked.append(link)
                 else:
-                    os.remove(link)
+                    _unlink(link)
                     unlinked.append(link)
             elif os.path.isdir(link) and not os.path.islink(link):
                 skipped.append(f"{link}（实体目录，不删）")

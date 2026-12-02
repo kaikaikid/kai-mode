@@ -4,14 +4,14 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "15491ae440c67cc94f4a790995a1a1b1291a1799b869309f5fa734948067673f",
+      "digest": "db8ef689b50f972dd860160d93e70c9a948234a5db9e9e3bd9c583bf171a6439",
       "skills": {
-        "flight-info": "1.6.0"
+        "board": "1.7.0"
       }
     },
     "core": {
       "version": "1.5.0",
-      "digest": "c36dcc810d0dc2043774e05c3e621bdb2be88d875de6613fb603b5b5871e91eb",
+      "digest": "ad4d845a09450b9c8e59040b390b68ce3d012079d364debf2eea4a32c7e8c445",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -21,8 +21,8 @@
         "how": "0.1.0",
         "kai-handoff": "0.3.6",
         "kai-persona-deep": "0.2.0",
-        "principles": "1.1.0",
-        "role-entry": "0.1.0",
+        "principles": "1.2.0",
+        "role-entry": "0.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
         "staff": "4.2.1",
@@ -39,7 +39,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "f420136824bcbba840492a5f3d6453eaf09ebb6c31d894b5ffcf9a4e7aa5012d",
+      "digest": "635f1633d1205a797cbefcac15f7e851f53adc5d5d0b5e8604de9707d82539cb",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"

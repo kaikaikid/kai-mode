@@ -1,0 +1,464 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""技能面：frontmatter、YAML 形状、skill-spec、command-surface、version-in-readme、skill-tests、install-sync。
+
+判据自 scripts/doctor.py 原样迁入，未改一字。"""
+
+from __future__ import annotations
+
+from .common import *  # noqa: F401,F403
+
+
+def _bash_covers(allowed: str, biname: str) -> bool:
+    """`Bash(<命令>:*)`、更细的 `Bash(<命令>:<子命令>:*)`、`Bash(*)` 与裸 `Bash` 都算覆盖。"""
+    for tok in re.findall(r"Bash\(([^)]*)\)", allowed):
+        head = tok.split(":")[0].strip().lower()
+        if head == biname or head == "*":
+            return True
+    return re.search(r"(^|[\s,])Bash($|[\s,])", allowed) is not None
+
+
+def _cmd_binaries(block: str) -> set:
+    """一个 bash 块里每条命令的起始二进制名（小写归一）。
+    先抹引号与 `$( )`／反引号里的文本（`--jq '{…}'` 的 `select(` 不是命令）、去行内注释、
+    跳过 heredoc 正文；`&&`、`;`、带空格的管道分段；`sudo`/`time`/`env` 这类前缀词后移。"""
+    found, heredoc = set(), None
+    for raw in block.splitlines():
+        line = raw.strip()
+        if heredoc:
+            if line == heredoc:
+                heredoc = None
+            continue
+        if not line or line.startswith("#"):
+            continue
+        hd = re.search(r"<<-?\s*['\"]?([A-Za-z_]\w*)['\"]?", line)
+        if hd:
+            heredoc = hd.group(1)
+        line = line.lstrip("$").strip()
+        line = re.sub(r"'[^']*'", "''", line)
+        line = re.sub(r'"[^"]*"', '""', line)
+        line = re.sub(r"\$\([^)]*\)", "()", line)
+        line = re.sub(r"`[^`]*`", "()", line)
+        line = re.sub(r"\s+#\s.*$", "", line)
+        for seg in re.split(r"&&|;|\s\|\s", line):
+            seg = seg.strip()
+            while True:
+                m = CMD_LEAD_RE.match(seg)
+                if not m:
+                    break
+                word = m.group(1).lower()
+                if word in CMD_PREFIX_WORDS:
+                    seg = seg[m.end():].strip()
+                    continue
+                if word not in CMD_SKIP_WORDS:
+                    found.add(word)
+                break
+    return found
+
+
+def _frontmatter_yaml_problems(text: str) -> list:
+    """frontmatter 的 YAML 形状：未加引号的 `: `、`@`/反引号开头的值。
+    只做最常见、能从 markdown 行直接判的拦截；复杂 YAML 解析仍不引依赖。"""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ["没有 frontmatter"]
+    end = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            end = i
+            break
+    if end is None:
+        return ["frontmatter 没闭合"]
+    bad = []
+    for i, line in enumerate(lines[1:end], 2):
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$", line)
+        if not m:
+            continue
+        key, val = m.group(1), m.group(2).strip()
+        if not val or val.startswith(("'", '"')):
+            continue
+        if ": " in val:
+            bad.append(f"{key} 的未加引号值含 ': '（第 {i} 行）——加引号或把下一键分行")
+        if val.startswith(YAML_RESERVED_START):
+            bad.append(f"{key} 的未加引号值以 {val[0]!r} 开头（第 {i} 行）——YAML 保留字符，需加引号")
+    return bad
+
+
+def _skill_allowed_tools(text: str) -> str:
+    """取 SKILL.md frontmatter 里的 allowed-tools 值（折叠标量的续行也算，不限行数）。"""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    value, collecting = "", False
+    for ln in lines[1:]:
+        if ln.strip() == "---":
+            break
+        if collecting:
+            if ln.startswith(("  ", "\t")):
+                value += " " + ln.strip()
+                continue
+            break
+        if ln.startswith("allowed-tools:"):
+            value = ln.split(":", 1)[1].strip()
+            collecting = True
+    return value
+
+
+def chk_command_surface(root: str, ms=None):
+    """技能自己声明要跑的命令，工具面没登记 ⇒ 到会硬拦白名单的宿主上就是一步步弹审批、停下来问人。
+    `Bash(*)`、`Bash(<命令>:*)`、`Bash(<命令>:<子>:*)` 与裸 `Bash` 都算覆盖；
+    不认为该命令由本技能跑的，把它移出 ```bash 块。"""
+    data, err = registry(root, ms)
+    if data is None:
+        return "skip", f"技能清单不可用（01 已报）：{err}"
+    bad, scanned, cmds = [], 0, 0
+    for entry in sorted((e for e in data.get("skills") or [] if isinstance(e, dict)),
+                        key=lambda e: str(e.get("name"))):
+        name = str(entry.get("name") or "?")
+        md = os.path.join(root, *str(entry.get("path") or "").split("/"), "SKILL.md")
+        if not os.path.isfile(md):
+            continue
+        try:
+            with open(md, encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError) as exc:
+            bad.append(f"{name}：读不出来 {exc!r}")
+            continue
+        scanned += 1
+        at = _skill_allowed_tools(text)
+        fences = CMD_FENCE_RE.findall(text)
+        if fences and not at:
+            bad.append(f"{name}：有 ```bash 块却没登记 allowed-tools")
+        for block in fences:
+            for biname in sorted(_cmd_binaries(block)):
+                cmds += 1
+                if _bash_covers(at, biname):
+                    continue
+                bad.append(f"{name} 缺 Bash({biname}:*)")
+    if bad:
+        uniq = sorted(set(bad))
+        return "fail", (f"{len(bad)} 条声明要跑的命令不在该技能 allowed-tools 里：" + "；".join(uniq[:8])
+                        + (f"（共 {len(uniq)} 处）" if len(uniq) > 8 else "")
+                        + "。修法：按上面点名的 Bash(<命令>:*) 补进那个技能的 allowed-tools；"
+                          "不该它跑的移出 ```bash 块")
+    return "ok", (f"command-surface 扫了 {scanned} 份 SKILL.md 的 ```bash 块，"
+                  f"{cmds} 条命令全部在各自 allowed-tools 内（无 bash 块的技能不计）")
+
+
+def chk_frontmatter(root, ms):
+    """03 每条：SKILL.md frontmatter 八字段齐全且顺序固定；name 与目录名、与注册表名三处一致。"""
+    data, err = registry(root, ms)
+    if data is None:
+        return "skip", f"注册表不可用（01 已报）：{err}"
+    problems = []
+    for entry in data.get("skills") or []:
+        if not isinstance(entry, dict):
+            continue
+        rel = str(entry.get("path") or "")
+        if not rel:
+            continue
+        md = os.path.join(root, *rel.split("/"), "SKILL.md")
+        if not os.path.isfile(md):
+            continue  # 路径缺失归 05 报
+        keys, name, ferr = parse_frontmatter(md)
+        if ferr:
+            problems.append(f"{rel}/SKILL.md：{ferr}")
+            continue
+        ks = tuple(keys or [])
+        # 八字段必须齐全且相对顺序不变；Agent Skills 1.2 的扩展字段
+        # （dependencies/allowed-tools/license/compatibility/metadata）允许补充，不判红
+        core = tuple(k for k in ks if k in FRONTMATTER_ORDER)
+        if core != FRONTMATTER_ORDER:
+            missing = [k for k in FRONTMATTER_ORDER if k not in ks]
+            problems.append(f"{rel}/SKILL.md：frontmatter 八字段/顺序不对（缺 {missing} 实到 {ks}）")
+            continue
+        dirname = os.path.basename(rel.replace("\\", "/").rstrip("/"))
+        if name != dirname or name != entry.get("name"):
+            problems.append(f"{rel}/SKILL.md：name 三处不一致"
+                            f"（frontmatter={name!r} 目录={dirname!r} 注册表={entry.get('name')!r}）")
+    if problems:
+        head = "；".join(problems[:6])
+        more = f"（共 {len(problems)} 处）" if len(problems) > 6 else ""
+        return "fail", head + more
+    return "ok", f"{len(data.get('skills') or [])} 条 frontmatter 八字段齐全、顺序一致、name 三处一致"
+
+
+def chk_frontmatter_yaml(root: str, ms):
+    """已登记 SKILL.md 的 frontmatter YAML 形状（agents/ 人格层已退役，不再扫）。"""
+    targets = []
+    data, err = registry(root, ms)
+    if data is not None:
+        for entry in data.get("skills") or []:
+            if isinstance(entry, dict) and entry.get("path"):
+                p = os.path.join(root, *str(entry["path"]).split("/"), "SKILL.md")
+                if os.path.isfile(p):
+                    targets.append(p)
+    bad, scanned = [], 0
+    for p in targets:
+        try:
+            with open(p, encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        scanned += 1
+        rel = os.path.relpath(p, root).replace("\\", "/")
+        for problem in _frontmatter_yaml_problems(text):
+            bad.append(f"{rel}：{problem}")
+    if bad:
+        return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
+    return "ok", f"{scanned} 份 frontmatter YAML 形状合规（无未加引号的 ': ' / 保留字符开头）"
+
+
+def chk_install_sync(root, ms):
+    """13 装机同步：中央库里的技能副本还等于本仓吗？库记住的装机来源是不是本仓？（只读，不写盘）
+    这是「本仓为准」从口头约定变成可发现的关键闸：项目仓那份旧脚本若被再跑会把库刷回旧版，
+    这项检查当场点名并给修法。库定位不到 ⇒ 跳过（本仓可以脱离宿主单跑）。"""
+    if ms is None:
+        return "fail", "magpie-sync 读不出来"
+    lib = ms.find_library()
+    if not lib or not os.path.isdir(lib):
+        return "skip", f"中央库定位不到（{getattr(ms, 'LIBRARY_ENV', 'KAI_MAGPIE_LIBRARY')} 未设，~/*/skills/staff 没有指向库的链接）"
+    fix = (f"python core/skills/set-kai-mode/scripts/magpie-sync.py apply --root {root} --library {lib}")
+    try:
+        plan = ms.install_plan(root)
+    except SystemExit as exc:
+        return "fail", f"magpie-sync 拒绝这份注册表：{exc}"
+    profile = ms.marked_profile(lib)
+    if profile:
+        try:
+            plan = ms.install_plan(root, profile)
+        except SystemExit as exc:
+            return "fail", f"回执档位 {profile} 读不出：{exc}"
+    problems = []
+    blocked = []
+    rules = ms.payload_rules(root)
+    # ① 库副本 vs 本仓正本：逐文件 SHA-256（payload_files 跳过 tests/ 与缓存产物，
+    #    技能自带测试是本仓开发件，不进安装面，也不该出现在库里）
+    for name in plan:
+        src = ms.family_src(root, name, plan)
+        dst = os.path.join(lib, name)
+        if not os.path.isdir(src):
+            problems.append(f"{name}：注册表指向的正本目录不存在（{src}）")
+            continue
+        try:
+            a = ms.payload_files(src, rules)
+        except PermissionError:
+            # 环境（安全层/占用）拦读源件：这一条核对不了，如实记账，不判红也不假装通过
+            blocked.append(name)
+            continue
+        if not a:
+            # tree_files 用 os.walk，被安全层拦时会静默返回空树 —— 当拦读处理，不当「库内缺件」
+            blocked.append(name)
+            continue
+        if not os.path.isdir(dst):
+            # 库里没有这一条。先确认源件**内容**真的读得出来：读不出说明是环境拦读，
+            # 这不是「内容不符」，不能当成缺陷让人去修。
+            try:
+                ms.sha256(next(iter(a.values())))
+            except (PermissionError, OSError):
+                blocked.append(name)
+                continue
+            problems.append(f"{name}：库内没有这一条")
+            continue
+        try:
+            b = ms.payload_files(dst, rules)
+        except PermissionError:
+            blocked.append(name)
+            continue
+        for p in sorted(x for x in set(a) & set(b) if ms.sha256(a[x]) != ms.sha256(b[x])):
+            problems.append(f"{name}/{p}：内容不符")
+        for p in sorted(set(a) - set(b)):
+            problems.append(f"{name}/{p}：库内缺件")
+        for p in sorted(set(b) - set(a)):
+            problems.append(f"{name}/{p}：库内多出")
+    # ② 装机来源标记：库得记得自己是从本仓装的（判据用 magpie-sync 的 marked_root，这里只补人话原因）
+    lib_root = ms.library_root(lib)
+    marker_path = ms.source_marker_path(lib)
+    marked = ms.marked_root(lib_root)
+    # 团长拍板另有所指的正本仓时，本仓（分支/工作区 clone）不做安装源核对：
+    # 库的来源标记本就不该指向本仓，误判 fail 只会诱导 apply 反向覆盖正本。
+    # 用环境变量点名，不在正本里写机器路径；marker 缺失/损坏的 fail 语义不变。
+    canonical = os.environ.get("KAI_CANONICAL_INSTALL_ROOT", "").strip()
+    if canonical and marked is not None and os.path.normcase(marked) == os.path.normcase(os.path.abspath(canonical)):
+        return "skip", (f"库来源按团长拍板指向正本仓（{canonical}），工作区仓不做安装源核对；"
+                        f"保留 tools 正本自身全绿语义与 marker 缺失/坏 marker 的 fail")
+    if marked is None:
+        if not os.path.isfile(marker_path):
+            problems.append(f"装机来源没钉死：库根没有 {marker_path}（谁在别的仓目录下跑装机器就会刷回旧版）")
+        else:
+            problems.append(f"装机来源没钉死：标记读不出用不了（{marker_path} 损坏／schema 不认识／指向的仓不在了）")
+    elif os.path.normcase(marked) != os.path.normcase(os.path.abspath(root)):
+        problems.append(f"这个库是从 {marked} 装的，不是本仓")
+    # ③ 库内不得残留开发件（tests/、缓存）：apply 会清，这里量盘上现状
+    for name in plan:
+        d = os.path.join(lib, name)
+        if not os.path.isdir(d):
+            continue
+        for base, dnames, fnames in os.walk(d):
+            for x in list(dnames):
+                if x in rules.get("exclude_dirs", ()):
+                    rel = os.path.relpath(os.path.join(base, x), d).replace(os.sep, "/")
+                    problems.append(f"{name}/{rel}：库内残留开发件")
+                    dnames.remove(x)
+            for f in fnames:
+                if f.endswith(tuple(rules.get("exclude_suffixes") or ())):
+                    rel = os.path.relpath(os.path.join(base, f), d).replace(os.sep, "/")
+                    problems.append(f"{name}/{rel}：库内残留开发件")
+    if problems:
+        head = "；".join(problems[:6])
+        more = f"（共 {len(problems)} 处）" if len(problems) > 6 else ""
+        return "fail", f"{head}{more}。修法：{fix}"
+    if blocked:
+        tail = f"其余 {len(plan) - len(blocked)} 个逐字相同"
+        return "skip", (f"{len(blocked)} 个技能源件被环境拦读、核对不了（{'、'.join(blocked)}）；{tail}。"
+                        f"安全层放行后复跑本项")
+    return "ok", (f"{len(plan)} 个技能副本与本仓逐字相同；档位={profile or 'full'}；"
+                  f"装机来源＝本仓（{root}）")
+
+
+def chk_skill_spec(root, ms):
+    """16 技能格式对齐规范 1.2：version(semver) / description(≤1024) / SKILL.md(<500 行) / name 与目录名一致。"""
+    data, err = registry(root, ms)
+    if data is None:
+        return "skip", f"注册表不可用（01 已报）：{err}"
+    bad, nonkebab, scanned = [], [], 0
+    for e in data.get("skills") or []:
+        if not isinstance(e, dict):
+            continue
+        d = os.path.join(root, e.get("path", ""))
+        p = os.path.join(d, "SKILL.md")
+        if not os.path.isfile(p):
+            continue
+        try:
+            with open(p, encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        scanned += 1
+        nm = e.get("name", "?")
+        lines = text.splitlines()
+        if len(lines) > SPEC_MAX_LINES:
+            bad.append(f"{nm}：SKILL.md {len(lines)} 行 > {SPEC_MAX_LINES}（细则应拆进 references/）")
+        fm = {}
+        if lines and lines[0].strip() == "---":
+            for line in lines[1:]:
+                if line.strip() == "---":
+                    break
+                m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$", line)
+                if m:
+                    fm[m.group(1)] = m.group(2).strip()
+        if not fm:
+            bad.append(f"{nm}：没有 frontmatter")
+            continue
+        ver = fm.get("version", "")
+        if not SEMVER_RE.match(ver):
+            bad.append(f"{nm}：version 不是 semver（{ver or '缺'}）")
+        m = re.search(r"description: >?\n((?:  .*\n)+)", text)
+        desc = " ".join(x.strip() for x in m.group(1).splitlines()) if m else fm.get("description", "")
+        if not desc:
+            bad.append(f"{nm}：description 为空")
+        elif len(desc) > SPEC_MAX_DESC:
+            bad.append(f"{nm}：description {len(desc)} 字符 > {SPEC_MAX_DESC}")
+        if fm.get("name", "") != os.path.basename(d):
+            bad.append(f"{nm}：frontmatter name 与目录名不一致")
+        if not KEBAB_RE.match(fm.get("name", "")):
+            nonkebab.append(fm.get("name", ""))
+    tail = f"；非 kebab-case 名 {len(nonkebab)} 个（中文口令是有意偏离，不判红）" if nonkebab else ""
+    if bad:
+        return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
+    return "ok", f"{scanned} 份 SKILL.md 对齐规范 1.2（version/description/行数/name）{tail}"
+
+
+def chk_skill_tests(root, ms):
+    """12 --with-tests：跑各技能自带测试 + 仓级 `scripts/tests`、`engine/tests`。
+    有 pytest 用 pytest；技能测试在没有 pytest 时退化到标准库 unittest；
+    仓级测试是 doctor 自己的回归网，pytest 不可用即如实报红，不静默跳过。"""
+    skills_dir = os.path.join(root, "skills")
+    targets = []
+    seen = set()
+    # 新布局：按清单里每个技能的路径找自带测试；老布局：skills/<名> 平铺
+    data, _ = registry(root, ms)
+    skill_dirs = []
+    for entry in (data or {}).get("skills") or []:
+        rel = str((entry or {}).get("path") or "")
+        if rel:
+            skill_dirs.append((str(entry.get("name") or rel), os.path.join(root, *rel.split("/"))))
+    if os.path.isdir(skills_dir):
+        for name in sorted(os.listdir(skills_dir)):
+            skill_dirs.append((name, os.path.join(skills_dir, name)))
+    for name, skill_dir in skill_dirs:
+        for sub in ("scripts/tests", "tests"):
+            d = os.path.join(skill_dir, *sub.split("/"))
+            if os.path.isdir(d) and d not in seen:
+                seen.add(d)
+                targets.append((name, d))
+    repo_tests_dirs = [os.path.join(root, "scripts", "tests"), os.path.join(root, "engine", "tests")]
+    repo_tests_dirs = [d for d in repo_tests_dirs if os.path.isdir(d)]
+    has_repo_tests = bool(repo_tests_dirs)
+    if not targets and not has_repo_tests:
+        return "skip", "没有技能自带的测试目录，也没有仓级测试目录"
+
+    # Windows 上没有 symlink 权限时，pytest 建 <TMP>/pytest-of-<user>/pytest-current
+    # 会抛 WinError 5，测试根本没跑起来却被记成红。显式给 --basetemp 就不建那条软链，
+    # 临时目录也能落在短路径上（长路径同样会 WinError 5）。
+    import tempfile as _tempfile
+
+    # 所有 basetemp 收在一个父目录下，跑完统一清掉，不在 %TEMP% 留一堆 pytest 残留。
+    _tmpbase = _tempfile.mkdtemp(prefix="kai-doctor-pytest-")
+
+    def _run(args):
+        # 每跑一次单独给一个 basetemp：复用同一个目录时，pytest 要在开头清空它，
+        # 前一轮留下的只读/占用文件会让本轮所有用例在 fixture 阶段集体 ERROR。
+        if "-m" in args and "pytest" in args and "--basetemp" not in args:
+            args = list(args) + ["--basetemp", _tempfile.mkdtemp(dir=_tmpbase, prefix="t-")]
+        return subprocess.run([sys.executable] + args, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", cwd=root)
+
+    def _finish(status, message):
+        shutil.rmtree(_tmpbase, ignore_errors=True)
+        return status, message
+
+    bad, mode = [], ""
+    for name, d in targets:
+        p = _run(["-m", "pytest", d, "-q", "-p", "no:cacheprovider"])
+        if p.returncode != 0 and "No module named pytest" in (p.stderr or ""):
+            mode = "unittest"
+            p = _run(["-m", "unittest", "discover", "-s", d])
+        elif p.returncode == 0:
+            mode = mode or "pytest"
+        if p.returncode != 0:
+            tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()[-1:] or [""]
+            bad.append(f"{name}：{tail[0][:120]}")
+    if has_repo_tests:
+        for repo_tests in repo_tests_dirs:
+            label = "仓级 " + os.path.relpath(repo_tests, root).replace(os.sep, "/")
+            p = _run(["-m", "pytest", repo_tests, "-q", "-p", "no:cacheprovider"])
+            if p.returncode != 0 and "No module named pytest" in (p.stderr or ""):
+                bad.append(f"{label}：pytest 不可用，未跑")
+            elif p.returncode != 0:
+                tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()[-1:] or [""]
+                bad.append(f"{label}：{tail[0][:120]}")
+            else:
+                mode = mode or "pytest"
+    if bad:
+        return _finish("fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else ""))
+    label = f"{len(targets)} 个技能测试目录" if targets else "无技能测试目录"
+    repo_label = " ＋ ".join("仓级 " + os.path.relpath(d, root).replace(os.sep, "/")
+                            for d in repo_tests_dirs)
+    return _finish("ok", f"{label} ＋ {repo_label} 全绿（跑法 {mode or 'pytest'}）")
+
+
+def chk_version_readme(root, ms):
+    """11 VERSION 的版本串要出现在 README.md 里（两处版本口径必须一致）。"""
+    vf, rf = os.path.join(root, "VERSION"), os.path.join(root, "README.md")
+    if not os.path.isfile(vf):
+        return "fail", f"没有 VERSION 文件：{vf}"
+    with open(vf, encoding="utf-8") as f:
+        ver = f.read().strip()
+    if not os.path.isfile(rf):
+        return "fail", f"没有 README.md：{rf}"
+    with open(rf, encoding="utf-8") as f:
+        text = f.read()
+    if ver not in text:
+        return "fail", f"VERSION={ver} 没出现在 README.md（两处版本口径不一致）"
+    return "ok", f"VERSION={ver} 出现在 README.md"

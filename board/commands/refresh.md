@@ -3,7 +3,7 @@ description: 刷新任务看板：采集、落库、出 board.json 与 index.htm
 argument-hint: "[看板配置路径，可留空]"
 ---
 
-读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/flight-info/SKILL.md` 全文，按该文件执行。
+读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/board/SKILL.md` 全文，按该文件执行。
 
 用户本轮的补充要求：$ARGUMENTS
 

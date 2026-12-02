@@ -157,12 +157,12 @@
       "since": "0.1.0"
     },
     {
-      "name": "flight-info",
-      "path": "board/skills/flight-info",
+      "name": "board",
+      "path": "board/skills/board",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
-      "summary": "flight-info",
+      "summary": "看板（board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物；采集各源归一化落库，出 board.json（AI 只读）与 index.html（人读），可接执行内核的 run 状态把 run 显示成任务卡。",
       "plugin": "board",
       "version": "1.4.0",
       "since": "1.4.0"

@@ -791,14 +791,23 @@ def test_summary_title_carries_the_role_own_emoji(repo_copy):
 
 # ── 派生体例门：措辞漂移必须被抓 ──────────────────────────────────────────
 def _load_doctor():
+    """白盒直取判据住家：doctor 已拆包，角色面判据住在 scripts/doctorlib/checks_roles.py。"""
     if str(SCRIPTS) not in sys.path:
         sys.path.insert(0, str(SCRIPTS))
-    import doctor
-    return doctor
+    from doctorlib import checks_roles
+    return checks_roles
+
+
+def _load_contracts():
+    """契约派生面判据（summary-derived / emoji-derived）住在 scripts/doctorlib/checks_contracts.py。"""
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    from doctorlib import checks_contracts
+    return checks_contracts
 
 
 def _summary_derived_status(root):
-    doctor = _load_doctor()
+    doctor = _load_contracts()
     status, _msg = doctor.chk_summary_derived(str(root), None)
     return status
 
@@ -880,12 +889,28 @@ def test_summary_derived_gate_catches_markers_in_an_unsanctioned_file(repo_copy)
 
 
 def test_emoji_derived_gate_catches_skin_emoji_change(repo_copy):
-    """皮肤的表情改了，正本里硬抄的字面量就漂了——门必须红。"""
+    """皮肤的表情改了，别处硬抄的字面量就漂了——门必须红。
+
+    现行口径是「表情归皮肤」：同一张皮里该角色出现的表情必须落在本皮
+    summary_emoji ＋ summary_emoji_situational 的允许集内。把 summary_emoji
+    换成 🪙 后，同皮里残留的旧表情就成了允许集外的漂移。
+    """
     p = repo_copy / "roles" / "skins" / "guild.json"
     data = json.loads(p.read_text(encoding="utf-8"))
-    data["roles"]["coordinator"]["summary_emoji"] = "🪙"
+    coordinator = data["roles"]["coordinator"]
+    coordinator["summary_emoji"] = "🪙"
+    coordinator["_drift_probe"] = "掌铃的那位 🚪"
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    doctor = _load_doctor()
+    doctor = _load_contracts()
+    status, msg = doctor.chk_emoji_derivation(str(repo_copy), None)
+    assert status == "fail", msg
+
+
+def test_emoji_derived_gate_catches_literal_in_canon(repo_copy):
+    """正本里硬抄表情字面量也要判红——正本只该引用皮肤给的表情概念。"""
+    p = repo_copy / "roles" / "canon" / "coordinator.md"
+    p.write_text(p.read_text(encoding="utf-8") + "\n栏头就挂 🚪 这一枚。\n", encoding="utf-8")
+    doctor = _load_contracts()
     status, msg = doctor.chk_emoji_derivation(str(repo_copy), None)
     assert status == "fail", msg
 

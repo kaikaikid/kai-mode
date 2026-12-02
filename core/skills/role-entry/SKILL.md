@@ -21,7 +21,7 @@ metadata:
 
 ## 为什么退役
 
-ADR-0042 把装机收成两处落点：职能子代理进宿主 agent 目录，主 AI 人格进会话级 `_primary.md`。
+现行装机口径把落点收成两处：职能子代理进宿主 agent 目录，主 AI 人格进会话级 `_primary.md`。
 `.ai/roles/profiles/<role_id>.md` 不再是装机落点，本技能的取件路径随之失效。
 
 ## 现在走哪

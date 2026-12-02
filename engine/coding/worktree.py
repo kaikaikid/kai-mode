@@ -26,8 +26,36 @@ def worktree_path(run_id: str, root: Path | None = None) -> Path:
     return coding_dir(root) / "worktrees" / run_id
 
 
+# 分支前缀**正本**：执行内核产出的 run 分支只有这一种形态，别处一律不许再写字面量。
+# 看板侧的前缀表（board/skills/board/boarddata/sources/worktrees.py 的
+# DEFAULT_BRANCH_PREFIXES）与技能说明里的默认值必须跟着这里走，
+# 由 scripts/tests/test_branch_naming.py 守住——改一处漏一处会直接红。
+BRANCH_PREFIX = "run-"
+
+# 老仓库残留前缀：只用于读回收口（老 run 还要能 merge 回来），内核不再新建。
+LEGACY_BRANCH_PREFIXES = ("travel/",)
+
+
 def branch_name(run_id: str) -> str:
-    return f"travel/{run_id}"
+    return f"{BRANCH_PREFIX}{run_id}"
+
+
+def merge_subject(run_id: str) -> str:
+    """合并提交标题；与分支名同源，不许另抄一份前缀。"""
+    return f"merge {branch_name(run_id)}"
+
+
+def resolve_branch(run_id: str, root: Path | None = None) -> str:
+    """现行 run-<run_id>；老仓库残留的 travel/<run_id> 仍可按存在者读。"""
+    root = root or repo_root()
+    cur = branch_name(run_id)
+    if _git("rev-parse", "--verify", "--quiet", cur, cwd=root, check=False).returncode == 0:
+        return cur
+    for prefix in LEGACY_BRANCH_PREFIXES:
+        legacy = f"{prefix}{run_id}"
+        if _git("rev-parse", "--verify", "--quiet", legacy, cwd=root, check=False).returncode == 0:
+            return legacy
+    return cur
 
 
 def base_branch(root: Path | None = None) -> str:
@@ -55,7 +83,7 @@ def remove(run_id: str, root: Path | None = None, force: bool = True) -> None:
     _git(*args, cwd=root, check=False)
     if path.exists():
         shutil.rmtree(path, ignore_errors=True)
-    _git("branch", "-D", branch_name(run_id), cwd=root, check=False)
+    _git("branch", "-D", resolve_branch(run_id, root), cwd=root, check=False)
 
 
 def exists(run_id: str, root: Path | None = None) -> bool:
@@ -68,7 +96,7 @@ def changed_files(run_id: str, base: str, root: Path | None = None) -> list[str]
     wt = worktree_path(run_id, root)
     if not wt.exists():
         return []
-    mb = _git("merge-base", base, branch_name(run_id), cwd=root, check=False).stdout.strip()
+    mb = _git("merge-base", base, resolve_branch(run_id, root), cwd=root, check=False).stdout.strip()
     if not mb:
         return []
     r = _git("diff", "--name-only", mb, "HEAD", cwd=wt, check=False)
@@ -85,7 +113,7 @@ def changed_files(run_id: str, base: str, root: Path | None = None) -> list[str]
 def merge(run_id: str, base: str, root: Path | None = None) -> tuple[bool, str]:
     """在主干合并 run 分支。返回 (ok, message)。"""
     root = root or repo_root()
-    r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", branch_name(run_id), cwd=root, check=False)
+    r = _git("merge", "--no-ff", "-m", merge_subject(run_id), branch_name(run_id), cwd=root, check=False)
     if r.returncode != 0:
         _git("merge", "--abort", cwd=root, check=False)
         return False, (r.stderr or r.stdout).strip()[:500]
@@ -111,7 +139,7 @@ def ship(run_id: str, base: str, root: Path | None = None,
     幂等：run 分支已合入 base 则直接跳过 merge，不重复跑收尾门/push。
     """
     root = root or repo_root()
-    br = branch_name(run_id)
+    br = resolve_branch(run_id, root)
     # 幂等键：run 分支 HEAD 已是 base 祖先 => 上次发货已生效，只补 push
     anc = _git("merge-base", "--is-ancestor", br, base, cwd=root, check=False)
     already_merged = (anc.returncode == 0)
@@ -130,7 +158,7 @@ def ship(run_id: str, base: str, root: Path | None = None,
         if r.returncode != 0:
             return False, f"checkout {base} failed: {(r.stderr or r.stdout).strip()[:300]}"
     if not already_merged:
-        r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", br, cwd=root, check=False)
+        r = _git("merge", "--no-ff", "-m", merge_subject(run_id), br, cwd=root, check=False)
         if r.returncode != 0:
             _git("merge", "--abort", cwd=root, check=False)
             # 自动 rebase 一次：把 run 分支 rebase 到 base 上再重试合并
@@ -140,7 +168,7 @@ def ship(run_id: str, base: str, root: Path | None = None,
                 rb = _git("rebase", base, cwd=wt, check=False)
                 if rb.returncode == 0:
                     rebased = True
-                    r = _git("merge", "--no-ff", "-m", f"merge travel/{run_id}", br, cwd=root, check=False)
+                    r = _git("merge", "--no-ff", "-m", merge_subject(run_id), br, cwd=root, check=False)
                     if r.returncode != 0:
                         _git("merge", "--abort", cwd=root, check=False)
                         return False, f"merge conflict after rebase: {(r.stderr or r.stdout).strip()[:400]}"

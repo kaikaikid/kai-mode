@@ -147,6 +147,8 @@ def build_registries(root: Path) -> dict[str, dict]:
         "agents": dict(memory.get("agents") or {}),
         "pending": list(memory.get("pending") or []),
         "bindings_ref": MEMORY_BINDINGS_FILE,
+        # 写入判据与四层划分的唯一家；绑定表只记「谁绑哪个库」。
+        "policy_ref": memory.get("policy_ref") or "roles/memory-bank-policy.md",
     }
     return {
         "profession-registry/v1.json": profession_doc,

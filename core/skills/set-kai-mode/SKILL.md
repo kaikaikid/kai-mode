@@ -105,7 +105,7 @@ python scripts/init-project.py --repo <目标仓> --answers a.json   # 机器填
 
 - 入口 `core/skills/gold/SKILL.md`；规划 `core/skills/staff/SKILL.md`
 - 执行内核 `engine/skills/fleet/SKILL.md`（命令 `engine/bin/fleet`，安装见 `engine/README.md`）
-- 想法池 `intake/skills/kai-boom-idea-log/SKILL.md`；看板（可选）`board/skills/flight-info/SKILL.md`
+- 想法池 `intake/skills/kai-boom-idea-log/SKILL.md`；看板（可选）`board/skills/board/SKILL.md`
 - 方法不随装，按名用宿主中央库原版
 
 项目仓落点从配置实例读 `registry.skills.project_skills_dir`；剧本登记行收进 `registry.playbooks[]`。
@@ -218,5 +218,5 @@ schema 5 删掉了 V1 的任务表、工作树槽位、定时器与三键门禁�
 | 施工与发货命令 | `../../../engine/skills/fleet/SKILL.md` |
 | 方法库 | 宿主中央库原版（按名调用，本仓不存副本） |
 | 想法池 | `../../../intake/skills/kai-boom-idea-log/SKILL.md` |
-| 看板（可选） | `../../../board/skills/flight-info/SKILL.md` |
+| 看板（可选） | `../../../board/skills/board/SKILL.md` |
 | 改了技能正本怎么让各家吃到 | 本技能「2. 装技能到宿主」 |

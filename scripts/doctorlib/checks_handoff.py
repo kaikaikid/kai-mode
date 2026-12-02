@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""交接文档分类：handoff-slots。
+
+判据自 scripts/doctor.py 原样迁入，未改一字。"""
+
+from __future__ import annotations
+
+from .common import *  # noqa: F401,F403
+
+
+def _fm_fields(path):
+    """读文件头 frontmatter 的 key→value（只取顶层 `key:`，剥掉行内 # 注释）。没有则 None。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not lines or lines[0].strip() != "---":
+        return None
+    out = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$", line)
+        if m:
+            out[m.group(1)] = re.split(r"\s+#", m.group(2), maxsplit=1)[0].strip().strip('"').strip("'")
+    return out
+
+
+def _handoff_files(root):
+    """handoff/ 下受检的 .md（规范本体 README.md 与 templates/ 不参与命名检查）。"""
+    hd = os.path.join(root, "handoff")
+    out = []
+    for base, _dirs, files in os.walk(hd):
+        rel_dir = os.path.relpath(base, root).replace("\\", "/")
+        if rel_dir.split("/")[1:2] == ["templates"]:
+            continue
+        for fn in files:
+            if not fn.endswith(".md"):
+                continue
+            rel = f"{rel_dir}/{fn}"
+            if fn == "README.md":
+                continue  # 规范本体与槽级协议（如 60-board/README.md）不参与命名检查
+            out.append((rel, os.path.join(base, fn)))
+    return sorted(out)
+
+
+def chk_handoff(root, ms):
+    """15 交接文档分类：八槽齐全 / 两级路径 / 命名 / frontmatter 一致 / 类型词对槽 / inbox 不滞留 / 仓根无散落。"""
+    hd = os.path.join(root, "handoff")
+    if not os.path.isdir(hd):
+        return "fail", "没有 handoff/（交接文档唯一落点，规范见 handoff/README.md）"
+    bad, warns = [], []
+    for slot in HANDOFF_SLOTS:
+        if not os.path.isdir(os.path.join(hd, slot)):
+            bad.append(f"缺槽位 handoff/{slot}/")
+    for name in sorted(os.listdir(hd)):
+        if os.path.isdir(os.path.join(hd, name)) and name not in HANDOFF_SLOTS and name != "templates":
+            bad.append(f"handoff/ 下非法子目录 {name}/（只许八槽 + templates）")
+    if not os.path.isfile(os.path.join(hd, "README.md")):
+        bad.append("handoff/README.md 缺失（分类规范入口）")
+
+    today = dt.date.today()
+    files = _handoff_files(root)
+    for rel, path in files:
+        fn = os.path.basename(path)
+        parts = rel.split("/")
+        # 两级：handoff/<槽>/<YYYY-MM 或状态>/<文件>（看板归档多一层月份）
+        slot, sub = (parts[1], parts[2]) if len(parts) >= 3 else ("", "")
+        if slot == "60-board" and sub == HANDOFF_ARCHIVE:
+            if len(parts) == 4:
+                continue  # 月度生命周期索引（handoff-board.py archive 生成），豁免
+            if len(parts) != 5 or not HANDOFF_MONTH_RE.match(parts[3]):
+                bad.append(f"{rel}：看板归档应为 60-board/archive/YYYY-MM/")
+        elif len(parts) != 4:
+            bad.append(f"{rel}：必须落在两级目录（handoff/<槽>/<YYYY-MM|状态>/）")
+            continue
+        m = HANDOFF_NAME_RE.match(fn)
+        if not m:
+            bad.append(f"{rel}：命名不合 YYYY-MM-DD-<slug>-<类型>.md")
+            continue
+        try:
+            filedate = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        except ValueError:
+            bad.append(f"{rel}：文件名日期不合法")
+            continue
+        if slot == "60-board" and sub != HANDOFF_ARCHIVE:
+            if sub not in HANDOFF_BOARD_STATES:
+                bad.append(f"{rel}：看板子目录只许 {'/'.join(HANDOFF_BOARD_STATES)}")
+        elif slot != "60-board":  # 看板不按月分，按状态分
+            mm = HANDOFF_MONTH_RE.match(sub)
+            if not mm:
+                bad.append(f"{rel}：二级目录应是 YYYY-MM，实际 {sub}/")
+            elif sub != f"{m.group(1)}-{m.group(2)}":
+                bad.append(f"{rel}：文件名年月 {m.group(1)}-{m.group(2)} 与所在目录 {sub}/ 不符")
+        if slot == "00-inbox" and (today - filedate).days > INBOX_TTL_DAYS:
+            # 提示不判红：滞留天数随日期自己变，判红会把「停机前必须绿」变成跨天时间弹（体检 L8）
+            warns.append(f"{rel} 收件箱滞留 {(today - filedate).days} 天（>{INBOX_TTL_DAYS} 天该归位）")
+
+        # 归档区保留原件：类型词与 frontmatter 的 slot 都按原槽留痕，只校验命名与年月。
+        if slot == "90-archive":
+            continue
+
+        tword = fn[:-3].rsplit("-", 1)[-1].lower()
+        want = HANDOFF_TYPE2SLOT.get(tword)
+        if want is None:
+            bad.append(f"{rel}：类型词 {tword} 未在 handoff/README.md 登记")
+        elif want != slot:
+            bad.append(f"{rel}：类型词 {tword} 该落 {want}/，现在在 {slot}/")
+
+        # frontmatter 是 AI 识别用途的机器正本：slot/type 必须与落位一致
+        fm = _fm_fields(path)
+        if fm is None:
+            bad.append(f"{rel}：缺 frontmatter（slot/type 是机器认用途的正本，见 templates/）")
+        else:
+            if fm.get("slot") and fm["slot"] != slot:
+                bad.append(f"{rel}：frontmatter slot={fm['slot']} 与实际槽 {slot}/ 不符")
+            if fm.get("type") and fm["type"].lower() != tword:
+                bad.append(f"{rel}：frontmatter type={fm['type']} 与文件名类型词 {tword} 不符")
+
+        try:
+            with open(path, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        fence = False
+        for i, line in enumerate(lines, 1):
+            if line.lstrip().startswith("```"):
+                fence = not fence
+                continue
+            if fence or ALLOW_MARK in line or EXAMPLE_RE.search(line):
+                continue
+            for rx, kind in MACHINE_RE:
+                hit = rx.search(line)
+                if hit and not (kind == "drive" and line.startswith("\\\\", hit.end())
+                                and line[hit.end() + 2:].strip()[:1] in ("", '"', "'", ")")):
+                    bad.append(f"{rel}:{i}：机器绝对路径（应写相对仓根）")
+                    break
+
+    for fn in sorted(os.listdir(root)):
+        if fn.endswith(".md") and fn not in ROOT_MD_ALLOWED:
+            bad.append(f"仓根散落文档 {fn}（应进 handoff/ 对应槽）")
+
+    if bad:
+        return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
+    tail = ("；提示：" + "；".join(warns[:3])) if warns else ""
+    return "ok", f"handoff/ 八槽齐全，{len(files)} 份文档两级路径·命名·frontmatter 均合规{tail}"

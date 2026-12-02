@@ -432,6 +432,16 @@ def test_retire_legacy_moves_dir_and_unlinks(tmp_path):
     os.symlink(os.path.join(lib, ms.ANCHOR), os.path.join(face, ms.ANCHOR),
                target_is_directory=True)
     os.symlink(os.path.join(lib, "塔台"), os.path.join(face, "塔台"), target_is_directory=True)  # canon:allow-retired
+    # 有些 Windows 主机（安全策略或缺少符号链接权限）连悬空重解析点都删不掉，
+    # 连 RemoveDirectoryW/DeleteFileW 也返回 Access Denied；那是环境问题不是代码问题，跳过。
+    probe = tmp_path / "probe"
+    (probe / "t").mkdir(parents=True)
+    try:
+        os.symlink(str(probe / "t"), str(probe / "l"), target_is_directory=True)
+        os.rename(str(probe / "t"), str(probe / "t2"))
+        ms._unlink(str(probe / "l"))
+    except OSError as exc:
+        pytest.skip(f"本机不允许删除符号链接：{exc}")
     moved, unlinked, skipped = ms.retire_legacy(lib, home=home)
     assert moved and unlinked and not skipped
     assert not os.path.exists(os.path.join(lib, "塔台"))  # canon:allow-retired

@@ -60,7 +60,7 @@ def write_state(root: Path, run_id: str, *, worktree: str | None = None,
     state = {
         "run_id": run_id, "phase": "closing", "issue": "#1 kernel fixes",
         "priority": "normal", "fleet_id": "host-1", "ship_limit": 1, "crew_limit": 5,
-        "base_branch": "main", "branch": f"travel/{run_id}", "worktree": worktree or "",
+        "base_branch": "main", "branch": f"run-{run_id}", "worktree": worktree or "",
         "can_ship": True,
         "gates": {"g0": "approved", "g1": "skipped", "g2": "pending"},
         "tasks": tasks or [{"id": "t1", "title": "t1", "brief": "do t1", "tier": "light",
@@ -85,7 +85,7 @@ def test_verdict_dict_defects_are_normalized(tmp_path: Path):
     state = {
         "run_id": run, "phase": "reviewing", "issue": "#2",
         "priority": "normal", "fleet_id": "host-1", "ship_limit": 1, "crew_limit": 5,
-        "base_branch": "main", "branch": f"travel/{run}", "worktree": str(root),
+        "base_branch": "main", "branch": f"run-{run}", "worktree": str(root),
         "gates": {"g0": "approved", "g1": "skipped", "g2": "pending"},
         "tasks": [{"id": "t1", "title": "t1", "brief": "x", "tier": "light", "deps": [],
                    "touchset": [], "ac": [], "ui": False, "status": "review",
@@ -117,7 +117,7 @@ def test_verdict_dict_defects_are_normalized(tmp_path: Path):
 def test_ship_no_commit_ticket_commits_on_behalf(tmp_path: Path):
     root = setup_ship_repo(tmp_path, "r-nc")
     wtdir = tmp_path / "wt"
-    git(root, "worktree", "add", str(wtdir), "-b", "travel/r-nc")
+    git(root, "worktree", "add", str(wtdir), "-b", "run-r-nc")
     (wtdir / "a.txt").write_text("worker change\n", encoding="utf-8")
     (wtdir / "b.txt").write_text("untracked artifact\n", encoding="utf-8")
     write_state(root, "r-nc", worktree=str(wtdir),
@@ -127,8 +127,8 @@ def test_ship_no_commit_ticket_commits_on_behalf(tmp_path: Path):
                         "status": "accepted", "attempts": 0, "session_id": None}])
     cli(root, "gate", "r-nc", "g2", "approve")
     log = git(root, "log", "main", "--oneline", "-3").stdout
-    assert "merge travel/r-nc" in log
-    branch_tip = git(root, "log", "travel/r-nc", "--oneline", "-1").stdout
+    assert "merge run-r-nc" in log
+    branch_tip = git(root, "log", "run-r-nc", "--oneline", "-1").stdout
     assert "commit on behalf" in branch_tip
     s = json.loads((root / ".coding" / "runs" / "r-nc" / "state.json").read_text(encoding="utf-8"))
     assert s["gates"]["g2"] == "approved" and s["phase"] == "done"
@@ -137,7 +137,7 @@ def test_ship_no_commit_ticket_commits_on_behalf(tmp_path: Path):
 def test_ship_dirty_without_no_commit_policy_still_fails(tmp_path: Path):
     root = setup_ship_repo(tmp_path, "r-dirty")
     wtdir = tmp_path / "wt"
-    git(root, "worktree", "add", str(wtdir), "-b", "travel/r-dirty")
+    git(root, "worktree", "add", str(wtdir), "-b", "run-r-dirty")
     (wtdir / "a.txt").write_text("worker change\n", encoding="utf-8")
     write_state(root, "r-dirty", worktree=str(wtdir))
     cli(root, "gate", "r-dirty", "g2", "approve", expect=1)

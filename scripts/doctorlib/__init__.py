@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""kai-mode doctor 的检查包：按域分文件，注册表集中在这一处。
+
+加一项检查＝在对应 `checks_<域>.py` 写函数 + 在下面 CHECKS 里登记一行；
+顺序即输出顺序，改动会体现在 doctor 的逐行读数与 --json 里。
+"""
+
+from __future__ import annotations
+
+from .checks_registry import (
+    chk_registry_file,
+    chk_registry_fields,
+    chk_plugin_manifest,
+    chk_unregistered,
+    chk_missing_path,
+    chk_install_set,
+    chk_install_profiles,
+    chk_install_receipt,
+    chk_skill_bindings,
+)
+from .checks_skills import (
+    chk_frontmatter,
+    chk_frontmatter_yaml,
+    chk_skill_spec,
+    chk_command_surface,
+    chk_version_readme,
+    chk_skill_tests,
+    chk_install_sync,
+)
+from .checks_paths import (
+    chk_machine_path,
+    chk_broken_link,
+    chk_pointer_targets,
+    chk_tracked_cache,
+    chk_gitattributes,
+    chk_decoupling,
+    chk_host_neutral,
+)
+from .checks_payload import (
+    chk_package_layout,
+    chk_config_instance,
+    chk_payload_refs,
+    chk_payload_budget,
+    chk_depth_publish,
+)
+from .checks_roles import (
+    chk_role_canon,
+    chk_role_projection,
+    chk_dispatch_preset,
+    chk_role_boundary,
+    chk_role_registry,
+    chk_landing_compare,
+    chk_persona,
+    chk_slot_binding,
+)
+from .checks_contracts import (
+    chk_spec_shared,
+    chk_output_contract,
+    chk_summary_derived,
+    chk_emoji_derivation,
+    chk_canon,
+)
+from .checks_handoff import (
+    chk_handoff,
+)
+
+from .common import canon_scan, load_magpie_sync  # noqa: F401
+
+
+CHECKS = (
+    ("registry-file", "市场清单/注册表", chk_registry_file),
+    ("registry-fields", "注册表字段", chk_registry_fields),
+    ("plugin-manifest", "插件清单与版本锁", chk_plugin_manifest),
+    ("skill-frontmatter", "frontmatter 与 name 三处一致", chk_frontmatter),
+    ("frontmatter-yaml", "frontmatter YAML 形状", chk_frontmatter_yaml),
+    ("skill-bindings", "方法技能归属绑定（owner/allowed 角色）", chk_skill_bindings),
+    ("unregistered-skill", "盘上技能都登记了", chk_unregistered),
+    ("missing-skill-path", "注册条目路径都在", chk_missing_path),
+    ("machine-path", "没有机器绝对路径", chk_machine_path),
+    ("broken-link", "SKILL.md 相对链接都在", chk_broken_link),
+    ("pointer-targets", "正文指针指向的仓内文件都在", chk_pointer_targets),
+    ("tracked-cache", "git 跟踪文件无缓存/运行数据/开发流水", chk_tracked_cache),
+    ("gitattributes-bat", ".gitattributes 钉住 .bat 行尾", chk_gitattributes),
+    ("install-set-match", "装机集合与注册表一致", chk_install_set),
+    ("version-in-readme", "VERSION 与 README 口径一致", chk_version_readme),
+    ("skill-tests", "各技能 pytest 全绿", chk_skill_tests),
+    ("install-sync", "装机同步（库副本与来源）", chk_install_sync),
+    ("install-profiles", "安装档位清单（core/full）", chk_install_profiles),
+    ("install-receipt", "安装回执（档位/技能/哈希）", chk_install_receipt),
+    ("package-layout", "三层打包边界（开发件/安装件/骨架）", chk_package_layout),
+    ("config-instance", "配置实例零虚构值（实跑 init-project）", chk_config_instance),
+    ("payload-refs", "安装面零开发史引用", chk_payload_refs),
+    ("decoupling-gate", "解耦门（项目硬路径零残留）", chk_decoupling),
+    ("host-neutral", "宿主专有 token 不进正本", chk_host_neutral),
+    ("role-canon", "角色正本契约（七角色 × 双皮 × 六宿主）", chk_role_canon),
+    ("role-projection", "角色投影分层（会话/agent/profile + 15k 预算）", chk_role_projection),
+    ("dispatch-preset", "dispatch preset 合法（schema/角色/lead/review）", chk_dispatch_preset),
+    ("role-boundary", "角色边界对账（coordinator 只调度，产物无 diff）", chk_role_boundary),
+    ("role-registry", "registry 与正本一致（profession/role v1）", chk_role_registry),
+    ("landing-compare", "落点对照（agent 指纹与现渲一致）", chk_landing_compare),
+    ("persona-layer", "人格层契约（原初内核只读 / ego 只放引用 / 记忆走 shaman）", chk_persona),
+    ("spec-shared", "共享契约一个家（canon 零抄写 / 四块共享块齐全有序）", chk_spec_shared),
+    ("output-contract", "输出契约门禁（唯一家／指纹／副本／安装一致／路由）", chk_output_contract),
+    ("depth-publish", "深度层投影（安装面资源与 persona 正本逐字一致）", chk_depth_publish),
+    ("summary-derived", "派生体例（gold／eval-cases 的总结措辞跟唯一家一致）", chk_summary_derived),
+    ("slot-binding", "槽位绑定（点名的机器面字段还活着）", chk_slot_binding),
+    ("emoji-derived", "表情派生（表情归皮肤：同皮内部自洽，两皮各留各的主题）", chk_emoji_derivation),
+    ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
+    ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
+    ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
+    ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),
+    ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
+)
+
+
+def run_checks(root: str, with_tests: bool = False) -> list:
+    ms = load_magpie_sync()
+    results = []
+    for cid, _title, fn in CHECKS:
+        if cid == "skill-tests" and not with_tests:
+            results.append({"id": cid, "status": "skip", "detail": "未加 --with-tests，跳过"})
+            continue
+        try:
+            status, detail = fn(root, ms)
+        except PermissionError as exc:  # 权限/安全层拦读：记跳过，不记红（红要能修）
+            status, detail = "skip", f"读不到被拦的文件，本项跳过：{(exc.filename or exc)!r}"
+        except Exception as exc:  # 校验器自身出错 ⇒ 记红，不吞
+            status, detail = "fail", f"检查器异常：{exc!r}"
+        results.append({"id": cid, "status": status, "detail": detail})
+    return results

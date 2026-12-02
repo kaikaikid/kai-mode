@@ -79,7 +79,7 @@ engine/     执行内核：fleet 命令、任务图、worktree、状态机，以
 intake/     想法池
 ops/        事故与运维
 studio/     武器集
-board/      看板（flight-info，可选；run 集合进度优先用 fleet status --html）
+board/      看板（board，可选；run 集合进度优先用 fleet status --html）
 <插件>/.claude-plugin/plugin.json  Claude Code 插件清单
 <插件>/.qoder-plugin/plugin.json   Qoder 插件清单
 <插件>/PLAYBOOK.md                 剧本总览

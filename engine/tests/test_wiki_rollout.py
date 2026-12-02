@@ -43,7 +43,7 @@ def write_run(root: Path, run_id: str = "r-w", **kw) -> Path:
         "run_id": run_id, "phase": kw.get("phase", "delegating"),
         "issue": "#1 w", "priority": "normal", "fleet_id": "host-1",
         "ship_limit": 1, "crew_limit": kw.get("crew_limit", 5),
-        "base_branch": "main", "branch": f"travel/{run_id}",
+        "base_branch": "main", "branch": f"run-{run_id}",
         "worktree": str(root),
         "gates": {"g0": "approved", "g1": "skipped", "g2": "pending"},
         "tasks": kw.get("tasks", []),

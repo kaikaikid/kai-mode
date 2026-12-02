@@ -82,6 +82,10 @@
   旧任务按锁定版本执行；至少保留上一版只读兼容；信封严格模式拒收未声明字段。
   字段映射表正本：`docs/schema.md`。
 - **任务表**：run 的任务图（`plan` 写入）。旧称「排班／日表」；日表机制已随 schema 5 删除。 <!-- canon:allow-retired -->
+- **run 分支**：一个 run 的施工分支，名 `run-<run_id>`——**单级、不带 `/`**。前缀只有一个正本
+  （`engine/coding/worktree.py` 的 `BRANCH_PREFIX`），看板侧是同名镜像常量，由
+  `scripts/tests/test_branch_naming.py` 钉死一致；`travel/`、`exec/`、`land/` 只作老仓库历史分支的
+  兼容读，新 run 不再产生。见 ADR-0043。
 - **工作树槽位**：一个 run 占用的独立工作树名额（代码键 `lane`）。旧称「车道」。 <!-- canon:allow-retired -->
 - **施工中**：任务已被子代理领走、还没交回判词的状态（代码键 `flying`／`delegating`）。旧称「在飞」。 <!-- canon:allow-retired -->
 - **负责角色**：看板上一行归谁（代码列 `owner`，存的是解析后的显示名）。旧称「掌机」。 <!-- canon:allow-retired -->
@@ -98,8 +102,10 @@
 - **红线**：花钱／对外发布／不可逆／删未提交内容；命中只停该票并问人。
 - **正本**：一条语义只有一个家；别处只留指针。
 - **缺件**：做不到的事按三格登记（缺什么／卡在哪一步／要谁拍），不猜、不假装已做。
-- **兼容口令**：用户还可能敲的旧激活词（`/舰桥`、`/航班信息`）。它们只是入口别名， <!-- canon:allow-retired -->
+- **兼容口令**：用户还可能敲的旧激活词（`/舰桥`）。它们只是入口别名， <!-- canon:allow-retired -->
   **不是口径**；正文不许拿它们当现行主语。规则见 `docs/skill-layout.md`「别名」。
+- **看板**：技能正名 `board`（`board/skills/board`），中文名「看板」，入口 `/看板`；
+  旧名 `flight-info`／「航班信息」已退役，不再作为别名或命令（2026-12-02）。 <!-- canon:allow-retired -->
 - **武器**：创作类技能（原「文娱集团」六岗位）。每把归一个角色认领，认领关系写在 <!-- canon:allow-retired -->
   技能 description 首句与 `metadata.weapon_of`；剧本正本住 `studio/PLAYBOOK.md`。
 

@@ -25,7 +25,9 @@ try:
 except Exception:
     pass
 
-LEGACY = {"航班信息", "set-航班信息"}  # canon:allow-retired 探测旧技能目录的特征名，读历史件用
+# 只做「历史残留探测」：老装机面里可能还留着旧技能目录「航班信息」，读到就标 legacy。  # canon:allow-retired
+# 这不是现行口径（现行正名 board / 看板），是反查历史件用的字符串常量。  # canon:allow-retired
+LEGACY = {"航班信息", "set-航班信息"}  # canon:allow-retired
 PERSONA_SKIP = {"README.md", "dispatch.md"}
 
 

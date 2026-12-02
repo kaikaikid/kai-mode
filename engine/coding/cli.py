@@ -167,7 +167,7 @@ def _ship(s: dict[str, Any], root: "Path") -> tuple[bool, str]:
                                "commit first: " + " | ".join(dirty[:5]))
             add = worktree._git("add", "-A", cwd=wt, check=False)
             cmt = worktree._git("commit", "-m",
-                                f"chore(travel/{s['run_id']}): kernel commit on behalf "
+                                f"chore({worktree.branch_name(s['run_id'])}): kernel commit on behalf "
                                 "of no-commit ticket", cwd=wt, check=False)
             if add.returncode != 0 or cmt.returncode != 0:
                 return False, ("no-commit ticket: kernel commit on behalf failed: "
