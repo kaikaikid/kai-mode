@@ -8,6 +8,8 @@
 - **Hindsight 审查台加知识页入口**：`engine/memory/hindsight/ui/index.html`（**实际在跑的是这份**，不是 tools 侧同名副本）加「知识页」按钮，银行列表由四库硬编码改为动态加载全部 bank。
 - **knowledge page 刷新超时修好**：Hindsight 的 mental-model 刷新默认走 reflect 的 30s deadline，大库必然超时（`Reflect operation timed out after 300 seconds`）。`engine/memory/hindsight/start-memory.ps1` 与部署侧 `start-hindsight.bat` 改为 `MENTAL_MODEL_REFRESH_LLM_TIMEOUT=600` ＋ `group/kai-fast` ＋ `REASONING_EFFORT=none`，页面 `max_tokens` 768、召回 2000。Guild／莱恩两页记忆地图已生成成功。
 
+- **两席退役（2026-12-03 会长裁定）：拉希奥（全局战略参谋长）与诺兹多姆（记忆治理者）**：从 `adapters/role-person-ids.json` 在册正本移除条目，`roles/memory-bindings.json` 标 `status=retired`／`bank_id=null`（人物仓库冻结保留不删），registry 重导出；`adapters/openbot/agents/` 下两份人物级指令正本与 OpenBot 侧两个 agent 一并撤下（常驻编制七席→五席）。记忆交接：仍在生效的事实按归属迁到 `personal`／`kai-mode`／`kai-vass`／Guild，断言旧职务归属的 8 条就地失效（可恢复），两个退役库清空冻结。职能归属：记忆治理（Hindsight 桥／继承账本／冲突归口）并入 莱恩，战略取舍归会长自决、需执行面时转 莱恩。
+
 ## 0.45.1 — 2026-12-03
 
 - **后台 job 改默认手动激活＋可视化状态页（2026-12-03）**：新增 `scripts/kai-jobs-manual.ps1`（手动跑全部/单个 job）与 `scripts/jobs-dashboard.py`（渲染 `state/jobs/dashboard.html` 单文件状态页）；`state/jobs/scheduler-mode.json` 置 `manual`，`kai-jobs-schedule.ps1` 在 manual 下跳过定时触发（显式 `-Force` 仍可跑）；`-Install` 恢复 scheduled 模式。Windows 三个计划任务的删除被系统权限拒绝（`Access is denied`），故用闸门失效而非硬删。`jobs/README.md` 与 `docs/jobs.md` 同步调度语义；鲨鱼妹名下另有 `active=false` 的「kai-mode job 手动激活」routine，只做触发与一行播报。

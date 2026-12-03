@@ -1,7 +1,7 @@
 {
   "schema": "memory-bindings/v1",
   "contract_version": "1.1.0",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "note": "role_id/人物->Hindsight bank绑定正本，唯一可编辑源；roles/registry/role-registry/v1.json里memory段由scripts/export-role-registry.py生成，手改registry会被重新导出覆盖且doctor会红；未确认的一律留null+status，禁止臆造bank_id。bank划分与写入判据唯一家：roles/memory-bank-policy.md（四层：冒险公会/项目/人物仓库/用户）。",
   "source_refs": [
     "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Guild + 当前项目库）",
@@ -21,10 +21,10 @@
     "kai-vass": "项目库：kai-vass 项目上下文",
     "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
     "assistant:reinhardt": "人物仓库：莱恩·逐星",
-    "assistant:nordrassil": "人物仓库：诺兹多姆",
+    "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
     "assistant:snow": "人物仓库：琼恩·雪诺",
     "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
-    "assistant:wrathion": "人物仓库：拉希奥",
+    "assistant:wrathion": "人物仓库：{{PERSON_yadidloq}}（已退役，库冻结保留不删）",
     "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）"
   },
   "agents": {
@@ -47,8 +47,9 @@
       "display_name": "诺兹多姆",
       "role_id": "coordinator",
       "role_skin": "guild",
-      "bank_id": "assistant:nordrassil",
-      "status": "confirmed"
+      "bank_id": null,
+      "status": "retired",
+      "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Guild / 项目库。"
     },
     "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
       "display_name": "琼恩·雪诺",
@@ -69,8 +70,9 @@
       "display_name": "参谋长拉希奥",
       "role_id": "architect",
       "role_skin": "guild",
-      "bank_id": "assistant:wrathion",
-      "status": "confirmed"
+      "bank_id": null,
+      "status": "retired",
+      "reason": "已退役：全局战略统筹归会长（速推非红线取舍由会长自决或转 莱恩·逐星 执行面）；人物仓库 assistant:wrathion 冻结保留不删。"
     },
     "agent-1232d150-e32b-40d1-8263-30f612424b99": {
       "display_name": "艾莲·乔",

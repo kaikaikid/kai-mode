@@ -18,18 +18,20 @@
         "status": "confirmed"
       },
       "agent-30bc9422-4107-4038-ba14-c68b7ffbee23": {
-        "bank_id": "assistant:nordrassil",
+        "bank_id": null,
         "display_name": "诺兹多姆",
+        "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Guild / 项目库。",
         "role_id": "coordinator",
         "role_skin": "guild",
-        "status": "confirmed"
+        "status": "retired"
       },
       "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
-        "bank_id": "assistant:wrathion",
+        "bank_id": null,
         "display_name": "参谋长拉希奥",
+        "reason": "已退役：全局战略统筹归会长（速推非红线取舍由会长自决或转 莱恩·逐星 执行面）；人物仓库 assistant:wrathion 冻结保留不删。",
         "role_id": "architect",
         "role_skin": "guild",
-        "status": "confirmed"
+        "status": "retired"
       },
       "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
         "bank_id": "assistant:koichi_araki",
@@ -75,10 +77,10 @@
       "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）",
       "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
       "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
-      "assistant:nordrassil": "人物仓库：诺兹多姆",
+      "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
       "assistant:reinhardt": "人物仓库：莱恩·逐星",
       "assistant:snow": "人物仓库：琼恩·雪诺",
-      "assistant:wrathion": "人物仓库：拉希奥",
+      "assistant:wrathion": "人物仓库：{{PERSON_yadidloq}}（已退役，库冻结保留不删）",
       "kai-mode": "项目库：kai-mode 项目上下文",
       "kai-vass": "项目库：kai-vass 项目上下文",
       "personal": "用户库（会长本人偏好、口径、身份背景兜底）"
@@ -98,7 +100,7 @@
       "kai-vass",
       "personal"
     ],
-    "updated": "2026-12-02"
+    "updated": "2026-12-03"
   },
   "roles": [
     {

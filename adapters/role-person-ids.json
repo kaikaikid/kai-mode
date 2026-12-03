@@ -46,27 +46,11 @@
       "status": "approved"
     },
     {
-      "person_role_id": "nordrassil",
-      "display_name": "诺兹多姆",
-      "class_id": null,
-      "compatibility_role_id": null,
-      "openbot_agent_id": "agent-30bc9422-4107-4038-ba14-c68b7ffbee23",
-      "status": "approved"
-    },
-    {
       "person_role_id": "koichi_araki",
       "display_name": "岸边露伴",
       "class_id": null,
       "compatibility_role_id": null,
       "openbot_agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
-      "status": "approved"
-    },
-    {
-      "person_role_id": "wrathion",
-      "display_name": "拉希奥",
-      "class_id": null,
-      "compatibility_role_id": null,
-      "openbot_agent_id": "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23",
       "status": "approved"
     }
   ]
