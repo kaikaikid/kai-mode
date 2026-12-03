@@ -12,7 +12,7 @@ description: >
   写入一律 append-only、每条带可核验证据引用、可回滚；身份与内核变更交团长批准。
   触发：dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来（手动派活或定期任务触发）。
   不做：不编造角色经历、不改身份/职责/权限、不写无证据条目、不删旧记录、不接管只读核对，也不替 fresh reviewer 判任务交付。
-version: 0.4.0
+version: 0.5.0
 updated: 2026-12-03
 allowed-tools: Bash(python:*) Read Grep
 compatibility: Requires python3 (stdlib only)；写入走 scripts/dream.py（走 Hindsight MCP）
@@ -96,13 +96,21 @@ python scripts/dream.py candidates --window 24h
 python scripts/dream.py write --input state/dream/candidates-<日期>.json --dry-run
 python scripts/dream.py write --input state/dream/candidates-<日期>.json --auto-write
 
-# 3) 跑一轮完整整理（体检 → 增量 → 近重复 → handoff → 结算 → 体检），并刷新候选池
+# 3) 跑一轮完整整理（体检 → 增量 → 近重复 → 冲突 → handoff → 结算 → 体检），并刷新候选池
 python scripts/dream.py run --window 24h --cluster-window 7d
 
-# 4) 体检 / 回读
+# 4) 单看冲突候选（同主题不同结论：取代/对立；与近重复分开报）
+python scripts/dream.py conflicts --window 7d [--json]
+
+# 5) 体检 / 回读
 python scripts/dream.py check [--json]
 python scripts/dream.py recall --query "…" --budget 5
 ```
+
+**两套判据别混**：`cluster` 用 `difflib` 相似度量「同」（近重复）；`conflicts` 量「异」
+（同主题、较新条目首句出现「更正/改为/取代…」或 `metadata.supersedes` 显式指向）。
+冲突候选带 `conflict_mark`（type／against／reason／resolution_suggestion／
+escalated_to_leader）与双方 `evidence_refs`，脚本不自动失效任何条目，裁定交人或会话 LLM。
 
 历史兼容：`scripts/role-memory.py` 已于 2026-12-01 标 DEPRECATED，只保留读兼容，
 新写入一律走 `scripts/dream.py`（其后端是 Hindsight MCP 8888，不再维护 JSONL 账本）。

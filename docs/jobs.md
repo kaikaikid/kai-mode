@@ -27,8 +27,9 @@
 1. 体检（`check`）：越界域 / 无标签 / 自述当证据 / evidence 占位。
 2. 增量盘存（`delta`）：窗口内新增条目、从未整理条目、已失效条目。
 3. 近重复聚类（`cluster`）：difflib 相似度 ≥ 0.82 的条目对，双向去重。
-4. 收口判断清单：`handoff/`、`ops/` 里近期的「结论/裁决/决定/收口/定案」行。
-5. 落报告：`state/dream/` 下当日的 `run-<日期>.json`，同一轮顺带刷新候选池 `candidates-<日期>.json`（`candidates` 子命令也能单独生成）。`state/` 是运行期目录，不入库。
+4. 冲突并列（`conflicts`）：同主题不同结论（较新条目首句出现「更正/改为/取代…」或 `metadata.supersedes` 显式指向），带 `conflict_mark` 与双方证据，与近重复分开报。
+5. 收口判断清单：`handoff/`、`ops/` 里近期的「结论/裁决/决定/收口/定案」行。
+6. 落报告：`state/dream/` 下当日的 `run-<日期>.json`，同一轮顺带刷新候选池 `candidates-<日期>.json`（`candidates` 子命令也能单独生成）。`state/` 是运行期目录，不入库。
 
 **它不写库**。脚本只负责机械纪律（盘点、聚类、证据校验、幂等写入），「哪条值不值得记、两条矛盾信谁」属于语义判断，交人或会话里的 LLM。真要写，走 `dream.py write --input <候选.json>`（默认 dry-run，加 `--auto-write` 才落库），缺证据直接拒。
 

@@ -17,6 +17,7 @@
   python scripts/dream.py check                        # 体检
   python scripts/dream.py delta --window 24h           # 新增未整理条目
   python scripts/dream.py cluster --window 7d          # 近重复簇
+  python scripts/dream.py conflicts --window 7d        # 同主题不同结论（取代/对立）
   python scripts/dream.py recall --query "..."
   python scripts/dream.py candidates --window 24h      # delta+cluster 合成候选池
   python scripts/dream.py write --input <x.json> [--dry-run]
@@ -55,6 +56,26 @@ SELF_CLAIM = {"", "我确认过", "已确认", "已核实无误", "无", "n/a", 
 MIN_TEXT_LEN = 12
 DEFAULT_TYPE_TAG = "type:memory-governance"
 SIM_THRESHOLD = 0.82
+
+# 冲突判据（与近重复判据分开）：近重复量「同」，冲突量「异」。
+# 借鉴 anthropics/claude-quickstarts knowledge-wiki 的 CONFLICT 标记：
+# 脚本只摆双方原文、日期、来源与共享主题，不猜哪条对；裁定交人或会话里的 LLM。
+# 只认「开头的强取代词」：更正/改为/取代… 出现在较新条目的句首，才是改口径；
+# 「只读/冻结/唯一」这类状态词不算，否则同一决定换种说法就会互相配对。
+SUPERSEDE_CUES = (
+    "更正", "改为", "改成", "取代", "替代", "作废", "废弃", "推翻",
+    "停用", "下线", "退役", "新口径",
+)
+_DATE_PREFIX = re.compile(
+    r"^\s*(?:\d{4}\s*[-年/.]\s*\d{1,2}\s*[-月/.]\s*\d{1,2}\s*日?\s*[:：,，]?\s*)"
+)
+OPPOSITION_PAIRS = (
+    ("只读", "可写"), ("停用", "启用"), ("禁止", "允许"), ("不允许", "允许"),
+    ("删除", "保留"), ("取消", "保留"), ("下线", "上线"), ("冻结", "解冻"),
+    ("废弃", "采用"), ("不再", "继续"), ("关闭", "开启"),
+)
+CJK_RE = re.compile(r"[一-鿿]+")
+LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_.:-]{3,}")
 
 
 # ---------------------------------------------------------------- HTTP
@@ -255,6 +276,210 @@ def cluster(bank: str, window_hours: float = 168, threshold: float = SIM_THRESHO
     }
 
 
+# ---------------------------------------------------------------- 冲突并列
+
+def _cjk_ngrams(text: str, n: int = 4) -> set[str]:
+    out: set[str] = set()
+    for run in CJK_RE.findall(text or ""):
+        for i in range(len(run) - n + 1):
+            out.add(run[i:i + n])
+    return out
+
+
+def _latin_terms(text: str) -> set[str]:
+    return {t.lower() for t in LATIN_RE.findall(text or "")}
+
+
+def _clauses(text: str) -> list[str]:
+    """按句读切分：取代信号必须和共享主题落在同一分句，才算同一件事的更正。"""
+    return [c for c in re.split(r"[。；;!?！？\n|]+", text or "") if c.strip()]
+
+
+def _leading_clause(text: str) -> str:
+    """去掉日期前缀后的第一句：强取代词必须出现在这里。"""
+    t = _DATE_PREFIX.sub("", text or "")
+    parts = _clauses(t)
+    return parts[0] if parts else ""
+
+
+def _authority(mem: dict) -> str:
+    """来源权威：人做的决定 > agent 的观察/推断 > 未知。"""
+    tags = [str(t) for t in (mem.get("tags") or [])]
+    if any(t.startswith("user:") for t in tags) or "status:confirmed" in tags:
+        return "human"
+    if any(t.startswith("agent:") for t in tags):
+        return "agent"
+    return "unknown"
+
+
+def _supersedes(mem: dict) -> set[str]:
+    meta = mem.get("metadata") or {}
+    raw = meta.get("supersedes") or meta.get("superseded_by") or ""
+    if isinstance(raw, (list, tuple)):
+        parts = [str(p) for p in raw]
+    else:
+        parts = re.split(r"[;,，；\s]+", str(raw))
+    return {p.strip() for p in parts if p.strip()}
+
+
+def _id_matches(short: str, full: str) -> bool:
+    """supersedes 里常写 8 位前缀，按前缀对账。"""
+    s, f = str(short), str(full)
+    if len(s) < 6 or len(f) < 6:
+        return False
+    return f == s or f.startswith(s) or s.startswith(f)
+
+
+def _mem_iso(mem: dict) -> str | None:
+    t = mem.get("t")
+    return t.isoformat(timespec="seconds") if t else None
+
+
+def detect_conflicts(rows: list[dict], bank: str = "", window_hours: float = 168,
+                     threshold: float = SIM_THRESHOLD) -> dict:
+    """同主题不同结论的候选对（取代／对立），与近重复簇分开报。
+
+    判据：共享 ≥4 字中文词片或 ≥4 位拉丁词，且该词在池内足够稀有（df ≤
+    max(3, 池/10)），再加较新条目的**首句**出现强取代信号（或显式
+    metadata.supersedes），才列为冲突候选；相似度 ≥ threshold 的视为近重复，
+    交 cluster 处理，不在这里重复报。脚本不判谁对、不自动失效任何条目。
+    """
+    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=window_hours)
+    pool = []
+    for mem in rows:
+        if (mem.get("state") or "valid") == "invalidated":
+            continue
+        text = mem.get("text") or ""
+        t = mem_ts(mem)
+        pool.append({
+            "id": mem.get("id"),
+            "text": text,
+            "recent": bool(t and t >= cutoff),
+            "t": t,
+            "tags": mem.get("tags") or [],
+            "authority": _authority(mem),
+            "supersedes": _supersedes(mem),
+            "cjk": _cjk_ngrams(text),
+            "latin": _latin_terms(text),
+        })
+    recent = [p for p in pool if p["recent"]]
+    # 词频：只让「稀有共享词」当主题证据，避免 hindsight／when: 这类泛词把所有条目连成一片
+    df: dict[str, int] = {}
+    for p in pool:
+        for term in p["cjk"] | p["latin"]:
+            df[term] = df.get(term, 0) + 1
+    df_cut = max(3, len(pool) // 10)
+    pairs: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for a in recent:
+        na = norm(a["text"])
+        if len(na) < MIN_TEXT_LEN:
+            continue
+        for b in pool:
+            if b["id"] == a["id"]:
+                continue
+            key = tuple(sorted((str(a["id"]), str(b["id"]))))
+            if key in seen:
+                continue
+            nb = norm(b["text"])
+            if len(nb) < MIN_TEXT_LEN:
+                continue
+            shared = (a["cjk"] & b["cjk"]) | (a["latin"] & b["latin"])
+            # 日期/地点等共同开头是样板话，不算主题证据
+            prefix_terms = (_cjk_ngrams(os.path.commonprefix([na, nb]))
+                            | _latin_terms(os.path.commonprefix([na, nb])))
+            specific = {t for t in shared
+                        if df.get(t, 0) <= df_cut and t not in prefix_terms}
+            explicit = (any(_id_matches(s, b["id"]) for s in a["supersedes"])
+                        or any(_id_matches(s, a["id"]) for s in b["supersedes"]))
+            if not specific and not explicit:
+                continue
+            # 近重复交给 cluster，不重复报成冲突
+            if min(len(na), len(nb)) / max(len(na), len(nb)) >= 0.5:
+                if difflib.SequenceMatcher(None, na, nb).ratio() >= threshold:
+                    continue
+            if a["t"] and b["t"] and a["t"] < b["t"]:
+                older, newer = a, b
+            elif a["t"] and b["t"] and b["t"] < a["t"]:
+                older, newer = b, a
+            else:
+                older, newer = a, b
+            lead_clause = _leading_clause(newer["text"])
+            cues = [k for k in SUPERSEDE_CUES if k in lead_clause]
+            cue_terms = (specific & (_cjk_ngrams(lead_clause) | _latin_terms(lead_clause))
+                         if cues else set())
+            opp = [f"{x}↔{y}" for x, y in OPPOSITION_PAIRS
+                   if (x in older["text"] and y in newer["text"])
+                   or (y in older["text"] and x in newer["text"])]
+            if explicit:
+                typ, confidence = "supersession", "explicit"
+            elif cue_terms:
+                typ, confidence = "supersession", "inferred"
+            elif opp:
+                typ, confidence = "opposition", "inferred"
+            else:
+                continue
+            evidence_terms = cue_terms or specific
+            best = (min(evidence_terms, key=lambda s: (df.get(s, 0), -len(s)))
+                    if evidence_terms else "")
+            score = 0.45 + min(len(evidence_terms), 3) * 0.05 + min(len(cues), 3) * 0.08
+            score += 0.20 if explicit else 0.0
+            score += 0.05 if opp else 0.0
+            score += 0.05 if (older["authority"] == newer["authority"] == "human") else 0.0
+            if cues and min(lead_clause.find(c) for c in cues) == 0:
+                score += 0.10  # 句首就是「更正/改为」：改口径的信号最强
+            if not explicit and any(k in older["text"] for k in SUPERSEDE_CUES):
+                score -= 0.12  # 旧条目自己也在说「更正」：多半是同一次改动的两次复述
+            reason_bits = []
+            if best:
+                reason_bits.append(f"共享主题「{best}」")
+            if explicit:
+                reason_bits.append("metadata.supersedes 显式指向")
+            if cues:
+                reason_bits.append("较新条目首句含取代信号：" + "、".join(cues[:4]))
+            if opp:
+                reason_bits.append("对立词：" + "、".join(opp[:3]))
+            seen.add(key)
+            pairs.append({
+                "a": older["id"], "b": newer["id"],
+                "type": typ, "confidence": confidence,
+                "score": round(min(score, 0.99), 3),
+                "shared_term": best,
+                "cues": cues[:6],
+                "opposition": opp[:4],
+                "a_text": older["text"][:160], "b_text": newer["text"][:160],
+                "a_mentioned_at": _mem_iso(older), "b_mentioned_at": _mem_iso(newer),
+                "authority": {"a": older["authority"], "b": newer["authority"]},
+                "conflict_mark": {
+                    "type": typ,
+                    "against": older["id"],
+                    "reason": "；".join(reason_bits),
+                    "resolution_suggestion": (
+                        "以较新且 status:confirmed 或 user: 来源的一侧为准；"
+                        "脚本不自动失效任何条目，交人或会话 LLM 裁定"
+                    ),
+                    "escalated_to_leader": confidence != "explicit",
+                },
+                "evidence_refs": [f"hindsight:{bank}#{older['id']}",
+                                  f"hindsight:{bank}#{newer['id']}"],
+            })
+    pairs.sort(key=lambda p: -p["score"])
+    return {
+        "bank": bank,
+        "window": f"{window_hours:g}h",
+        "recent": len(recent),
+        "pool": len(pool),
+        "pairs": pairs[:40],
+        "pair_count": len(pairs),
+    }
+
+
+def conflicts(bank: str, window_hours: float = 168,
+              threshold: float = SIM_THRESHOLD) -> dict:
+    return detect_conflicts(all_memories(bank), bank=bank,
+                            window_hours=window_hours, threshold=threshold)
+
+
 def collect_handoff(window_hours: float) -> list[dict]:
     """handoff/ops 里近期的「结论/裁决/决定」条目，作为候选池补充来源。"""
     cutoff = dt.datetime.now().timestamp() - window_hours * 3600
@@ -435,7 +660,12 @@ def main(argv: list[str]) -> int:
     p.add_argument("--threshold", type=float, default=SIM_THRESHOLD)
     p.add_argument("--json", action="store_true")
 
-    p = sub.add_parser("candidates", help="生成候选池（增量+近重复+handoff 结论）")
+    p = sub.add_parser("conflicts", help="同主题不同结论（取代/对立）候选")
+    p.add_argument("--window", default="7d")
+    p.add_argument("--threshold", type=float, default=SIM_THRESHOLD)
+    p.add_argument("--json", action="store_true")
+
+    p = sub.add_parser("candidates", help="生成候选池（增量+近重复+冲突+handoff 结论）")
     p.add_argument("--window", default="24h")
     p.add_argument("--out")
 
@@ -496,16 +726,31 @@ def main(argv: list[str]) -> int:
                 print(f"  {pr['ratio']}  A:{pr['a_text'][:60]}\n          B:{pr['b_text'][:60]}")
         return 0
 
+    if args.cmd == "conflicts":
+        res = conflicts(bank, parse_window(args.window), args.threshold)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(f"bank={res['bank']} 近窗={res['recent']} 池={res['pool']} 冲突候选={res['pair_count']}")
+            for pr in res["pairs"][:10]:
+                print(f"  [{pr['type']}/{pr['confidence']}] {pr['score']}  "
+                      f"{pr['conflict_mark']['reason']}")
+                print(f"      A:{pr['a_text'][:56]}")
+                print(f"      B:{pr['b_text'][:56]}")
+        return 0
+
     if args.cmd == "candidates":
         hours = parse_window(args.window)
         d = delta(bank, hours)
         c = cluster(bank, max(hours, 168))
+        cf = conflicts(bank, max(hours, 168))
         h = collect_handoff(hours)
         payload = {
             "bank": bank, "window": args.window,
             "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "delta": {k: v for k, v in d.items() if k != "items"},
             "cluster": {k: v for k, v in c.items() if k != "pairs"},
+            "conflicts": cf["pairs"],
             "items": [
                 {"text": it["text"], "scope": "task",
                  "evidence_refs": [f"hindsight:{bank}#{it['id']}"],
@@ -517,7 +762,8 @@ def main(argv: list[str]) -> int:
         out = args.out or os.path.join(STATE_DIR, f"candidates-{dt.date.today().isoformat()}.json")
         with open(out, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        print(f"候选 {len(payload['items'])} 条 / 近重复对 {len(payload['near_duplicates'])} → {out}")
+        print(f"候选 {len(payload['items'])} 条 / 近重复对 {len(payload['near_duplicates'])} "
+              f"/ 冲突候选 {len(payload['conflicts'])} → {out}")
         return 0
 
     if args.cmd == "write":
@@ -537,6 +783,7 @@ def main(argv: list[str]) -> int:
         before = check(bank)
         d = delta(bank, hours)
         c = cluster(bank, parse_window(args.cluster_window))
+        cf = conflicts(bank, parse_window(args.cluster_window))
         h = collect_handoff(hours)
         write_res = {"written": 0, "accepted": 0, "rejected": []}
         if args.input and args.auto_write:
@@ -558,6 +805,7 @@ def main(argv: list[str]) -> int:
             "never_consolidated": d["never_consolidated"],
             "invalidated": d["invalidated"],
             "near_duplicate_pairs": c["pair_count"],
+            "conflict_pairs": cf["pair_count"],
             "handoff_conclusions": len(h),
             "written": write_res.get("written", 0),
             "rejected": write_res.get("rejected", [])[:10],
@@ -584,6 +832,7 @@ def main(argv: list[str]) -> int:
                 "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
                 "delta": d,
                 "cluster": c,
+                "conflicts": cf,
                 "handoff": h,
                 "items": cand_items,
             }
@@ -595,8 +844,8 @@ def main(argv: list[str]) -> int:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
             print(f"dream run bank={bank} 体检={before['ok']} 新增={report['new_in_window']} "
-                  f"近重复对={report['near_duplicate_pairs']} 已写={report['written']} "
-                  f"收口体检={after['ok']} total={after['total']}")
+                  f"近重复对={report['near_duplicate_pairs']} 冲突候选={report['conflict_pairs']} "
+                  f"已写={report['written']} 收口体检={after['ok']} total={after['total']}")
         return 0 if after["ok"] else 1
 
     return 0
