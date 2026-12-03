@@ -199,3 +199,42 @@ def test_kernel_source_has_no_vendor_names():
     src = (REPO / "engine" / "coding" / "hostguard.py").read_text(encoding="utf-8").lower()
     for vendor in ("claude", "codex", "opencode", "qoder", "cursor", "copilot", "gemini"):
         assert vendor not in src, f"hostguard.py 出现宿主名 {vendor}"
+
+
+# ── execution kind：ADR-0039 具名一次性施工引擎例外（红→绿） ─────────────────
+APPROVED_EXCEPTION = {
+    "role": {"kind": "role_instance"},
+    "one_shot": {"kind": "one_shot_build", "approved": [{"from": "qoder", "to": "codex"}]},
+}
+
+
+def test_one_shot_approved_cross_host_is_allowed():
+    verdict, why = hg.check("codex exec -s workspace-write", "qoder", TABLE,
+                            execution_kind="one_shot_build",
+                            approved_exceptions=APPROVED_EXCEPTION)
+    assert verdict == hg.OK, why
+
+
+def test_one_shot_unapproved_cross_host_is_still_blocked():
+    verdict, _why = hg.check("codex exec", "qoder", TABLE,
+                             execution_kind="one_shot_build",
+                             approved_exceptions=APPROVED_EXCEPTION)
+    assert verdict == hg.OK  # qoder→codex 是批准对
+    verdict, why = hg.check("qoder run", "codex", TABLE,
+                            execution_kind="one_shot_build",
+                            approved_exceptions=APPROVED_EXCEPTION)
+    assert verdict == hg.BLOCK
+    assert "approved" in why.lower() or "批准" in why
+
+
+def test_role_instance_cross_host_is_blocked_even_with_exception_table():
+    verdict, _why = hg.check("codex exec", "qoder", TABLE,
+                             execution_kind="role_instance",
+                             approved_exceptions=APPROVED_EXCEPTION)
+    assert verdict == hg.BLOCK
+
+
+def test_one_shot_without_approved_scope_is_blocked():
+    verdict, _why = hg.check("codex exec", "qoder", TABLE,
+                             execution_kind="one_shot_build", approved_exceptions={})
+    assert verdict == hg.BLOCK
