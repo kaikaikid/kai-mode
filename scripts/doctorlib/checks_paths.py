@@ -352,7 +352,9 @@ def chk_pointer_targets(root, ms):
     """?? 正文（md）里的仓内路径指针必须可解析——反引号路径与 bash 块里的脚本路径都要真实存在。
     broken-link 只查 markdown 链接与 sources；反引号与代码块里的死命令（体检 H3/H8/H12 类）此前全放行。
     三级解析：仓根 → 所在文件目录 → 上一级目录（references/ 内引用技能目录件）。
-    含 <占位>/~/*/http 的 token 与 docs/adr、docs/design、handoff（历史与前瞻）豁免。"""
+    含 <占位>/~/*/http 的 token 与 docs/adr、docs/design、handoff（历史与前瞻）豁免。
+    ReferenceKind 分类：docs/canon.json 的 runtime_roots 下只校验根与路径形状；
+    其余 token 仍按 source 严格判存在。generated 由 producer 存在性校验（当前无声明时不放行）。"""
     canon_path = os.path.join(root, CANON_REL)
     if not os.path.isfile(canon_path):
         return "skip", "缺 canon.json（扫描面无从派生）"
@@ -362,6 +364,7 @@ def chk_pointer_targets(root, ms):
     except (OSError, ValueError):
         return "skip", "canon.json 读不出来"
     exempt = tuple(cfg.get("exempt") or ()) + ("docs/design",)
+    runtime_roots = tuple(cfg.get("runtime_roots") or ())
     files = []
     for rel in cfg.get("scan_roots") or []:
         p = os.path.join(root, rel)
@@ -371,7 +374,7 @@ def chk_pointer_targets(root, ms):
             for dirpath, dirs, names in os.walk(p):
                 dirs[:] = [x for x in dirs if x not in ("__pycache__", ".pytest_cache")]
                 files.extend(os.path.join(dirpath, fn) for fn in names if fn.endswith(".md"))
-    missing, scanned = [], 0
+    missing, scanned, runtime_hits = [], 0, 0
     for fp in files:
         relf = os.path.relpath(fp, root).replace("\\", "/")
         if any(relf == e or relf.startswith(e.rstrip("/") + "/") for e in exempt):
@@ -398,6 +401,9 @@ def chk_pointer_targets(root, ms):
                 continue
             if not POINTER_PATH_RE.match(tok):
                 continue
+            if any(tok == r or tok.startswith(r.rstrip("/") + "/") for r in runtime_roots):
+                runtime_hits += 1
+                continue
             if any(os.path.isfile(os.path.join(b, *tok.split("/"))) for b in bases):
                 continue
             missing.append(f"{relf} → {tok}")
@@ -406,7 +412,10 @@ def chk_pointer_targets(root, ms):
         return "fail", "指针断了：" + "；".join(uniq[:6]) + (f"（共 {len(uniq)} 处）" if len(uniq) > 6 else "")
     if scanned == 0:
         return "skip", "扫描面为空"
-    return "ok", f"{scanned} 份正文的仓内路径指针都可解析"
+    detail = f"{scanned} 份正文的仓内路径指针都可解析"
+    if runtime_hits:
+        detail += f"（runtime {runtime_hits} 处按根与形状核验）"
+    return "ok", detail
 
 
 def chk_tracked_cache(root, ms):

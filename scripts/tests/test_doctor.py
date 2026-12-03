@@ -1010,3 +1010,55 @@ def test_skill_bindings_known_roles_are_green(tmp_path):
     _skill_with_binding(root, "how", owner="architect", allowed="coordinator")
     _rc, data = run_doctor(root)
     assert status_of(data, "skill-bindings") == "ok"
+
+
+# ── pointer-targets 引用分类：runtime 目录不该按源文件存在性判红 ──────────────
+
+def _pointer_repo(tmp_path):
+    root = make_repo(tmp_path, skills=("alpha",))
+    cfg = json.loads((root / "docs" / "canon.json").read_text(encoding="utf-8"))
+    cfg["scan_roots"] = ["docs", "skills"]
+    cfg["runtime_roots"] = ["state", "logs"]
+    (root / "docs" / "canon.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+    return root
+
+
+def test_pointer_runtime_path_is_green_without_file(tmp_path):
+    root = _pointer_repo(tmp_path)
+    (root / "skills" / "alpha" / "notes.md").write_text(
+        "运行期看 `state/jobs/scheduler-mode.json` 与 `logs/dream/run.log`。\n", encoding="utf-8")
+    _rc, data = run_doctor(root)
+    assert status_of(data, "pointer-targets") == "ok"
+    assert "runtime" in detail_of(data, "pointer-targets")
+
+
+def test_pointer_source_missing_is_red(tmp_path):
+    root = _pointer_repo(tmp_path)
+    (root / "skills" / "alpha" / "notes.md").write_text(
+        "正本见 `docs/missing.md`。\n", encoding="utf-8")
+    _rc, data = run_doctor(root)
+    assert status_of(data, "pointer-targets") == "fail"
+    assert "docs/missing.md" in detail_of(data, "pointer-targets")
+
+
+def test_pointer_unregistered_runtime_root_is_red(tmp_path):
+    """runtime_roots 是唯一声明面；未登记的目录仍按 source 严格判红。"""
+    root = _pointer_repo(tmp_path)
+    (root / "skills" / "alpha" / "notes.md").write_text(
+        "运行期看 `cache/compiled/index.json`。\n", encoding="utf-8")
+    _rc, data = run_doctor(root)
+    assert status_of(data, "pointer-targets") == "fail"
+    assert "cache/compiled/index.json" in detail_of(data, "pointer-targets")
+
+
+def test_pointer_runtime_classifier_deletion_test(tmp_path):
+    """删除判据：删掉 runtime_roots 后，运行路径必须重新按 source 判红。"""
+    root = _pointer_repo(tmp_path)
+    (root / "skills" / "alpha" / "notes.md").write_text(
+        "运行期看 `state/jobs/scheduler-mode.json`。\n", encoding="utf-8")
+    cfg = json.loads((root / "docs" / "canon.json").read_text(encoding="utf-8"))
+    cfg.pop("runtime_roots")
+    (root / "docs" / "canon.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+    _rc, data = run_doctor(root)
+    assert status_of(data, "pointer-targets") == "fail"
+    assert "state/jobs/scheduler-mode.json" in detail_of(data, "pointer-targets")

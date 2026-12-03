@@ -134,5 +134,9 @@
       ],
       "pattern": "旧称「|旧称『"
     }
+  ],
+  "runtime_roots": [
+    "state",
+    "logs"
   ]
 }
