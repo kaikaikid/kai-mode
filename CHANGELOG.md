@@ -2,6 +2,10 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.47.0 — 2026-12-03
+
+- **新增 `kai-mode-sync`（全面同步，core 插件，`install: manual`／`kind: personal`）**：把「改完怎么落地」固化成可移植技能——门禁测试全绿→提交推送→实装从远端拉起→插件锁与中央库同步→OpenBot 指令投影与技能副本同步→手册与 wiki 同步→回执；含判据（`magpie-sync check` 的 `drifted` 为 false、doctor 0 红）与「落点必须是工作区内实体文件、软链不可用」的记录。中文别名「全面同步_kai-mode」写入 frontmatter `metadata.alias`。属手动件，不进 core／full 自动档位，不随装机自动装。
+
 ## 0.46.0 — 2026-12-03
 
 - **OpenBot 的 AGENTS.md 改「正本 + 同步脚本」**：新增 `adapters/openbot/agents/<person_role_id>.md`（7 份正本；两席退役后剩 5 份）与 `scripts/render-openbot.py`（`--check` 报漂移／`--apply` 同步）。落点一律是**工作区内的实体文件**——OpenBot 的「助手设置 → 指令」会拒绝打开工作区之外的路径（2026-12-03 实测：软链方案报「指令文件指向助手工作区之外的位置」），软链不可用。投影带 `<!-- kai-openbot ... -->` 指纹，doctor 新增 `openbot-projection` 判据（落后／缺失／软链即红，实测改一个字节即红）；`scripts/release.ps1` 发布后自动同步，`scripts/kai-jobs-manual.ps1` 手动激活 job 时也同步。正本同时修掉过期引用（`flight-info`→`board`）并补「交接与派活（当前口径）」段。

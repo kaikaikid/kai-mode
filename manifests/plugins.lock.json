@@ -11,7 +11,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "e7f819f1c498d3ee9b54ec3fdac9cf27d5f15938e3f89508ed9e30fe0117d5fc",
+      "digest": "cbbd5b9aa49d7b0563b969b0358ed26e994507e43c832a9248c27a5df9622b96",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -20,6 +20,7 @@
         "harness-audit": "0.2.2",
         "how": "0.1.0",
         "kai-handoff": "0.3.6",
+        "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.2.0",
         "principles": "1.2.0",
         "role-entry": "0.2.0",

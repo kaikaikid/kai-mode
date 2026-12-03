@@ -193,6 +193,18 @@ def discover(root: str):
     return plugins, problems
 
 
+def manual_skills(root: str):
+    """手动件清单从 registry 的 install 字段派生（唯一家），常量只作旧仓兜底。"""
+    path = os.path.join(root, *REGISTRY_REL.split("/"))
+    try:
+        data = read_json(path)
+    except (OSError, ValueError):
+        return set(MANUAL_SKILLS)
+    names = {s.get("name") for s in data.get("skills", [])
+             if isinstance(s, dict) and s.get("install") == "manual"}
+    return names or set(MANUAL_SKILLS)
+
+
 def check_profiles(root: str, plugins: dict):
     path = os.path.join(root, *PROFILES_REL.split("/"))
     if not os.path.isfile(path):
@@ -207,7 +219,7 @@ def check_profiles(root: str, plugins: dict):
     profiles = cfg.get("profiles")
     if not isinstance(profiles, dict) or not profiles:
         return [f"{PROFILES_REL} 没有 profiles"]
-    auto = {s for info in plugins.values() for s in info["skills"] if s not in MANUAL_SKILLS}
+    auto = {s for info in plugins.values() for s in info["skills"] if s not in manual_skills(root)}
     expanded = {}
     for name in ("core", "full"):
         item = profiles.get(name)

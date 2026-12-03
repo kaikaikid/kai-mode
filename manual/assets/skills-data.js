@@ -18,7 +18,7 @@ window.KAI_SKILLS = [
     "oneLine": "对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。",
     "trigger": "比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家",
     "command": "",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -28,7 +28,7 @@ window.KAI_SKILLS = [
     "oneLine": "记忆与框架维护者的后台记忆整理技能：把任务痕迹整理成记忆候选，批量去重、查冲突、补来源， 在用户手动派活或定期任务触发时写入统一记忆 API；",
     "trigger": "dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来（手动派活或定期任务触发）",
     "command": "",
-    "version": "0.3.0"
+    "version": "0.5.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -74,6 +74,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "kai-mode-sync",
+    "oneLine": "全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主副本同步→OpenBot 指令投影与技能副本同步→手册与 wiki…",
+    "trigger": "全面同步、全局同步、全量同步、把 kai-mode 与 OpenBot 一起对齐",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "kai-persona-deep",
     "oneLine": "取深度人格层：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻层那一小段性格硬撑。",
     "trigger": "「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境",
@@ -88,17 +98,17 @@ window.KAI_SKILLS = [
     "oneLine": "七条原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件登记、仪式随规模、输出挑载体。",
     "trigger": "自动带入",
     "command": "",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   {
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "role-entry",
-    "oneLine": "按需加载专家角色 profile：只做触发与指针，不复制契约。",
-    "trigger": "点名专家角色，或要调研、架构、设计、写作",
+    "oneLine": "已退役。",
+    "trigger": "—",
     "command": "",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -154,11 +164,11 @@ window.KAI_SKILLS = [
     "group": "看板",
     "plugin": "看板",
     "pluginId": "board",
-    "skill": "flight-info",
-    "oneLine": "任务看板：把票、run、交接汇总成一页，给人和 AI 各一份。",
-    "trigger": "/flight-info；说「看看板」「现在到哪了」",
+    "skill": "board",
+    "oneLine": "看板展示形态（Board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。",
+    "trigger": "/看板、刷新任务看板、看现在在施工什么、给这个仓装一块板",
     "command": "/refresh",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   {
     "group": "想法池",
