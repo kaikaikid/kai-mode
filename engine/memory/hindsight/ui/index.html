@@ -29,12 +29,16 @@
   .scores { font-size:11px; color:var(--accent); }
   .empty { color:var(--sub); text-align:center; padding:32px 0; }
   .err { color:#b91c1c; font-size:12px; }
+  .kb-link { color:var(--accent); text-decoration:none; font-weight:600; }
+  .kb-link:hover { text-decoration:underline; }
+  .kb-body { white-space:pre-wrap; word-break:break-word; font-size:13px; }
+  .back { font-size:12px; color:var(--accent); cursor:pointer; margin-bottom:10px; display:inline-block; }
 </style>
 </head>
 <body>
 <header>
   <h1>Hindsight 记忆审查台（只读）</h1>
-  <p>四库长期记忆 · 数据真源 pg0 hindsight-512 · 经本地代理访问 127.0.0.1:8888</p>
+  <p>长期记忆 · 数据真源 pg0 hindsight-512 · 经本地代理访问 127.0.0.1:8888</p>
 </header>
 <main>
   <div class="banks" id="banks"></div>
@@ -49,30 +53,44 @@
     </select>
     <button class="primary" id="go">检索</button>
     <button id="recallBtn" title="语义召回（走 Hindsight recall 管线）">语义召回</button>
+    <button id="kbBtn" title="本库的知识页（knowledge pages）">知识页</button>
   </div>
   <div id="list"><div class="empty">选择一个 Bank 开始</div></div>
 </main>
 <script>
-const BANKS = [
-  { id: 'agent-30bc9422', label: 'Guild｜公会公共规范' },
-  { id: 'personal', label: 'Personal｜会长个人' },
-  { id: 'kai-vass', label: 'Kai-vass｜项目库' },
-  { id: 'kai-mode', label: 'Kai-mode｜项目库' },
-];
-let cur = BANKS[0].id;
+let BANKS = [];
+let cur = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadBanks() {
+  try {
+    const r = await fetch('/api/banks');
+    const j = await r.json();
+    const list = (j.banks || []).map(b => ({ id: b.bank_id, label: b.name || b.bank_id, facts: b.fact_count }));
+    if (list.length) BANKS = list;
+  } catch (e) { /* 保持空，下面兜底 */ }
+  if (!BANKS.length) {
+    BANKS = [
+      { id: 'agent-30bc9422', label: 'Guild｜公会公共规范' },
+      { id: 'personal', label: 'Personal｜会长个人' },
+      { id: 'kai-vass', label: 'Kai-vass｜项目库' },
+      { id: 'kai-mode', label: 'Kai-mode｜项目库' },
+    ];
+  }
+  cur = cur && BANKS.some(b => b.id === cur) ? cur : BANKS[0].id;
+}
 
 function renderBanks() {
   document.getElementById('banks').innerHTML = BANKS.map(b =>
-    `<button data-id="${b.id}" class="${b.id===cur?'active':''}">${esc(b.label)}</button>`).join('');
+    `<button data-id="${esc(b.id)}" class="${b.id===cur?'active':''}">${esc(b.label)}</button>`).join('');
   document.querySelectorAll('.banks button').forEach(el => el.onclick = () => { cur = el.dataset.id; renderBanks(); load(); });
 }
 
 async function loadStats() {
   try {
-    const rs = await Promise.all(BANKS.map(b => fetch('/api/banks/' + b.id + '/memories/list?limit=1').then(r => r.json())));
+    const rs = await Promise.all(BANKS.map(b => fetch('/api/banks/' + encodeURIComponent(b.id) + '/memories/list?limit=1').then(r => r.json())));
     document.getElementById('stats').textContent =
-      BANKS.map((b, i) => `${b.label.split('｜')[0]}: ${rs[i]?.total ?? '?'} 条`).join(' · ');
+      BANKS.map((b, i) => `${(b.label || b.id).split('｜')[0]}: ${rs[i]?.total ?? '?'} 条`).join(' · ');
   } catch { document.getElementById('stats').textContent = '统计获取失败'; }
 }
 
@@ -85,7 +103,7 @@ function card(m, scores) {
   const ev = m.metadata?.evidence_refs || m.metadata?.evidence || '';
   if (ev) meta.push('证据: ' + ev);
   const st = m.state === 'invalidated' ? `<span class="badge invalid">已失效${m.invalidation_reason ? ': ' + esc(m.invalidation_reason) : ''}</span>` : '';
-const tags = (m.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const tags = (m.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   const sc = scores ? `<div class="scores">final ${(+scores.final).toFixed(2)} · semantic ${(+scores.semantic).toFixed(2)} · keyword ${(+scores.keyword).toFixed(2)}</div>` : '';
   return `<div class="card"><div class="text">${esc(m.text)}</div>
     <div style="margin-top:6px"><span class="badge ${esc(m.fact_type||'')}">${esc(m.fact_type||'')}</span>${st}${tags}</div>
@@ -95,7 +113,7 @@ const tags = (m.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join(
 async function list() {
   const q = document.getElementById('q').value.trim();
   const t = document.getElementById('type').value;
-  const u = `/api/banks/${cur}/memories/list?limit=100` + (q ? `&q=${encodeURIComponent(q)}` : '') + (t ? `&type=${t}` : '');
+  const u = `/api/banks/${encodeURIComponent(cur)}/memories/list?limit=100` + (q ? `&q=${encodeURIComponent(q)}` : '') + (t ? `&type=${t}` : '');
   try {
     const r = await fetch(u); const j = await r.json();
     const items = j.items || j.memories || j.memory_units || [];
@@ -109,7 +127,7 @@ async function recall() {
   const q = document.getElementById('q').value.trim() || 'kai-mode runtime canon';
   document.getElementById('list').innerHTML = '<div class="empty">语义召回中…</div>';
   try {
-    const r = await fetch(`/api/banks/${cur}/memories/recall`, {
+    const r = await fetch(`/api/banks/${encodeURIComponent(cur)}/memories/recall`, {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ query: q, max_tokens: 4000 })
     });
@@ -121,10 +139,47 @@ async function recall() {
   } catch (e) { document.getElementById('list').innerHTML = `<div class="err">召回失败：${esc(e)}</div>`; }
 }
 
+async function kbList() {
+  document.getElementById('list').innerHTML = '<div class="empty">加载知识页…</div>';
+  try {
+    const r = await fetch(`/api/banks/${encodeURIComponent(cur)}/knowledge-base/tree`);
+    const j = await r.json();
+    const pages = (j.roots || []).filter(x => x.kind === 'page');
+    if (!pages.length) {
+      document.getElementById('list').innerHTML = '<div class="empty">本库还没有知识页</div>';
+      return;
+    }
+    document.getElementById('list').innerHTML = pages.map(p =>
+      `<div class="card"><div class="text"><a href="#" class="kb-link" data-page="${esc(p.id)}">${esc(p.name)}</a></div>
+       <div class="meta">${esc(p.description || '')}${p.is_stale ? ' · 可能过期' : ''}</div></div>`).join('');
+    document.querySelectorAll('[data-page]').forEach(el => el.onclick = ev => { ev.preventDefault(); kbPage(el.dataset.page); });
+  } catch (e) { document.getElementById('list').innerHTML = `<div class="err">知识页加载失败：${esc(e)}</div>`; }
+}
+
+async function kbPage(id) {
+  document.getElementById('list').innerHTML = '<div class="empty">加载知识页内容…</div>';
+  try {
+    const r = await fetch(`/api/banks/${encodeURIComponent(cur)}/knowledge-base/pages/${encodeURIComponent(id)}`);
+    const j = await r.json();
+    const md = String(j.markdown || j.content || '(空)').replace(/^---[\s\S]*?---\s*/, '');
+    document.getElementById('list').innerHTML =
+      `<span class="back" id="kbBack">← 返回知识页列表</span>
+       <div class="card"><div class="kb-body">${esc(md)}</div></div>`;
+    document.getElementById('kbBack').onclick = kbList;
+  } catch (e) { document.getElementById('list').innerHTML = `<div class="err">内容加载失败：${esc(e)}</div>`; }
+}
+
 document.getElementById('go').onclick = list;
 document.getElementById('recallBtn').onclick = recall;
+document.getElementById('kbBtn').onclick = kbList;
 document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') list(); });
-renderBanks(); loadStats(); list();
+
+(async function init() {
+  await loadBanks();
+  renderBanks();
+  loadStats();
+  list();
+})();
 </script>
 </body>
 </html>
