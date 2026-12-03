@@ -8,13 +8,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
 from . import TASK_SCHEMA_VERSION, auto, command, dirty, events, scheduler, state as st, worktree
+from .shipping import _close_issue as _close_ship_issue
+from .shipping import apply_receipt as _apply_ship_receipt
+from .shipping import execute_ship as _execute_ship_effect
+from .shipping import plan_ship as _plan_ship_effect
 
 
 # ---------------------------------------------------------------------------
@@ -31,11 +34,21 @@ def _root() -> Path:
 
 
 def _save(s: dict[str, Any]) -> None:
-    st.save(s, _root())
+    """模块级 save  seam（单参签名冻结：scripts/tests 的 harness 按单参盖）。
+
+    dispatch 期间经 command 执行域落到 ctx.root（R1：禁止 load(A)→save(B)
+    跨仓写）；直接调用 cmd_* 时退回 _root()，与旧行为一致。
+    """
+    st.save(s, command.active_root() or _root())
+
+
+def _save_at(s: dict[str, Any], root: Path) -> None:
+    """出口 timeout 路径的双参落账：load 与 save 必须是同一个 root。"""
+    st.save(s, root)
 
 
 def _session_dir(run_id: str, sid: str) -> Path:
-    return st.run_dir(run_id, _root()) / "sessions" / sid
+    return st.run_dir(run_id, command.active_root() or _root()) / "sessions" / sid
 
 
 def _new_sid() -> str:
@@ -112,32 +125,9 @@ def _check_timeouts(s: dict[str, Any], root: Path) -> int:
     return changed
 
 
-ISSUE_RE = re.compile(r"https?://github\.com/[\w.-]+/[\w.-]+/issues/(\d+)|(?<![\w#])#(\d+)")
-
-
-def _issue_number(text: str) -> str | None:
-    m = ISSUE_RE.search(text or "")
-    if not m:
-        return None
-    return m.group(1) or m.group(2)
-
-
 def _close_issue(s: dict[str, Any], root: "Path") -> tuple[bool, str]:
-    """从 issue 文本自动识别票号并关票；识别不到就跳过，不阻塞发货。"""
-    num = _issue_number(s.get("issue", ""))
-    if not num:
-        return False, "no issue reference"
-    try:
-        import subprocess as _sp
-        r = _sp.run(["gh", "issue", "close", num, "--comment",
-                     f"Shipped by fleet run {s.get('run_id')} (autopilot)."],
-                    cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace",
-                    timeout=30, creationflags=getattr(_sp, "CREATE_NO_WINDOW", 0))
-        if r.returncode != 0:
-            return False, (r.stderr or r.stdout).strip()[:300]
-        return True, f"closed #{num}"
-    except Exception as e:
-        return False, str(e)
+    """兼容薄壳：关票逻辑已收进 shipping，本函数只转发（旧调用不断）。"""
+    return _close_ship_issue(s, root)
 
 
 def _kill_tree(pid: int) -> None:
@@ -155,38 +145,18 @@ def _kill_tree(pid: int) -> None:
 
 
 def _ship(s: dict[str, Any], root: "Path") -> tuple[bool, str]:
-    """发货：merge → 收尾门 → push → 关票。失败返回 (False, 原因)。"""
-    cfg = _coding_config(root)
-    # 票面 commit_policy=no_commit：成果留在树上正是预期，发货时内核代为提交收口，
-    # 不再让团长手动代提交再 resume。
-    no_commit = any((t.get("commit_policy") or "").strip() == "no_commit"
-                    for t in s.get("tasks", []))
-    # 未提交成果不可丢：merge 拿的是分支，worktree.remove 会删树——
-    # worktree 里有任何未提交改动（含 untracked）都必须先拦下。
-    wt = s.get("worktree") or ""
-    if wt and Path(wt) != Path(root) and Path(wt).exists():
-        porc = worktree._git("status", "--porcelain", cwd=wt, check=False).stdout
-        dirty = [ln for ln in porc.splitlines() if ln.strip()]
-        if dirty:
-            if not no_commit:
-                return False, ("worktree has uncommitted changes (shipping would destroy them); "
-                               "commit first: " + " | ".join(dirty[:5]))
-            add = worktree._git("add", "-A", cwd=wt, check=False)
-            cmt = worktree._git("commit", "-m",
-                                f"chore({worktree.branch_name(s['run_id'])}): kernel commit on behalf "
-                                "of no-commit ticket", cwd=wt, check=False)
-            if add.returncode != 0 or cmt.returncode != 0:
-                return False, ("no-commit ticket: kernel commit on behalf failed: "
-                               + ((cmt.stderr or cmt.stdout).strip()[:300] or "unknown git error"))
-            st.record_event(s, "commit_on_behalf", worktree=wt, files=len(dirty))
-    ok, msg = worktree.ship(s["run_id"], s["base_branch"], root, finish_cmd=cfg.get("finish_cmd"))
-    ship = {"ok": ok, "message": msg}
-    if ok:
-        closed, cm = _close_issue(s, root)
-        ship["issue_closed"] = closed
-        ship["issue_message"] = cm
-    s["ship"] = ship
-    return ok, msg
+    """发货单点（结构测试要求唯一 def、两处调用：advance 与 cmd_gate）。
+
+    状态跃迁与副作用分离（R3，见 shipping）：plan → execute → apply。
+    成功→done＋g2 approved＋删树；失败→blocked＋ship_failed receipt。
+    """
+    effect = _plan_ship_effect(s)
+    if effect is None:
+        return False, (f"not shippable: phase={s.get('phase')} "
+                       f"g2={s.get('gates', {}).get('g2')}")
+    receipt = _execute_ship_effect(s, root)
+    _apply_ship_receipt(s, receipt)
+    return receipt["ok"], receipt["message"]
 
 
 def advance(s: dict[str, Any], root: "Path | None" = None) -> None:
@@ -262,21 +232,12 @@ def advance(s: dict[str, Any], root: "Path | None" = None) -> None:
 
     # 速推模式：phase 推进到 closing 后，门卫代理自动批 G2 → 发货（merge → 收尾门 → push → 关票）。
     # 发货权只归加急速推（can_ship）：普通开团停在验收门，等康娜或人工 gate g2 发货。
+    # 状态跃迁已收进 _ship（shipping.apply_receipt）；这里只触发，不二次落账。
     if s.get("autopilot") and s.get("phase") == "closing" and s.get("gates", {}).get("g2") == "pending":
         if root is None:
             pass
         elif s.get("can_ship"):
-            ok, msg = _ship(s, root)
-            if ok:
-                s["gates"]["g2"] = "approved"
-                s["phase"] = "done"
-                s["resume"]["next_action"] = "done"
-                worktree.remove(s["run_id"], root)
-            else:
-                s["phase"] = "blocked"
-                s["resume"]["next_action"] = f"ship failed: {msg}"
-                st.set_blocked_reason(s, "ship_failed")
-                st.record_event(s, "ship_failed", message=msg[:200])
+            _ship(s, root)
         else:
             s["resume"]["next_action"] = "construction done; no ship right — ship via gold or `fleet gate <run> g2 approve`"
 
@@ -289,7 +250,7 @@ def _task(s: dict[str, Any], tid: str) -> dict[str, Any]:
 
 
 def _report_path(run_id: str, tid: str) -> Path:
-    return st.run_dir(run_id, _root()) / "sessions" / f"{tid}.report.json"
+    return st.run_dir(run_id, command.active_root() or _root()) / "sessions" / f"{tid}.report.json"
 
 
 def _card_report_path(run_id: str, sid: str) -> str:
@@ -298,7 +259,7 @@ def _card_report_path(run_id: str, sid: str) -> str:
     子代理在 worktree 里工作，而 `.coding/` 住渲染根——相对路径会被解析到 worktree，
     报告写到内核读不到的地方（smoke 实测踩到）。给绝对路径，双方没有歧义。
     """
-    return str(st.run_dir(run_id, _root()) / "sessions" / sid / "report.json")
+    return str(st.run_dir(run_id, command.active_root() or _root()) / "sessions" / sid / "report.json")
 
 
 def _diff_base(s: dict[str, Any]) -> str:
@@ -306,7 +267,7 @@ def _diff_base(s: dict[str, Any]) -> str:
     try:
         mb = worktree._git("merge-base", s.get("base_branch") or "main",
                            s.get("branch") or worktree.branch_name(s["run_id"]),
-                           cwd=_root(), check=False).stdout.strip()
+                           cwd=command.active_root() or _root(), check=False).stdout.strip()
     except Exception:
         mb = ""
     return mb or s.get("base_branch") or "HEAD"
@@ -317,7 +278,7 @@ def _claim_card(s: dict[str, Any], t: dict[str, Any], sess: dict[str, Any]) -> d
     return {
         "task_id": t["id"],
         "brief": t.get("brief", ""),
-        "worktree": s.get("worktree") or str(_root()),
+        "worktree": s.get("worktree") or str(command.active_root() or _root()),
         "touchset": list(t.get("touchset", [])),
         "ac": list(t.get("ac", [])),
         "expected_output": t.get("expected_output", ""),
@@ -332,7 +293,7 @@ def _claim_card(s: dict[str, Any], t: dict[str, Any], sess: dict[str, Any]) -> d
 
 def cmd_run(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     ships = max(1, min(3, getattr(args, "ships", None) or 1))
     fleet = getattr(args, "fleet", None) or st.new_fleet_id()
     crew = max(1, min(5, getattr(args, "crew", None) or 5))
@@ -386,28 +347,28 @@ def cmd_warp(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
     if getattr(args, "base", None) is None:
         # base 优先级：显式 --base > 仓里还有 dev 就用 dev（老仓的约定）> 当前分支。
         # 本仓已把 dev 并进 main 并删掉，所以这里会落到 main。
-        _r = worktree._git("rev-parse", "--verify", "dev", cwd=_root(), check=False)
-        args.base = "dev" if _r.returncode == 0 else worktree.base_branch(_root())
+        _r = worktree._git("rev-parse", "--verify", "dev", cwd=ctx.root, check=False)
+        args.base = "dev" if _r.returncode == 0 else worktree.base_branch(ctx.root)
     args.max_tokens = getattr(args, "max_tokens", 200000)
     args.depends = getattr(args, "depends", [])
     if getattr(args, "ships", None) is None:
         args.ships = 1
-    before = {r["run_id"] for r in st.list_runs(_root())}
+    before = {r["run_id"] for r in st.list_runs(ctx.root)}
     rid = cmd_run(args, ctx)
-    ids = [r["run_id"] for r in st.list_runs(_root()) if r["run_id"] not in before]
+    ids = [r["run_id"] for r in st.list_runs(ctx.root) if r["run_id"] not in before]
     for one in ids:
         with ctx.lock():
             s = ctx.state(one)
             s["autopilot"] = True
             s["can_ship"] = bool(getattr(args, "urgent", False))
-            st.save(s, _root())
+            _save(s)
     if getattr(args, "tasks", None):
         cmd_plan(argparse.Namespace(run_id=rid, file=args.tasks), ctx)
     print(f"warp run {' '.join(ids)} autopilot=True")
     if not getattr(args, "no_auto", False):
         for rid in ids:
             print(f"auto-driving {rid}")
-            auto.drive(rid)
+            auto.drive(rid, root=ctx.root)
 
 
 def cmd_jump(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
@@ -421,7 +382,7 @@ def cmd_jump(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
 def cmd_adopt(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """晚激活：把当前工作区的未提交改动接管为一个 run 的 baseline。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         rid = st.new_run_id()
         head = worktree._git("rev-parse", "HEAD", cwd=root).stdout.strip()
@@ -455,7 +416,8 @@ def cmd_adopt(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
 
 def cmd_dirty(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """打印主树脏件分类；product 类才阻塞发货。"""
-    info = dirty.inspect(_root())
+    ctx = ctx or command.ctx_for(args, _root())
+    info = dirty.inspect(ctx.root)
     if args.json:
         print(json.dumps(info, ensure_ascii=False, indent=2))
     else:
@@ -464,7 +426,8 @@ def cmd_dirty(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
 
 def cmd_park(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """把主树里的无关产品改动收进命名 stash，留回执；不删、不改写。"""
-    res = dirty.park(_root(), message=args.message or "", include_records=args.all)
+    ctx = ctx or command.ctx_for(args, _root())
+    res = dirty.park(ctx.root, message=args.message or "", include_records=args.all)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if not res.get("ok"):
         raise SystemExit(1)
@@ -472,10 +435,11 @@ def cmd_park(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
 
 def cmd_unpark(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """把收起的改动放回工作区（apply，不 drop）。"""
+    ctx = ctx or command.ctx_for(args, _root())
     if args.list:
-        print(json.dumps(dirty.list_parked(_root()), ensure_ascii=False, indent=2))
+        print(json.dumps(dirty.list_parked(ctx.root), ensure_ascii=False, indent=2))
         return
-    res = dirty.unpark(_root(), args.ref)
+    res = dirty.unpark(ctx.root, args.ref)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if not res.get("ok"):
         raise SystemExit(1)
@@ -483,7 +447,7 @@ def cmd_unpark(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 
 def cmd_plan(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_plan 也判超时
@@ -531,7 +495,7 @@ def cmd_plan(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
 
 def cmd_gate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_gate 也判超时
@@ -564,19 +528,13 @@ def cmd_gate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
             s["gates"][g] = "skipped"
 
         if g == "g2" and args.decision == "approve":
+            # 状态跃迁已收进 _ship（shipping.apply_receipt：成功 done／失败 blocked＋receipt）；
+            # 这里只落盘与报错，不二次改状态、不直调 worktree。
             ok, msg = _ship(s, root)
             if not ok:
-                s["phase"] = "blocked"
-                s["resume"]["next_action"] = f"ship failed: {msg}"
-                st.set_blocked_reason(s, "ship_failed")
-                st.record_event(s, "ship_failed", message=msg[:200])
                 _save(s)
                 _err(f"ship failed, run blocked: {msg}")
-            s["gates"]["g2"] = "approved"
-            s["phase"] = "done"
-            s["resume"]["next_action"] = "done"
             _save(s)
-            worktree.remove(s["run_id"], root)
             print(f"shipped: {msg}")
             return
 
@@ -587,7 +545,7 @@ def cmd_gate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
 
 def cmd_next(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     runs = [ctx.state()] if args.run_id else st.list_runs(root)
     out = []
     for s in runs:
@@ -605,7 +563,7 @@ def cmd_claim(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
     不重复占槽、不新增 session。
     """
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if s.get("phase") in st.TERMINAL_PHASES:
@@ -695,7 +653,7 @@ def cmd_release(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     只收 native session；CLI 子进程的生命周期归 `fleet report` / `fleet stop`。
     """
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_release 也判超时
@@ -725,7 +683,7 @@ def cmd_block(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
     """人工/主会话把任务标 blocked：原因码必须在 docs/schema.md 码表里（set_blocked_reason 守门）。
     超时、缺件这类内核判不了的原因走这里——只记录，不自动重开。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_block 也判超时
@@ -749,7 +707,7 @@ def cmd_block(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
 def cmd_report(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """收宿主原生子代理写的报告（<session>/report.json），与 diff 对账后转 review。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if s.get("phase") in st.TERMINAL_PHASES:
@@ -857,7 +815,7 @@ def cmd_review(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 def cmd_review_native(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> dict:
     """只输出 native 审查卡，不 spawn。返回 card dict。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_review_native 也判超时
@@ -919,7 +877,7 @@ def cmd_verdict(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     验收放给AI：accept即过；defer只把"要团长拍板的事"挂起、不阻塞施工。
     """
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     rp = Path(args.file)
     if not rp.is_file():
         _err(f"verdict file not found: {rp}")
@@ -1024,7 +982,7 @@ def cmd_verdict(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
 
 def cmd_accept(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_accept 也判超时
@@ -1042,7 +1000,7 @@ def cmd_accept(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 
 def cmd_return(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_return 也判超时
@@ -1066,7 +1024,7 @@ def cmd_return(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 
 def cmd_reopen(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_reopen 也判超时
@@ -1097,7 +1055,7 @@ def cmd_reopen(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 
 def cmd_stop(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         # verify=False：被篡改的 run 也必须能停机杀进程，诊断面不因验签失灵
         s = ctx.state(verify=False)
@@ -1129,7 +1087,7 @@ def cmd_confirm(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     """交接确认：handoff 状态 accepted|rejected|needs_clarification，责任转移记事件。
     重复确认同一 handoff 幂等：状态不变，只回显。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_confirm 也判超时
@@ -1158,7 +1116,7 @@ def cmd_confirm(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
 
 def cmd_resume(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_resume 也判超时
@@ -1177,7 +1135,8 @@ def cmd_resume(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> No
 
 
 def cmd_status(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
-    root = _root()
+    ctx = ctx or command.ctx_for(args, _root())
+    root = ctx.root
     # 自动超时判定走各自命令的锁（claim/report 在自身锁内判定并落账）。
     runs = st.list_runs(root)
     if args.html:
@@ -1239,7 +1198,8 @@ h2{{font-size:14px;color:#aaa;margin:0 0 8px}}
 
 
 def cmd_gc(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
-    root = _root()
+    ctx = ctx or command.ctx_for(args, _root())
+    root = ctx.root
     removed = []
     for s in st.list_runs(root):
         if s.get("phase") not in st.TERMINAL_PHASES:
@@ -1259,7 +1219,7 @@ def cmd_context(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> N
     """Context Manifest：本次 run 的上下文组装清单（P4 落地部分）。
     与 `resume`／`status` 同源（都读 state.json）；trace/账本原样输出，不虚构 Token 数。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     with ctx.lock():
         s = ctx.state()
         if _check_timeouts(s, ctx.root):  # W1.2 补装：cmd_context 也判超时
@@ -1317,7 +1277,7 @@ def cmd_usage(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
     不回传不编数。usage JSON：{source: worker|reviewer|planner, model_ref,
     input_tokens, output_tokens, at}；task_id 可选。拒绝缺字段/非数字，不估算。"""
     ctx = ctx or command.ctx_for(args, _root())
-    root = _root()
+    root = ctx.root
     try:
         usage = json.loads(args.usage_json)
     except Exception as e:
@@ -1357,7 +1317,8 @@ def cmd_usage(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
 
 
 def cmd_doctor(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
-    root = _root()
+    ctx = ctx or command.ctx_for(args, _root())
+    root = ctx.root
     problems = []
     sessions: list[dict[str, Any]] = []
     for s in st.list_runs(root):
@@ -1410,12 +1371,13 @@ def promote_queued(root: "Path") -> list[str]:
 # 出口动作：promote_queued 依赖 advance()，只能留在 cli 侧，由命令层回调。
 command.register_exit("promote", promote_queued)
 command.register_exit("timeout", _check_timeouts)
-command.register_exit("save", _save)
+command.register_exit("save", _save_at)
 
 
 def cmd_assimilate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """吞并外部分支：需要用户明确同意。"""
-    root = _root()
+    ctx = ctx or command.ctx_for(args, _root())
+    root = ctx.root
     branch = args.branch
     # 用户确认门：必须显式 --approve
     if not getattr(args, "approve", False):
@@ -1432,6 +1394,7 @@ def cmd_assimilate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -
 
 def cmd_emit(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """写一条事件（append-only，source+key 幂等）；返回事件 JSON。"""
+    ctx = ctx or command.ctx_for(args, _root())
     ev = events.emit(
         args.source,
         args.key,
@@ -1440,21 +1403,22 @@ def cmd_emit(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
         run=getattr(args, "run", None),
         subject=getattr(args, "subject", "") or "",
         hops=getattr(args, "hops", 0) or 0,
-        root=_root(),
+        root=ctx.root,
     )
     print(json.dumps(ev, ensure_ascii=False))
 
 
 def cmd_tick(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """列出 pending 事件（只读；不建 run、不派活）。"""
-    rows = events.tick(root=_root(), limit=getattr(args, "limit", None))
+    ctx = ctx or command.ctx_for(args, _root())
+    rows = events.tick(root=ctx.root, limit=getattr(args, "limit", None))
     print(json.dumps(rows, ensure_ascii=False))
 
 
 def cmd_auto(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """无人值守驱动：run 状态由 auto 模块在各自锁内维护，命令层只管进出口。"""
     ctx = ctx or command.ctx_for(args, _root())
-    auto.cmd_auto(args)
+    auto.cmd_auto(args, root=ctx.root)
 
 
 def build_parser() -> argparse.ArgumentParser:

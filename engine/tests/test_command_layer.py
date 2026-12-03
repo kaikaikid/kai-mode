@@ -8,8 +8,9 @@ import pytest
 
 from engine.coding import cli, command, state as st
 
-WRITE_COMMANDS = ("run", "adopt", "plan", "gate", "claim", "report", "accept")
-READONLY_COMMANDS = ("status", "next", "dirty", "doctor", "gc")
+WRITE_COMMANDS = ("run", "adopt", "plan", "gate", "claim", "report", "accept",
+                    "park", "unpark", "gc", "assimilate")
+READONLY_COMMANDS = ("status", "next", "dirty", "doctor")
 
 
 def test_needs_table_matches_parser():
@@ -126,7 +127,7 @@ def test_dispatch_applies_timeout_via_contract(tmp_path, monkeypatch):
     monkeypatch.setattr(command, "EXITS", dict(
         command.EXITS,
         timeout=lambda s, root: seen.__setitem__("timeout", 1) or 1,
-        save=lambda s: seen.__setitem__("saved", True),
+        save=lambda s, root: seen.__setitem__("saved", True),
     ))
 
     def handler(args, ctx):

@@ -97,11 +97,11 @@ def test_drive_calls_commands_in_order(tmp_path, monkeypatch):
                     "worktree": str(tmp_path)}
         return {}
 
-    def fake_worker(card, cmd):
+    def fake_worker(card, cmd, root=None):
         (tmp_path / "report.json").write_text(json.dumps({"result": "done"}), encoding="utf-8")
         return {"result": "done"}
 
-    def fake_reviewer(card, cmd):
+    def fake_reviewer(card, cmd, root=None):
         (tmp_path / "verdict.json").write_text(json.dumps({"verdict": "accept"}), encoding="utf-8")
         return {"verdict": "accept"}
 
