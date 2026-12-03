@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import glob
 import html
 import json
 import os
@@ -21,6 +20,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(REPO, "state", "jobs")
 DEFS = os.path.join(REPO, "jobs")
 OUT = os.path.join(STATE, "dashboard.html")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from job_runner import build_snapshot, load_jobs  # noqa: E402  # 与 CLI 同一份快照
 
 STATUS_LABEL = {
     "success": ("成功", "ok"),
@@ -57,26 +59,27 @@ def fmt_ts(value: str | None) -> str:
 
 
 def render() -> tuple[str, list[dict]]:
+    # 与 CLI 同一份快照：有哪些 job、什么状态，以 job_runner.build_snapshot
+    # 为准；dashboard 只在上面补展示用的 message/log Tail，不再自己扫盘拼事实。
     rows: list[dict] = []
-    for path in sorted(glob.glob(os.path.join(STATE, "*.status.json"))):
-        st = load_json(path)
-        name = st.get("job") or os.path.basename(path).replace(".status.json", "")
-        job_def = load_json(os.path.join(DEFS, f"{name}.json"))
-        status = st.get("status") or "unknown"
+    for snap in build_snapshot(load_jobs()):
+        name = snap["job"]
+        st = load_json(os.path.join(STATE, f"{name}.status.json"))
+        status = snap["status"] if snap["status"] != "never" else "unknown"
         label, cls = STATUS_LABEL.get(status, STATUS_LABEL["unknown"])
         rows.append({
             "name": name,
-            "title": st.get("title") or job_def.get("title") or name,
+            "title": snap["title"],
             "status": status,
             "label": label,
             "cls": cls,
-            "last_run": fmt_ts(st.get("last_run_at")),
-            "last_success": fmt_ts(st.get("last_success_at")),
-            "attempts": st.get("attempts", "—"),
-            "exit_code": st.get("exit_code", "—"),
+            "last_run": fmt_ts(snap["last_run_at"] if snap["last_run_at"] != "-" else None),
+            "last_success": fmt_ts(snap["last_success_at"] if snap["last_success_at"] != "-" else None),
+            "attempts": snap["attempts"] if snap["attempts"] is not None else "—",
+            "exit_code": snap["exit_code"] if snap["exit_code"] is not None else "—",
             "message": (st.get("message") or "").strip(),
             "log": st.get("log") or "",
-            "schedule": st.get("schedule") or job_def.get("schedule") or {},
+            "schedule": st.get("schedule") or load_json(os.path.join(DEFS, f"{name}.json")).get("schedule") or {},
             "log_tail": tail(st.get("log") or "", 12),
         })
 

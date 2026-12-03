@@ -159,15 +159,11 @@ def run_sources(config: dict, ctx: dict, conn, run_id: str) -> dict:
     db.replace_coding(conn, run_id, all_coding)
     # run 目录被 gc 删掉后，coding_run 里按 run_id 主键的旧行不会自然消失：
     # 只保留本轮快照见到的 run（stale 残留=幽灵 run，比少显示更坏）。
+    # 存储细节归 db：这里只报"本轮见到了谁"，不拼 SQL；提交点归 refresh writer。
     if all_coding:
-        seen = {r.get("run_id") for r in all_coding if r.get("run_id")}
-        if seen:
-            conn.execute(
-                "DELETE FROM coding_run WHERE seen_run != ? AND run_id NOT IN (%s)"
-                % ",".join("?" * len(seen)),
-                (run_id, *seen))
-        else:
-            conn.execute("DELETE FROM coding_run WHERE seen_run != ?", (run_id,))
+        db.prune_stale_coding_runs(
+            conn, run_id,
+            {r.get("run_id") for r in all_coding if r.get("run_id")})
 
     merged = merge_flights(all_records)
     rules = config.get("stage_rules") or []
@@ -211,7 +207,8 @@ def run_sources(config: dict, ctx: dict, conn, run_id: str) -> dict:
     if runtime["queue"] is not None or runtime["tower"] is not None:
         db.replace_runtime(conn, run_id, runtime)
 
-    db.commit(conn)
+    # 不在这里 commit：事务归 refresh writer 统一提交，产物写失败时整体回滚，
+    # 消费者（latest_run）永远选不到半截快照。
     return {"sources": report, "flights": len(merged),
             "schedules": len(all_schedules), "handoffs": len(all_handoffs),
             "coding": len(all_coding), "stale": stale_n}

@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import secrets
 from datetime import date, timedelta
 import os
 import subprocess
@@ -144,6 +145,12 @@ def command_for(spec: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------- 单实例锁
+#
+# 执行契约（R8）：锁必须是原子的（O_CREAT|O_EXCL），不能 check-then-write；
+# 状态提交必须在持有锁期间完成（running 进锁后写，final 解锁前写），
+# 否则 A 释放锁、B 接跑之后，A 还能覆盖写 final，崩溃也会留下 dashboard
+# 与 CLI 对不上的旧终端态。锁文件带 token，release 只删自己的锁，
+# 防止旧实例删掉新实例的锁。
 
 def pid_alive(pid: int) -> bool:
     if pid <= 0:
@@ -158,21 +165,105 @@ def pid_alive(pid: int) -> bool:
     return str(pid) in out and "python" in out.lower()
 
 
+def _read_lock_file(path: str) -> dict:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+class JobLock:
+    """原子单实例锁：O_EXCL 创建，token 归属，stale（pid 已死/文件损坏）才可抢。
+
+    acquire() 成功返回 True 并持有锁；失败返回 False（已有活实例在跑）。
+    release() 只删除 token 相符的锁文件——不是自己的锁绝不删。
+    """
+
+    def __init__(self, name: str):
+        self.name = name
+        self.path = lock_path(name)
+        self.token = secrets.token_hex(8)
+        self._held = False
+
+    def acquire(self) -> bool:
+        ensure_dirs()
+        for _ in range(3):
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                if self._live_holder():
+                    return False
+                # stale 或损坏：删掉再抢；删后循环重试，抢输了下轮会看到活锁
+                try:
+                    os.remove(self.path)
+                except OSError:
+                    pass
+                continue
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    json.dump(
+                        {"pid": os.getpid(), "since": iso(),
+                         "job": self.name, "token": self.token}, f)
+            except OSError:
+                try:
+                    os.remove(self.path)
+                except OSError:
+                    pass
+                return False
+            self._held = True
+            return True
+        # 多次重试仍撞车：最后再看一眼是不是活锁
+        return not self._live_holder()
+
+    def _live_holder(self) -> bool:
+        existing = _read_lock_file(self.path)
+        try:
+            pid = int(existing.get("pid") or 0)
+        except (TypeError, ValueError):
+            pid = 0
+        return bool(pid and pid_alive(pid))
+
+    def release(self) -> None:
+        if not self._held:
+            return
+        self._held = False
+        try:
+            if _read_lock_file(self.path).get("token") == self.token:
+                os.remove(self.path)
+        except OSError:
+            pass
+
+
+_HELD: dict[str, JobLock] = {}
+
+
 def acquire_lock(name: str) -> bool:
-    ensure_dirs()
-    existing = read_json(lock_path(name), {}) or {}
-    pid = int(existing.get("pid") or 0)
-    if pid and pid_alive(pid):
-        return False
-    write_json(lock_path(name), {"pid": os.getpid(), "since": iso()})
-    return True
+    """兼容入口：原子抢锁。成功后须配 release_lock(name)。"""
+    lock = JobLock(name)
+    if lock.acquire():
+        _HELD[name] = lock
+        return True
+    return False
 
 
 def release_lock(name: str) -> None:
+    """兼容入口：只释放本进程持有的锁；没持有则只清已死的 stale 锁，绝不碰活锁。"""
+    lock = _HELD.pop(name, None)
+    if lock is not None:
+        lock.release()
+        return
     try:
-        os.remove(lock_path(name))
-    except OSError:
-        pass
+        existing = _read_lock_file(lock_path(name))
+        pid = int(existing.get("pid") or 0)
+    except (TypeError, ValueError):
+        pid = 0
+    if not (pid and pid_alive(pid)):
+        try:
+            os.remove(lock_path(name))
+        except OSError:
+            pass
 
 
 # ---------------------------------------------------------------- 执行
@@ -207,9 +298,16 @@ def run_job(spec: dict, force: bool = False) -> int:
     if not spec.get("enabled", True) and not force:
         append_log(name, "disabled，跳过")
         return 2
-    if not acquire_lock(name):
+    lock = JobLock(name)
+    if not lock.acquire():
         append_log(name, "已有实例在跑，跳过")
         return 2
+
+    # 上轮成功标记必须在覆盖 running 之前读走：锁内先写 running，
+    # 之后 read_status 读到的是自己，prev 只能提前取。
+    prev = read_status(name)
+    prev_ok_at = prev.get("last_success_at")
+    prev_ok_date = prev.get("last_success_date")
 
     retry = spec.get("retry") or {}
     max_retries = int(retry.get("max_retries", DEFAULT_MAX_RETRIES))
@@ -222,6 +320,17 @@ def run_job(spec: dict, force: bool = False) -> int:
     code = 1
     tail = ""
     try:
+        # running 状态在锁内提交：崩溃后 dashboard/CLI 看到的是 running 而不是
+        # 陈旧的 success，catch-up 去重也不会把"死在半路"误判成"本周期已成功"。
+        write_json(status_path(name), {
+            "job": name,
+            "title": spec.get("title") or name,
+            "status": "running",
+            "started_at": started,
+            "last_run_at": started,
+            "pid": os.getpid(),
+            "schedule": spec.get("schedule") or {},
+        })
         while attempts <= max_retries:
             attempts += 1
             code, tail = execute_once(spec)
@@ -240,29 +349,32 @@ def run_job(spec: dict, force: bool = False) -> int:
             wait = int(intervals[min(attempts - 1, len(intervals) - 1)])
             append_log(name, f"失败，{wait}s 后重试（第 {attempts}/{max_retries} 次重试）")
             time.sleep(wait)
+
+        ok = code == 0
+        payload = {
+            "job": name,
+            "title": spec.get("title") or name,
+            "status": "success" if ok else "failed",
+            "exit_code": code,
+            "attempts": attempts,
+            "max_attempts": max_retries + 1,
+            "started_at": started,
+            "finished_at": iso(),
+            "last_run_at": iso(),
+            "last_success_at": iso() if ok else prev_ok_at,
+            "last_success_date": today() if ok else prev_ok_date,
+            "message": tail[-1500:],
+            "log": log_path(name),
+            "schedule": spec.get("schedule") or {},
+        }
+        # final 状态在锁内提交：解锁后再写会被后来的实例覆盖（A 写"成功"
+        # 盖掉 B 的 running），提交与解锁必须是原子对。
+        write_json(status_path(name), payload)
     finally:
-        release_lock(name)
+        lock.release()
 
     ok = code == 0
-    prev = read_status(name)
-    payload = {
-        "job": name,
-        "title": spec.get("title") or name,
-        "status": "success" if ok else "failed",
-        "exit_code": code,
-        "attempts": attempts,
-        "max_attempts": max_retries + 1,
-        "started_at": started,
-        "finished_at": iso(),
-        "last_run_at": iso(),
-        "last_success_at": iso() if ok else prev.get("last_success_at"),
-        "last_success_date": today() if ok else prev.get("last_success_date"),
-        "message": tail[-1500:],
-        "log": log_path(name),
-        "schedule": spec.get("schedule") or {},
-    }
-    write_json(status_path(name), payload)
-    append_log(name, f"收口 status={payload['status']} attempts={attempts}")
+    append_log(name, f"收口 status={'success' if ok else 'failed'} attempts={attempts}")
     return 0 if ok else 1
 
 
@@ -337,7 +449,13 @@ def prune_logs(days: int = KEEP_DAYS) -> None:
             continue
 
 
-def print_status(jobs: dict[str, dict], as_json: bool) -> None:
+def build_snapshot(jobs: dict[str, dict]) -> list[dict]:
+    """共享状态快照：CLI（list/status）与 dashboard 用同一份事实。
+
+    纯读：不建目录、不删日志、不写任何文件。job 定义（jobs/*.json）提供
+    标题与排期，state/jobs/*.status.json 提供运行结果；两侧拼出来，
+    dashboard 就不可能与 CLI 看到不同的"有哪些 job"。
+    """
     rows = []
     for name, spec in jobs.items():
         st = read_status(name)
@@ -351,6 +469,11 @@ def print_status(jobs: dict[str, dict], as_json: bool) -> None:
             "attempts": st.get("attempts"),
             "exit_code": st.get("exit_code"),
         })
+    return rows
+
+
+def print_status(jobs: dict[str, dict], as_json: bool) -> None:
+    rows = build_snapshot(jobs)
     if as_json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
@@ -399,8 +522,12 @@ def main(argv: list[str]) -> int:
     p_st.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
-    ensure_dirs()
-    prune_logs()
+    # 读命令（list/status）纯读：不建目录、不 prune 日志。
+    # 写路径（run/catch-up）才允许副作用；run_job/catch_up/append_log
+    # 内部按需 ensure_dirs。
+    if args.cmd in ("run", "catch-up"):
+        ensure_dirs()
+        prune_logs()
     jobs = load_jobs()
 
     if args.cmd == "list":

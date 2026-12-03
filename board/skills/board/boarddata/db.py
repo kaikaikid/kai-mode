@@ -311,6 +311,105 @@ def commit(conn) -> None:
     conn.commit()
 
 
+def prune_stale_coding_runs(conn, run_id: str, seen_ids: set[str]) -> int:
+    """删掉本轮快照没见到的 coding_run 残留行（run 目录被 gc 后旧行不会自然消失）。
+
+    存储细节收进 db：采集层只报"本轮见到了哪些 run"，怎么删由本模块拥有。
+    返回删除行数。调用方负责提交——本函数不 commit。
+    """
+    cur = conn.execute(
+        "SELECT COUNT(*) AS n FROM coding_run WHERE seen_run != ?", (run_id,))
+    before = cur.fetchone()["n"]
+    if seen_ids:
+        conn.execute(
+            "DELETE FROM coding_run WHERE seen_run != ? AND run_id NOT IN (%s)"
+            % ",".join("?" * len(seen_ids)),
+            (run_id, *sorted(seen_ids)),
+        )
+    else:
+        conn.execute("DELETE FROM coding_run WHERE seen_run != ?", (run_id,))
+    after = conn.execute(
+        "SELECT COUNT(*) AS n FROM coding_run WHERE seen_run != ?", (run_id,)).fetchone()["n"]
+    return max(0, before - after)
+
+
+# ── history store（趋势线正本 history.jsonl 也归 db 拥有）────────────
+#
+# R9：history 是存储格式，不是渲染逻辑。render 只读它做趋势线，
+# 写 history 与读 history 都只能走这里；collect/render 不得直接碰文件。
+
+HISTORY_FILENAME = "history.jsonl"       # 每轮一行 KPI：趋势线的正本
+TREND_KEEP = 24                           # 折线画近多少轮
+
+
+def _history_path(board_dir: str) -> str:
+    return os.path.join(board_dir, HISTORY_FILENAME)
+
+
+def read_trend(board_dir: str | None, keep: int = TREND_KEEP) -> list[dict]:
+    """读 history.jsonl 末尾 N 轮（趋势线用）。文件不在就返回空，不报错。"""
+    import json
+    if not board_dir:
+        return []
+    path = _history_path(board_dir)
+    rows = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    continue                # 坏行跳过，不拖垮整条趋势
+    except OSError:
+        return []
+    return rows[-keep:]
+
+
+def build_history_row(run_id: str, kpi: dict, sources: dict,
+                      coding_trend: dict | None = None) -> dict:
+    """内存里拼出一轮 history 行（含本轮）：先给产物用，落盘等产物成功后再说。"""
+    degraded = [k for k, v in (sources or {}).items()
+                if (v or {}).get("status") not in ("ok", None)]
+    row = {"run_id": run_id, "at": now_iso(),
+           "kpi": {k: v for k, v in kpi.items() if k != "by_stage"},
+           "by_stage": kpi.get("by_stage") or {},
+           "degraded": degraded}
+    if coding_trend is not None:
+        row["coding_trend"] = coding_trend
+    return row
+
+
+def append_history(board_dir: str, run_id: str, kpi: dict, sources: dict,
+                   coding_trend: dict | None = None) -> bool:
+    """每轮追写一行 KPI（同一 run 幂等，只留一行）。写失败返回 False，不抛异常。
+
+    调用时机只能是 refresh writer 在产物（board.json/index.html）落盘成功之后：
+    history 一旦追写，趋势线就含本轮；产物失败时绝不能先写 history。
+    """
+    import json
+    keep = [r for r in read_trend(board_dir, keep=100000)
+            if r.get("run_id") != run_id]
+    keep.append(build_history_row(run_id, kpi, sources, coding_trend))
+    try:
+        with open(_history_path(board_dir), "w", encoding="utf-8") as f:
+            for r in keep:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    except OSError:
+        return False
+    return True
+
+
+def rollback(conn) -> None:
+    """事务回滚：产物写失败时用，保证消费者选不到新 run。"""
+    try:
+        conn.rollback()
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":  # 手工建库／查版本
     import argparse
     ap = argparse.ArgumentParser(description="board 库维护")

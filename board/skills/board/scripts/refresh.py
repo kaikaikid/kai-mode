@@ -48,20 +48,33 @@ def run_refresh(repo_root: str, config_path: str, quiet: bool = False,
     try:
         db.migrate(conn, os.path.join(SKILL_ROOT, "schema"))
         run_id = db.new_run_id()
+        # 采集只写事务缓冲（collect 内不 commit），提交点唯一，在产物落盘成功后。
         stats = collect.run_sources(cfg, ctx, conn, run_id)
         payload = render.build_summary(conn, cfg, bdir)
-        # 趋势线：本轮 KPI 先落 history.jsonl，再把（含本轮的）近 N 轮塞回 payload
-        if render.append_history(bdir, run_id, payload["kpi"], payload["sources"],
-                                 coding_trend=payload.get("coding", {}).get("counts")):
-            payload["trend"] = render.read_trend(bdir)
-            # coding.trend 也要含本轮：build 时 history 还没有本轮
-            payload["coding"]["trend"] = render._coding_trend(render.read_trend(
-                bdir, keep=render.CODING_TREND_KEEP))
-        paths = render.write_outputs(bdir, payload, cfg)
-        db.record_board_run(conn, run_id, payload["kpi"], payload["sources"],
-                            paths["board.json"]["sha256"], paths["index.html"]["sha256"])
-        db.commit(conn)
+        # 趋势线：本轮行先在内存拼好塞进 payload（页面含本轮），history.jsonl
+        # 的落盘等产物成功后再做——产物失败则 history 也不追写，趋势与页面一致。
+        hist_row = db.build_history_row(
+            run_id, payload["kpi"], payload["sources"],
+            coding_trend=(payload.get("coding") or {}).get("counts"))
+        payload["trend"] = (list(payload.get("trend") or []) + [hist_row])[-render.TREND_KEEP:]
+        # coding.trend 也要含本轮：build 时 history 还没有本轮
+        payload["coding"]["trend"] = render._coding_trend(
+            render.read_trend(bdir, keep=100000) + [hist_row])
+        try:
+            # 只发布完整快照：两个产物都落盘成功，才提交 DB + 追写 history；
+            # 任一失败即回滚，latest_run 仍指旧 run，消费者选不到新 run。
+            paths = render.write_outputs(bdir, payload, cfg)
+            if not db.append_history(bdir, run_id, payload["kpi"], payload["sources"],
+                                     coding_trend=(payload.get("coding") or {}).get("counts")):
+                raise OSError("history.jsonl 落盘失败")
+            db.record_board_run(conn, run_id, payload["kpi"], payload["sources"],
+                                paths["board.json"]["sha256"], paths["index.html"]["sha256"])
+            db.commit(conn)
+        except OSError as e:
+            db.rollback(conn)
+            return {"ok": False, "rc": 3, "error": f"写盘失败：{e}"}
     except OSError as e:
+        db.rollback(conn)
         return {"ok": False, "rc": 3, "error": f"写盘失败：{e}"}
     finally:
         conn.close()

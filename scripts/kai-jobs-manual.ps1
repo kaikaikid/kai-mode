@@ -9,14 +9,19 @@
 #   powershell ... -File scripts\kai-jobs-manual.ps1 -Job dream-nightly
 #       # 只跑一个 job
 #   powershell ... -File scripts\kai-jobs-manual.ps1 -NoRun -Open
-#       # 不跑，只按现有状态出页并打开
+#       # 不跑，只按现有状态出页并打开（纯读：绝不触发执行与投影同步）
+#
+# 投影同步说明（R8）：OpenBot AGENTS 投影有自己的显式入口
+#   scripts\render-openbot.py --apply，本脚本默认不再顺手同步；
+#   确需连带同步时显式加 -SyncProjection。-NoRun 路径永远不同步。
 #
 # 计划任务已注销；如要恢复定时，仍走 scripts\kai-jobs-schedule.ps1 -Install（唯一入口）。
 
 param(
     [string[]]$Job = @(),
     [switch]$NoRun,
-    [switch]$Open
+    [switch]$Open,
+    [switch]$SyncProjection
 )
 
 $ErrorActionPreference = "Stop"
@@ -63,11 +68,13 @@ if ($Open) { $dashArgs += "--open" }
 & $python @dashArgs
 $dashCode = $LASTEXITCODE
 
-# 兜底：OpenBot agent 的 AGENTS.md 是 kai-mode 正本的投影（实体文件＋指纹）。
-# OpenBot 不接受工作区外的指令路径，所以不能软链；改正本后靠这里同步。
-Write-Host "[manual] 同步 OpenBot AGENTS 投影（正本 → 落点）"
-& $python (Join-Path $repo "scripts\render-openbot.py") --apply
-if ($LASTEXITCODE -ne 0) { $failed++ }
+# OpenBot AGENTS 投影（正本 → 落点）是显式动作，不再是 manual 激活的顺手兜底：
+# -NoRun 路径（纯读）永远不同步；其余路径也只在显式要求时同步。
+if ($SyncProjection -and (-not $NoRun)) {
+    Write-Host "[manual] 同步 OpenBot AGENTS 投影（正本 → 落点，显式要求）"
+    & $python (Join-Path $repo "scripts\render-openbot.py") --apply
+    if ($LASTEXITCODE -ne 0) { $failed++ }
+}
 
 if ($failed -gt 0) {
     Write-Host "[manual] 有 $failed 个 job 失败，见状态页红卡。" -ForegroundColor Red
