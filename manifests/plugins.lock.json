@@ -4,7 +4,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "db8ef689b50f972dd860160d93e70c9a948234a5db9e9e3bd9c583bf171a6439",
+      "digest": "78f3fc16a2ce9f49ad099cb6c738f97bf15fa99997446f13ecd434a52c9ee638",
       "skills": {
         "board": "1.7.0"
       }
@@ -41,7 +41,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "4e6b10702315e3620fd0238a1b264541a2e4f26a8baf8078db913e6e3d1f0449",
+      "digest": "f2c7c8bbf337cb7a47086c1e721c640b1303aa82b3a310389c5e07d221f8e88c",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"

@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import TASK_SCHEMA_VERSION, auto, command, dirty, events, scheduler, state as st, worktree
+from . import TASK_SCHEMA_VERSION, auto, command, dirty, events, release_verification, scheduler, state as st, worktree
 from .shipping import _close_issue as _close_ship_issue
 from .shipping import apply_receipt as _apply_ship_receipt
 from .shipping import execute_ship as _execute_ship_effect
@@ -519,6 +519,11 @@ def cmd_gate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
                 bad.append("live sessions: " + ", ".join(live))
             if bad:
                 _err("g2 blocked: " + "; ".join(bad))
+            receipt = release_verification.verify(root)
+            s.setdefault("ship", {})["release_verification"] = receipt
+            if receipt.get("decision") == "block":
+                _save(s)
+                _err("g2 blocked by local release gate: " + (receipt.get("stderr") or "verification failed"))
         if args.decision == "approve":
             s["gates"][g] = "approved"
         elif args.decision == "reject":
