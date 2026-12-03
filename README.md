@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.45.0（2026-12-03 dream 新增冲突判据（`conflicts`，与近重复分开，对齐 knowledge-wiki CONFLICT 标记）；中央库回写全绿（board 入册、6 家落点、BOOK 口径对齐）；7 插件 35 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
+> **状态：0.45.1（2026-12-03 后台 job 改默认手动激活＋可视化状态页（`kai-jobs-manual.ps1`／`jobs-dashboard.py`）；0.45.0 的 dream 冲突判据与中央库回写仍在；7 插件 35 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >

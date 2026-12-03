@@ -2,6 +2,10 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.45.1 — 2026-12-03
+
+- **后台 job 改默认手动激活＋可视化状态页（2026-12-03）**：新增 `scripts/kai-jobs-manual.ps1`（手动跑全部/单个 job）与 `scripts/jobs-dashboard.py`（渲染 `state/jobs/dashboard.html` 单文件状态页）；`state/jobs/scheduler-mode.json` 置 `manual`，`kai-jobs-schedule.ps1` 在 manual 下跳过定时触发（显式 `-Force` 仍可跑）；`-Install` 恢复 scheduled 模式。Windows 三个计划任务的删除被系统权限拒绝（`Access is denied`），故用闸门失效而非硬删。`jobs/README.md` 与 `docs/jobs.md` 同步调度语义；鲨鱼妹名下另有 `active=false` 的「kai-mode job 手动激活」routine，只做触发与一行播报。
+
 ## 0.45.0 — 2026-12-03
 
 - **dream 新增冲突判据（skill 0.5.0，2026-12-03）**：`scripts/dream.py` 新增 `conflicts` 子命令与 `detect_conflicts()`，与 `cluster` 的近重复判据分开——近重复用 `difflib` 量「同」，冲突量「异」。判据：共享 ≥4 字中文词片或 ≥4 位拉丁词（且在池内足够稀有，df ≤ max(3, 池/10)），较新条目**首句**出现强取代词（更正／改为／取代／作废…）或 `metadata.supersedes` 显式指向；共同开头（日期/地点）不算主题证据，相似度 ≥ threshold 的按近重复交给 `cluster`。输出对齐 knowledge-wiki 的 CONFLICT 标记：`conflict_mark{type,against,reason,resolution_suggestion,escalated_to_leader}`＋双方 `evidence_refs`＋来源权威（`user:`／`status:confirmed` = human，`agent:` = agent）。脚本不自动失效任何条目，裁定交人或会话 LLM。`candidates`／`run` 同步带出冲突候选。回归：`scripts/tests/test_dream_conflicts.py` 6 项（已知矛盾对 a6c37ee7 vs dc80166f 必被抓、近重复不误报、显式 supersedes、对立词、无关对、权威分层）；真实 bank 7d 窗口实测已知对排第 3。
