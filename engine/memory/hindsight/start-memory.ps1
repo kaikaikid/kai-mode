@@ -191,6 +191,13 @@ $env:HINDSIGHT_API_LLM_PROVIDER              = 'openai'
 $env:HINDSIGHT_API_LLM_API_KEY               = 'magpie'
 $env:HINDSIGHT_API_LLM_BASE_URL              = 'http://127.0.0.1:3425/v1'
 $env:HINDSIGHT_API_LLM_MODEL                 = 'group/kai-memory'
+# 2026-12-03：knowledge page 刷新默认走 reflect 的 30s deadline，大库必然超时
+# （Reflect operation timed out after 300 seconds）。后台刷新改用快模型＋不思考，
+# 并把 deadline 放宽；不改这些，记忆地图页会一直停在 Generating content。
+$env:HINDSIGHT_API_REFLECT_LLM_TIMEOUT                    = '120'
+$env:HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_TIMEOUT        = '600'
+$env:HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL          = 'group/kai-fast'
+$env:HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_REASONING_EFFORT = 'none'
 $env:HINDSIGHT_API_EMBEDDINGS_PROVIDER       = 'openai'
 $env:HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = 'http://127.0.0.1:8890/v1'
 $env:HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL   = 'eg2-512'

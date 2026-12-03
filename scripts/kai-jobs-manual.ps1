@@ -63,9 +63,10 @@ if ($Open) { $dashArgs += "--open" }
 & $python @dashArgs
 $dashCode = $LASTEXITCODE
 
-# 兜底：OpenBot agent 的 AGENTS.md 指向本仓正本（软链）；失效/被改回实体文件时重建。
-Write-Host "[manual] 检查 OpenBot AGENTS 链接（失效自动重链）"
-& $python (Join-Path $repo "scripts\render-openbot.py") --repair
+# 兜底：OpenBot agent 的 AGENTS.md 是 kai-mode 正本的投影（实体文件＋指纹）。
+# OpenBot 不接受工作区外的指令路径，所以不能软链；改正本后靠这里同步。
+Write-Host "[manual] 同步 OpenBot AGENTS 投影（正本 → 落点）"
+& $python (Join-Path $repo "scripts\render-openbot.py") --apply
 if ($LASTEXITCODE -ne 0) { $failed++ }
 
 if ($failed -gt 0) {

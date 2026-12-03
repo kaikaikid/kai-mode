@@ -508,3 +508,58 @@ def chk_slot_binding(root: str, ms):
     if bad:
         return "fail", "槽位绑定失效： " + "；".join(bad[:6])
     return "ok", f"槽位绑定有效：{len(roles)} 个角色的 {checked} 个字段名都能在各自 canon 正本里找到"
+
+
+def chk_openbot_projection(root: str, ms):
+    """OpenBot agent 的 AGENTS.md 必须是仓内正本 adapters/openbot/agents/<person>.md 的投影。
+
+    OpenBot 的「助手设置 → 指令」只认工作区内的实体文件（指向工作区外的路径会被
+    拒），所以判据是「落点 == 正本＋指纹」：落后、缺失或被换成软链都判红。
+    """
+    import hashlib
+
+    src_dir = os.path.join(root, "adapters", "openbot", "agents")
+    ids_file = os.path.join(root, "adapters", "role-person-ids.json")
+    if not os.path.isdir(src_dir) or not os.path.isfile(ids_file):
+        return "skip", "没有 adapters/openbot/agents 或 role-person-ids.json（OpenBot 投影未接入）"
+    try:
+        with open(ids_file, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        return "fail", f"role-person-ids.json 读不出来：{e}"
+    agents_root = os.path.join(os.path.expanduser("~"), "OpenBot", "Agents")
+    if not os.path.isdir(agents_root):
+        return "skip", "没有 ~/OpenBot/Agents（OpenBot 未装在本机）"
+    checked, bad = 0, []
+    for entry in data.get("entries", []):
+        person = entry.get("person_role_id")
+        agent = entry.get("openbot_agent_id")
+        src = os.path.join(src_dir, f"{person}.md")
+        if not (person and agent and os.path.isfile(src)):
+            continue
+        target = os.path.join(agents_root, agent, "AGENTS.md")
+        with open(src, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        rel = os.path.relpath(src, root).replace("\\", "/")
+        want = f"<!-- kai-openbot person={person} source={rel} sha256={digest} -->"
+        if os.path.islink(target):
+            bad.append(f"{person}: AGENTS.md 是软链（OpenBot 不接受工作区外的指令路径）")
+            continue
+        if not os.path.isfile(target):
+            bad.append(f"{person}: 缺 AGENTS.md")
+            continue
+        with open(target, encoding="utf-8-sig") as f:
+            got = f.read()
+        with open(src, encoding="utf-8") as f:
+            src_body = f.read().strip()
+        head = got.splitlines()[0].strip() if got.strip() else ""
+        if head != want:
+            bad.append(f"{person}: 投影指纹落后于正本")
+        elif got.split("\n\n", 1)[-1].strip() != src_body:
+            bad.append(f"{person}: 投影正文与正本不一致")
+        else:
+            checked += 1
+    if bad:
+        tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
+        return "fail", "OpenBot 投影落后于正本：" + "；".join(bad[:6]) + tail
+    return "ok", f"{checked} 份 OpenBot AGENTS 投影与正本一致"

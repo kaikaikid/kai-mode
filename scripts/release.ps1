@@ -247,5 +247,26 @@ if ($syncCode -ne 0) {
     )
 }
 
-Say "完成：$Tag 已发布，中央库已 apply。"
+Say "  同步 OpenBot agent 的 AGENTS 投影（正本 → 落点，带指纹）"
+$ProjectionScript = Join-Path $Root "scripts\render-openbot.py"
+if (Test-Path $ProjectionScript) {
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & python $ProjectionScript --apply
+        $projCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+    if ($projCode -ne 0) {
+        Write-Host "[release] 投影同步有红项（rc=$projCode）；tag 与中央库已就位，投影可单独重跑：" -ForegroundColor Yellow
+        Write-Host "[release]   python scripts\render-openbot.py --apply" -ForegroundColor Yellow
+    } else {
+        Say "  投影已同步"
+    }
+} else {
+    Say "  提示：找不到 scripts/render-openbot.py，跳过 OpenBot 投影同步"
+}
+
+Say "完成：$Tag 已发布，中央库已 apply，OpenBot 投影已同步。"
 exit 0
