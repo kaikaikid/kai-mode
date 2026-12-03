@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from .common import *  # noqa: F401,F403
 
+import install_equivalence as _ie  # noqa: E402 — R4: install compare single home
+
 
 def _bash_covers(allowed: str, biname: str) -> bool:
     """`Bash(<命令>:*)`、更细的 `Bash(<命令>:<子命令>:*)`、`Bash(*)` 与裸 `Bash` 都算覆盖。"""
@@ -265,11 +267,13 @@ def chk_install_sync(root, ms):
         except PermissionError:
             blocked.append(name)
             continue
-        for p in sorted(x for x in set(a) & set(b) if ms.sha256(a[x]) != ms.sha256(b[x])):
+        # R4: copy compare single home (scripts/install_equivalence.py)。
+        differing, missing, extra = _ie.compare_file_maps(a, b, _ie.sha256_file_raw)
+        for p in differing:
             problems.append(f"{name}/{p}：内容不符")
-        for p in sorted(set(a) - set(b)):
+        for p in missing:
             problems.append(f"{name}/{p}：库内缺件")
-        for p in sorted(set(b) - set(a)):
+        for p in extra:
             problems.append(f"{name}/{p}：库内多出")
     # ② 装机来源标记：库得记得自己是从本仓装的（判据用 magpie-sync 的 marked_root，这里只补人话原因）
     lib_root = ms.library_root(lib)

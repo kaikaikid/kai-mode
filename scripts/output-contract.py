@@ -7,7 +7,6 @@ or product aesthetics. It only checks the written output contract.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -16,6 +15,9 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import install_equivalence as _ie  # noqa: E402 — R4 single home for copy equivalence
 
 NEW_CONTRACT_REL = "roles/output-contract.md"
 ENVELOPE_REL = "roles/envelope-header.md"
@@ -46,7 +48,6 @@ OUTPUT_SCAN_PATHS = (
     "core/skills/principles/SKILL.md", "core/skills/gold/",
 )
 SHARED_OUTPUT_SCAN_PATHS = {"output-ladder.md", "TEAM.md", "decision-defaults.md"}
-GEN_MARK_RE = re.compile(r"<!--\s*kai-[^>]*-->")
 NEXT_STEP_RE = re.compile(r"(?m)^\s*(?:#{1,6}\s*)?(?:[-*+]\s*)?(?:\*\*)?下一步(?:规则|动作|步骤)(?:\*\*)?\s*(?:[:：]|$)")
 
 
@@ -60,25 +61,12 @@ def is_output_scan_path(rel: str, scope: str) -> bool:
 
 
 def sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return _ie.sha256_text(text)
 
 
 def norm_hash(text: str) -> str:
     """Normalize a principles copy: generation marks and frontmatter name line."""
-    text = GEN_MARK_RE.sub("", text).strip()
-    lines = []
-    in_frontmatter = False
-    for i, line in enumerate(text.splitlines()):
-        if i == 0 and line.strip() == "---":
-            in_frontmatter = True
-            continue
-        if in_frontmatter and line.strip() == "---":
-            in_frontmatter = False
-            continue
-        if in_frontmatter and re.match(r"^name\s*:", line):
-            continue
-        lines.append(line.rstrip())
-    return sha256_text("\n".join(lines).strip())
+    return _ie.principles_norm_hash(text)
 
 
 def iter_text_files(root: Path, skip_tests: bool = False):

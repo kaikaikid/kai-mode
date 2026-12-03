@@ -177,6 +177,34 @@ def _landing_dirs(root: str):
     return dirs
 
 
+def _load_openbot_plan(root: str):
+    """按路径加载 scripts/openbot_plan.py；CLI 与 doctor 消费同一 plan（R6）。"""
+    import importlib.util
+    p = os.path.join(root, "scripts", "openbot_plan.py")
+    if not os.path.isfile(p):
+        return None
+    spec = importlib.util.spec_from_file_location("_kai_openbot_plan", p)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_memory_bindings(root: str):
+    """按路径加载 scripts/memory_bindings.py；export 与 doctor 共用同一 validator（R7）。"""
+    import importlib.util
+    p = os.path.join(root, "scripts", "memory_bindings.py")
+    if not os.path.isfile(p):
+        return None
+    spec = importlib.util.spec_from_file_location("_kai_memory_bindings", p)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _load_registry_export(root: str):
     """按路径加载 scripts/export-role-registry.py；registry 门与导出命令共用同一份。"""
     import importlib.util
@@ -438,8 +466,20 @@ def chk_role_projection(root: str, ms):
 
 
 def chk_role_registry(root: str, ms):
-    """registry 与正本一致：canon/skin/persona 任一漂移或手改 registry 都红。"""
+    """registry 与正本一致：canon/skin/persona 任一漂移或手改 registry 都红。
+
+    R7: 先跑 memory bindings 完整性（人物存在／bank 命名与层归属／退役／
+    唯一活跃绑定）；绑定坏了直接红，不只比“生成物等于生成器结果”。
+    缺绑定正本失败关闭（不再输出空绑定当待办）。
+    """
     from pathlib import Path as _P
+    mb = _load_memory_bindings(root)
+    if mb is None:
+        return "skip", "没有 scripts/memory_bindings.py（绑定校验未接入）"
+    binding_problems = mb.validate(_P(root))
+    if binding_problems:
+        tail = f"（共 {len(binding_problems)} 处）" if len(binding_problems) > 6 else ""
+        return "fail", "memory 绑定不合完整性： " + "；".join(binding_problems[:6]) + tail
     mod = _load_registry_export(root)
     if mod is None:
         return "skip", "没有 scripts/export-role-registry.py（registry 导出未接入）"
@@ -513,35 +553,30 @@ def chk_slot_binding(root: str, ms):
 def chk_openbot_projection(root: str, ms):
     """OpenBot agent 的 AGENTS.md 必须是仓内正本 adapters/openbot/agents/<person>.md 的投影。
 
+    R6: 与 render-openbot.py 消费同一 plan（scripts/openbot_plan.py）。
+    「未配置」（无映射／无源目录）→ skip；「已配置但缺源」→ fail，不静默缩小验证集合。
     OpenBot 的「助手设置 → 指令」只认工作区内的实体文件（指向工作区外的路径会被
     拒），所以判据是「落点 == 正本＋指纹」：落后、缺失或被换成软链都判红。
     """
-    import hashlib
-
-    src_dir = os.path.join(root, "adapters", "openbot", "agents")
-    ids_file = os.path.join(root, "adapters", "role-person-ids.json")
-    if not os.path.isdir(src_dir) or not os.path.isfile(ids_file):
-        return "skip", "没有 adapters/openbot/agents 或 role-person-ids.json（OpenBot 投影未接入）"
-    try:
-        with open(ids_file, encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception as e:  # noqa: BLE001
-        return "fail", f"role-person-ids.json 读不出来：{e}"
-    agents_root = os.path.join(os.path.expanduser("~"), "OpenBot", "Agents")
+    plan_mod = _load_openbot_plan(root)
+    if plan_mod is None:
+        return "skip", "没有 scripts/openbot_plan.py（OpenBot 投影 plan 未接入）"
+    plan = plan_mod.build_plan(root)
+    if not plan["configured"]:
+        return "skip", plan["reason"] or "OpenBot 投影未配置"
+    # 已配置但缺源：先报缺件——落点目录在不在都不影响这个结论。
+    if plan["problems"]:
+        tail = f"（共 {len(plan['problems'])} 处）" if len(plan["problems"]) > 6 else ""
+        return "fail", "OpenBot 投影缺正本源：" + "；".join(plan["problems"][:6]) + tail
+    home = os.environ.get("KAI_DOCTOR_FAKE_HOME") or os.path.expanduser("~")
+    agents_root = os.path.join(home, "OpenBot", "Agents")
     if not os.path.isdir(agents_root):
         return "skip", "没有 ~/OpenBot/Agents（OpenBot 未装在本机）"
     checked, bad = 0, []
-    for entry in data.get("entries", []):
-        person = entry.get("person_role_id")
-        agent = entry.get("openbot_agent_id")
-        src = os.path.join(src_dir, f"{person}.md")
-        if not (person and agent and os.path.isfile(src)):
-            continue
+    for e in plan["entries"]:
+        person, agent, src = e["person"], e["agent"], e["source"]
         target = os.path.join(agents_root, agent, "AGENTS.md")
-        with open(src, "rb") as f:
-            digest = hashlib.sha256(f.read()).hexdigest()
-        rel = os.path.relpath(src, root).replace("\\", "/")
-        want = f"<!-- kai-openbot person={person} source={rel} sha256={digest} -->"
+        want = plan_mod.fingerprint(person, src, root)
         if os.path.islink(target):
             bad.append(f"{person}: AGENTS.md 是软链（OpenBot 不接受工作区外的指令路径）")
             continue

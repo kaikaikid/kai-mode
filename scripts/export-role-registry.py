@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import memory_bindings as _mb  # noqa: E402 — R7: 绑定完整性唯一家
 import persona as persona_lib  # noqa: E402
 import rolelib  # noqa: E402
 
@@ -34,8 +35,8 @@ SCHEMA_ROLE = "role-registry/v1"
 # 删改既有字段语义 = 主版本 +1，并同步 kai-vass #2011/#2012/#2013 三个消费方。
 # 1.1.0: 每条 role 增加 memory 段；文档顶层增加 memory 段（绑定正本见 roles/memory-bindings.json）。
 CONTRACT_VERSION = "1.1.0"
-SCHEMA_MEMORY_BINDINGS = "memory-bindings/v1"
-MEMORY_BINDINGS_FILE = "roles/memory-bindings.json"
+SCHEMA_MEMORY_BINDINGS = _mb.SCHEMA_MEMORY_BINDINGS
+MEMORY_BINDINGS_FILE = _mb.MEMORY_BINDINGS_FILE
 ADR = "0034"
 CONSUMERS = (
     "kai-vass#2011 后端切源（registry 为 seed 唯一来源）",
@@ -64,22 +65,11 @@ def load_memory_bindings(root: Path) -> dict:
     """读绑定正本 roles/memory-bindings.json。
 
     正本是唯一可编辑源：bank 归属、人物映射、待确认项都写在这里，registry 只做派生。
-    缺文件不抛异常——registry 仍能导出，但 memory 段全为空绑定，doctor 会把它记成待办。
+    R7: 失败关闭——缺文件／schema 错／绑定违反完整性一律抛 SystemExit 并点名，
+    不再输出空绑定 registry（空绑定曾经让悬空 bank 静默发布）。
+    校验规则唯一家：scripts/memory_bindings.py。
     """
-    path = Path(root) / MEMORY_BINDINGS_FILE
-    if not path.exists():
-        return {
-            "schema": SCHEMA_MEMORY_BINDINGS,
-            "shared_read": [],
-            "banks": {},
-            "agents": {},
-            "pending": [f"未找到绑定正本 {MEMORY_BINDINGS_FILE}"],
-        }
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    if doc.get("schema") != SCHEMA_MEMORY_BINDINGS:
-        raise SystemExit(
-            f"{MEMORY_BINDINGS_FILE}: schema 应为 {SCHEMA_MEMORY_BINDINGS}，"f"实为 {doc.get('schema')!r}")
-    return doc
+    return _mb.validated_bindings(root)
 
 
 def build_registries(root: Path) -> dict[str, dict]:

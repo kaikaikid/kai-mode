@@ -52,12 +52,18 @@ try:  # Windows 控制台下中文输出
 except Exception:
     pass
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))))
+sys.path.insert(0, os.path.join(_ROOT, "scripts"))
+import install_equivalence as _ie  # noqa: E402 — R4 single home for copy equivalence
+
 ANCHOR = "gold"  # 库位与落点面都沿这条既有条目反查（康娜的方法是永久入口）；不写死机器路径
 LIBRARY_ENV = "KAI_MAGPIE_LIBRARY"
 # 无符号链接的宿主（Windows 复制安装）靠这个指针文件反查中央库；apply 成功时写入 ~。
 LIBRARY_POINTER = ".kai-mode-library"
 # zh 生成器（build-skills-zh.py）写在宿主副本 SKILL.md 里的「改它没用」注释；落点面靠它认出实体副本家。
-ZH_MARKER = "build-skills-zh.py"
+# 唯一家：scripts/install_equivalence.py（R4）；这里只留别名，判据不写第二份。
+ZH_MARKER = _ie.ZH_MARKER
 # 项目技能落点缺省（registry.skills 的模板缺省值）：只在项目配置实例
 # 不在／没写 registry.skills 时回落用；实例给了就以实例为准（一个语义一个家）。
 PROJECT_CONFIG = os.path.join(".ai", "kai-mode.project.json")
@@ -614,11 +620,7 @@ def resolve_root(script_dir: str | None = None) -> str | None:
 
 
 def sha256(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return _ie.sha256_file_raw(path)
 
 
 def read_text(path: str) -> str:
@@ -630,47 +632,19 @@ def read_text(path: str) -> str:
 
 
 CACHE_DIRS = ("__pycache__", ".pytest_cache")
-PAYLOAD_LAYOUT_REL = os.path.join("manifests", "package-layout.json")
-PAYLOAD_DEFAULT = {
-    "exclude_dirs": CACHE_DIRS + ("tests",),
-    "exclude_suffixes": (".pyc", ".pyo"),
-}
+PAYLOAD_LAYOUT_REL = _ie.PAYLOAD_LAYOUT_REL
+PAYLOAD_DEFAULT = dict(_ie.PAYLOAD_DEFAULT)
 
 
 def payload_rules(root: str) -> dict:
     """安装面排除规则＝manifests/package-layout.json 的 host_payload 段；老仓没有清单就回落缺省。"""
-    path = os.path.join(root, PAYLOAD_LAYOUT_REL)
-    if os.path.isfile(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-            hp = (data or {}).get("host_payload") or {}
-            dirs = hp.get("exclude_dirs")
-            sufs = hp.get("exclude_suffixes")
-            if isinstance(dirs, list) and isinstance(sufs, list):
-                return {"exclude_dirs": tuple(str(x) for x in dirs),
-                        "exclude_suffixes": tuple(str(x) for x in sufs)}
-        except (OSError, ValueError):
-            pass
-    return dict(PAYLOAD_DEFAULT)
+    return _ie.payload_rules_for_root(root)
 
 
 def payload_files(root: str, rules: dict | None = None) -> dict:
     """安装面文件清单：跳过 tests/ 与缓存产物。
     技能自带的 pytest 是本仓开发件，装进中央库会被链到各家宿主，分不清哪份是正本。"""
-    rules = rules or PAYLOAD_DEFAULT
-    dirs_ex = set(rules.get("exclude_dirs") or ())
-    suf_ex = tuple(rules.get("exclude_suffixes") or ())
-    out = {}
-    for base, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in dirs_ex]
-        for name in files:
-            if name.endswith(suf_ex):
-                continue
-            p = os.path.join(base, name)
-            if not os.path.islink(p):
-                out[os.path.relpath(p, root).replace(os.sep, "/")] = p
-    return out
+    return _ie.payload_files(root, rules or PAYLOAD_DEFAULT)
 
 
 def prune_payload_excluded(library: str, name: str, rules: dict) -> list:
@@ -698,13 +672,7 @@ def prune_payload_excluded(library: str, name: str, rules: dict) -> list:
 
 def tree_digest(root: str, rules: dict | None = None) -> str:
     """整棵技能安装面的稳定摘要：相对路径 + 每文件 SHA-256，用于回执比对。"""
-    h = hashlib.sha256()
-    for rel, p in sorted(payload_files(root, rules).items()):
-        h.update(rel.encode("utf-8"))
-        h.update(b"\0")
-        h.update(bytes.fromhex(sha256(p)))
-        h.update(b"\0")
-    return h.hexdigest()
+    return _ie.tree_digest(root, rules or PAYLOAD_DEFAULT)
 
 
 def source_commit(root: str) -> str | None:
@@ -1037,8 +1005,7 @@ def find_kai_faces(library: str, home: str | None = None) -> list:
 def strip_generated(text: str) -> str:
     """宿主副本与库正文比之前的归一：去掉 zh 生成注释行与 frontmatter 的 `name:` 行
     （中文名本地化只改这两处，正文一字不改——见 build-skills-zh.py 的产物说明）。"""
-    return "\n".join(l for l in text.splitlines()
-                     if ZH_MARKER not in l and not l.startswith("name: "))
+    return _ie.strip_generated_copy(text, ZH_MARKER)
 
 
 def face_entry_state(entry: str, src_dir: str, rules: dict | None = None) -> tuple:
