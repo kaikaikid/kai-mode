@@ -37,12 +37,19 @@ doctor = _load_checks()
 
 
 def _root(tmp_path: Path) -> Path:
-    """最小可导出/可体检的假仓：roles 全拷，scripts 只拷三件入口。"""
+    """最小可导出/可体检的假仓：roles 全拷，scripts 只拷入口，人物映射必带。
+
+    R7: 导出失败关闭——缺 adapters/role-person-ids.json 即红，假仓必须带上。
+    """
     root = tmp_path / "repo"
     shutil.copytree(REPO / "roles", root / "roles",
                     ignore=shutil.ignore_patterns("registry", "__pycache__"))
+    (root / "adapters").mkdir()
+    shutil.copy2(REPO / "adapters" / "role-person-ids.json",
+                 root / "adapters" / "role-person-ids.json")
     (root / "scripts").mkdir()
-    for f in ("rolelib.py", "persona.py", "export-role-registry.py"):
+    for f in ("rolelib.py", "persona.py", "export-role-registry.py",
+              "memory_bindings.py"):
         shutil.copy2(REPO / "scripts" / f, root / "scripts" / f)
     return root
 

@@ -21,12 +21,17 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import install_equivalence as _ie  # noqa: E402 — R4 single home for copy equivalence
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 FRONTMATTER_NAME_RE = re.compile(r"^name:\s*([^\s#]+)\s*$", re.M)
 FRONTMATTER_VERSION_RE = re.compile(r"^version:\s*([^\s#]+)\s*$", re.M)
-EXCLUDE_DIRS = {"tests", "__pycache__", ".pytest_cache"}
-EXCLUDE_SUFFIXES = (".pyc", ".pyo")
+# 安装面排除口径唯一家：scripts/install_equivalence.py（R4）；这里只留别名。
+EXCLUDE_DIRS = set(_ie.PAYLOAD_DEFAULT["exclude_dirs"])
+EXCLUDE_SUFFIXES = _ie.PAYLOAD_DEFAULT["exclude_suffixes"]
 MANUAL_SKILLS = {"harness-audit", "BOOK"}
 REGISTRY_REL = "registry.json"
 LOCK_REL = "manifests/plugins.lock.json"
@@ -42,30 +47,11 @@ def read_json(path: str):
 
 def sha256_file(path: str) -> str:
     """内容摘要：先把 CRLF 归一成 LF，保证 Windows 与 Linux 检出算同一个值。"""
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk.replace(bytes((13, 10)), bytes((10,))))
-    return h.hexdigest()
+    return _ie.sha256_file_crlf(path)
 
 def plugin_digest(plugin_dir: str) -> str:
     """插件安装面的内容摘要：排除 tests/缓存，按相对路径排序。"""
-    rows = []
-    for base, dirs, files in os.walk(plugin_dir):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
-        for fn in sorted(files):
-            if fn.endswith(EXCLUDE_SUFFIXES):
-                continue
-            p = os.path.join(base, fn)
-            rel = os.path.relpath(p, plugin_dir).replace("\\", "/")
-            rows.append((rel, sha256_file(p)))
-    h = hashlib.sha256()
-    for rel, digest in rows:
-        h.update(rel.encode("utf-8"))
-        h.update(b"\0")
-        h.update(digest.encode("ascii"))
-        h.update(b"\0")
-    return h.hexdigest()
+    return _ie.plugin_digest_for_dir(plugin_dir, EXCLUDE_DIRS, EXCLUDE_SUFFIXES)
 
 
 def frontmatter(text: str):

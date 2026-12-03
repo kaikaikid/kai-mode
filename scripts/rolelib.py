@@ -955,57 +955,137 @@ def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
                target: str | None = None) -> dict[str, str]:
     """返回 {文件名: 文本}。默认渲染七个可派发角色；`kind` 可分层过滤。
 
-    `target="bot"/"nonbot"`：一次定死产品形态——皮肤与是否契约投影都由 `resolve_target`
-    决定（传了 target 就以它为准，忽略 skin/contract_only 的入参），并且只出该形态要装的职能。
-
-    `kind="core"`：核心档已取消（ADR-0042），恒出空集，留着只为让旧调用当场变空而不是悄悄改名；
-    `kind="specialist"`：只出七份职能的 profile（纯正文 + generated 标记，不进 agent 目录）。
-    主 AI 人格不是子代理：默认对话激活的就是它，要用就单独 `--with-primary` 出 `_primary.md`。
-    正文一律走同一个组装点。
-
-    `contract_only=True`：可派发角色改走 `render_contract_prompt`（无人格契约投影），
-    主 AI 人格仍走 `render_primary`（它面向用户，人格必须留着）。
+    R5: 本函数只做参数兼容外壳——形态先经 `resolve_render_spec` 解析成唯一
+    `RenderSpec`，渲染只消费规格（`render_with_spec`），不再重新推导。把规格
+    解析删掉，flag 优先级与角色集合会重新散回各调用点；若不会，resolver
+    没有 depth（见 scripts/tests/test_render_spec.py）。
     """
-    hosts = load_hosts(root)
-    if host not in (hosts.get("hosts") or {}):
-        raise RoleError(f"投影表里没有宿主 {host!r}")
-    if kind is not None and kind not in ("core", "specialist"):
-        raise RoleError(f"kind 只能是 core / specialist：{kind!r}")
+    spec = resolve_render_spec(host, skin,
+                               contract_only=contract_only, kind=kind,
+                               target=target, with_primary=with_primary)
+    return render_with_spec(root, spec)
+
+
+class RenderSpec:
+    """已解析的渲染规格：调用方只定产品形态，渲染只消费规格。
+
+    不可变值对象（不用 dataclass：rolelib 会被 doctor/测试/CLI 以多个模块名
+    重复加载，dataclass 的字符串注解解析依赖 sys.modules 注册，重复加载即崩；
+    普通类无此耦合）。
+
+    - `target` 与 `kind` 互斥：前者是产品形态（bot/nonbot），后者是分层
+      遗留旋钮；同时给定即硬失败，不静默取胜者。
+    - `kind="core"` 已退役（ADR-0042）：构造即抛错，不再静默产出空集——
+      空集曾经让 `--target nonbot --kind specialist` 这类错误组合“成功”地
+      产出错误产物。
+    - `role_ids` 是该形态实际要装的职能（target=nonbot 只装有装机模板的，
+      见 `dispatchable_for_target`）；渲染按此集合出文件，不再按 target
+      二次推导。
+    """
+
+    __slots__ = ("host", "skin", "contract_only", "role_ids",
+                 "with_primary", "kind", "target", "_frozen")
+
+    def __init__(self, host: str, skin: str, contract_only: bool,
+                 role_ids: tuple, with_primary: bool = False,
+                 kind=None, target=None) -> None:
+        object.__setattr__(self, "host", host)
+        object.__setattr__(self, "skin", skin)
+        object.__setattr__(self, "contract_only", bool(contract_only))
+        object.__setattr__(self, "role_ids", tuple(role_ids))
+        object.__setattr__(self, "with_primary", with_primary)
+        object.__setattr__(self, "kind", kind)
+        object.__setattr__(self, "target", target)
+        object.__setattr__(self, "_frozen", True)
+
+    def __setattr__(self, name, value) -> None:
+        if getattr(self, "_frozen", False):
+            raise AttributeError(f"{type(self).__name__} 不可变：{name!r}")
+        object.__setattr__(self, name, value)
+
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, RenderSpec):
+            return NotImplemented
+        return all(getattr(self, k) == getattr(other, k)
+                   for k in self.__slots__ if k != "_frozen")
+
+    def __hash__(self) -> int:
+        return hash((self.host, self.skin, self.contract_only, self.role_ids,
+                     self.with_primary, self.kind, self.target))
+
+    def __repr__(self) -> str:
+        return (f"{type(self).__name__}(host={self.host!r}, skin={self.skin!r}, "
+                f"contract_only={self.contract_only!r}, role_ids={self.role_ids!r}, "
+                f"with_primary={self.with_primary!r}, kind={self.kind!r}, "
+                f"target={self.target!r})")
+
+
+def resolve_render_spec(host: str, skin: str | None = None,
+                        contract_only: bool = False,
+                        kind: str | None = None,
+                        target: str | None = None,
+                        with_primary: bool = False) -> RenderSpec:
+    """把调用方 flag 解析成唯一 RenderSpec；非法组合硬失败。"""
+    if target is not None and kind is not None:
+        raise RoleError(
+            f"target 与 kind 互斥：target={target!r} kind={kind!r}"
+            "（产品形态与分层旋钮一次只定一种；nonbot 形态已自带契约投影）")
+    if kind == "core":
+        raise RoleError(
+            "kind=core 已退役（ADR-0042）：核心档取消，不再产出空集；"
+            "要全量形态用 target=bot/nonbot，要专家 profile 用 kind=specialist")
+    if kind is not None and kind != "specialist":
+        raise RoleError(f"kind 只能是 specialist：{kind!r}")
     if target is not None:
-        skin, contract_only = resolve_target(target)
-    cfg = hosts["hosts"][host]
+        skin_r, co = resolve_target(target)
+        ids = dispatchable_for_target(target)
+        if with_primary:
+            ids = (PRIMARY_ID,) + tuple(ids)
+        return RenderSpec(host=host, skin=skin_r, contract_only=co,
+                          role_ids=tuple(ids), with_primary=with_primary,
+                          kind=None, target=target)
+    sk = skin or "guild"
+    if sk not in SKINS:
+        raise RoleError(f"未知皮肤 {sk!r}：可选 {SKINS}")
+    if kind == "specialist":
+        return RenderSpec(host=host, skin=sk, contract_only=False,
+                          role_ids=tuple(SPECIALIST_IDS),
+                          with_primary=with_primary,
+                          kind=kind, target=None)
+    ids = ROLE_IDS if with_primary else DISPATCHABLE_IDS
+    return RenderSpec(host=host, skin=sk, contract_only=bool(contract_only),
+                      role_ids=tuple(ids), with_primary=with_primary,
+                      kind=None, target=None)
+
+
+def render_with_spec(root: Path, spec: RenderSpec) -> dict[str, str]:
+    """按已解析规格渲染 `{文件名: 文本}`；只消费 `spec`，不再推导形态。"""
+    hosts = load_hosts(root)
+    if spec.host not in (hosts.get("hosts") or {}):
+        raise RoleError(f"投影表里没有宿主 {spec.host!r}")
+    cfg = hosts["hosts"][spec.host]
     canon = load_canon(root)
-    sk = load_skin(root, skin)
+    sk = load_skin(root, spec.skin)
     entries = sk.get("roles") or {}
     suffix = cfg.get("suffix", ".md")
-    if kind == "core":
-        ids = CORE_IDS
-    elif kind == "specialist":
-        ids = SPECIALIST_IDS
-    elif target is not None:
-        ids = ((PRIMARY_ID,) + dispatchable_for_target(target)) if with_primary else dispatchable_for_target(target)
-    elif with_primary:
-        ids = ROLE_IDS
-    else:
-        ids = DISPATCHABLE_IDS
     out: dict[str, str] = {}
-    for rid in ids:
+    for rid in spec.role_ids:
         if rid not in canon:
             raise RoleError(f"缺正本：roles/canon/{rid}.md")
         if rid not in entries:
-            raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
+            raise RoleError(f"皮肤 {spec.skin} 缺角色 {rid}")
         if rid == PRIMARY_ID:
-            body = render_primary(root, skin)
+            body = render_primary(root, spec.skin)
             # 主 AI 人格是会话级文件，不是宿主 agent 定义：文件名不跟宿主 suffix 变
             name = "_primary.md"
             out[name] = role_frontmatter(cfg, canon[rid], entries[rid]) + body
             continue
-        if kind == "specialist":
+        if spec.kind == "specialist":
             name = f"{rid}.md"
-            out[name] = render_specialist_profile(root, rid, skin)
+            out[name] = render_specialist_profile(root, rid, spec.skin)
             continue
-        body = (render_contract_prompt(root, rid, skin) if contract_only
-                else render_prompt(root, rid, skin))
+        body = (render_contract_prompt(root, rid, spec.skin) if spec.contract_only
+                else render_prompt(root, rid, spec.skin))
         name = f"{rid}{suffix}"
         out[name] = role_frontmatter(cfg, canon[rid], entries[rid]) + body
     return out

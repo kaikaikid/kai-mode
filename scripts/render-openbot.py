@@ -16,50 +16,31 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import os
 import shutil
 import sys
 from datetime import datetime
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE_DIR = os.path.join(REPO, "adapters", "openbot", "agents")
-PERSON_IDS = os.path.join(REPO, "adapters", "role-person-ids.json")
 DEFAULT_AGENTS_ROOT = r"C:\Users\Administrator\OpenBot\Agents"
-FP_PREFIX = "<!-- kai-openbot"
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import openbot_plan as _plan  # noqa: E402 — R6: CLI 与 doctor 消费同一 plan
 
 
 def load_people() -> list[dict]:
-    with open(PERSON_IDS, encoding="utf-8") as f:
-        data = json.load(f)
-    out = []
-    for e in data.get("entries", []):
-        person = e.get("person_role_id")
-        agent = e.get("openbot_agent_id")
-        src = os.path.join(SOURCE_DIR, f"{person}.md")
-        if person and agent and os.path.isfile(src):
-            out.append({"person": person, "agent": agent, "source": src})
-    return out
+    """兼容旧入口：只返回可投影条目；缺源问题由 build_plan 另行报告。"""
+    plan = _plan.build_plan(REPO)
+    return [{"person": e["person"], "agent": e["agent"], "source": e["source"]}
+            for e in plan["entries"]]
 
 
-def sha256(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def fingerprint(person: str, source: str, root: str | None = None) -> str:
+    return _plan.fingerprint(person, source, root or REPO)
 
 
-def fingerprint(person: str, source: str) -> str:
-    rel = os.path.relpath(source, REPO).replace("\\", "/")
-    return f"{FP_PREFIX} person={person} source={rel} sha256={sha256(source)} -->"
-
-
-def expected_copy(person: str, source: str) -> str:
-    with open(source, encoding="utf-8") as f:
-        body = f.read()
-    return fingerprint(person, source) + "\n\n" + body
+def expected_copy(person: str, source: str, root: str | None = None) -> str:
+    return _plan.expected_copy(person, source, root or REPO)
 
 
 def backup(target: str) -> str | None:
@@ -71,8 +52,8 @@ def backup(target: str) -> str | None:
     return dst
 
 
-def write_copy(person: str, source: str, target: str) -> None:
-    data = expected_copy(person, source)
+def write_copy(person: str, source: str, target: str, root: str | None = None) -> None:
+    data = expected_copy(person, source, root)
     os.makedirs(os.path.dirname(target), exist_ok=True)
     tmp = target + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
@@ -86,15 +67,26 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--apply", action="store_true", help="同步（默认动作）")
     ap.add_argument("--sync", action="store_true", help="同 --apply")
     ap.add_argument("--agents-root", default=DEFAULT_AGENTS_ROOT)
+    ap.add_argument("--root", default=REPO, help="框架仓根（默认＝脚本所在仓）")
     args = ap.parse_args(argv)
-    people = load_people()
-    if not people:
-        print("没有可投影的 agent（检查 adapters/role-person-ids.json 与正本目录）")
+    root = os.path.abspath(args.root)
+    plan = _plan.build_plan(root, agents_root=args.agents_root)
+    if not plan["configured"]:
+        print(f"没有可投影的 agent（{plan['reason']}）")
         return 2
+    # 已配置但缺源：点名，不静默缩小投影集合。
+    for problem in plan["problems"]:
+        print(f"[缺件] {problem}")
+    people = [{"person": e["person"], "agent": e["agent"], "source": e["source"]}
+              for e in plan["entries"]]
+    if not people:
+        print("没有可投影的 agent（全部条目缺源，见上）")
+        return 1
     if not (args.check or args.apply or args.sync):
         args.apply = True
 
     problems = 0
+    missing_sources = len(plan["problems"])
     for p in people:
         target = os.path.join(args.agents_root, p["agent"], "AGENTS.md")
         state = "missing"
@@ -104,7 +96,7 @@ def main(argv: list[str]) -> int:
             try:
                 with open(target, encoding="utf-8-sig") as f:
                     have = f.read()
-                state = "synced" if have == expected_copy(p["person"], p["source"]) else "drift"
+                state = "synced" if have == expected_copy(p["person"], p["source"], root) else "drift"
             except OSError:
                 state = "drift"
         else:
@@ -121,10 +113,13 @@ def main(argv: list[str]) -> int:
                 os.remove(target)
             else:
                 backup(target)
-            write_copy(p["person"], p["source"], target)
+            write_copy(p["person"], p["source"], target, root)
             print(f"  synced <- {p['source']}")
     if args.check and problems:
         print(f"\n{problems} 个落点落后于正本（drift／missing／symlink）；跑 --apply 同步。")
+        return 1
+    if missing_sources:
+        print(f"\n{missing_sources} 个已配置条目缺正本源（见上 [缺件]）；补源后重跑。")
         return 1
     return 0
 

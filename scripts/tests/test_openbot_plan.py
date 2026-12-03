@@ -1,0 +1,176 @@
+"""R6: OpenBot projection plan — red-green + shared-semantics tests.
+
+CLI (scripts/render-openbot.py) and doctor (openbot-projection gate) must
+say the same thing about the same repo: "not configured" vs
+"configured but missing source" are different verdicts, and a missing
+source is never a silent shrink of the verified set.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+WORKTREE = Path(__file__).resolve().parents[2]
+SCRIPTS = WORKTREE / "scripts"
+
+sys.path.insert(0, str(SCRIPTS))
+import openbot_plan as plan  # noqa: E402
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _write_ids(root: Path, entries) -> None:
+    ad = root / "adapters"
+    (ad / "openbot" / "agents").mkdir(parents=True)
+    (ad / "role-person-ids.json").write_text(json.dumps(
+        {"schema": "kai-person-role-ids/1", "version": 1, "entries": entries},
+        ensure_ascii=False), encoding="utf-8")
+
+
+def _write_src(root: Path, person: str, body: str = "正文") -> None:
+    (root / "adapters" / "openbot" / "agents" / f"{person}.md").write_text(
+        body, encoding="utf-8")
+
+
+@pytest.fixture()
+def root_ok(tmp_path):
+    r = tmp_path / "repo"
+    _write_ids(r, [
+        {"person_role_id": "alice", "openbot_agent_id": "agent-1", "status": "approved"},
+        {"person_role_id": "bob", "openbot_agent_id": "agent-2", "status": "approved"},
+    ])
+    _write_src(r, "alice", "爱丽丝正文")
+    _write_src(r, "bob", "鲍勃正文")
+    (r / "scripts").mkdir()
+    return r
+
+
+# ── plan ──────────────────────────────────────────────────────────────────
+def test_valid_plan_has_entries_and_no_problems(root_ok):
+    p = plan.build_plan(str(root_ok))
+    assert p["configured"] is True
+    assert p["problems"] == []
+    assert {(e["person"], e["agent"]) for e in p["entries"]} == {
+        ("alice", "agent-1"), ("bob", "agent-2")}
+
+
+def test_missing_source_is_a_problem_not_a_skip(root_ok):
+    (root_ok / "adapters" / "openbot" / "agents" / "bob.md").unlink()
+    p = plan.build_plan(str(root_ok))
+    assert p["configured"] is True
+    assert len(p["entries"]) == 1
+    assert any("bob" in x and "缺正本源文件" in x for x in p["problems"])
+
+
+def test_entry_without_agent_id_is_a_problem(root_ok):
+    data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "ghost", "status": "draft"})
+    (root_ok / "adapters" / "role-person-ids.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    _write_src(root_ok, "ghost", "x")
+    p = plan.build_plan(str(root_ok))
+    assert any("ghost" in x and "openbot_agent_id" in x for x in p["problems"])
+
+
+def test_not_configured_without_mapping(tmp_path):
+    p = plan.build_plan(str(tmp_path))
+    assert p["configured"] is False
+    assert p["entries"] == [] and p["problems"] == []
+
+
+def test_corrupt_mapping_is_a_problem_not_silent(tmp_path):
+    _write_ids(tmp_path, [{"person_role_id": "a", "openbot_agent_id": "g"}])
+    (tmp_path / "adapters" / "role-person-ids.json").write_text("{坏", encoding="utf-8")
+    p = plan.build_plan(str(tmp_path))
+    assert p["configured"] is True
+    assert p["problems"]
+
+
+# ── CLI consumes the same plan ────────────────────────────────────────────
+def _cli():
+    return _load("_ro_cli", SCRIPTS / "render-openbot.py")
+
+
+def test_cli_check_nonzero_on_missing_source(root_ok, tmp_path):
+    (root_ok / "adapters" / "openbot" / "agents" / "bob.md").unlink()
+    rc = _cli().main(["--check", "--root", str(root_ok),
+                      "--agents-root", str(tmp_path / "agents")])
+    assert rc == 1
+
+
+def test_cli_exit_2_when_not_configured(tmp_path):
+    assert _cli().main(["--check", "--root", str(tmp_path),
+                        "--agents-root", str(tmp_path / "agents")]) == 2
+
+
+def test_cli_apply_still_syncs_ok_entries_but_reports_missing(root_ok, tmp_path):
+    (root_ok / "adapters" / "openbot" / "agents" / "bob.md").unlink()
+    agents = tmp_path / "agents"
+    rc = _cli().main(["--apply", "--root", str(root_ok), "--agents-root", str(agents)])
+    assert rc == 1
+    assert (agents / "agent-1" / "AGENTS.md").is_file()
+    assert not (agents / "agent-2" / "AGENTS.md").exists()
+
+
+def test_cli_check_green_when_fully_synced(root_ok, tmp_path):
+    agents = tmp_path / "agents"
+    assert _cli().main(["--apply", "--root", str(root_ok),
+                        "--agents-root", str(agents)]) == 0
+    assert _cli().main(["--check", "--root", str(root_ok),
+                        "--agents-root", str(agents)]) == 0
+
+
+# ── doctor consumes the same plan ─────────────────────────────────────────
+def _checks():
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    from doctorlib import checks_roles
+    return checks_roles
+
+
+def _copy_plan_module(root: Path) -> None:
+    (root / "scripts").mkdir(exist_ok=True)
+    import shutil
+    shutil.copy2(SCRIPTS / "openbot_plan.py", root / "scripts" / "openbot_plan.py")
+
+
+def test_doctor_fails_on_missing_source(root_ok, tmp_path, monkeypatch):
+    _copy_plan_module(root_ok)
+    (root_ok / "adapters" / "openbot" / "agents" / "bob.md").unlink()
+    monkeypatch.setenv("KAI_DOCTOR_FAKE_HOME", str(tmp_path))
+    status, detail = _checks().chk_openbot_projection(str(root_ok), None)
+    assert status == "fail"
+    assert "bob" in detail and "缺正本源文件" in detail
+
+
+def test_doctor_skips_when_not_configured(tmp_path):
+    status, _ = _checks().chk_openbot_projection(str(tmp_path), None)
+    assert status == "skip"
+
+
+def test_cli_and_doctor_agree_on_the_missing_piece(root_ok, tmp_path,
+                                                   monkeypatch, capsys):
+    _copy_plan_module(root_ok)
+    (root_ok / "adapters" / "openbot" / "agents" / "bob.md").unlink()
+    _cli().main(["--check", "--root", str(root_ok),
+                 "--agents-root", str(tmp_path / "agents")])
+    cli_out = capsys.readouterr().out
+    monkeypatch.setenv("KAI_DOCTOR_FAKE_HOME", str(tmp_path))
+    status, detail = _checks().chk_openbot_projection(str(root_ok), None)
+    assert status == "fail"
+    missing = next(x for x in plan.build_plan(str(root_ok))["problems"])
+    assert missing in cli_out
+    assert "bob" in detail

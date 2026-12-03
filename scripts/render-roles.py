@@ -76,10 +76,18 @@ def cmd_render(args: argparse.Namespace) -> int:
         print("--kind 分层渲染不接受 --with-primary：主 AI 不进 agent 目录", file=sys.stderr)
         return 2
     target = getattr(args, "target", None)
-    files = rolelib.render_all(root, args.host, args.skin,
-                               with_primary=with_primary,
-                               contract_only=getattr(args, "contract_only", False),
-                               kind=kind, target=target)
+    if target and kind:
+        print(f"--target 与 --kind 互斥：target={target!r} kind={kind!r}"
+              "（产品形态与分层旋钮一次只定一种）", file=sys.stderr)
+        return 2
+    try:
+        files = rolelib.render_all(root, args.host, args.skin,
+                                   with_primary=with_primary,
+                                   contract_only=getattr(args, "contract_only", False),
+                                   kind=kind, target=target)
+    except rolelib.RoleError as e:
+        print(f"渲染规格非法：{e}", file=sys.stderr)
+        return 2
     cfg = rolelib.load_hosts(root)["hosts"][args.host]
     prim_cfg = cfg.get("primary") or {}
     if args.dest:
@@ -273,7 +281,11 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
     # 两处落点：职能子代理 → dest_dir；主 AI 人格 → 会话级文件（不进 agent 目录）。
     # 装哪些职能由产品形态定：bot 类七个具名子代理；非 bot 类只装有装机模板的职能、且走无人格契约投影。
     target = getattr(args, "target", None)
-    files = rolelib.render_all(root, args.host, args.skin, target=target)
+    try:
+        files = rolelib.render_all(root, args.host, args.skin, target=target)
+    except rolelib.RoleError as e:
+        print(f"渲染规格非法：{e}", file=sys.stderr)
+        return 2
     agent_files = {n: x for n, x in files.items() if not n.startswith("_primary")}
     primary_files = {primary_path.name: x for n, x in files.items() if n.startswith("_primary")}
     if not primary_files:

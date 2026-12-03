@@ -11,7 +11,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "67965319199c9ae3357bfe47f0cf9c3c03391dca0876b6559ee37777a7b5b648",
+      "digest": "9ababf0f1803f9b03eba673a055de40452c9e3d72403c073b8aab34187cf404b",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
