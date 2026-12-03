@@ -2,9 +2,9 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
-## 未发布 — 2026-12-03
+## 0.46.0 — 2026-12-03
 
-- **OpenBot 的 AGENTS.md 改「正本 + 同步脚本」**：新增 `adapters/openbot/agents/<person_role_id>.md`（7 份正本）与 `scripts/render-openbot.py`（`--check` 报漂移／`--apply` 同步）。落点一律是**工作区内的实体文件**——OpenBot 的「助手设置 → 指令」会拒绝打开工作区之外的路径（2026-12-03 实测：软链方案报「指令文件指向助手工作区之外的位置」），软链不可用。投影带 `<!-- kai-openbot ... -->` 指纹，doctor 新增 `openbot-projection` 判据（落后／缺失／软链即红，实测改一个字节即红）；`scripts/release.ps1` 发布后自动同步，`scripts/kai-jobs-manual.ps1` 手动激活 job 时也同步。正本同时修掉过期引用（`flight-info`→`board`）并补「交接与派活（当前口径）」段。
+- **OpenBot 的 AGENTS.md 改「正本 + 同步脚本」**：新增 `adapters/openbot/agents/<person_role_id>.md`（7 份正本；两席退役后剩 5 份）与 `scripts/render-openbot.py`（`--check` 报漂移／`--apply` 同步）。落点一律是**工作区内的实体文件**——OpenBot 的「助手设置 → 指令」会拒绝打开工作区之外的路径（2026-12-03 实测：软链方案报「指令文件指向助手工作区之外的位置」），软链不可用。投影带 `<!-- kai-openbot ... -->` 指纹，doctor 新增 `openbot-projection` 判据（落后／缺失／软链即红，实测改一个字节即红）；`scripts/release.ps1` 发布后自动同步，`scripts/kai-jobs-manual.ps1` 手动激活 job 时也同步。正本同时修掉过期引用（`flight-info`→`board`）并补「交接与派活（当前口径）」段。
 - **Hindsight 审查台加知识页入口**：`engine/memory/hindsight/ui/index.html`（**实际在跑的是这份**，不是 tools 侧同名副本）加「知识页」按钮，银行列表由四库硬编码改为动态加载全部 bank。
 - **knowledge page 刷新超时修好**：Hindsight 的 mental-model 刷新默认走 reflect 的 30s deadline，大库必然超时（`Reflect operation timed out after 300 seconds`）。`engine/memory/hindsight/start-memory.ps1` 与部署侧 `start-hindsight.bat` 改为 `MENTAL_MODEL_REFRESH_LLM_TIMEOUT=600` ＋ `group/kai-fast` ＋ `REASONING_EFFORT=none`，页面 `max_tokens` 768、召回 2000。Guild／莱恩两页记忆地图已生成成功。
 
