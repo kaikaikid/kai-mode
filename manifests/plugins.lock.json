@@ -11,7 +11,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "9ababf0f1803f9b03eba673a055de40452c9e3d72403c073b8aab34187cf404b",
+      "digest": "26300c1b1d2c9a3545aeec4bdf9a99a7e522dc609fc0ec13c5ae694fea3cfdab",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -24,7 +24,6 @@
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.2.0",
         "principles": "1.2.0",
-        "project-lead-capability": "1.0.0",
         "role-entry": "0.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",

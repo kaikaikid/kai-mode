@@ -8,10 +8,11 @@
       "kind": "framework",
       "scope": "global",
       "install": "manual",
-      "summary": "项目团长必备能力：团长自主规划、拆票、定并行串行、拉子代理、机械验收、fresh review、收口回写与 AFK 推进。",
+      "summary": "已退役：项目团长能力合并进 gold 与 fleet；保留历史验证用例。",
       "plugin": "core",
-      "version": "1.0.0",
-      "since": "0.48.0"
+      "version": "1.0.1",
+      "since": "0.48.0",
+      "status": "retired"
     },
     {
       "name": "elite-team-intake",

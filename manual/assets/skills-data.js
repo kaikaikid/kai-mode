@@ -114,16 +114,6 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
-    "skill": "project-lead-capability",
-    "oneLine": "项目团长必备能力（中文别名）：新开或复核项目团长时使用——团长必须能自主规划方案、拆解任务、决定并行/串行、 拉起子代理、机械验收、独立 Review、收口回写，并在用户 AFK 时把非红线决策推进到底。",
-    "trigger": "新团长、团长能力、项目 lead、自己规划拆票、拉起子代理、并行串行、速推、AFK 开工",
-    "command": "",
-    "version": "1.0.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
     "skill": "role-entry",
     "oneLine": "已退役。",
     "trigger": "—",

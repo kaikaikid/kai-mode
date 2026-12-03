@@ -19,7 +19,6 @@
 | `kai-mode-sync` | 全面同步（kai-mode／OpenBot 专属，手动件）：门禁全绿→提交推送→实装拉起→技能库与宿主副本→OpenBot 投影与技能副本→文档→回执 | 全面同步、全量同步、全局同步、把 kai-mode 与 OpenBot 一起对齐 | `core/skills/kai-mode-sync/SKILL.md` |
 | `kai-persona-deep` | 取深度人格层：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻… | 「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境 | `core/skills/kai-persona-deep/SKILL.md` |
 | `principles` | 沟通与决策原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件如实登记、 仪式随规模塌缩、输出按理解成本挑载体… | 要向用户提问、决定某事该不该问、能跑一下量出答案、写或改判据、发现缺件、 给小改动配流程、决定… | `core/skills/principles/SKILL.md` |
-| `project-lead-capability` | 项目团长必备能力：自主规划、拆票、定并行串行、拉子代理、机械验收、fresh review、收口回写、AFK 推进 | 新团长、团长能力、项目 lead、自己规划拆票、拉起子代理、并行串行、速推、AFK 开工 | `core/skills/project-lead-capability/SKILL.md` |
 | `role-entry` | 按需加载专家角色 profile：只做触发与指针，不复制契约 | 点名专家角色，或要调研、架构、设计、写作 | `core/skills/role-entry/SKILL.md` |
 | `set-kai-mode` | kai-mode 的初始化安装入口（不是日常施工）：先看缺什么、列出推荐清单跟用户确认，再只装缺的。 覆盖：装酒馆冒险团与执行… | 新 agent 接手装配、换宿主、修技能落点、迁旧配置实例、 问「这套东西都住在哪」。不做日常… | `core/skills/set-kai-mode/SKILL.md` |
 | `sharpen` | 开工前锐化：把模糊需求收敛成 5 行锐化卡（目标一句话/真正的验收/放开与补上的约束/外部核验点）。 只读；不写代码、不开票、… | /sharpen、「开工前先锐化」「这活到底要什么」 | `core/skills/sharpen/SKILL.md` |
