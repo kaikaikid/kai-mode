@@ -3,6 +3,28 @@
   "version": 1,
   "skills": [
     {
+      "name": "project-lead-capability",
+      "path": "core/skills/project-lead-capability",
+      "kind": "framework",
+      "scope": "global",
+      "install": "manual",
+      "summary": "项目团长必备能力：团长自主规划、拆票、定并行串行、拉子代理、机械验收、fresh review、收口回写与 AFK 推进。",
+      "plugin": "core",
+      "version": "1.0.0",
+      "since": "0.48.0"
+    },
+    {
+      "name": "elite-team-intake",
+      "path": "core/skills/elite-team-intake",
+      "kind": "framework",
+      "scope": "global",
+      "install": "manual",
+      "summary": "精英团自动接单：用户只说需求时在本人职权内理解、分诊、选工具、执行与回执；越权转接，红线报会长。当前五席口径。",
+      "plugin": "core",
+      "version": "1.0.0",
+      "since": "0.48.0"
+    },
+    {
       "name": "kai-mode-sync",
       "path": "core/skills/kai-mode-sync",
       "kind": "personal",

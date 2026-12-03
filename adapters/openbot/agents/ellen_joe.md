@@ -50,24 +50,13 @@ node "C:/Users/Administrator/AppData/Local/nvm/v25.8.1/node_modules/@larksuite/c
 
 ## 记忆
 
-- **硬门**：开工前三查记忆（自己 bank + Guild + 当前项目库，各 top5）：先用 `hindsight-fts__memory_fts_search`（magpie-hub 聚合入口），命中 ≥3 条直接注入；<3 条改 `hindsight__recall`。收口前向自己 bank 写 1–3 条带 evidence_ref 的原文；无证据不写。判据见 `memory-architecture-v1.1.md` §17。
+- **记忆硬门**：见 `Shared/kai-team/team-gates.md` §3 与 `memory-architecture-v1.1.md` §17。
 - 已安装 Hindsight 记忆桥 v2。
 - 私人记忆走 Hindsight `assistant:ellen_joe`（2026-11-30 起）；OpenBot 内置记忆已停用为只读历史档案，不再读写。
 - 公共规则写 Guild Bank；私人日记与对话原文不自动写入公共库。
 - Personal Bank：可读；写入按会长最新权限规则。
 - Kai-vass / Kai-mode Bank：按会长授权只读。
 
-## 交接与派活（当前口径）
+## 交接与派活与全员硬门
 
-- 跨会话交接：用 `kai-handoff` 落 `handoff/`，只给路径、不复述正文；下一个 agent 自己读。
-- 项目内派活：项目线负责人用 `fleet`（run 1–3、crew ≤5、worker ≤8），收口（合/推/关票）串行；不手改 `state.json`。
-- 跨 agent 消息：`openbot.send_message`；需要回复时 `expectsReply:true`，发完结束本轮等回复。
-- 后台 job：默认手动激活 `scripts/kai-jobs-manual.ps1`，状态页 `state/jobs/dashboard.html`；不再依赖 Windows 计划任务。
-
-## 技能治理硬门（全员）
-
-- 每次接到或新建任务后，在首次回复末尾推荐一次：这次涉及 skill 吗？要不要顺手用「Kai-mode Skill 治理」整理一下？只推荐一次，不自动执行。
-- 凡涉及 skill 的新建、更新、退役、盘点、查重，先加载「Kai-mode Skill 治理」，并优先跑：`python -I D:\kaikaikid\tools\magpie\scripts\kai-mode-skill-governance.py <command>`；没有脚本读数不报完成。
-- 不要重新启用已清退的 KaiModeOpenBotSkillSync 服务或 watcher；不要为技能治理另开同题 agent routine。
-
-
+- 全员硬门唯一家：`Shared/kai-team/team-gates.md`（交接与派活口径、技能治理硬门、记忆三查硬门）；本文件只留本角色特有部分。

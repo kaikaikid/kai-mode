@@ -34,6 +34,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "elite-team-intake",
+    "oneLine": "精英团自动接单（团队级自动接单协议）：用户只说需求时，常驻助理在本人职权内自行理解、分诊、选工具、执行与回执， 不逐项反问；",
+    "trigger": "需求、要做、开工、帮我弄、自己判断、不要问我、",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "gold",
     "oneLine": "康娜的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
     "trigger": "默认入口；/gold（旧名 /bridge 兼容）；说「开工」「发货」「清理脏文件」",
@@ -99,6 +109,16 @@ window.KAI_SKILLS = [
     "trigger": "自动带入",
     "command": "",
     "version": "1.2.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "project-lead-capability",
+    "oneLine": "项目团长必备能力（中文别名）：新开或复核项目团长时使用——团长必须能自主规划方案、拆解任务、决定并行/串行、 拉起子代理、机械验收、独立 Review、收口回写，并在用户 AFK 时把非红线决策推进到底。",
+    "trigger": "新团长、团长能力、项目 lead、自己规划拆票、拉起子代理、并行串行、速推、AFK 开工",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "酒馆冒险团与安装",

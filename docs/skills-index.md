@@ -2,15 +2,16 @@
 
 > 本页只做导览和指针，不承载判据。目录/frontmatter/正文规范唯一家是 [`docs/skill-layout.md`](skill-layout.md)；分发清单唯一家是 [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)；安装档位在 [`manifests/install-profiles.json`](../manifests/install-profiles.json)。
 
-当前活动技能 36 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
+当前活动技能 38 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
 
-## core · 酒馆冒险团与安装（16）
+## core · 酒馆冒险团与安装（18）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
 | `BOOK` | BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理会长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互… | BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 Gi… | `core/skills/BOOK/SKILL.md` |
 | `card-output` | 对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，。当回复会超过几… | 比较、确认、进度、追问、变更、交互页； | `core/skills/card-output/SKILL.md` |
 | `dream`（已退役） | 旧后台记忆整理入口；能力并入 Hindsight 记忆桥的「深度整理」流程，触发词兼容 | dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来 | `Hindsight 记忆桥` |
+| `elite-team-intake` | 精英团自动接单：用户只说需求时在本人职权内理解、分诊、选工具、执行与回执；越权转接，红线报会长。五席口径 | 需求、要做、开工、帮我弄、自己判断、不要问我、自动接单、少 agent 多 skill | `core/skills/elite-team-intake/SKILL.md` |
 | `gold` | 康娜（主 AI 人格，通用职业名「协调调度」）的方法正文与默认入口——不是另一个角色。 金币（gold）是驱动康娜干活的代价（… | `/gold`（旧名 `/bridge`、曾用 `/guild` 兼容）、 开团 <任务>、速… | `core/skills/gold/SKILL.md` |
 | `harness-audit` | 语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merg… | 发版前、月度体检、发现同一判据有两个家、或 doctor 全绿但怀疑正本已漂 | `core/skills/harness-audit/SKILL.md` |
 | `how` | 只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。 不写代码、不改设计、不开票、不自动写记忆 | /how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」 | `core/skills/how/SKILL.md` |
@@ -18,6 +19,7 @@
 | `kai-mode-sync` | 全面同步（kai-mode／OpenBot 专属，手动件）：门禁全绿→提交推送→实装拉起→技能库与宿主副本→OpenBot 投影与技能副本→文档→回执 | 全面同步、全量同步、全局同步、把 kai-mode 与 OpenBot 一起对齐 | `core/skills/kai-mode-sync/SKILL.md` |
 | `kai-persona-deep` | 取深度人格层：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻… | 「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境 | `core/skills/kai-persona-deep/SKILL.md` |
 | `principles` | 沟通与决策原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件如实登记、 仪式随规模塌缩、输出按理解成本挑载体… | 要向用户提问、决定某事该不该问、能跑一下量出答案、写或改判据、发现缺件、 给小改动配流程、决定… | `core/skills/principles/SKILL.md` |
+| `project-lead-capability` | 项目团长必备能力：自主规划、拆票、定并行串行、拉子代理、机械验收、fresh review、收口回写、AFK 推进 | 新团长、团长能力、项目 lead、自己规划拆票、拉起子代理、并行串行、速推、AFK 开工 | `core/skills/project-lead-capability/SKILL.md` |
 | `role-entry` | 按需加载专家角色 profile：只做触发与指针，不复制契约 | 点名专家角色，或要调研、架构、设计、写作 | `core/skills/role-entry/SKILL.md` |
 | `set-kai-mode` | kai-mode 的初始化安装入口（不是日常施工）：先看缺什么、列出推荐清单跟用户确认，再只装缺的。 覆盖：装酒馆冒险团与执行… | 新 agent 接手装配、换宿主、修技能落点、迁旧配置实例、 问「这套东西都住在哪」。不做日常… | `core/skills/set-kai-mode/SKILL.md` |
 | `sharpen` | 开工前锐化：把模糊需求收敛成 5 行锐化卡（目标一句话/真正的验收/放开与补上的约束/外部核验点）。 只读；不写代码、不开票、… | /sharpen、「开工前先锐化」「这活到底要什么」 | `core/skills/sharpen/SKILL.md` |

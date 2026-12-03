@@ -2,6 +2,13 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.48.0 — 2026-12-03
+
+- **「精英团自动接单」收进仓内正本**：新增 `core/skills/elite-team-intake`（frontmatter 别名「精英团自动接单」），登记 `registry.json` 为 `kind: framework`／`install: manual`／`scope: global`。此前它只存在于 OpenBot 本地技能库（副本），仓里没有正本、换机不带走；本版起仓为唯一家，OpenBot 侧由中央库铺装后本地旧件退役。技能正文按 2026-12-03 五席口径重写（原七席、含已退役的参谋长与记忆治理者转接全部撤下，记忆治理改指莱恩，重大取舍改由会长自决）。
+- **「项目团长必备能力」同样收进仓**：`core/skills/project-lead-capability`（含 `references/verification-cases.md`），与上一条同批处理——两条团队级技能原先只有 OpenBot 本地副本，仓内无正本。验证用例里的参谋长口径改为「同项目线负责人／会长自决」。
+- **`principles` 归位**：仓里那份正文与 OpenBot 本地 v5 分叉（两边同标 1.2.0 但内容不同）。本版以本地 v5 为准并回写仓内（`version` 保持 1.2.0），随后 `magpie-sync apply` 把库、各 agent 工作区副本统一到同一份；此前的 `output-contract` 红项（principles copy drift）随之消。
+- **AGENTS.md 分层与去重**：仓根 `AGENTS.md`（kai-mode 仓 9.4KB／Kai-vass 仓 5.3KB）是「在这个仓里干活的工程规矩」，各仓一份、归各仓；OpenBot agent 工作区的 `AGENTS.md` 是「这个助理是谁、能派给谁」的人设与路由投影，正本在 `adapters/openbot/agents/`。两者不是同一个家，不合并。5 份人物正本里逐字重复的判据块（交接与派活三条、技能治理硬门三条、记忆硬门一条）改为在 `Shared/kai-team/team-gates.md` 单点住家，投影只留指针。
+
 ## 0.47.0 — 2026-12-03
 
 - **新增 `kai-mode-sync`（全面同步，core 插件，`install: manual`／`kind: personal`）**：把「改完怎么落地」固化成可移植技能——门禁测试全绿→提交推送→实装从远端拉起→插件锁与中央库同步→OpenBot 指令投影与技能副本同步→手册与 wiki 同步→回执；含判据（`magpie-sync check` 的 `drifted` 为 false、doctor 0 红）与「落点必须是工作区内实体文件、软链不可用」的记录。中文别名「全面同步_kai-mode」写入 frontmatter `metadata.alias`。属手动件，不进 core／full 自动档位，不随装机自动装。

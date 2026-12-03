@@ -11,11 +11,12 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "ffaf7d1af5b8302f2dfae27560c1739e13e754fc9683eca92988f0130f712ce3",
+      "digest": "67965319199c9ae3357bfe47f0cf9c3c03391dca0876b6559ee37777a7b5b648",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
         "dream": "0.5.0",
+        "elite-team-intake": "1.0.0",
         "gold": "0.9.1",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
@@ -23,6 +24,7 @@
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.2.0",
         "principles": "1.2.0",
+        "project-lead-capability": "1.0.0",
         "role-entry": "0.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",

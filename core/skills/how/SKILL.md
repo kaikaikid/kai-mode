@@ -44,8 +44,7 @@ metadata:
    - 单模块：一趟读完，直接成文。
    - 跨文件：拆 2–4 个视角（入口 / 核心逻辑 / 数据与存储 / 外部边界），逐个取证。
 3. **取证**：
-   - 有 `.codegraph/` 的仓先用 `codegraph explore "<符号或问题>"`，一次拿符号源码与调用路径。
-   - 没有就 Grep 定位 + Read 读全上下文；别只看函数名猜语义。
+   - 要符号级调用路径，用宿主已接的 codebase-memory（`search_graph` / `get_call_path`）；没接该 MCP 就 Grep 定位 + Read 读全上下文；别只看函数名猜语义。
    - 用 `git log -L` / `git blame -L` 取最近改动，说明这段为什么长这样。
    - 每条结论落 `file:line`；命令读数原样引用。
 4. **五段成文**（见下）。
