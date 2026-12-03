@@ -10,11 +10,15 @@
 | 定义层 | `jobs/*.json` | 一个 job 一份声明：调度时间、命令、超时、重试、是否只报告 |
 | 执行层 | `scripts/job_runner.py` | 读定义、加锁、跑命令、按重试表退避、写状态与日志 |
 | 实现层 | `scripts/dream.py`、`scripts/memory-audit.py`、magpie 仓的 `kai-mode-skill-governance.py` | 真正的业务动作 |
-| 调度层 | `scripts/kai-jobs-schedule.ps1` + Windows 计划任务 `\kai-mode\` | 决定什么时候叫 job_runner |
+| 调度层 | `scripts/kai-jobs-manual.ps1`（默认手动）；`scripts/kai-jobs-schedule.ps1` + Windows 计划任务 `\kai-mode\`（scheduled 模式） | 决定什么时候叫 job_runner |
 
-关键点：**job 不依赖任何角色**。原「诺兹多姆的技能」这类身份绑定已去掉，脚本由计划任务直接驱动，角色在不在编都不影响跑。
+关键点：**job 不依赖任何角色**。原「诺兹多姆的技能」这类身份绑定已去掉，脚本由手动入口或计划任务直接驱动，角色在不在编都不影响跑。
+
+**2026-12-03 起默认手动**：`state/jobs/scheduler-mode.json` 的 `mode=manual` 时，计划任务即使被系统唤起，`kai-jobs-schedule.ps1` 也直接跳过、不跑 job；手动激活走 `kai-jobs-manual.ps1`，跑完渲染 `state/jobs/dashboard.html`（单文件状态页）。`-Install` 恢复 scheduled 模式。鲨鱼妹名下另有 `active=false` 的「kai-mode job 手动激活」routine，只做触发与一行播报。
 
 ## 2. job 清单
+
+> 下表「调度」是 job 定义里的排期，供 scheduled 模式使用；默认手动模式下由 `kai-jobs-manual.ps1` 按需触发。
 
 | job | 调度 | 命令 | 判成败 | 是否自动写入 |
 | --- | --- | --- | --- | --- |

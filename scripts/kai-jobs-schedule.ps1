@@ -27,10 +27,31 @@ $runner = Join-Path $repo "scripts\job_runner.py"
 $logDir = Join-Path $repo "logs\jobs"
 $stateDir = Join-Path $repo "state\jobs"
 $schedLog = Join-Path $logDir "scheduler.log"
+$modeFile = Join-Path $stateDir "scheduler-mode.json"
 $taskRoot = "kai-mode"
 $taskPrefix = "$taskRoot\"
 
 New-Item -ItemType Directory -Force -Path $logDir, $stateDir | Out-Null
+
+function Get-SchedulerMode {
+    if (-not (Test-Path $modeFile)) { return "manual" }  # 2026-12-03 起默认手动激活
+    try {
+        $m = (Get-Content -Raw -Path $modeFile | ConvertFrom-Json).mode
+        if ($m -eq "scheduled") { return "scheduled" }
+        return "manual"
+    } catch {
+        return "manual"
+    }
+}
+
+function Set-SchedulerMode([string]$mode) {
+    $payload = @{
+        mode = $mode
+        updated = (Get-Date -Format "yyyy-MM-ddTHH:mm:sszzz")
+        note = "manual=手动激活（kai-jobs-manual.ps1）；scheduled=计划任务（-Install 注册）"
+    } | ConvertTo-Json -Compress
+    Set-Content -Path $modeFile -Value $payload -Encoding UTF8
+}
 
 function Resolve-Python {
     $venv = @(
@@ -53,7 +74,8 @@ if ($Uninstall) {
         Unregister-ScheduledTask -TaskName "$taskRoot\$name" -Confirm:$false -ErrorAction SilentlyContinue
         Write-Host "已注销 $taskRoot\$name"
     }
-    Write-SchedLog "计划任务已注销"
+    Set-SchedulerMode "manual"
+    Write-SchedLog "计划任务已注销；调度模式=manual"
     return
 }
 
@@ -94,8 +116,17 @@ if ($Install) {
     Get-ScheduledTaskInfo -TaskName "$taskRoot\jobs-daily-0900" -ErrorAction SilentlyContinue |
         Select-Object NextRunTime, LastRunTime, LastTaskResult |
         Format-List
-    Write-SchedLog "计划任务已注册（daily 09:00 / logon / 每3小时）"
+    Set-SchedulerMode "scheduled"
+    Write-SchedLog "计划任务已注册（daily 09:00 / logon / 每3小时）；调度模式=scheduled"
     return
+}
+
+# 手动模式闸门：计划任务仍可能被系统唤起，但本脚本直接跳过，不跑任何 job。
+# 手动激活走 scripts\kai-jobs-manual.ps1；显式 -Force 仍可强制跑一次。
+if ((Get-SchedulerMode) -ne "scheduled" -and -not $Force) {
+    Write-SchedLog "manual mode：计划任务触发已跳过（用 scripts\kai-jobs-manual.ps1 手动激活）"
+    Write-Host "[schedule] manual mode：跳过定时触发；手动激活用 scripts\kai-jobs-manual.ps1"
+    exit 0
 }
 
 # 默认：跑一次 catch-up
