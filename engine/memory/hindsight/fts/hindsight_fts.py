@@ -30,6 +30,23 @@ DB_PATH = str(_fts_index())
 PAGE = 200
 SNIPPET_LEN = 24  # snippet() tokens around match -> ~160 chars
 
+# R10：读接口的成本契约。limit 越界一律稳定拒绝（ValueError），
+# 不再把负数透成"无限制查询"、把超大数透成全表扫描。
+LIMIT_MIN, LIMIT_MAX = 1, 50
+
+
+def _check_limit(limit):
+    """收敛 limit 到 [1, 50]；越界/非整数稳定抛 ValueError，不做静默钳制。"""
+    if isinstance(limit, (bool, float)):  # bool 是 int 子类、float 会被截断——都不收
+        raise ValueError("limit must be an integer 1..50, got %r" % (limit,))
+    try:
+        n = int(limit)
+    except (TypeError, ValueError):
+        raise ValueError("limit must be an integer 1..50, got %r" % (limit,))
+    if not (LIMIT_MIN <= n <= LIMIT_MAX):
+        raise ValueError("limit out of range 1..50, got %r" % (limit,))
+    return n
+
 
 def http_json(path, method="GET", body=None):
     url = API + path
@@ -244,7 +261,10 @@ def search(bank_id, query, limit=5):
     hits. Queries with <3 non-blank chars (e.g. 2-char Chinese words, which the
     trigram tokenizer cannot index) go through the LIKE substring fallback.
     Only state='valid' memories are returned.
+
+    limit 必须在 1..50 内，越界抛 ValueError（稳定拒绝，不静默钳制）。
     """
+    limit = _check_limit(limit)
     if not os.path.exists(DB_PATH):
         raise RuntimeError("fts index missing (%s) — fallback to Hindsight recall" % DB_PATH)
     con = sqlite3.connect("file:%s?mode=ro" % DB_PATH.replace("\\", "/"), uri=True, timeout=5)
@@ -291,7 +311,12 @@ def _row(mid, snip, bm):
 
 
 def cmd_query(bank_id, query, limit=5):
-    print(json.dumps(search(bank_id, query, limit), ensure_ascii=False, indent=1))
+    try:
+        n = _check_limit(limit)
+    except ValueError as e:
+        print("error: %s" % e)
+        raise SystemExit(2)
+    print(json.dumps(search(bank_id, query, n), ensure_ascii=False, indent=1))
 
 
 def main(argv):
@@ -300,9 +325,15 @@ def main(argv):
     elif len(argv) >= 1 and argv[0] == "sync":
         cmd_sync()
     elif len(argv) >= 3 and argv[0] == "query":
-        cmd_query(argv[1], argv[2], int(argv[3]) if len(argv) > 3 else 5)
+        try:
+            lim = int(argv[3]) if len(argv) > 3 else 5
+        except ValueError:
+            print("error: limit must be an integer 1..50, got %r" % (argv[3],))
+            sys.exit(2)
+        cmd_query(argv[1], argv[2], lim)
     else:
         print("usage: hindsight_fts.py sync | rebuild | query <bank_id> <query> [limit]")
+        print("       limit 1..%d (default 5); sync/rebuild 是显式维护入口，供 job/人工调用" % LIMIT_MAX)
         sys.exit(2)
 
 

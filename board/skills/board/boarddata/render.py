@@ -21,9 +21,9 @@ from datetime import date, datetime
 from . import db, stage as stage_mod
 
 BOARD_SCHEMA = "board/1"
-HISTORY_FILENAME = "history.jsonl"       # 每轮一行 KPI：趋势线的正本
+HISTORY_FILENAME = db.HISTORY_FILENAME  # 存储正主在 db；这里只留别名，值不许另起
 HUMAN_ONLY_KEYS = ("all_open",)             # 只给人看的键，不进 AI 字节预算
-TREND_KEEP = 24                          # 折线画近多少轮
+TREND_KEEP = db.TREND_KEEP                   # 折线画近多少轮（与存储同口径）
 
 # 焦点阶段：只有它被赭色点亮（0 张时不着色——没活要干就别喊）
 FOCAL_STAGE = "to_ship"
@@ -137,47 +137,24 @@ def _degraded(sources: dict) -> list[dict]:
             if (v or {}).get("status") not in ("ok", None)]
 
 
+# history 存储归 db 拥有（R9）：本模块只读趋势线做展示，不直接碰文件。
+# read_trend/append_history 留作兼容别名，一律转调 db；
+# 新代码请直接用 db.read_trend / db.append_history。
+
+
 def read_trend(board_dir: str | None, keep: int = TREND_KEEP) -> list[dict]:
-    """读 history.jsonl 末尾 N 轮（趋势线用）。文件不在就返回空，不报错。"""
-    if not board_dir:
-        return []
-    path = os.path.join(board_dir, HISTORY_FILENAME)
-    rows = []
-    try:
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    rows.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue                # 坏行跳过，不拖垮整条趋势
-    except OSError:
-        return []
-    return rows[-keep:]
+    """兼容别名：读 history.jsonl 末尾 N 轮。正主在 db.read_trend。"""
+    return db.read_trend(board_dir, keep=keep)
 
 
 def append_history(board_dir: str, run_id: str, kpi: dict, sources: dict,
                    coding_trend: dict | None = None) -> bool:
-    """每轮追写一行 KPI（同一 run 幂等，只留一行）。写失败不阻断出板。"""
-    path = os.path.join(board_dir, HISTORY_FILENAME)
-    keep = [r for r in read_trend(board_dir, keep=100000)
-            if r.get("run_id") != run_id]
-    row = {"run_id": run_id, "at": db.now_iso(),
-           "kpi": {k: v for k, v in kpi.items() if k != "by_stage"},
-           "by_stage": kpi.get("by_stage") or {},
-           "degraded": [d["id"] for d in _degraded(sources)]}
-    if coding_trend is not None:
-        row["coding_trend"] = coding_trend
-    keep.append(row)
-    try:
-        with open(path, "w", encoding="utf-8") as f:
-            for r in keep:
-                f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    except OSError:
-        return False
-    return True
+    """兼容别名：追写一行 KPI。正主在 db.append_history。
+
+    注意调用时机：只能在产物（board.json/index.html）落盘成功之后，
+    否则趋势线会先含本轮、页面却还是旧快照。走 refresh writer。
+    """
+    return db.append_history(board_dir, run_id, kpi, sources, coding_trend)
 
 
 # ── 执行内核面（coding-runs 源）─────────────────────────────────────
