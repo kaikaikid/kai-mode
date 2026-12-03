@@ -86,6 +86,11 @@ function renderBanks() {
   document.querySelectorAll('.banks button').forEach(el => el.onclick = () => { cur = el.dataset.id; renderBanks(); load(); });
 }
 
+function load() {
+  loadStats();
+  list();
+}
+
 async function loadStats() {
   try {
     const rs = await Promise.all(BANKS.map(b => fetch('/api/banks/' + encodeURIComponent(b.id) + '/memories/list?limit=1').then(r => r.json())));
@@ -177,8 +182,7 @@ document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'E
 (async function init() {
   await loadBanks();
   renderBanks();
-  loadStats();
-  list();
+  load();
 })();
 </script>
 </body>
