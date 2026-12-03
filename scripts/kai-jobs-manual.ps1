@@ -63,6 +63,11 @@ if ($Open) { $dashArgs += "--open" }
 & $python @dashArgs
 $dashCode = $LASTEXITCODE
 
+# 兜底：OpenBot agent 的 AGENTS.md 指向本仓正本（软链）；失效/被改回实体文件时重建。
+Write-Host "[manual] 检查 OpenBot AGENTS 链接（失效自动重链）"
+& $python (Join-Path $repo "scripts\render-openbot.py") --repair
+if ($LASTEXITCODE -ne 0) { $failed++ }
+
 if ($failed -gt 0) {
     Write-Host "[manual] 有 $failed 个 job 失败，见状态页红卡。" -ForegroundColor Red
     exit 1

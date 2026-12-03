@@ -76,9 +76,26 @@
     "handoff/60-board/claimed",
     "handoff/60-board/done",
     "handoff/60-board/open",
-    "manual/assets/full-map.html"
+    "manual/assets/full-map.html",
+    "adapters/openbot/agents"
   ],
-  "canon_text_ext": [".md", ".py", ".bat", ".cmd", ".ps1", ".json", ".yml", ".yaml", ".txt", ".cfg", ".ini", ".sh", ".html", ".js", ".sql"],
+  "canon_text_ext": [
+    ".md",
+    ".py",
+    ".bat",
+    ".cmd",
+    ".ps1",
+    ".json",
+    ".yml",
+    ".yaml",
+    ".txt",
+    ".cfg",
+    ".ini",
+    ".sh",
+    ".html",
+    ".js",
+    ".sql"
+  ],
   "canon_keys": [
     {
       "key": "role-host-dispatch",
