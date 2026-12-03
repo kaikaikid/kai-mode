@@ -75,6 +75,22 @@ def test_missing_source_is_a_problem_not_a_skip(root_ok):
     assert any("bob" in x and "缺正本源文件" in x for x in p["problems"])
 
 
+def test_missing_source_dir_is_configured_problem(root_ok, tmp_path, monkeypatch):
+    import shutil
+    shutil.rmtree(root_ok / "adapters" / "openbot" / "agents")
+    p = plan.build_plan(str(root_ok))
+    assert p["configured"] is True
+    assert p["entries"] == []
+    assert any(plan.SOURCE_DIR_REL in x for x in p["problems"])
+    assert _cli().main(["--check", "--root", str(root_ok),
+                        "--agents-root", str(tmp_path / "agents")]) == 1
+    _copy_plan_module(root_ok)
+    monkeypatch.setenv("KAI_DOCTOR_FAKE_HOME", str(tmp_path))
+    status, detail = _checks().chk_openbot_projection(str(root_ok), None)
+    assert status == "fail"
+    assert plan.SOURCE_DIR_REL in detail
+
+
 def test_entry_without_agent_id_is_a_problem(root_ok):
     data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
     data["entries"].append({"person_role_id": "ghost", "status": "draft"})

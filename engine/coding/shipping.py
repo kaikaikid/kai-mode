@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from . import release_verification
 from . import state as st
 from . import worktree
 
@@ -80,7 +81,7 @@ def _worktree_status(wt: str) -> list[str]:
 
 
 def _commit_on_behalf(wt: str, s: dict[str, Any]) -> tuple[bool, str]:
-    """no_commit 票面：内核代提交收口（旧行为：add -A＋commit＋记事件）。"""
+    """no_commit 票面：内核代提交；事件由 execute_ship 只写 receipt。"""
     add = worktree._git("add", "-A", cwd=wt, check=False)
     cmt = worktree._git("commit", "-m",
                         f"chore({worktree.branch_name(s['run_id'])}): kernel commit on behalf "
@@ -88,7 +89,6 @@ def _commit_on_behalf(wt: str, s: dict[str, Any]) -> tuple[bool, str]:
     if add.returncode != 0 or cmt.returncode != 0:
         return False, ("no-commit ticket: kernel commit on behalf failed: "
                        + ((cmt.stderr or cmt.stdout).strip()[:300] or "unknown git error"))
-    st.record_event(s, "commit_on_behalf", worktree=wt)
     return True, "committed on behalf"
 
 
@@ -192,6 +192,7 @@ def _default_deps() -> dict[str, Any]:
         "push": _push,
         "close_issue": _close_issue,
         "cleanup": _cleanup,
+        "release_verify": release_verification.verify,
     }
 
 
@@ -231,6 +232,13 @@ def execute_ship(s: dict[str, Any], root: Path | str, *,
     root = Path(root)
     steps: dict[str, Any] = {}
 
+    # 0. 人工与 autopilot 共用的唯一 preflight：在任何 git/gh/删树副作用之前。
+    release = d["release_verify"](root)
+    steps["release_verification"] = release
+    if release.get("decision") == "block":
+        return _receipt(False, "local release gate blocked shipping: "
+                        + (release.get("stderr") or "verification failed"), steps)
+
     # 1. 主树已跟踪改动不可丢：merge 会动主树，先拦。
     dirty = d["tracked_dirty"](root)
     steps["checked_root"] = True
@@ -250,6 +258,10 @@ def execute_ship(s: dict[str, Any], root: Path | str, *,
                                 "commit first: " + " | ".join(wdirty[:5]), steps)
             ok, msg = d["commit_on_behalf"](wt, s)
             steps["committed_on_behalf"] = bool(ok)
+            if ok:
+                steps["commit_on_behalf_event"] = {
+                    "kind": "commit_on_behalf", "at": time.time(), "worktree": wt,
+                }
             if not ok:
                 return _receipt(False, msg, steps)
     else:
@@ -304,6 +316,8 @@ def apply_receipt(s: dict[str, Any], receipt: dict[str, Any]) -> None:
                  "issue_closed": steps.get("issue_closed", False),
                  "issue_message": "",
                  "receipt": receipt}
+    if "release_verification" in steps:
+        s["ship"]["release_verification"] = steps["release_verification"]
     if receipt["ok"]:
         s["gates"]["g2"] = "approved"
         s["phase"] = "done"

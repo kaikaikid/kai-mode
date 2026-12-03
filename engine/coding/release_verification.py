@@ -30,15 +30,15 @@ def verify(repo: Path | str, *, runner: Runner | None = None,
            kai_mode_root: Path | str | None = None) -> dict[str, Any]:
     """Return a receipt: pass / block / not_applicable. Never raises for gate failures."""
     repo = Path(repo)
-    gate_root = Path(kai_mode_root) if kai_mode_root else Path(__file__).resolve().parents[1]
+    gate_root = Path(kai_mode_root) if kai_mode_root else Path(__file__).resolve().parents[2]
     script = gate_root.joinpath(*GATE_REL)
     cfg = repo.joinpath(*CONFIG_REL)
-    if not script.is_file():
-        return {"decision": "not_applicable", "reason": "release gate script missing",
-                "repo": str(repo), "config": str(cfg)}
     if not cfg.is_file():
         return {"decision": "not_applicable", "reason": "no local-deploy config",
                 "repo": str(repo), "config": str(cfg)}
+    if not script.is_file():
+        return {"decision": "block", "reason": "release gate script missing",
+                "repo": str(repo), "config": str(cfg), "gate": str(script)}
     head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     head_sha = head.stdout.strip() if head.returncode == 0 else ""

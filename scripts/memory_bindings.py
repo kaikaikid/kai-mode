@@ -133,6 +133,9 @@ def validate(root) -> list[str]:
             problems.append(f"{MEMORY_BINDINGS_FILE}: layers.{layer_name} 缺 bank_ids 数组")
             continue
         for b in ids:
+            if not isinstance(b, str):
+                problems.append(f"{MEMORY_BINDINGS_FILE}: layers.{layer_name}.bank_ids 含非字符串 {b!r}")
+                continue
             if b in bank_layer:
                 problems.append(f"{MEMORY_BINDINGS_FILE}: bank {b!r} 跨层重复 "
                                 f"（{bank_layer[b]} 与 {layer_name}）")
@@ -150,6 +153,9 @@ def validate(root) -> list[str]:
         problems.append(f"{MEMORY_BINDINGS_FILE}: 缺 shared_read 数组")
     else:
         for b in shared:
+            if not isinstance(b, str):
+                problems.append(f"{MEMORY_BINDINGS_FILE}: shared_read 含非字符串 {b!r}")
+                continue
             if b not in banks:
                 problems.append(f"{MEMORY_BINDINGS_FILE}: shared_read 引用了未知库 {b!r}")
 

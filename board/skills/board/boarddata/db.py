@@ -11,8 +11,10 @@
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import sqlite3
+import tempfile
 from datetime import datetime, timezone
 
 SCHEMA_VERSION = "1"
@@ -400,6 +402,104 @@ def append_history(board_dir: str, run_id: str, kpi: dict, sources: dict,
     except OSError:
         return False
     return True
+
+
+def _replace_file(src: str, dst: str) -> None:
+    """Windows 上读者短暂占用文件时重试；最终失败仍抛给发布事务。"""
+    import time
+    for attempt in range(6):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
+def _publish_files(board_dir: str, files: dict[str, bytes],
+                   conn: sqlite3.Connection | None = None) -> dict:
+    """固定文件名发布的补偿事务：先备份并暂存整代，再替换、提交 DB。
+
+    任一暂存/替换/commit 失败，已发布文件全部恢复到备份字节；没有旧文件的
+    产物则移除。conn 非空时，只有三件套都落盘后才提交采集事务。
+    """
+    os.makedirs(board_dir, exist_ok=True)
+    names = list(files)
+    with tempfile.TemporaryDirectory(prefix=".publish-", dir=board_dir) as backup_dir:
+        backups = {}
+        for name in names:
+            target = os.path.join(board_dir, name)
+            backup = os.path.join(backup_dir, name)
+            if os.path.exists(target):
+                with open(target, "rb") as f:
+                    old = f.read()
+                with open(backup, "wb") as f:
+                    f.write(old)
+                backups[name] = backup
+            else:
+                backups[name] = None
+
+        staged = {}
+        for name, data in files.items():
+            tmp = os.path.join(backup_dir, name + ".new")
+            with open(tmp, "wb") as f:
+                f.write(data)
+            staged[name] = tmp
+
+        published = []
+        try:
+            for name in names:
+                _replace_file(staged[name], os.path.join(board_dir, name))
+                published.append(name)
+            if conn is not None:
+                commit(conn)
+        except Exception:
+            if conn is not None:
+                try:
+                    conn.rollback()
+                except sqlite3.Error:
+                    pass
+            for name in reversed(published):
+                target = os.path.join(board_dir, name)
+                backup = backups[name]
+                if backup is None:
+                    if os.path.exists(target):
+                        os.remove(target)
+                else:
+                    _replace_file(backup, target)
+            raise
+
+    return {name: {"path": os.path.join(board_dir, name),
+                   "sha256": hashlib.sha256(data).hexdigest(),
+                   "bytes": len(data)}
+            for name, data in files.items()}
+
+
+def publish_files(board_dir: str, files: dict[str, bytes]) -> dict:
+    """无 DB 的兼容发布（初始化用）；失败时同样恢复旧代。"""
+    return _publish_files(board_dir, files)
+
+
+def publish_generation(conn: sqlite3.Connection, board_dir: str, run_id: str,
+                       files: dict[str, bytes], history_row: dict,
+                       kpi: dict, sources: dict) -> dict:
+    """board.json/index.html/history/DB 的唯一发布点，失败整体补偿。"""
+    import json
+
+    # 旧 history 只追加/替换本轮，保持原有幂等语义。
+    rows = [r for r in read_trend(board_dir, keep=100000)
+            if r.get("run_id") != run_id]
+    rows.append(history_row)
+    history = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    all_files = dict(files)
+    all_files[HISTORY_FILENAME] = history.encode("utf-8")
+    paths = {name: {"sha256": hashlib.sha256(data).hexdigest(),
+                    "bytes": len(data)} for name, data in all_files.items()}
+    record_board_run(conn, run_id, kpi, sources,
+                     paths["board.json"]["sha256"], paths["index.html"]["sha256"])
+    result = _publish_files(board_dir, all_files, conn)
+    return {name: result[name] for name in files}
 
 
 def rollback(conn) -> None:

@@ -9,6 +9,10 @@
 
 from __future__ import annotations
 
+import argparse
+import copy
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -16,7 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from engine.coding import cli, shipping  # noqa: E402
+from engine.coding import cli, command, shipping, state as st  # noqa: E402
 
 
 def _closing_state(worktree: str = "") -> dict:
@@ -140,3 +144,78 @@ def test_recovery_retry_after_push_fixed_is_idempotent(tmp_path):
     assert r2["ok"] is True
     assert r2["steps"]["merge_skipped"] is True  # 已合入不再重跑
     assert s["phase"] == "done" and s["gates"]["g2"] == "approved"
+
+
+def test_autopilot_release_block_has_no_ship_side_effects(tmp_path, monkeypatch):
+    s = _closing_state()
+    calls = []
+    monkeypatch.setattr(shipping.release_verification, "verify",
+                        lambda root: {"decision": "block", "stderr": "blocked verifier"})
+    for name in ("_merge", "_push", "_close_issue", "_cleanup"):
+        monkeypatch.setattr(shipping, name, lambda *a, _name=name, **k: calls.append(_name))
+    cli.advance(s, tmp_path)
+    assert s["phase"] == "blocked"
+    assert s["blocked_reason"] == "ship_failed"
+    assert s["ship"]["release_verification"]["decision"] == "block"
+    assert s["ship"]["receipt"]["steps"]["release_verification"]["decision"] == "block"
+    assert calls == []
+
+
+def test_autopilot_verdict_persists_blocked_release_receipt(tmp_path, monkeypatch):
+    run_dir = tmp_path / ".coding" / "runs" / "r-ship"
+    run_dir.mkdir(parents=True)
+    s = _closing_state()
+    s["phase"] = "reviewing"
+    s["tasks"][0]["status"] = "review"
+    st.save(s, tmp_path)
+    verdict = tmp_path / "verdict.json"
+    verdict.write_text(json.dumps({"verdict": "accept"}), encoding="utf-8")
+    monkeypatch.setattr(shipping.release_verification, "verify",
+                        lambda root: {"decision": "block", "stderr": "blocked verifier"})
+    for name in ("_merge", "_push", "_close_issue", "_cleanup"):
+        monkeypatch.setattr(shipping, name,
+                            lambda *a, _name=name, **k: (_ for _ in ()).throw(
+                                AssertionError(f"unexpected side effect: {_name}")))
+    args = argparse.Namespace(cmd="verdict", run_id="r-ship", task_id="t1", file=str(verdict),
+                              func=cli.cmd_verdict)
+    command.dispatch(args, tmp_path)
+    saved = st.load("r-ship", tmp_path)
+    assert saved["phase"] == "blocked"
+    assert saved["ship"]["receipt"]["steps"]["release_verification"]["decision"] == "block"
+
+
+def test_real_commit_helper_does_not_mutate_input_state(tmp_path):
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    subprocess.run(["git", "init", "-b", "run-r-ship", str(wt)], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "t@example.invalid"], cwd=wt, check=True,
+                   capture_output=True)
+    subprocess.run(["git", "config", "user.name", "t"], cwd=wt, check=True, capture_output=True)
+    (wt / "a.txt").write_text("change\n", encoding="utf-8")
+    s = _closing_state(str(wt))
+    s["tasks"][0]["commit_policy"] = "no_commit"
+    before = copy.deepcopy(s)
+    deps, _ = _ok_deps()
+    receipt = shipping.execute_ship(s, tmp_path, deps=deps)
+    assert receipt["ok"] is True
+    assert s == before
+    event = receipt["steps"]["commit_on_behalf_event"]
+    assert event["kind"] == "commit_on_behalf" and event["worktree"] == str(wt)
+    assert all(e.get("kind") != "commit_on_behalf" for e in s.get("events", []))
+
+
+def test_cli_ship_delegates_only_to_apply_plan(tmp_path, monkeypatch):
+    s = _closing_state()
+    seen = {}
+
+    def apply_plan(state, effect, root):
+        seen["effect"] = effect
+        return {"ok": True, "message": "shipped"}
+
+    def boom(*a, **k):
+        raise AssertionError("cli._ship must not call execute_ship directly")
+
+    monkeypatch.setattr(cli, "_apply_ship_plan", apply_plan)
+    monkeypatch.setattr(shipping, "execute_ship", boom)
+    assert cli._ship(s, tmp_path) == (True, "shipped")
+    assert seen["effect"]["op"] == "ship"

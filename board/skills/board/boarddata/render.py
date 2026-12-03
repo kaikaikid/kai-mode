@@ -10,7 +10,6 @@ AI 侧只读 board.json（摘要层，有字节上限）；index.html 是人读�
 """
 from __future__ import annotations
 
-import hashlib
 import html
 import json
 import os
@@ -1238,8 +1237,8 @@ def render_html(payload: dict, cfg: dict) -> str:
 
 # ── 落盘 ───────────────────────────────────────────────────────────
 
-def write_outputs(board_dir: str, payload: dict, cfg: dict) -> dict:
-    os.makedirs(board_dir, exist_ok=True)
+def build_output_files(payload: dict, cfg: dict) -> dict[str, bytes]:
+    """在内存里生成同一轮的两个产物；发布与失败补偿归 db。"""
     max_bytes = int((cfg.get("summary") or {}).get("max_bytes") or 25600)
 
     # 人面先出（拿全量 all_open）；AI 面再按字节预算裁剪。
@@ -1301,22 +1300,9 @@ def write_outputs(board_dir: str, payload: dict, cfg: dict) -> dict:
 
     bj = dumps(ai_payload, 1)
 
-    paths = {}
-    for key, data in (("board.json", bj), ("index.html", html_text)):
-        p = os.path.join(board_dir, key)
-        # 原子替换：服务/浏览器可能正在读，半截文件比旧文件坏得多。
-        tmp = p + f".tmp.{os.getpid()}"
-        with open(tmp, "wb") as f:
-            f.write(data)
-        for attempt in range(6):
-            try:
-                os.replace(tmp, p)
-                break
-            except PermissionError:
-                if attempt == 5:
-                    raise
-                import time as _t
-                _t.sleep(0.05 * (attempt + 1))
-        paths[key] = {"path": p, "sha256": hashlib.sha256(data).hexdigest(),
-                      "bytes": len(data)}
-    return paths
+    return {"board.json": bj, "index.html": html_text}
+
+
+def write_outputs(board_dir: str, payload: dict, cfg: dict) -> dict:
+    """兼容入口：只发布两个产物；refresh 走 db 的三件套事务发布。"""
+    return db.publish_files(board_dir, build_output_files(payload, cfg))

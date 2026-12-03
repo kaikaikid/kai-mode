@@ -17,10 +17,10 @@ Two normalizations live here because the install surface has two kinds of
 generated copies, and mixing them up is exactly the old red-in-one-gate /
 green-in-another bug:
 - ``principles_norm_hash``: output-contract parity for
-  ``core/skills/principles/SKILL.md`` copies (strip ``<!-- kai-... -->``
-  generation marks + frontmatter ``name:`` line, then hash).
-- ``strip_generated_copy``: magpie host-face compare (strip zh-generator
-  comment lines + ``name:`` lines, kept line-for-line otherwise).
+  ``core/skills/principles/SKILL.md`` copies (strip exact ``<!-- kai-... -->``
+  generator-comment lines + frontmatter ``name:`` line, then hash).
+- ``strip_generated_copy``: magpie host-face compare (strip exact zh-generator
+  comment lines + frontmatter ``name:`` line, kept line-for-line otherwise).
 
 File hashes come in two flavors on purpose:
 - ``sha256_file_raw``: byte-identical compare (output-contract install
@@ -41,12 +41,16 @@ import json
 import os
 import re
 
-# Output-contract parity: generation marks in principles copies.
-PRINCIPLES_GEN_MARK_RE = re.compile(r"<!--\s*kai-[^>]*-->")
+# Only a whole generator-comment line is ignorable. Inline prose/comments and
+# all other whitespace remain part of the compared content.
+PRINCIPLES_GEN_LINE_RE = re.compile(r"^[ \t]*<!--\s*kai-[^>\r\n]*-->[ \t]*$")
 
 # Magpie host-face parity: zh-generator marker (build-skills-zh.py writes
 # "改它没用" comments into host copies; landing compare ignores them).
 ZH_MARKER = "build-skills-zh.py"
+ZH_GEN_LINE_RE = re.compile(
+    rf"^[ \t]*<!--(?=[^>\r\n]*{re.escape(ZH_MARKER)})[^>\r\n]*-->[ \t]*$"
+)
 
 PAYLOAD_LAYOUT_REL = os.path.join("manifests", "package-layout.json")
 PAYLOAD_DEFAULT = {
@@ -87,36 +91,51 @@ def sha256_file_crlf(path: str) -> str:
 
 
 # ── copy normalizations ───────────────────────────────────────────────────
-def principles_norm_hash(text: str) -> str:
-    """Normalize a principles copy the output-contract way, then hash.
+def _without_generated_lines(text: str, generated_line_re: re.Pattern) -> str:
+    """Drop exact generator-comment lines and frontmatter's top-level name.
 
-    Generation marks are stripped and the frontmatter ``name:`` line is
-    dropped (localized copies rename themselves); everything else —
-    including body wording — still counts.
+    Frontmatter delimiters, body ``name:`` lines, blank lines, trailing
+    whitespace, and the presence of a final newline are content. Only CRLF
+    line endings are normalized to LF.
     """
-    text = PRINCIPLES_GEN_MARK_RE.sub("", text).strip()
-    lines = []
-    in_frontmatter = False
-    for i, line in enumerate(text.splitlines()):
-        if i == 0 and line.strip() == "---":
-            in_frontmatter = True
+    lines = text.splitlines(keepends=True)
+    contents = [
+        line[:-2] if line.endswith("\r\n") else line[:-1] if line.endswith("\n") else line
+        for line in lines
+    ]
+    first_content = next(
+        (i for i, line in enumerate(contents)
+         if line.strip() and not generated_line_re.fullmatch(line)),
+        None,
+    )
+    fm_start = first_content if first_content is not None and contents[first_content] == "---" else None
+    fm_end = None
+    if fm_start is not None:
+        fm_end = next(
+            (i for i in range(fm_start + 1, len(contents)) if contents[i] == "---"),
+            None,
+        )
+    kept = []
+    for i, (line, content) in enumerate(zip(lines, contents)):
+        if fm_end is not None and fm_start < i < fm_end and re.match(r"^name\s*:", content):
             continue
-        if in_frontmatter and line.strip() == "---":
-            in_frontmatter = False
+        if generated_line_re.fullmatch(content):
             continue
-        if in_frontmatter and re.match(r"^name\s*:", line):
-            continue
-        lines.append(line.rstrip())
-    return sha256_text("\n".join(lines).strip())
+        kept.append(line[:-2] + "\n" if line.endswith("\r\n") else line)
+    return "".join(kept)
+
+
+def principles_norm_hash(text: str) -> str:
+    """Normalize only generated comment lines and frontmatter name, then hash."""
+    return sha256_text(_without_generated_lines(text, PRINCIPLES_GEN_LINE_RE))
 
 
 def strip_generated_copy(text: str, marker: str = ZH_MARKER) -> str:
-    """Normalize a host-face copy the magpie way: drop generator comment
-    lines and ``name:`` lines, keep everything else line-for-line."""
-    return "\n".join(
-        line for line in text.splitlines()
-        if marker not in line and not line.startswith("name: ")
+    """Drop exact zh-generator comment lines and frontmatter name only."""
+    generated_line_re = ZH_GEN_LINE_RE if marker == ZH_MARKER else re.compile(
+        rf"^[ \t]*<!--(?=[^>\r\n]*{re.escape(marker)})[^>\r\n]*-->[ \t]*$"
     )
+    return _without_generated_lines(text, generated_line_re)
 
 
 # ── payload surface (what counts as "installed") ───────────────────────────

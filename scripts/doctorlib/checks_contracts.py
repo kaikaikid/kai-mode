@@ -103,22 +103,45 @@ def chk_output_contract(root: str, ms):
     script = os.path.join(root, "scripts", "output-contract.py")
     if not os.path.isfile(script):
         return "skip", "没有 scripts/output-contract.py（旧仓不适用）"
-    args = [sys.executable, script, "check", "--repo", root]
-    used = []
+    def run(extra):
+        try:
+            return subprocess.run(
+                [sys.executable, script, "check", "--repo", root, *extra],
+                cwd=root, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+            )
+        except (OSError, ValueError) as exc:
+            return None, f"跑不动 output-contract：{exc}"
+
+    def failure(p, fallback="跑不动 output-contract"):
+        if isinstance(p, tuple):
+            return "fail", p[1]
+        out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
+        if p.returncode == 2:
+            return "fail", "output-contract 参数/解析失败"
+        return "fail", out[:500] or "output-contract 违规"
+
+    # Repo canon is mandatory and always gates first. External discovery must
+    # not mask a repo violation, and no external roots never means skip.
+    repo_result = run([])
+    if isinstance(repo_result, tuple) or repo_result.returncode != 0:
+        return failure(repo_result)
+
+    extra, used = [], []
     lib = None
     homes = set()
     if ms is not None:
         try:
             lib = ms.find_library()
             if lib and os.path.isdir(lib):
-                args += ["--library-root", lib]
+                extra += ["--library-root", lib]
                 used.append("library")
                 try:
                     marked = ms.marked_root(ms.library_root(lib))
                 except Exception:
                     marked = None
                 if marked and os.path.isdir(marked):
-                    args += ["--installed-copy", marked]
+                    extra += ["--installed-copy", marked]
                     used.append("install")
                 for face in ms.find_kai_faces(lib):
                     homes.add(os.path.dirname(os.path.dirname(face)))
@@ -129,28 +152,20 @@ def chk_output_contract(root: str, ms):
     for home in sorted(homes):
         candidate = os.path.join(home, "OpenBot", "Agents")
         if os.path.isdir(candidate):
-            args += ["--agent-root", candidate]
+            extra += ["--agent-root", candidate]
             used.append("agent")
             break
     for home in sorted(homes):
         candidate = os.path.join(home, "OpenBot", "Shared", "kai-team")
         if os.path.isdir(candidate):
-            args += ["--shared-root", candidate]
+            extra += ["--shared-root", candidate]
             used.append("shared")
             break
-    if not used:
-        return "skip", "output-contract repo-only：未发现外部 library/agent/shared roots（安装面未验）"
-    try:
-        p = subprocess.run(args, cwd=root, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
-    except (OSError, ValueError) as exc:
-        return "fail", f"跑不动 output-contract：{exc}"
-    out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
-    if p.returncode == 0:
-        return "ok", "output-contract 全过（repo＋" + "＋".join(used) + "）"
-    if p.returncode == 2:
-        return "fail", "output-contract 参数/解析失败"
-    return "fail", out[:500] or "output-contract 违规"
+    if extra:
+        external_result = run(extra)
+        if isinstance(external_result, tuple) or external_result.returncode != 0:
+            return failure(external_result)
+    return "ok", "output-contract 全过（repo" + ("＋" + "＋".join(used) if used else "") + "）"
 
 
 def chk_spec_shared(root: str, ms):

@@ -10,7 +10,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -33,40 +32,9 @@ def _load(name: str, path: Path):
     return mod
 
 
-# ── principles normalization parity (was output-contract.norm_hash) ──────
-def _old_norm_hash(text: str) -> str:
-    import hashlib
-
-    def _sha(t: str) -> str:
-        return hashlib.sha256(t.encode("utf-8")).hexdigest()
-
-    gen = re.compile(r"<!--\s*kai-[^>]*-->")
-    text = gen.sub("", text).strip()
-    lines = []
-    in_frontmatter = False
-    for i, line in enumerate(text.splitlines()):
-        if i == 0 and line.strip() == "---":
-            in_frontmatter = True
-            continue
-        if in_frontmatter and line.strip() == "---":
-            in_frontmatter = False
-            continue
-        if in_frontmatter and re.match(r"^name\s*:", line):
-            continue
-        lines.append(line.rstrip())
-    return _sha("\n".join(lines).strip())
-
-
-def test_principles_norm_matches_historical_logic():
-    samples = [
-        "---\nname: copy\nversion: 1.0.0\n---\n\n正文 A。\n",
-        "<!-- kai-principles -->\n---\nname: 本地名\n---\n\n正文 B。  \n",
-        "plain body",
-        "---\nname: x\n---\n<!-- kai-a --><!-- kai-b -->\nT\n",
-    ]
-    for s in samples:
-        assert ie.principles_norm_hash(s) == _old_norm_hash(s), s
-    # Copies differing only by generation mark / local name are equal…
+# ── principles normalization ──────────────────────────────────────────────
+def test_principles_norm_ignores_only_generated_line_and_frontmatter_name():
+    # Copies differing only by a whole generator-comment line / local name are equal…
     a = "<!-- kai-principles -->\n---\nname: 甲\n---\n\n正文\n"
     b = "---\nname: 乙\n---\n\n正文\n"
     assert ie.principles_norm_hash(a) == ie.principles_norm_hash(b)
@@ -74,20 +42,48 @@ def test_principles_norm_matches_historical_logic():
     assert ie.principles_norm_hash(a) != ie.principles_norm_hash("正文改了\n")
 
 
-def test_principles_norm_ignores_crlf_and_trailing_ws(tmp_path):
+def test_principles_norm_preserves_structure_body_name_and_whitespace():
+    base = "---\nname: source\n---\n\nname: body\nT\n"
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash("name: source\n\nname: body\nT\n")
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash(base.replace("name: body", "name: changed"))
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash(base.replace("T\n", "T \n"))
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash(base.replace("\n\n", "\n"))
+
+
+def test_principles_norm_ignores_only_exact_generator_comment_lines():
+    base = "---\nname: n\n---\nT\n"
+    assert ie.principles_norm_hash(base) == ie.principles_norm_hash("<!-- kai-principles -->\n" + base)
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash("prefix <!-- kai-principles -->\n" + base)
+    assert ie.principles_norm_hash(base) != ie.principles_norm_hash("<!-- kai-principles --> suffix\n" + base)
+
+
+def test_principles_norm_ignores_crlf_not_trailing_ws(tmp_path):
     p = tmp_path / "p.md"
     p.write_bytes("---\nname: n\n---\n\nT\n".encode())
     lf = ie.principles_norm_hash(p.read_text(encoding="utf-8"))
     crlf = ie.principles_norm_hash("---\r\nname: n\r\n---\r\n\r\nT\r\n")
     assert lf == crlf
+    assert lf != ie.principles_norm_hash("---\r\nname: n\r\n---\r\n\r\nT \r\n")
+
+
+def test_principles_norm_preserves_trailing_newline():
+    assert ie.principles_norm_hash("T\n") != ie.principles_norm_hash("T")
+    assert ie.principles_norm_hash("T\r\n") == ie.principles_norm_hash("T\n")
 
 
 # ── magpie strip parity ───────────────────────────────────────────────────
-def test_strip_generated_matches_historical_logic():
-    body = ("---\nname: 中文名\n---\n<!-- 本文件由 build-skills-zh.py 生成，改它没用 -->\n正文\n")
-    assert ie.strip_generated_copy(body) == "\n".join(
-        l for l in body.splitlines()
-        if "build-skills-zh.py" not in l and not l.startswith("name: "))
+def test_strip_generated_preserves_structure_body_name_and_whitespace():
+    body = ("---\nname: 中文名\n---\n<!-- 本文件由 build-skills-zh.py 生成，改它没用 -->\n"
+            "name: 正文名\n正文  \n")
+    normalized = ie.strip_generated_copy(body)
+    assert normalized == "---\n---\nname: 正文名\n正文  \n"
+    assert ie.strip_generated_copy(body.replace("正文  ", "正文 ")) != normalized
+    assert ie.strip_generated_copy(body.replace("\n---\n", "\n\n")) != normalized
+    assert ie.strip_generated_copy("T\r\n") == "T\n"
+    assert ie.strip_generated_copy("T") == "T"
+    prose = body.replace("<!-- 本文件由 build-skills-zh.py 生成，改它没用 -->",
+                         "本文件由 build-skills-zh.py 生成，改它没用")
+    assert ie.strip_generated_copy(prose).startswith("---\n---\n本文件由")
 
 
 # ── payload surface ───────────────────────────────────────────────────────

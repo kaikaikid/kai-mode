@@ -44,14 +44,23 @@ def _run_cmd(args: list[str], cwd: str | None = None) -> dict | list:
                        encoding="utf-8", errors="replace",
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
-        return json.loads(r.stdout)
+        payload = json.loads(r.stdout)
     except Exception:
+        payload = None
+    if r.returncode != 0:
         return {"_raw": r.stdout, "_err": r.stderr, "_rc": r.returncode}
+    return payload if payload is not None else {"_raw": r.stdout, "_err": r.stderr, "_rc": 0}
 
 
 def _root() -> Path:
     from . import state as st
     return st.repo_root()
+
+
+def _command_failed(result: Any) -> bool:
+    """fleet 子进程失败不能被可解析 stdout 掩盖。"""
+    return (isinstance(result, dict)
+            and (result.get("_rc", 0) != 0 or "_raw" in result))
 
 
 def _host_run(host_cmd: str, prompt: str, cwd: str) -> subprocess.CompletedProcess:
@@ -106,6 +115,16 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
 
     log = []
     checked = False
+
+    def _command_stop(command: str, result: Any) -> dict:
+        """控制面命令失败：保留原状态，立即结束 drive，不进入重试或后续命令。"""
+        failed = {
+            "run_id": run_id, "phase": "error", "command": command,
+            "rc": result.get("_rc") if isinstance(result, dict) else None,
+            "next_action": f"auto: fleet {command} failed; needs a human", "log": log,
+        }
+        print(json.dumps(failed, ensure_ascii=False, indent=2))
+        return failed
     for _ in range(max_rounds):
         with st.lock(rt):
             s = st.load(run_id, rt)
@@ -128,13 +147,17 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
 
         # 取 ready 任务
         tasks = _run_cmd(["next", run_id], cwd=str(rt))
+        if _command_failed(tasks):
+            return _command_stop("next", tasks)
         if isinstance(tasks, dict):
             ready = [tasks] if tasks.get("task_id") else []
         else:
             ready = [t for t in tasks if isinstance(t, dict) and t.get("task_id")]
         if not ready:
             # 没有 ready 任务但也没到终态：可能在等审查/验收，推进一下
-            _run_cmd(["resume", run_id], cwd=str(rt))
+            resumed = _run_cmd(["resume", run_id], cwd=str(rt))
+            if _command_failed(resumed):
+                return _command_stop("resume", resumed)
             with st.lock(rt):
                 s2 = st.load(run_id, rt)
             if s2.get("phase") in st.TERMINAL_PHASES or s2.get("phase") == "blocked":
@@ -171,9 +194,9 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
                         st.save(_s2, rt)
                 log.append(note)
             card = _run_cmd(["claim", run_id, tid], cwd=str(rt))
-            if "_raw" in card or "task_id" not in card:
+            if _command_failed(card) or "task_id" not in card:
                 _fail(f"claim failed for {tid}: {card.get('_err', card)}")
-                continue
+                return _command_stop("claim", card)
 
             log.append(f"worker on {tid}")
             if executor:
@@ -204,17 +227,22 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
                 return result
             if "_error" in rep:
                 _fail(f"worker error on {tid}: {rep['_error']}")
-                _run_cmd(["release", run_id, tid], cwd=str(rt))
+                released = _run_cmd(["release", run_id, tid], cwd=str(rt))
+                if _command_failed(released):
+                    return _command_stop("release", released)
                 continue
 
             log.append(f"report {tid}")
-            _run_cmd(["report", run_id, tid], cwd=str(rt))
+            report_result = _run_cmd(["report", run_id, tid], cwd=str(rt))
+            if _command_failed(report_result):
+                _fail(f"report failed for {tid}: {report_result}")
+                return _command_stop("report", report_result)
 
             log.append(f"review {tid}")
             rcard = _run_cmd(["review", run_id, tid], cwd=str(rt))
-            if "review_report_path" not in rcard:
+            if _command_failed(rcard) or "review_report_path" not in rcard:
                 log.append(f"review card failed for {tid}: {rcard}")
-                continue
+                return _command_stop("review", rcard)
             verdict = _spawn_reviewer(rcard, reviewer_cmd, root=rt)
             if verdict.get("_needs_subagent"):
                 log.append(f"subagent needed on {tid}: run a read-only host-native subagent on the review card above, "
@@ -231,7 +259,10 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
             if not vp.is_absolute():
                 vp = Path(rt) / vp
             log.append(f"verdict {tid}: {verdict.get('verdict')}")
-            _run_cmd(["verdict", run_id, tid, "--file", str(vp)], cwd=str(rt))
+            verdict_result = _run_cmd(["verdict", run_id, tid, "--file", str(vp)], cwd=str(rt))
+            if _command_failed(verdict_result):
+                _fail(f"verdict failed for {tid}: {verdict_result}")
+                return _command_stop("verdict", verdict_result)
 
     with st.lock(rt):
         final = st.load(run_id, rt)

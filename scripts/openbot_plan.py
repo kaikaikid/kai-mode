@@ -6,9 +6,9 @@ Deep module: ``scripts/render-openbot.py`` (projector) and
 consume ``build_plan`` — neither re-derives the mapping. The plan tells
 two states apart that used to be one silent filter:
 
-- ``not-configured``: no mapping file / no source dir / no projectable
-  entries at all → CLI exits 2 with a pointer, doctor skips. There is
-  nothing to verify, so green-by-absence is honest here.
+- ``not-configured``: no mapping file / no projectable entries at all →
+  CLI exits 2 with a pointer, doctor skips. There is nothing to verify,
+  so green-by-absence is honest here.
 - ``configured-but-missing-source``: an entry names a person/agent whose
   source file is absent (or the entry itself lacks person/agent ids) →
   a ``problems`` item. CLI exits nonzero, doctor fails. Deleting one
@@ -53,16 +53,18 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
         return {"configured": False,
                 "reason": f"没有 {PERSON_IDS_REL}（OpenBot 投影未接入）",
                 "entries": [], "problems": []}
-    if not os.path.isdir(src_dir):
-        return {"configured": False,
-                "reason": f"没有 {SOURCE_DIR_REL}/（OpenBot 投影未接入）",
-                "entries": [], "problems": []}
     try:
         with open(ids_file, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         return {"configured": True, "reason": None, "entries": [],
                 "problems": [f"{PERSON_IDS_REL} 读不出来：{e}"]}
+    if not isinstance(data, dict):
+        return {"configured": True, "reason": None, "entries": [],
+                "problems": [f"{PERSON_IDS_REL} 顶层不是对象"]}
+    if not os.path.isdir(src_dir):
+        return {"configured": True, "reason": None, "entries": [],
+                "problems": [f"没有 {SOURCE_DIR_REL}/（映射已配置，源目录丢了）"]}
     raw = data.get("entries")
     if not isinstance(raw, list):
         return {"configured": True, "reason": None, "entries": [],

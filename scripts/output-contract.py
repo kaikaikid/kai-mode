@@ -257,10 +257,13 @@ def check_contract(args) -> int:
         for root in (library, agent, shared):
             if not root:
                 continue
-            for p in root.rglob("principles/SKILL.md"):
-                rel = p.relative_to(root)
-                if any(part in SKIP_DIRS for part in rel.parts):
-                    continue
+            copies = [
+                p for p in root.rglob("principles/SKILL.md")
+                if not any(part in SKIP_DIRS for part in p.relative_to(root).parts)
+            ]
+            if root == library and not copies:
+                missing.append("library:principles/SKILL.md")
+            for p in copies:
                 if norm_hash(read_text(p)) != want:
                     diffs.append(f"principles copy drift: {p}")
 

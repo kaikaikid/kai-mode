@@ -7,6 +7,8 @@ dashboard 脱离 snapshot 会与 CLI 看到不同事实。
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -75,6 +77,97 @@ def _ok_spec(name):
     return {"name": name, "title": name,
             "command": [sys.executable, "-c", "print('hi')"],
             "timeout_sec": 60, "enabled": True}
+
+
+def test_acquire_returns_false_when_retries_exhausted_without_live_holder(
+    iso_dirs, monkeypatch
+):
+    def collide(*args, **kwargs):
+        raise FileExistsError
+
+    monkeypatch.setattr(job_runner.os, "open", collide)
+    monkeypatch.setattr(job_runner.JobLock, "_live_holder", lambda self: False)
+    lock = job_runner.JobLock("demo")
+    assert lock.acquire() is False
+    assert lock._held is False
+
+    calls = []
+    monkeypatch.setattr(
+        job_runner, "execute_once", lambda spec: calls.append(spec["name"]) or (0, "")
+    )
+    assert job_runner.run_job(_ok_spec("demo"), force=True) == 2
+    assert calls == []
+
+
+def test_acquire_does_not_report_success_when_lock_write_fails(iso_dirs, monkeypatch):
+    def fail_fdopen(*args, **kwargs):
+        raise OSError("write failed")
+
+    monkeypatch.setattr(job_runner.os, "fdopen", fail_fdopen)
+    lock = job_runner.JobLock("demo")
+    assert lock.acquire() is False
+    assert lock._held is False
+    assert not os.path.exists(lock.path)
+
+
+@pytest.mark.parametrize(
+    ("codes", "expected"),
+    [([1, 0], 1), ([2, 2], 2), ([0, 0], 0), ([0, 2], 0), ([], 2)],
+)
+def test_catch_up_aggregates_run_job_codes(iso_dirs, monkeypatch, codes, expected):
+    names = ["a", "b"]
+    by_name = dict(zip(names, codes))
+    jobs = {
+        name: {
+            "name": name,
+            "schedule": {"kind": "daily", "time": "09:00"},
+            "enabled": True,
+        }
+        for name in by_name
+    }
+    monkeypatch.setattr(
+        job_runner, "run_job", lambda spec, force=False: by_name[spec["name"]]
+    )
+    assert job_runner.catch_up(jobs, force=True) == expected
+
+
+@pytest.mark.parametrize(("runner_code", "expected"), [(1, 1), (2, 2), (0, 0)])
+def test_manual_ps1_propagates_job_exit_code(tmp_path, runner_code, expected):
+    powershell = shutil.which("powershell") or shutil.which("pwsh")
+    if not powershell:
+        pytest.skip("PowerShell is not available")
+
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    shutil.copyfile(
+        os.path.join(SCRIPTS, "kai-jobs-manual.ps1"),
+        scripts / "kai-jobs-manual.ps1",
+    )
+    (scripts / "job_runner.py").write_text(
+        f"raise SystemExit({runner_code})\n", encoding="utf-8"
+    )
+    (scripts / "jobs-dashboard.py").write_text(
+        "raise SystemExit(0)\n", encoding="utf-8"
+    )
+    proc = subprocess.run(
+        [
+            powershell,
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(scripts / "kai-jobs-manual.ps1"),
+            "-Job",
+            "demo",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    assert proc.returncode == expected, proc.stdout + proc.stderr
 
 
 def test_final_status_committed_before_unlock(iso_dirs, monkeypatch):
