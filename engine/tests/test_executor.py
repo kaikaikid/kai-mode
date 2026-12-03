@@ -28,17 +28,22 @@ def test_message_executor_shape():
     assert out["card"] == CARD
 
 
-def test_host_cmd_executor_delegates_to_spawn_worker(monkeypatch):
+def test_host_cmd_executor_runs_through_hostexec_not_auto_private(monkeypatch):
+    """R2：executor 经 hostexec 执行，不再反向 import auto 私有函数。"""
     seen = {}
 
-    def fake_spawn(card, cmd):
+    def fake_worker(card, cmd, **kw):
         seen["card"] = card
         seen["cmd"] = cmd
+        seen["kind"] = kw.get("root", None) is not None
         return {"result": "done"}
 
-    monkeypatch.setattr(auto, "_spawn_worker", fake_spawn)
+    monkeypatch.setattr(executor.hostexec, "run_worker_card", fake_worker)
     out = executor.HostCommandExecutor("py w.py {brief}").run(dict(CARD))
     assert out == {"result": "done"}
+    assert seen["cmd"] == "py w.py {brief}"
+    assert seen["card"] == CARD
+    assert seen["kind"] is True  # 带 root 落到同一仓
     assert seen["cmd"] == "py w.py {brief}"
     assert seen["card"] == CARD
 
@@ -125,7 +130,7 @@ def test_drive_default_keeps_legacy_spawn_worker(tmp_path, monkeypatch, capsys):
 
     used = {"n": 0}
 
-    def fake_spawn(card, cmd):
+    def fake_spawn(card, cmd, root=None):
         used["n"] += 1
         return {"_needs_subagent": True, "card": card}
 
