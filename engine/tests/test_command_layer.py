@@ -91,6 +91,57 @@ def test_unknown_command_fails_loudly():
         command.needs_of("nope-not-a-command")
 
 
+def test_command_contract_is_single_execution_interface():
+    """deletion test：contract 若只是 needs 的别名，这些 capability 会散回各命令体。"""
+    contract = command.contract_of("accept")
+    assert contract.command == "accept"
+    assert set(contract.needs) == {"sweep", "run", "lock", "promote"}
+    assert contract.write is True
+    assert contract.timeout is True
+    assert contract.root is None
+
+    readonly = command.contract_of("status")
+    assert readonly.write is False
+    assert readonly.timeout is False
+    assert readonly.needs == ("sweep",)
+
+
+def test_dispatch_applies_timeout_via_contract(tmp_path, monkeypatch):
+    coding = st.coding_dir(tmp_path)
+    coding.mkdir(parents=True, exist_ok=True)
+    (coding / "config.json").write_text('{"timeout_minutes": 30}', encoding="utf-8")
+    seen = {"timeout": 0, "saved": False}
+
+    def make_state():
+        return {
+            "schema_version": st.SCHEMA_VERSION,
+            "events": [], "resume": {},
+            "sessions": [{"id": "s1", "status": "running", "task_id": "t1",
+                          "started_at": time.time() - 3600}],
+            "tasks": [{"id": "t1", "status": "running"}],
+        }
+
+    monkeypatch.setattr(cli, "_check_timeouts",
+                        lambda s, root: seen.__setitem__("timeout", 1) or 1)
+    monkeypatch.setattr(command, "EXITS", dict(
+        command.EXITS,
+        timeout=lambda s, root: seen.__setitem__("timeout", 1) or 1,
+        save=lambda s: seen.__setitem__("saved", True),
+    ))
+
+    def handler(args, ctx):
+        assert ctx.state()["tasks"][0]["id"] == "t1"
+
+    args = argparse.Namespace(cmd="accept", func=handler, run_id="r1")
+    orig_ctx_for = command.ctx_for
+    monkeypatch.setattr(command, "ctx_for",
+                        lambda a, root=None, command="": orig_ctx_for(a, tmp_path, command))
+    monkeypatch.setattr(st, "load", lambda rid, root, verify=True: make_state())
+
+    command.dispatch(args, tmp_path)
+    assert seen == {"timeout": 1, "saved": True}
+
+
 def test_check_timeouts_reports_change(tmp_path):
     """补装超时靠返回值决定是否落账：无超时返 0（不写盘），命中返 1。"""
     coding = st.coding_dir(tmp_path)

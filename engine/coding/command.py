@@ -30,6 +30,20 @@ from typing import Any, Callable, NoReturn
 
 from . import state as st
 
+# 调用方只读这个 seam：needs 仍保留为兼容词表，contract 才承载行为分类。
+# 外部 CLI 参数、phase、gates 与 state schema 由 ADR-0047 第一段锁定，不在本层改变。
+
+@dataclass(frozen=True)
+class CommandContract:
+    """一条命令的小 interface：调用方只需知道 needs、写/只读、超时与 root。"""
+
+    command: str
+    needs: tuple[str, ...]
+    write: bool
+    timeout: bool
+    root: str | None = None  # 自定义 root 的推导键；None＝沿用默认仓根
+
+
 # 出口动作：sweep/promote 的实现在 cli，由 cli 注册，避免 command → cli 反向导入。
 EXITS: dict[str, Callable[[Path], Any]] = {}
 
@@ -141,6 +155,19 @@ def needs_of(command: str) -> tuple[str, ...]:
     return COMMANDS[command]
 
 
+def contract_of(command: str) -> CommandContract:
+    """把 needs 表派生为 contract：兼容旧调用的 adapter，不复制第二份判据。"""
+    needs = needs_of(command)
+    write = "lock" in needs
+    return CommandContract(
+        command=command,
+        needs=needs,
+        write=write,
+        timeout=write,
+        root=None,
+    )
+
+
 def fail(msg: str) -> NoReturn:
     """统一错误出口：与 cli._err 同格式，退出码 1。"""
     print(f"fleet: {msg}", file=sys.stderr)
@@ -150,11 +177,19 @@ def fail(msg: str) -> NoReturn:
 def dispatch(args: argparse.Namespace, root: Path | None = None) -> None:
     """统一出口：sweep → (持锁) handler → promote，异常转统一错误出口。"""
     name = str(getattr(args, "cmd", "") or "")
-    parts = needs_of(name)
+    contract = contract_of(name)
+    parts = contract.needs
     ctx = ctx_for(args, root, name)
     try:
         if "sweep" in parts:
             st.sweep(ctx.root)
+        if contract.timeout and getattr(args, "run_id", None):
+            # 超时判定收进统一出口；具体策略仍由 cli 注入，避免 command → cli 反向导入。
+            timeout_fn = EXITS.get("timeout")
+            if timeout_fn is not None and timeout_fn(ctx.state(), ctx.root):
+                save_fn = EXITS.get("save")
+                if save_fn is not None:
+                    save_fn(ctx.state())
         handler = args.func  # type: ignore[attr-defined]
         if "lock" in parts:
             with ctx.exclusive():

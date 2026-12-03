@@ -1409,6 +1409,8 @@ def promote_queued(root: "Path") -> list[str]:
 
 # 出口动作：promote_queued 依赖 advance()，只能留在 cli 侧，由命令层回调。
 command.register_exit("promote", promote_queued)
+command.register_exit("timeout", _check_timeouts)
+command.register_exit("save", _save)
 
 
 def cmd_assimilate(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
