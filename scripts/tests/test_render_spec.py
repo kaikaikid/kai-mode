@@ -118,6 +118,34 @@ def test_render_uses_spec_role_ids_not_rederivation(monkeypatch):
                           ("researcher", "architect", "engineer", "reviewer")}
 
 
+def test_prompt_target_nonbot_uses_contract_projection(repo_copy):
+    p = _render_cli(repo_copy, "prompt", "--target", "nonbot", "--role", "reviewer")
+    assert p.returncode == 0, p.stderr
+    assert p.stdout == rl.render_contract_prompt(repo_copy, "reviewer", "generic")
+
+
+def test_prompt_target_pack_uses_target_role_set(repo_copy):
+    p = _render_cli(repo_copy, "prompt", "--target", "nonbot", "--pack")
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.count("<!-- role=") == 4
+    assert "role=writer" not in p.stdout
+    assert "## personality" not in p.stdout
+
+
+def test_contracts_target_pack_uses_target_role_set(repo_copy):
+    p = _render_cli(repo_copy, "contracts", "--target", "nonbot", "--pack")
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.count("<!-- role=") == 4
+    assert "role=writer" not in p.stdout
+    assert "只做契约内的事" in p.stdout
+
+
+def test_prompt_target_rejects_role_outside_target(repo_copy):
+    p = _render_cli(repo_copy, "prompt", "--target", "nonbot", "--role", "writer")
+    assert p.returncode == 2
+    assert "writer" in (p.stderr or p.stdout)
+
+
 def test_custom_spec_subset_renders_subset():
     spec = rl.RenderSpec(host="claude", skin="generic", contract_only=True,
                          role_ids=("reviewer",))

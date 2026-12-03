@@ -177,6 +177,31 @@ def cmd_emit_table(args: argparse.Namespace) -> int:
     return 0
 
 
+def _target_spec(args: argparse.Namespace, with_primary: bool = False):
+    """prompt/contracts 与 render 共用同一规格解析；codex 只是无 frontmatter 的载体。"""
+    return rolelib.resolve_render_spec("codex", args.skin, target=args.target,
+                                       with_primary=with_primary)
+
+
+def _spec_role_text(root: Path, spec, role_id: str) -> str:
+    if role_id not in spec.role_ids:
+        raise rolelib.RoleError(
+            f"角色 {role_id!r} 不在 target={spec.target!r} 的投影集合 {spec.role_ids} 里")
+    if role_id == rolelib.PRIMARY_ID:
+        return rolelib.render_primary(root, spec.skin)
+    if spec.contract_only:
+        return rolelib.render_contract_prompt(root, role_id, spec.skin)
+    return rolelib.render_prompt(root, role_id, spec.skin)
+
+
+def _spec_pack_text(root: Path, spec, label: str) -> str:
+    parts = [f"# {label}（skin={spec.skin}，{len(spec.role_ids)} 个）\n"]
+    for rid in spec.role_ids:
+        parts.append(f"\n---\n\n<!-- role={rid} -->\n")
+        parts.append(_spec_role_text(root, spec, rid))
+    return "".join(parts)
+
+
 def cmd_prompt(args: argparse.Namespace) -> int:
     """派发时现读：打印角色提示词，不改盘。改正本立刻生效，不需要重渲染任何文件。"""
     root = Path(args.root).resolve() if args.root else repo_root()
@@ -186,6 +211,24 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         for b in bad:
             print(f"  - {b}", file=sys.stderr)
         return 2
+    if args.target:
+        try:
+            spec = _target_spec(args, with_primary=args.primary or args.with_primary)
+            if args.primary:
+                sys.stdout.write(_spec_role_text(root, spec, rolelib.PRIMARY_ID))
+                return 0
+            if args.pack:
+                sys.stdout.write(_spec_pack_text(root, spec, "角色包"))
+                return 0
+            if not args.role:
+                print("要么给 --role / --primary，要么给 --pack", file=sys.stderr)
+                return 2
+            rid = rolelib.resolve_role_id(root, args.role)
+            sys.stdout.write(_spec_role_text(root, spec, rid))
+            return 0
+        except rolelib.RoleError as e:
+            print(str(e), file=sys.stderr)
+            return 2
     if args.primary:
         sys.stdout.write(rolelib.render_primary(root, args.skin))
         return 0
@@ -213,6 +256,38 @@ def cmd_contracts(args: argparse.Namespace) -> int:
         for b in bad:
             print(f"  - {b}", file=sys.stderr)
         return 2
+    if args.target:
+        try:
+            spec = _target_spec(args)
+            if args.pack:
+                parts = [f"# 契约包（skin={spec.skin}，{len(spec.role_ids)} 个可派发角色，无人格）\n"]
+                for rid in spec.role_ids:
+                    parts.append(f"\n---\n\n<!-- role={rid} -->\n")
+                    parts.append(rolelib.render_contract_prompt(root, rid, spec.skin))
+                text = "".join(parts)
+            else:
+                if not args.role:
+                    print("要么给 --role，要么给 --pack", file=sys.stderr)
+                    return 2
+                rid = rolelib.resolve_role_id(root, args.role)
+                if rid not in spec.role_ids:
+                    raise rolelib.RoleError(
+                        f"角色 {rid!r} 不在 target={spec.target!r} 的投影集合 {spec.role_ids} 里")
+                text = rolelib.render_contract_prompt(root, rid, spec.skin)
+        except rolelib.RoleError as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        if args.json:
+            if args.pack:
+                receipt = {"root": str(root), "skin": spec.skin, "target": spec.target,
+                           "roles": list(spec.role_ids), "chars": len(text), "pack": text}
+            else:
+                receipt = {"root": str(root), "skin": spec.skin, "target": spec.target,
+                           "role": rid, "chars": len(text), "prompt": text}
+            print(json.dumps(receipt, ensure_ascii=False, indent=2))
+        else:
+            sys.stdout.write(text)
+        return 0
     if args.pack:
         text = rolelib.render_contracts_pack(root, args.skin)
         if args.json:

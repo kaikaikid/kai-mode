@@ -117,6 +117,26 @@ def test_unknown_bank_is_located(root_ok):
     assert any("assistant:ghost" in x for x in problems)
 
 
+@pytest.mark.parametrize("bad", [[], {}])
+def test_bank_ids_rejects_unhashable_values_as_problems(root_ok, bad):
+    doc = _bindings()
+    doc["layers"]["guild"]["bank_ids"].append(bad)
+    (root_ok / "roles" / "memory-bindings.json").write_text(
+        json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert problems and any("bank_ids" in x for x in problems)
+
+
+@pytest.mark.parametrize("bad", [[], {}])
+def test_shared_read_rejects_unhashable_values_as_problems(root_ok, bad):
+    doc = _bindings()
+    doc["shared_read"].append(bad)
+    (root_ok / "roles" / "memory-bindings.json").write_text(
+        json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert problems and any("shared_read" in x for x in problems)
+
+
 def test_cross_layer_duplicate_bank_is_located(root_ok):
     doc = _bindings()
     doc["layers"]["user"]["bank_ids"].append("assistant:kona")

@@ -42,6 +42,8 @@ function Resolve-Python {
 
 $python = Resolve-Python
 $failed = 0
+$skipped = 0
+$succeeded = 0
 
 if (-not $NoRun) {
     Push-Location $repo
@@ -50,12 +52,18 @@ if (-not $NoRun) {
             foreach ($name in $Job) {
                 Write-Host "[manual] 运行 job：$name"
                 & $python $runner run --job $name --force
-                if ($LASTEXITCODE -ne 0) { $failed++ }
+                $runCode = $LASTEXITCODE
+                if ($runCode -eq 0) { $succeeded++ }
+                elseif ($runCode -eq 2) { $skipped++ }
+                else { $failed++ }
             }
         } else {
             Write-Host "[manual] 运行全部 job（catch-up --force）"
             & $python $runner catch-up --force
-            if ($LASTEXITCODE -ne 0) { $failed++ }
+            $runCode = $LASTEXITCODE
+            if ($runCode -eq 0) { $succeeded++ }
+            elseif ($runCode -eq 2) { $skipped++ }
+            else { $failed++ }
         }
     } finally {
         Pop-Location
@@ -81,5 +89,9 @@ if ($failed -gt 0) {
     exit 1
 }
 if ($dashCode -ne 0) { exit $dashCode }
+if ($skipped -gt 0 -and $succeeded -eq 0) {
+    Write-Host "[manual] 全部 job 均跳过。"
+    exit 2
+}
 Write-Host "[manual] 完成。"
 exit 0

@@ -203,10 +203,16 @@ class JobLock:
                 continue
             try:
                 with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    fd = None
                     json.dump(
                         {"pid": os.getpid(), "since": iso(),
                          "job": self.name, "token": self.token}, f)
             except OSError:
+                if fd is not None:
+                    try:
+                        os.close(fd)
+                    except OSError:
+                        pass
                 try:
                     os.remove(self.path)
                 except OSError:
@@ -214,8 +220,8 @@ class JobLock:
                 return False
             self._held = True
             return True
-        # 多次重试仍撞车：最后再看一眼是不是活锁
-        return not self._live_holder()
+        # 重试耗尽不等于抢锁成功；只有上面完成创建并写锁的分支能返回 True。
+        return False
 
     def _live_holder(self) -> bool:
         existing = _read_lock_file(self.path)
@@ -394,7 +400,7 @@ def catch_up(jobs: dict[str, dict], force: bool = False) -> int:
     不要求当天正好是排期日，故关机错过也能在下一次触发时补上。
     """
     current = now()
-    ran = 0
+    codes = []
     for name, spec in jobs.items():
         if not spec.get("enabled", True):
             continue
@@ -431,9 +437,12 @@ def catch_up(jobs: dict[str, dict], force: bool = False) -> int:
         else:
             continue
 
-        ran += 1
-        run_job(spec, force=True)
-    return 0 if ran else 2
+        codes.append(run_job(spec, force=True))
+    if 1 in codes:
+        return 1
+    if 0 in codes:
+        return 0
+    return 2
 
 
 def prune_logs(days: int = KEEP_DAYS) -> None:

@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import json
 import sys
 import time
 from pathlib import Path
@@ -46,7 +48,8 @@ def test_timeout_reuses_loaded_state_and_saves_to_same_root(tmp_path, monkeypatc
     repo_a.mkdir()
     repo_b.mkdir()
     _prime_timeout_state(repo_a)
-    monkeypatch.chdir(repo_b)  # cwd = B 仓：_root() 会是 B
+    monkeypatch.chdir(repo_b)  # cwd = B 仓：模拟宿主默认 root
+    monkeypatch.setattr(cli, "_root", lambda: repo_b)
     assert cli._root() == repo_b
 
     seen = {}
@@ -109,3 +112,78 @@ def test_contract_is_deletion_proof():
     assert command.contract_of("auto").hold_lock is False
     assert command.contract_of("auto").post_auto is False
     assert command.contract_of("status").root is None
+
+
+def test_timeout_and_handler_share_one_lock(tmp_path, monkeypatch):
+    depth = 0
+    seen = {}
+
+    @contextlib.contextmanager
+    def lock(root=None, timeout=30.0):
+        nonlocal depth
+        depth += 1
+        try:
+            yield
+        finally:
+            depth -= 1
+
+    def timeout_fn(s, root):
+        seen["timeout_depth"] = depth
+        return 1
+
+    def save_fn(s, root):
+        seen["save_depth"] = depth
+
+    def handler(args, ctx):
+        seen["handler_depth"] = depth
+
+    monkeypatch.setattr(st, "lock", lock)
+    monkeypatch.setattr(st, "load", lambda *a, **k: {})
+    monkeypatch.setitem(command.EXITS, "timeout", timeout_fn)
+    monkeypatch.setitem(command.EXITS, "save", save_fn)
+    command.dispatch(argparse.Namespace(cmd="accept", func=handler, run_id="r1"), tmp_path)
+    assert seen == {"timeout_depth": 1, "save_depth": 1, "handler_depth": 1}
+
+
+def test_stop_contract_skips_verify_and_still_kills(tmp_path, monkeypatch):
+    run_dir = tmp_path / ".coding" / "runs" / "r-stop"
+    run_dir.mkdir(parents=True)
+    state = {"schema_version": st.SCHEMA_VERSION, "run_id": "r-stop", "phase": "running",
+             "tasks": [], "sessions": [{"id": "s1", "status": "running", "pid": 123}],
+             "resume": {}, "events": [], "integrity": "tampered"}
+    (run_dir / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    killed = []
+    monkeypatch.setattr(st, "_pid_alive", lambda pid: True)
+    monkeypatch.setattr(cli, "_kill_tree", killed.append)
+    assert command.contract_of("stop").verify is False
+    command.dispatch(argparse.Namespace(cmd="stop", run_id="r-stop", func=cli.cmd_stop), tmp_path)
+    assert killed == [123]
+    after = st.load("r-stop", tmp_path)
+    assert after["phase"] == "cancelled"
+    assert after["sessions"][0]["status"] == "stopped"
+
+
+def test_review_diff_base_uses_ctx_root(tmp_path, monkeypatch):
+    root_a = tmp_path / "A"
+    root_b = tmp_path / "B"
+    run_dir = root_a / ".coding" / "runs" / "r-review"
+    run_dir.mkdir(parents=True)
+    root_b.mkdir()
+    (run_dir / "state.json").write_text(json.dumps({
+        "schema_version": st.SCHEMA_VERSION, "run_id": "r-review", "phase": "reviewing",
+        "base_branch": "main", "branch": "run-r-review", "tasks": [
+            {"id": "t1", "status": "review", "ac": [], "touchset": []},
+        ], "sessions": [], "events": [], "resume": {},
+    }), encoding="utf-8")
+    monkeypatch.chdir(root_b)
+    seen = []
+
+    def git(*args, **kwargs):
+        seen.append(kwargs.get("cwd"))
+        return type("R", (), {"stdout": "base-sha", "returncode": 0})()
+
+    monkeypatch.setattr(cli.worktree, "_git", git)
+    ctx = command.ctx_for(argparse.Namespace(run_id="r-review", task_id="t1"), root_a, "review")
+    card = cli.cmd_review_native(ctx.args, ctx)
+    assert card["diff_base"] == "base-sha"
+    assert seen and all(path == root_a for path in seen)

@@ -1051,6 +1051,93 @@ def test_pointer_unregistered_runtime_root_is_red(tmp_path):
     assert "cache/compiled/index.json" in detail_of(data, "pointer-targets")
 
 
+def test_output_contract_runs_repo_first_and_appends_external_roots(tmp_path, monkeypatch):
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from doctorlib.checks_contracts import chk_output_contract
+
+    root = make_repo(tmp_path)
+    (root / "scripts" / "output-contract.py").write_text("# fixture\n", encoding="utf-8")
+    library = tmp_path / "library"
+    library.mkdir()
+    marked = tmp_path / "installed"
+    marked.mkdir()
+
+    class Magpie:
+        def find_library(self):
+            return str(library)
+
+        def library_root(self, lib):
+            return str(tmp_path)
+
+        def marked_root(self, lib_root):
+            return str(marked)
+
+        def find_kai_faces(self, lib):
+            return []
+
+    calls = []
+
+    class Result:
+        returncode = 0
+        stdout = "output-contract: PASS\n"
+        stderr = ""
+
+    def fake_run(args, **kwargs):
+        calls.append(args)
+        return Result()
+
+    monkeypatch.setattr("doctorlib.checks_contracts.subprocess.run", fake_run)
+    status, detail = chk_output_contract(str(root), Magpie())
+    assert status == "ok" and "repo" in detail
+    assert len(calls) == 2
+    assert "--repo" in calls[0] and "--library-root" not in calls[0]
+    assert calls[0].index(str(root)) < calls[1].index("--library-root")
+
+
+def test_output_contract_repo_only_is_checked_not_skipped(tmp_path, monkeypatch):
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from doctorlib.checks_contracts import chk_output_contract
+
+    root = make_repo(tmp_path)
+    (root / "scripts" / "output-contract.py").write_text("# fixture\n", encoding="utf-8")
+    calls = []
+
+    class Result:
+        returncode = 0
+        stdout = "output-contract: PASS\n"
+        stderr = ""
+
+    def fake_run(args, **kwargs):
+        calls.append(args)
+        return Result()
+
+    monkeypatch.setattr("doctorlib.checks_contracts.subprocess.run", fake_run)
+    status, detail = chk_output_contract(str(root), None)
+    assert status == "ok" and detail == "output-contract 全过（repo）"
+    assert len(calls) == 1
+
+
+def test_output_contract_repo_failure_stops_before_external_discovery(tmp_path, monkeypatch):
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from doctorlib.checks_contracts import chk_output_contract
+
+    root = make_repo(tmp_path)
+    (root / "scripts" / "output-contract.py").write_text("# fixture\n", encoding="utf-8")
+
+    class Magpie:
+        def find_library(self):
+            raise AssertionError("repo failure must stop before external discovery")
+
+    class Result:
+        returncode = 1
+        stdout = "[missing] roles/output-contract.md\n"
+        stderr = ""
+
+    monkeypatch.setattr("doctorlib.checks_contracts.subprocess.run", lambda *a, **k: Result())
+    status, detail = chk_output_contract(str(root), Magpie())
+    assert status == "fail" and "roles/output-contract.md" in detail
+
+
 def test_pointer_runtime_classifier_deletion_test(tmp_path):
     """删除判据：删掉 runtime_roots 后，运行路径必须重新按 source 判红。"""
     root = _pointer_repo(tmp_path)

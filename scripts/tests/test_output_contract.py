@@ -154,6 +154,25 @@ def test_t05_principles_copy_drift(repo):
     assert rc == 1 and any("principles copy drift" in x for x in report["diffs"])
 
 
+def test_t05b_explicit_library_requires_principles(repo):
+    (repo[2] / "principles" / "SKILL.md").unlink()
+    rc, report = check(repo)
+    assert rc == 1
+    assert "library:principles/SKILL.md" in report["missing"]
+
+
+def test_t05c_principles_norm_preserves_non_generated_text(repo):
+    source = repo[0] / "core/skills/principles/SKILL.md"
+    original = source.read_text(encoding="utf-8")
+    source.write_text(original + "name: body\nT \n", encoding="utf-8")
+    assert check(repo)[0] == 1
+    source.write_text(original, encoding="utf-8")
+    write(repo[2], "principles/SKILL.md",
+          "<!-- kai-principles -->\n---\nname: copy\n---\n\nP\nname: body\nT \n")
+    rc, report = check(repo)
+    assert rc == 1 and any("principles copy drift" in x for x in report["diffs"])
+
+
 def test_t06_install_copy_drift(repo):
     assert check(repo)[0] == 0
     write(repo[1], "roles/envelope-header.md", "changed\n")

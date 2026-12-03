@@ -531,6 +531,19 @@ def test_pack_contains_seven_dispatchable_roles():
     assert pack.count("<!-- kai-role") == 7
 
 
+def test_coordinator_has_no_retired_people_or_primary_identity():
+    canon = (REPO / "roles" / "canon" / "coordinator.md").read_text(encoding="utf-8")
+    persona = json.loads((REPO / "roles" / "persona" / "coordinator.json").read_text(encoding="utf-8"))
+    generic = rl.load_skin(REPO, "generic")["roles"]["coordinator"]
+    guild = rl.load_skin(REPO, "guild")["roles"]["coordinator"]
+    for text in (canon, persona["identity_core"]["identity"], generic["identity"], guild["identity"]):
+        assert "诺兹多姆" not in text and "可莉" not in text
+        assert "唯一主代理" not in text and "唯一的对话面" not in text and "只有一个窗口" not in text
+    for text in (canon, persona["identity_core"]["identity"], generic["identity"], guild["identity"]):
+        assert "roster" in text and "permission" in text
+    assert "康娜" not in canon
+
+
 def test_primary_prompt_carries_dispatch_pointer():
     """主 AI 人格的会话提示词只带调度指针，不复制已退役职业表。"""
     p = rl.render_primary(REPO, "guild")

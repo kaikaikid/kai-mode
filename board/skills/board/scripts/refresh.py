@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sqlite3
 import sys
 
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,19 +62,15 @@ def run_refresh(repo_root: str, config_path: str, quiet: bool = False,
         payload["coding"]["trend"] = render._coding_trend(
             render.read_trend(bdir, keep=100000) + [hist_row])
         try:
-            # 只发布完整快照：两个产物都落盘成功，才提交 DB + 追写 history；
-            # 任一失败即回滚，latest_run 仍指旧 run，消费者选不到新 run。
-            paths = render.write_outputs(bdir, payload, cfg)
-            if not db.append_history(bdir, run_id, payload["kpi"], payload["sources"],
-                                     coding_trend=(payload.get("coding") or {}).get("counts")):
-                raise OSError("history.jsonl 落盘失败")
-            db.record_board_run(conn, run_id, payload["kpi"], payload["sources"],
-                                paths["board.json"]["sha256"], paths["index.html"]["sha256"])
-            db.commit(conn)
-        except OSError as e:
+            # 三件套与 DB 是一个发布事务：任一写入/提交失败，旧代字节全部恢复，
+            # latest_run 仍指旧 run。sqlite3.Error 也必须映射为 rc=3。
+            files = render.build_output_files(payload, cfg)
+            paths = db.publish_generation(conn, bdir, run_id, files, hist_row,
+                                          payload["kpi"], payload["sources"])
+        except (OSError, sqlite3.Error) as e:
             db.rollback(conn)
             return {"ok": False, "rc": 3, "error": f"写盘失败：{e}"}
-    except OSError as e:
+    except (OSError, sqlite3.Error) as e:
         db.rollback(conn)
         return {"ok": False, "rc": 3, "error": f"写盘失败：{e}"}
     finally:

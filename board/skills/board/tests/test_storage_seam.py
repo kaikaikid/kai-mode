@@ -8,8 +8,10 @@ run，是本文件最关键的回归。
 import inspect
 import json
 import os
+import sqlite3
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_ROOT = os.path.dirname(HERE)
@@ -112,9 +114,23 @@ class TestWriterSingleCommit(unittest.TestCase):
         db.commit(conn)
         conn.close()
         for name, body in (("board.json", '{"old": true}'),
-                           ("index.html", "<html>old</html>")):
-            with open(os.path.join(bdir, name), "w", encoding="utf-8") as f:
-                f.write(body)
+                           ("index.html", "<html>old</html>"),
+                           ("history.jsonl", '{"run_id":"20200101T000000Z","old":true}\n')):
+            with open(os.path.join(bdir, name), "wb") as f:
+                f.write(body.encode("utf-8"))
+
+    def _assert_old_generation(self, bdir):
+        expected = {"board.json": b'{"old": true}',
+                    "index.html": b"<html>old</html>",
+                    "history.jsonl": b'{"run_id":"20200101T000000Z","old":true}\n'}
+        for name, body in expected.items():
+            with open(os.path.join(bdir, name), "rb") as f:
+                self.assertEqual(f.read(), body, name)
+        conn = db.connect(db.db_path(bdir))
+        try:
+            self.assertEqual(db.latest_run(conn), "20200101T000000Z")
+        finally:
+            conn.close()
 
     def test_failed_artifact_write_keeps_old_run(self):
         repo = mktmp("seam-w-")
@@ -122,26 +138,60 @@ class TestWriterSingleCommit(unittest.TestCase):
         bdir = os.path.join(repo, "boards", "t")
         os.makedirs(bdir, exist_ok=True)
         self._seed_old_run(bdir)
-        real_write = render.write_outputs
-
-        def boom(*a, **k):
-            raise OSError("disk full (injected)")
-
-        render.write_outputs = boom
-        try:
+        with mock.patch.object(render, "build_output_files",
+                               side_effect=OSError("disk full (injected)")):
             res = refresh.run_refresh(repo, cfg_path, no_network=True)
-        finally:
-            render.write_outputs = real_write
         self.assertFalse(res["ok"])
         self.assertEqual(res["rc"], 3)
-        conn = db.connect(db.db_path(bdir))
-        try:
-            self.assertEqual(db.latest_run(conn), "20200101T000000Z")
-        finally:
-            conn.close()
-        with open(os.path.join(bdir, "board.json"), encoding="utf-8") as f:
-            self.assertEqual(f.read(), '{"old": true}')  # 旧快照原样保留
-        self.assertFalse(os.path.exists(os.path.join(bdir, "history.jsonl")))
+        self._assert_old_generation(bdir)
+
+    def test_second_artifact_publish_failure_restores_first_and_history(self):
+        repo = mktmp("seam-w-second-")
+        cfg_path = _write_config(repo, _cfg())
+        bdir = os.path.join(repo, "boards", "t")
+        os.makedirs(bdir, exist_ok=True)
+        self._seed_old_run(bdir)
+        real_replace = db.os.replace
+        failed = False
+
+        def fail_second(src, dst):
+            nonlocal failed
+            if not failed and os.path.abspath(dst) == os.path.abspath(
+                    os.path.join(bdir, "index.html")):
+                failed = True
+                raise OSError("second artifact failed (injected)")
+            return real_replace(src, dst)
+
+        with mock.patch.object(db.os, "replace", side_effect=fail_second):
+            res = refresh.run_refresh(repo, cfg_path, no_network=True)
+        self.assertTrue(failed)
+        self.assertEqual(res["rc"], 3)
+        self._assert_old_generation(bdir)
+
+    def test_sqlite_commit_failure_restores_generation_and_returns_rc3(self):
+        repo = mktmp("seam-w-commit-")
+        cfg_path = _write_config(repo, _cfg())
+        bdir = os.path.join(repo, "boards", "t")
+        os.makedirs(bdir, exist_ok=True)
+        self._seed_old_run(bdir)
+        with mock.patch.object(db, "commit", side_effect=sqlite3.OperationalError("commit failed")):
+            res = refresh.run_refresh(repo, cfg_path, no_network=True)
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["rc"], 3)
+        self._assert_old_generation(bdir)
+
+    def test_sqlite_write_failure_returns_rc3_without_publishing(self):
+        repo = mktmp("seam-w-sqlite-")
+        cfg_path = _write_config(repo, _cfg())
+        bdir = os.path.join(repo, "boards", "t")
+        os.makedirs(bdir, exist_ok=True)
+        self._seed_old_run(bdir)
+        with mock.patch.object(db, "record_board_run",
+                               side_effect=sqlite3.OperationalError("insert failed")):
+            res = refresh.run_refresh(repo, cfg_path, no_network=True)
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["rc"], 3)
+        self._assert_old_generation(bdir)
 
     def test_success_publishes_new_run_atomically(self):
         repo = mktmp("seam-w-ok-")

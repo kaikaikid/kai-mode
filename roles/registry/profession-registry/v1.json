@@ -28,7 +28,7 @@
       "profession_id": "architect",
       "profession_name": "架构分析",
       "skin_sha256": "386715a2b91431debdd419e77a4b1d68ce2a1bf870cc0eb7c225e3790d54f3d1",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "5ddbcf73891aedc410a5434f8c9911916886ed217d7c7367b3690f23eb35f99f",
       "team": {
         "status": "pending",
@@ -36,8 +36,8 @@
       }
     },
     {
-      "canon_sha256": "0a2a05466ce015feb9753f6be7444089b0c185f7663e7d7703156209bb206535",
-      "canon_version": "1.6.0",
+      "canon_sha256": "13cea28b21cb3e70a04b4e34911469bd009a29ce7cece84fae41168d1c729f0c",
+      "canon_version": "1.6.1",
       "memory": {
         "bank_id": null,
         "bindings_ref": "roles/memory-bindings.json",
@@ -51,11 +51,11 @@
       },
       "persona_depth_sha256": "d7298c4cfea1a06c81e2fb4f1010b9060a0d670dcfb20786234f8e66d71aef38",
       "persona_memory_sha256": "67322b60adde6ce7c73c7acf269a2a76b6e33a684491f38b038e1d2a0b20857f",
-      "persona_sha256": "016bec96082ca704aa87a83c30f2ddec0265c53b2946d48846e5c816bf695814",
+      "persona_sha256": "2d8a69fae4702f7527881606c7b1b9e19036c3969b83b1947ef6dfa9e4e76653",
       "profession_id": "coordinator",
       "profession_name": "协调调度",
-      "skin_sha256": "6c56361a3dbfad1e948dcdb0b052f8829b3154f34a5015b6c8038804a0a1b7a1",
-      "skin_version": "1.2.0",
+      "skin_sha256": "086af0e585339a42e4ea72c2e9c3f8bdd8c15285ecf5a13567cd4745c62c30b0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "92b058d0088d89f56a844fb37ec54638242d21a1b133c1ecf036c3a7abf34f1a",
       "team": {
         "status": "pending",
@@ -82,7 +82,7 @@
       "profession_id": "designer",
       "profession_name": "视觉设计",
       "skin_sha256": "ae943cd608146187e0afb535fd4b9baf38ee8286b0386cfe40a635f9aff03da8",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "84b1bc178b8df9d4eeee665e4b0c3eb39cedf3089e0d4fee314010fcba18d55b",
       "team": {
         "status": "pending",
@@ -109,7 +109,7 @@
       "profession_id": "engineer",
       "profession_name": "工程开发",
       "skin_sha256": "3e3e672705398fff8ae96c1e1cfa0261fd97bbdce6dfd5ecd9ee746bf4517202",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "040582c867e226f458e924f2e9d5da91498945698035dcb1d2e897b28b9de7c0",
       "team": {
         "status": "pending",
@@ -136,7 +136,7 @@
       "profession_id": "primary",
       "profession_name": "私人书记官",
       "skin_sha256": "936de6368bc30ecdd0ec7359ff0fda3c8ebdf9217935afaa3c307b71441dd411",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "1651550c9a7342e4eeb9b9813ffcae3d9ebf07e6a8cc1416d5feb3b5f308ab1f",
       "team": {
         "status": "pending",
@@ -163,7 +163,7 @@
       "profession_id": "researcher",
       "profession_name": "情报调研",
       "skin_sha256": "609aa9d7cc0b386c7c539df4025f2b46ab7a9301ae13f682d1fed8094816507e",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "9279809220cc5017fe7aa342767edf1b64f80664cbe889b17f1b2e76f61298bc",
       "team": {
         "status": "pending",
@@ -190,7 +190,7 @@
       "profession_id": "reviewer",
       "profession_name": "质量审查",
       "skin_sha256": "6834b85b69eac11cfb1a4b8e7d5ae5d5440273d119086baa5cbbbc5d7b3979ce",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "8770c74bf382762c309e568d5bc50567b52c0a864f28a6237e982a38af8d779e",
       "team": {
         "status": "pending",
@@ -217,7 +217,7 @@
       "profession_id": "writer",
       "profession_name": "文档写作",
       "skin_sha256": "1a6876b6571c082b27645b63c44df12759510253c1e296320328e72457cde11a",
-      "skin_version": "1.2.0",
+      "skin_version": "1.2.1",
       "summary_slots_sha256": "4742191cdf920964785a4eba9ba1f4bf87e5bdde263ee257b143e623df743bd1",
       "team": {
         "status": "pending",

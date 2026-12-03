@@ -99,6 +99,7 @@ class Ctx:
     args: argparse.Namespace
     root: Path
     command: str = ""
+    verify: bool = True
     # 出口是否已持锁：持锁期间 lock() 退化为空上下文，防止嵌套加锁死锁
     _locked: bool = field(default=False, repr=False, compare=False)
 
@@ -128,7 +129,7 @@ class Ctx:
     def state(self, run_id: str | None = None, verify: bool | None = None) -> dict[str, Any]:
         """加载 state；run_id 缺省取 args.run_id。"""
         rid = run_id if run_id is not None else getattr(self.args, "run_id", None)
-        return st.load(rid, self.root, verify=True if verify is None else verify)
+        return st.load(rid, self.root, verify=self.verify if verify is None else verify)
 
     def save(self, s: dict[str, Any]) -> None:
         """落盘到本上下文的 root：唯一写入口，禁止直调 st.save(s, _root())。"""
@@ -227,6 +228,10 @@ _CONTRACT_FLAGS: dict[str, tuple[bool, bool, bool, bool]] = {
 }
 
 
+# stop 必须能读取被外部篡改的 state 去杀进程；其余命令仍验签。
+_CONTRACT_VERIFY: dict[str, bool] = {"stop": False}
+
+
 def needs_of(command: str) -> tuple[str, ...]:
     """取命令的 needs；未声明直接失败，防止新增命令静默绕过命令层。"""
     if command not in COMMANDS:
@@ -251,7 +256,7 @@ def contract_of(command: str) -> CommandContract:
         hold_lock=hold_lock,
         timeout=timeout,
         post_auto=post_auto,
-        verify=True,
+        verify=_CONTRACT_VERIFY.get(command, True),
         root=None,
     )
 
@@ -272,24 +277,32 @@ def dispatch(args: argparse.Namespace, root: Path | None = None) -> None:
     contract = contract_of(name)
     parts = contract.needs
     ctx = ctx_for(args, root, name)
+    ctx.verify = contract.verify
     try:
         if "sweep" in parts:
             st.sweep(ctx.root)
-        if contract.timeout and getattr(args, "run_id", None):
-            # 超时判定收进统一出口：同一对象复用、同一 root 落账。
-            # 禁止旧写法 `save(ctx.state())`（二次 load 丢弃判定＋跨仓写）。
-            s = ctx.state()
-            timeout_fn = EXITS.get("timeout")
-            if timeout_fn is not None and timeout_fn(s, ctx.root):
-                save_fn = EXITS.get("save")
-                if save_fn is not None:
-                    save_fn(s, ctx.root)
         handler = args.func  # type: ignore[attr-defined]
+
+        def apply_timeout() -> None:
+            if contract.timeout and getattr(args, "run_id", None):
+                # 同一对象复用、同一 root 落账；禁止二次 load 丢弃判定。
+                s = ctx.state()
+                timeout_fn = EXITS.get("timeout")
+                if timeout_fn is not None and timeout_fn(s, ctx.root):
+                    save_fn = EXITS.get("save")
+                    if save_fn is not None:
+                        save_fn(s, ctx.root)
+
         with scoped_root(ctx.root):
             if contract.hold_lock:
                 with ctx.exclusive():
+                    apply_timeout()
                     handler(args, ctx)
             else:
+                # post_auto 命令不能持外层锁（子进程还要抢锁）；其 timeout 自持短锁。
+                if contract.timeout and getattr(args, "run_id", None):
+                    with ctx.exclusive():
+                        apply_timeout()
                 handler(args, ctx)
         if "promote" in parts:
             promote = EXITS.get("promote")

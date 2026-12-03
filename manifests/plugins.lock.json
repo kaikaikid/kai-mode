@@ -4,19 +4,19 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "78f3fc16a2ce9f49ad099cb6c738f97bf15fa99997446f13ecd434a52c9ee638",
+      "digest": "5979da09c5a063326975dddc50cbe6a28d115ae8c03c916ce0dab7be7a24dd63",
       "skills": {
         "board": "1.7.0"
       }
     },
     "core": {
       "version": "1.5.0",
-      "digest": "26300c1b1d2c9a3545aeec4bdf9a99a7e522dc609fc0ec13c5ae694fea3cfdab",
+      "digest": "64e7c6e91db6f27c8375f667de3e09fa911d06b792120c04692de0cf81f2782c",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
         "dream": "0.5.0",
-        "elite-team-intake": "1.0.0",
+        "elite-team-intake": "1.0.1",
         "gold": "0.9.1",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
@@ -41,7 +41,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "f2c7c8bbf337cb7a47086c1e721c640b1303aa82b3a310389c5e07d221f8e88c",
+      "digest": "99aedd5ae140fda890e84e88cf34d64eb3485fd915bcd2c71c4da8a4aee1e2e9",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
