@@ -743,6 +743,7 @@ def backup_library(library: str) -> str | None:
     backup = os.path.join(_backup_root(library), stamp)
     os.makedirs(backup, exist_ok=True)
     shutil.copytree(library, os.path.join(backup, "skills"),
+                    symlinks=True, ignore_dangling_symlinks=True,
                     ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
     reg = registry_path(library)
     if os.path.isfile(reg):
