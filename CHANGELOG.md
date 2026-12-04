@@ -2,6 +2,14 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.49.0 — 2026-12-05
+
+- **方法指针式接入升为正本（ADR-0050，取代 ADR-0026 口径）**：`docs/method-pointers.md` 重写为定式结构（使用口径三条 → 主表 27 项＝engineering 20／productivity 7，逐条「何时用＋本仓一句约束」→ in-progress 7 只列名 → misc 4 只列名 → 本仓自有件 38 条逐条理由（退役件标 ⚠）→ 缺件三格 → 入口双轨登记 → 退役说明）；新增 `manifests/method-upstream.json`（schema `kai-mode-method-upstream/1`，上游 `mattpocock/skills` ref main commit `59db609`，38 项四分类）；doctor 新增第 46 项 `method-pointers`（清单可解析／件名全覆盖／主表无死指针／本仓零副本）。零副本口径：不 fork、不抄正文，只存件名与一句本仓约束。
+- **`method-pointers` 适用面按 `package-layout` 同例收边**：上游清单不存在判 `skip`（旧仓／不含本契约的仓不适用），清单在而指针表缺失仍判红；该项不再让「处处合规的假仓」测试基底变红。`scripts/tests/test_doctorlib.py` 的检查项顺序契约同步登记 `method-pointers`（新项落在末位）。
+- **打包分层边界入清单**：`manifests/package-layout.json` 升 v3，`_repo_only` 列 11 项仅仓内件（`.claude-plugin/`、`dna/`、`engine/`、`schemas/`、`templates/`、`jobs/`、`manual/`、`registry.json`、`conftest.py`、`doctor.allowlist.json`、`kai-mode-manual.html`）；`docs/package-layout.md` 的红因由由三种扩到四种（新增「repo_only 漏登记被 git 跟踪的顶层项」），`scripts/doctorlib/checks_payload.py` 在仓库含 `.git` 时走 `git ls-files` 对账。
+- **输出结构覆盖层补齐三席**：新增 `roles/output-override/snow.output.md`、`tirion.output.md`、`wrathion.output.md`；覆盖层只裁结构条文，安全与红线句子不动，注入位置为投影正文第一个二级标题之前、注入标题「输出结构（角色覆盖层）」，由 doctor 的 `spec-shared` 项校验（总开关 `roles/output-override/ENABLED` 存在即开、删除即回滚）。
+- **安装回执门禁修复**：`core/skills/set-kai-mode/scripts/magpie-sync.py` 的 `backup_library` 调 `copytree` 时未开 `symlinks`，中央库含符号链接子项（`flight-info` 4 项）即抛 WinError 1921，导致 `apply` 在写库前失败、回执长期不重建；改开后 `apply --root .` rc=0，回执重建、内容面 33 枚与落点面 7 家全绿。`.gitattributes` 补 `*.sql`／`*.vbs` 的 `text eol=lf`。
+
 ## 0.48.0 — 2026-12-03
 
 - **「精英团自动接单」收进仓内正本**：新增 `core/skills/elite-team-intake`（frontmatter 别名「精英团自动接单」），登记 `registry.json` 为 `kind: framework`／`install: manual`／`scope: global`。此前它只存在于 OpenBot 本地技能库（副本），仓里没有正本、换机不带走；本版起仓为唯一家，OpenBot 侧由中央库铺装后本地旧件退役。技能正文按 2026-12-03 五席口径重写（原七席、含已退役的参谋长与记忆治理者转接全部撤下，记忆治理改指莱恩，重大取舍改由会长自决）。

@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.48.0（2026-12-03 新增 `elite-team-intake`（精英团自动接单，五席口径，团队手动件）；0.47.0 的 `kai-mode-sync`（全面同步）、0.46.0 的 OpenBot AGENTS 正本＋同步脚本与 `openbot-projection` 门、审查台知识页、knowledge page 超时修复、两席退役仍在；0.45.1 的后台 job 手动激活、0.45.0 的 dream 冲突判据仍在；7 插件 38 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
+> **状态：0.49.0（2026-12-05 方法指针式接入升为正本——`manifests/method-upstream.json`＋`docs/method-pointers.md`＋doctor 第 46 项 `method-pointers`，ADR-0050 取代 ADR-0026；打包分层清单升 v3 并加 repo_only 漏登记对账；补齐 snow／tirion／wrathion 三席输出结构覆盖层；安装回执门禁修掉符号链接备份崩溃。0.48.0 的 `elite-team-intake`（精英团自动接单，五席口径，团队手动件）、0.47.0 的 `kai-mode-sync`（全面同步）、0.46.0 的 OpenBot AGENTS 正本＋同步脚本与 `openbot-projection` 门、审查台知识页、knowledge page 超时修复、两席退役仍在；0.45.1 的后台 job 手动激活、0.45.0 的 dream 冲突判据仍在；7 插件 38 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
