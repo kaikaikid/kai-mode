@@ -120,15 +120,29 @@ def merge(run_id: str, base: str, root: Path | None = None) -> tuple[bool, str]:
     return True, "merged"
 
 
-def push_matches_remote(base: str, root: Path | None = None) -> bool:
-    """push 退出码不可信时的对账：fetch 后本地 base 与 origin/base 指针一致才算真推上去了。"""
+def remote_head_sha(base: str, root: Path | None = None) -> str:
+    """直接问远端 base 分支当前指向，拿不到返回空串。
+
+    走 ls-remote 而不是 fetch + rev-parse origin/base：本地 remote-tracking ref
+    在个别临时目录路径下写不落盘（update-ref 静默不生效），会给出假阴性。
+    """
     root = root or repo_root()
-    f = _git("fetch", "origin", base, cwd=root, check=False)
-    if f.returncode != 0:
-        return False
+    r = _git("ls-remote", "--heads", "origin", base, cwd=root, check=False)
+    if r.returncode != 0:
+        return ""
+    want = f"refs/heads/{base}"
+    for line in (r.stdout or "").splitlines():
+        sha, _, ref = line.partition("\t")
+        if ref.strip() == want:
+            return sha.strip()
+    return ""
+
+
+def push_matches_remote(base: str, root: Path | None = None) -> bool:
+    """push 退出码不可信时的对账：本地 base 与远端 base 指向同一提交才算真推上去了。"""
+    root = root or repo_root()
     local = _git("rev-parse", "--verify", base, cwd=root, check=False).stdout.strip()
-    remote = _git("rev-parse", "--verify", f"origin/{base}", cwd=root, check=False).stdout.strip()
-    return bool(local and remote and local == remote)
+    return bool(local) and local == remote_head_sha(base, root)
 
 
 def ship(run_id: str, base: str, root: Path | None = None,

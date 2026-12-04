@@ -163,5 +163,4 @@ def test_ship_missing_branch_accounts_as_shipped(tmp_path: Path):
     s = json.loads((root / ".coding" / "runs" / "r-gone" / "state.json").read_text(encoding="utf-8"))
     assert s["phase"] == "done" and s["gates"]["g2"] == "approved"
     local = git(root, "rev-parse", "main").stdout.strip()
-    remote = git(root, "rev-parse", "origin/main").stdout.strip()
-    assert local == remote
+    assert local == wt.remote_head_sha("main", root)

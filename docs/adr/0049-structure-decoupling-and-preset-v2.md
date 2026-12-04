@@ -221,6 +221,14 @@ plugin-check --bump                      # 目标：0 红
 - 全量回归：`python -m pytest scripts/tests` → **609 passed / 2 skipped，rc=0**（6 分 45 秒）。
 - 仍跳过 2 项（环境依赖，非本 ADR 判据）：与 `ocr` 可执行文件缺失、外部服务未起有关。
 
+### 门禁读数（skill-tests 补测与假红修复，2026-12-04）
+- doctor 顶层 `--with-tests` 单次跑不完：三段串起来约 11 分 30 秒，超过单次 600 秒上限被中断。改为逐块实测，不靠顶层一次跑。
+- 逐块读数：技能自带测试 4 个目录（core/skills/harness-audit、core/skills/kai-handoff、board/skills/board、dna/skills/dna-flywheel）→ **141 passed / rc=0**；`engine/tests` → **142 passed / rc=0**；`scripts/tests` → **609 passed / 2 skipped / rc=0**。合计 **892 passed / 2 skipped，0 红**。
+- 补测扒出一个真缺陷（假红，非判据问题）：`engine/tests/test_kernel_ship_fixes.py` 两例在默认临时目录下必红。根因是 push 对账走 `fetch` + `rev-parse origin/<base>`，而临时根落在 `<仓同级>/.kai-mode-tmp` 时本地 remote-tracking ref 写不落盘——实测 `git update-ref refs/remotes/origin/main <sha>` 返回 0 但 ref 不存在，`push_matches_remote` 因此恒判假阴性；同一流程放到 `D:\Temp` 下则正常。属该路径下 git ref 写入被静默吞掉的环境故障，与代码逻辑无关。
+- 修法（不迁就环境，改判据口径）：`engine/coding/worktree.py` 新增 `remote_head_sha()`，直接 `git ls-remote --heads origin <base>` 问远端 sha；`push_matches_remote()` 改为「本地 base == 远端 base」即真，不再依赖 fetch 写本地 ref。调用点 `engine/coding/shipping.py:153`、`worktree.py:206` 只用布尔值，语义兼容且更严（问的是远端是否真有这个提交）。测试断言同步改用 `wt.remote_head_sha()`。修后 `engine/tests` 在默认临时目录下 142 passed，`scripts/tests` 全量 609 passed / 2 skipped 无回归。
+- 改 engine 后 `plugin-manifest` 报 engine 内容摘要漂移（预期内的锁跟随），跑 `python scripts/plugin-check.py --bump` 刷新 `manifests/plugins.lock.json`；复验 → **7 插件 / 37 技能 / 0 项红**，doctor 复跑回到 **45 项 ｜ 绿 43 ｜ 红 0 ｜ 跳过 2 ｜ 绿（rc=0）**。
+- 仍待办：`--with-tests` 若要在 CI 一次跑完，需拆分入口（技能自带测试 / 仓级测试分开）或提高单次超时，本批未动门禁语义。
+
 ## References
 
 - `docs/adr/0034-role-layer-three-homes-and-four-gates.md`（D1 三判据、D5 四门；本 ADR D7 显式沿用）
