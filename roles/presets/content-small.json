@@ -1,5 +1,5 @@
 {
-  "schema": "kai-dispatch-preset/1",
+  "schema": "kai-dispatch-preset/2",
   "name": "content-small",
   "description": "小内容任务：设计 + 写作同会话，审查由内核另起上下文",
   "mode": "one-session",
@@ -21,5 +21,21 @@
   "output": {
     "label_by_role": true,
     "final_owner": "designer"
-  }
+  },
+  "holder": "koichi_araki",
+  "posture": "build",
+  "permissions": ["read", "write"],
+  "target": {
+    "kind": "project",
+    "project_id": "kai-mode",
+    "canonical_repo": "tools/kai-mode",
+    "workspace": "kaikaikid",
+    "runtime_root": ".coding"
+  },
+  "equipment": {
+    "skills": ["lead-writer", "card-output"],
+    "mcps": [],
+    "profiles": "core"
+  },
+  "expires_at": "2027-01-03"
 }

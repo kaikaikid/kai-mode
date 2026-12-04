@@ -1,5 +1,5 @@
 {
-  "schema": "kai-dispatch-preset/1",
+  "schema": "kai-dispatch-preset/2",
   "name": "review-only",
   "description": "纯验收任务：没有施工，只对既有 diff / 证据出判词",
   "mode": "one-session",
@@ -21,5 +21,21 @@
   "output": {
     "label_by_role": true,
     "final_owner": "reviewer"
-  }
+  },
+  "holder": "snow",
+  "posture": "review",
+  "permissions": ["read"],
+  "target": {
+    "kind": "project",
+    "project_id": "kai-mode",
+    "canonical_repo": "tools/kai-mode",
+    "workspace": "kaikaikid",
+    "runtime_root": ".coding"
+  },
+  "equipment": {
+    "skills": ["final-review", "security-review-desk"],
+    "mcps": [],
+    "profiles": "core"
+  },
+  "expires_at": "2027-01-03"
 }

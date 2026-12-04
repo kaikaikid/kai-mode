@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import re
@@ -100,18 +101,38 @@ HOST_TOKENS = (
 )
 
 # dispatch preset（ADR-0036 D4 / 计划 §7.5）：框架默认 + 项目覆盖，任务图只写名字。
-PRESET_SCHEMA = "kai-dispatch-preset/1"
+PRESET_SCHEMA = "kai-dispatch-preset/2"
 PRESETS_REL = "roles/presets"
 PROJECT_PRESETS_REL = ".ai/presets"
 PRESET_MODES = ("one-session", "separate-sessions", "subagents")
 PRESET_TIERS = ("light", "medium", "careful", "heavy", "fable")
+# ADR-0049 D3：/2 只加 6 键（holder / posture / permissions / target / equipment /
+# expires_at），原 11 键语义一个字不改。升 schema 与三份 preset 改字段必须同批，
+# 否则 chk_dispatch_preset 立刻红。
 PRESET_TOP_KEYS = ("schema", "name", "description", "mode", "roles", "lead",
-                   "tier", "budget", "isolation", "memory", "output")
+                   "tier", "budget", "isolation", "memory", "output",
+                   "holder", "posture", "permissions", "target", "equipment",
+                   "expires_at")
 PRESET_BUDGET_KEYS = ("max_tokens", "max_minutes")
 PRESET_ISOLATION_KEYS = ("worktree", "review")
 PRESET_MEMORY_KEYS = ("read", "write")
 PRESET_OUTPUT_KEYS = ("label_by_role", "final_owner")
 PRESET_REVIEW_VALUES = ("separate", "none")
+# ── ADR-0049 D2 词表先行：要进 preset schema 的取值，先落成可枚举常量 ─────────
+# posture：任务姿态，与 mode（会话拓扑）正交，两者不互相翻译。
+PRESET_POSTURES = ("build", "review", "rescue", "explore")
+# permissions：动作面四档（读 / 写 / 执行 / 网络）。与 canon 的 access_need（能否
+# 写文件）粒度不同，不得互相翻译（D7）；与技能 allowed-tools 取交集时只许加严。
+PRESET_PERMISSIONS = ("read", "write", "exec", "network")
+# target.kind：执行面只有两种合法形态，各自带固定必填键。
+PRESET_TARGET_KINDS = ("project", "owner_home")
+PRESET_TARGET_PROJECT_KEYS = ("project_id", "canonical_repo", "workspace", "runtime_root")
+PRESET_TARGET_HOME_KEYS = ("project_id", "runtime_root")
+# equipment：只写逻辑名与安装档位；正本里出现路径即判红（D5）。
+PRESET_EQUIPMENT_KEYS = ("skills", "mcps", "profiles")
+PRESET_EQUIPMENT_PROFILES = ("core", "full")
+# expires_at：ISO8601，签发窗口上限 30 天（D3；先按 30 天观察两周再定）。
+PRESET_EXPIRES_MAX_DAYS = 30
 # 可发现预算（ADR-0036 D2）：主 AI 角色表 + 职能子代理描述与触发词；无 tokenizer 时按 字符/4 估算。
 DISCOVERABLE_TOKEN_LIMIT = 15000
 
@@ -288,8 +309,29 @@ def _kebab(name: str) -> bool:
     return bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name or ""))
 
 
-def validate_preset(data: dict, expected_name: str) -> list[str]:
-    """单份 preset 的形状与规则；返回问题列表（空＝通过）。严格模式：未知字段拒绝。"""
+def _iso_date(value: object):
+    """ISO8601 日期 / 时刻 → date；解析不了返回 None（不宽松猜补）。"""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    for cand in (text, text[:10]):
+        try:
+            return datetime.date.fromisoformat(cand)
+        except ValueError:
+            continue
+    try:
+        return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+def validate_preset(data: dict, expected_name: str,
+                    root: Path | None = None) -> list[str]:
+    """单份 preset 的形状与规则；返回问题列表（空＝通过）。严格模式：未知字段拒绝。
+
+    ``root`` 给了才核 ``holder`` 能否命中 ``adapters/role-person-ids.json`` 正本键
+    （ADR-0049 D3「不许音译」）；不给则只核形状，供纯数据单测直调。
+    """
     bad: list[str] = []
     if not isinstance(data, dict):
         return ["不是 JSON 对象"]
@@ -389,6 +431,96 @@ def validate_preset(data: dict, expected_name: str) -> list[str]:
         if output.get("final_owner") not in roles:
             bad.append(f"output.final_owner 必须 ∈ roles：{output.get('final_owner')!r}")
 
+    # ── ADR-0049 D3：/2 新增 6 键，逐键按 D2 词表校验 ─────────────────────────
+    holder = data.get("holder")
+    if not isinstance(holder, str) or not holder.strip():
+        bad.append(f"holder 必须是非空字符串：{holder!r}")
+    elif root is not None:
+        try:
+            people = load_person_role_ids(Path(root))
+        except RoleError as e:
+            bad.append(f"holder 无处可核：{e}")
+        else:
+            # 映射层缺失（{}）＝本仓没接人物层（项目仓 / 渲染沙箱），无从可核，不判红；
+            # 一旦有映射层，holder 就必须是其中的正本键，不许音译（ADR-0049 D3）。
+            if people and holder not in people:
+                bad.append(f"holder 必须是 {PERSON_ROLE_IDS_REL} 里的正本键：{holder!r}")
+
+    posture = data.get("posture")
+    if posture not in PRESET_POSTURES:
+        bad.append(f"posture 非法：{posture!r}（{' / '.join(PRESET_POSTURES)}）")
+
+    perms = data.get("permissions")
+    if not isinstance(perms, list) or not perms:
+        bad.append("permissions 必须是非空数组")
+        perms = []
+    else:
+        unknown_p = sorted({p for p in perms
+                           if not isinstance(p, str) or p not in PRESET_PERMISSIONS})
+        if unknown_p:
+            bad.append(f"permissions 含未知动作面：{unknown_p}"
+                       f"（{' / '.join(PRESET_PERMISSIONS)}）")
+        if len(set(map(str, perms))) != len(perms):
+            bad.append(f"permissions 有重复：{perms}")
+
+    target = data.get("target")
+    if not isinstance(target, dict):
+        bad.append("target 必须是对象")
+    else:
+        kind = target.get("kind")
+        if kind not in PRESET_TARGET_KINDS:
+            bad.append(f"target.kind 非法：{kind!r}（{' / '.join(PRESET_TARGET_KINDS)}）")
+        else:
+            need = (PRESET_TARGET_PROJECT_KEYS if kind == "project"
+                    else PRESET_TARGET_HOME_KEYS)
+            extra_t = sorted(set(target) - set(need) - {"kind"})
+            if extra_t:
+                bad.append(f"target 未知字段：{', '.join(extra_t)}")
+            miss_t = [k for k in need if not str(target.get(k) or "").strip()]
+            if miss_t:
+                bad.append(f"target 缺字段：{', '.join(miss_t)}")
+            if kind == "owner_home":
+                isolation = data.get("isolation")
+                if isinstance(isolation, dict) and isolation.get("worktree") is not False:
+                    bad.append("target.kind=owner_home 要求 isolation.worktree=false")
+                cap = PRESET_PERMISSIONS.index("exec")
+                over = sorted({p for p in perms
+                               if isinstance(p, str) and p in PRESET_PERMISSIONS
+                               and PRESET_PERMISSIONS.index(p) > cap})
+                if over:
+                    bad.append(f"target.kind=owner_home 风险上限为 exec，不允许：{over}")
+
+    equipment = data.get("equipment")
+    if not isinstance(equipment, dict):
+        bad.append("equipment 必须是对象")
+    else:
+        extra_e = sorted(set(equipment) - set(PRESET_EQUIPMENT_KEYS))
+        if extra_e:
+            bad.append(f"equipment 未知字段：{', '.join(extra_e)}")
+        for key in ("skills", "mcps"):
+            vals = equipment.get(key, [])
+            if not isinstance(vals, list):
+                bad.append(f"equipment.{key} 必须是数组")
+                continue
+            if any(not isinstance(v, str) or not v.strip() for v in vals):
+                bad.append(f"equipment.{key} 只接受非空字符串（逻辑名）")
+                continue
+            paved = sorted({v for v in vals if "/" in v or "\\" in v})
+            if paved:
+                bad.append(f"equipment.{key} 只写逻辑名，不许写路径：{paved}")
+        if "profiles" in equipment and equipment["profiles"] not in PRESET_EQUIPMENT_PROFILES:
+            bad.append(f"equipment.profiles 非法：{equipment['profiles']!r}"
+                       f"（{' / '.join(PRESET_EQUIPMENT_PROFILES)}）")
+
+    expires = data.get("expires_at")
+    exp = _iso_date(expires)
+    if exp is None:
+        bad.append(f"expires_at 必须是 ISO8601 日期或时刻：{expires!r}")
+    else:
+        span = (exp - datetime.date.today()).days
+        if span > PRESET_EXPIRES_MAX_DAYS:
+            bad.append(f"expires_at 超上限：距今天 {span} 天 > {PRESET_EXPIRES_MAX_DAYS} 天")
+
     return [f"{expected_name}: {b}" for b in bad]
 
 
@@ -415,7 +547,7 @@ def preset_problems(root: Path, project: Path | None = None) -> list[str]:
             except (OSError, ValueError) as e:
                 bad.append(f"{p.name}: 不是合法 JSON：{e}")
                 continue
-            bad.extend(validate_preset(data, p.stem))
+            bad.extend(validate_preset(data, p.stem, root))
     return bad
 
 
@@ -432,7 +564,7 @@ def resolve_preset(root: Path, name: str, project: Path | None = None) -> dict:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise RoleError(f"dispatch preset 读不出来：{path}（{e}）")
-    bad = validate_preset(data, name)
+    bad = validate_preset(data, name, root)
     if bad:
         raise RoleError(f"dispatch preset 不合契约（{origin}）：" + "；".join(bad))
     out = dict(data)

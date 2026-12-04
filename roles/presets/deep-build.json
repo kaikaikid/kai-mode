@@ -1,5 +1,5 @@
 {
-  "schema": "kai-dispatch-preset/1",
+  "schema": "kai-dispatch-preset/2",
   "name": "deep-build",
   "description": "先定结构再施工：架构 + 工程同会话，审查独立",
   "mode": "one-session",
@@ -21,5 +21,21 @@
   "output": {
     "label_by_role": true,
     "final_owner": "engineer"
-  }
+  },
+  "holder": "reinhardt",
+  "posture": "build",
+  "permissions": ["read", "write", "exec"],
+  "target": {
+    "kind": "project",
+    "project_id": "kai-mode",
+    "canonical_repo": "tools/kai-mode",
+    "workspace": "kaikaikid",
+    "runtime_root": ".coding"
+  },
+  "equipment": {
+    "skills": ["staff", "principles"],
+    "mcps": [],
+    "profiles": "core"
+  },
+  "expires_at": "2027-01-03"
 }
