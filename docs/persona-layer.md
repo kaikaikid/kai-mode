@@ -39,6 +39,8 @@ rollback(memory_id)                -> receipt       # 回滚也留审计
 约束（写进校验器）：
 
 - `memory.write_policy` 必须是 `candidate_only`；直接写入一律拒绝。
+  （2026-12-04 补：persona JSON 字段不变；运行期「会长亲口纠正／明确偏好／明确约定」的窄口子见
+  `roles/memory-bank-policy.md` §七，只开个人层与本人人物库，项目库与公会库仍只提候选。）
 - `memory.conflict_policy = isolate_then_escalate`：与内核冲突的记忆隔离，不注入，交团长裁定。
 - `scope` 只允许 `task_fact / preference / skill / relationship / failure_lesson`。
 - 注入顺序：安全规则 → 原初内核 → 职责边界 → 任务契约 → 与本任务相关的 ego 摘要。
