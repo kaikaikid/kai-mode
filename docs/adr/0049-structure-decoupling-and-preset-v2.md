@@ -214,6 +214,14 @@ plugin-check --bump                      # 目标：0 红
 | W6 记忆窄口 | 已落（第三批，2026-12-04） | 落点全在 `scripts/dream.py`：① §七 通道判定 `write_channel()` 与 `IMMEDIATE_WRITE_TAGS`（四类只认 `user:*` 痕迹，推断项永远 candidate），`write_items()` 回报 `channels{immediate,candidate}`；② D11.4 分层 `MODEL_TIER_LIGHT/STRONG`、`ESCALATE_SCORE=0.60`、`tier_for_conflict()`，冲突对与报告都带 `model_tier`／`conflict_tiers`（只标抽象档，不写模型名）；③ §九.1 常驻预算 `RESIDENT_MAX_PER_BANK=12` + `apply_resident_budget()`，`candidates` 产出 `resident_budget{max_per_bank,kept,dropped}`；④ §九.2 红线 `validate_item()` 默认拒 `origin=handoff-conclusion`，只有人工加 `write --allow-handoff` 放行、`run` 不透传。判据 `memory-quality` 扩四项：§七 六类枚举与「立即写入／先候选」两侧在、档位只认 light/strong、`ESCALATE_SCORE∈(0,1)`、`RESIDENT_MAX_PER_BANK∈1~50` 与三个函数在。正反用例：`scripts/tests/test_dream_narrow.py` 13 例、`scripts/tests/test_memory_quality.py` 6 例，全过 |
 | W0 改名 | 部分（自锁①已解，②仍锁；批次工具与演练已就绪） | `DECOUPLE_PATTERNS` 已移除旧名，legacy 模式改由 `manifests/project-aliases.json` 在运行时提供（别名表在扫描面外，不再自判红）；`banks.kai-vass` 仍 `pending`（Hindsight 未启动、旧库有存量事实，改名须与库内迁移同批），故旧名未归零：只允许留在 4 份 data_face 登记处，其余任何位置命中即判红。**批次工具** `scripts/rename-project.py`（dry-run 报账 / `--apply` 真写盘 + 重生成派生件 + 收尾别名表）已就位并加分类闸：`bank-binding` / `doc-example` 及派生件里的同名投影一律 hold，不参与改写；`apply` 收尾只清本批真改过的 `data_face` 条目、`banks` 保持 `pending` 只记 `source_state=done`（库本体没迁就不许标 done）。**关键结论（本批实测推翻前一版判断）**：主仓 dry-run 后四份文件全落 hold，`plan` 为空——两类 registry 的 19/8 处旧名根本不是「项目侧绑定值」，而是 `memory.shared_read` / `pending` / `banks` 逐字投影自正本 `roles/memory-bindings.json`；试跑过 `export-role-registry.py` 重生成，旧名一处没少，证明这批**不是靠改仓内文本能推进的**，单独改派生件反倒让它与正本不一致。故 W0 源侧的真正前置是 Hindsight 库迁移本身（`banks.kai-vass.state` 由此从误标的 `done` 改回 `pending`），仓内旧名在迁移同批前保持原样。**票号口径**：`旧名#数字` 由 `chk_decoupling` 结构自证豁免（票号不可重编、重编会让 seed 与旧票对不上账），不再靠 `data_face` 挂着——这条是演练时才暴露的判据缺口（改名后 `data_face` 清零，票号会立刻被误判成未登记命中）；`data_face.count` 同步改为「不含票号」口径（role-registry 22→19、profession 11→8），脚本命中行数按同口径统计。分类与收尾口径锁在 `scripts/tests/test_rename_project.py` 6 例（hold 两类 / 派生件投影仍须 hold / 全 hold 时给结论且不写盘 / 普通绑定可改写 / 票号不计入行数 / apply 后留 hold 且 banks 仍 pending）。 |
 
+### 门禁读数（第四批收口，2026-12-04）
+
+- `python scripts/doctor.py` → **45 项 ｜ 绿 43 ｜ 红 0 ｜ 跳过 2 ｜ 绿**。本次收口清掉的唯一红项是 `openbot-projection`（6 个落点 drift／missing），已跑 `render-openbot.py --apply` 同步，`--check` 六席全 `synced`；正本仍是唯一可编辑源，投影只是副本。
+- `python scripts/plugin-check.py` → 7 插件 / 37 技能 / 0 项红。
+- 本批回归：`test_rename_project.py`(6) + `test_decoupling_gate.py`(14) + `test_doctorlib.py`(16) +
+  `test_eval_check.py` + `test_plugin_lock_external.py` 合计 **62 例全过**。
+- 仍跳过 2 项（环境依赖，非本 ADR 判据）：与 `ocr` 可执行文件缺失、外部服务未起有关。
+
 ## References
 
 - `docs/adr/0034-role-layer-three-homes-and-four-gates.md`（D1 三判据、D5 四门；本 ADR D7 显式沿用）
