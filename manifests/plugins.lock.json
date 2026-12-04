@@ -4,14 +4,13 @@
   "external": {
     "ocr": {
       "kind": "review-tool",
-      "status": "missing",
+      "status": "installed",
       "surface": "审查装备：委托预览（ocr delegate preview）与结构化证据输出（ocr review --format json），供 final-review 取证链读取",
-      "source_url": null,
-      "source_ref": null,
-      "source_sha256": null,
-      "audited_on": null,
-      "reason": "本机 PATH 中无 ocr 可执行文件（Get-Command ocr 无结果），tools 下也无该装备仓；W7 的 delegate preview 需装备到位才能验。取证链不依赖装备本体，已由 eval-check --resolve-evidence 单侧实测（见 ADR-0049 进度表 W7 ②）。装备到位后把四字段补上、status 改 installed 即可。",
-      "blocked_item": "ADR-0049 W7"
+      "source_url": "https://github.com/alibaba/open-code-review",
+      "source_ref": "v1.14.9 (90457245)",
+      "source_sha256": "15B07D33FD036DDECA50A35B11C3D1CE8F6A8F5C11FD3C3B1B838841236B5727",
+      "audited_on": "2026-12-04",
+      "reason": "独立二进制安装于 %LOCALAPPDATA%\\Programs\\ocr（ocr.exe），用户级 PATH 已含该目录；delegate preview 实跑 rc=0，W7 三段已闭环。"
     }
   },
   "plugins": {
