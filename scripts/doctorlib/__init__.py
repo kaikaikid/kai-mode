@@ -54,6 +54,7 @@ from .checks_roles import (
     chk_openbot_projection,
     chk_persona,
     chk_slot_binding,
+    chk_memory_quality,
 )
 from .checks_contracts import (
     chk_spec_shared,
@@ -108,6 +109,7 @@ CHECKS = (
     ("summary-derived", "派生体例（gold／eval-cases 的总结措辞跟唯一家一致）", chk_summary_derived),
     ("slot-binding", "槽位绑定（点名的机器面字段还活着）", chk_slot_binding),
     ("emoji-derived", "表情派生（表情归皮肤：同皮内部自洽，两皮各留各的主题）", chk_emoji_derivation),
+    ("memory-quality", "记忆质量（bank↔layer 双射 / canon bank_id 恒 null / 四节口径）", chk_memory_quality),
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
     ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),

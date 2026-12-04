@@ -133,6 +133,9 @@ PRESET_EQUIPMENT_KEYS = ("skills", "mcps", "profiles")
 PRESET_EQUIPMENT_PROFILES = ("core", "full")
 # expires_at：ISO8601，签发窗口上限 30 天（D3；先按 30 天观察两周再定）。
 PRESET_EXPIRES_MAX_DAYS = 30
+# resolve_preset 注入的回执私有键（回执溯源用）。校验时按白名单扣掉，
+# 否则「解析结果再喂回 validate」会把自家注的键判成未知字段（ADR-0049 D4）。
+PRESET_PRIVATE_KEYS = ("_source", "_path")
 # 可发现预算（ADR-0036 D2）：主 AI 角色表 + 职能子代理描述与触发词；无 tokenizer 时按 字符/4 估算。
 DISCOVERABLE_TOKEN_LIMIT = 15000
 
@@ -336,7 +339,7 @@ def validate_preset(data: dict, expected_name: str,
     if not isinstance(data, dict):
         return ["不是 JSON 对象"]
 
-    unknown = sorted(set(data) - set(PRESET_TOP_KEYS))
+    unknown = sorted(set(data) - set(PRESET_TOP_KEYS) - set(PRESET_PRIVATE_KEYS))
     if unknown:
         bad.append(f"未知字段：{', '.join(unknown)}")
     missing = [k for k in PRESET_TOP_KEYS if k not in data]
@@ -511,6 +514,13 @@ def validate_preset(data: dict, expected_name: str,
         if "profiles" in equipment and equipment["profiles"] not in PRESET_EQUIPMENT_PROFILES:
             bad.append(f"equipment.profiles 非法：{equipment['profiles']!r}"
                        f"（{' / '.join(PRESET_EQUIPMENT_PROFILES)}）")
+        # D5 装备准入：逻辑名必须在 manifests/plugins.lock.json 里登记过。
+        if root is not None and isinstance(equipment.get("skills"), list):
+            known = preset_equipment_names(root)
+            if known:
+                ghost = sorted(n for n in equipment["skills"] if n not in known)
+                if ghost:
+                    bad.append(f"equipment.skills 未在锁里登记（先登记再派活）：{', '.join(ghost)}")
 
     expires = data.get("expires_at")
     exp = _iso_date(expires)
@@ -522,6 +532,80 @@ def validate_preset(data: dict, expected_name: str,
             bad.append(f"expires_at 超上限：距今天 {span} 天 > {PRESET_EXPIRES_MAX_DAYS} 天")
 
     return [f"{expected_name}: {b}" for b in bad]
+
+
+def preset_equipment_names(root: Path) -> set[str]:
+    """锁文件里登记过的装备逻辑名（各插件技能全集）。ADR-0049 D5：装备准入靠锁。
+
+    锁文件缺失或读不出时返回空集——缺锁本身归 ``plugin-manifest`` 检查管，
+    这里不越权判红，免得一处缺件炸出两处红。
+    """
+    path = root / "manifests" / "plugins.lock.json"
+    try:
+        lock = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    names: set[str] = set()
+    plugins = lock.get("plugins") if isinstance(lock, dict) else None
+    if isinstance(plugins, dict):
+        for info in plugins.values():
+            if isinstance(info, dict) and isinstance(info.get("skills"), dict):
+                names.update(info["skills"].keys())
+    return names
+
+
+def preset_warnings(data: dict) -> list[str]:
+    """单份 preset 的语义软告警（只提示、不判红）：ADR-0049 D10.5。
+
+    ``posture=review`` 是「只判不修」的姿态，此时再要 ``write`` 权限自相矛盾：
+    要么姿态写错，要么权限给多。schema 判不出对错，所以不进 fail，只进回执尾巴。
+    """
+    out: list[str] = []
+    if not isinstance(data, dict):
+        return out
+    perms = data.get("permissions") or []
+    if data.get("posture") == "review" and "write" in perms:
+        out.append("posture=review 却带 write 权限（只判不修落不了地：改 posture 或去掉 write）")
+    return out
+
+
+def preset_semantic_warnings(root: Path, project: Path | None = None) -> list[str]:
+    """所有可见 preset 的软告警汇总（读不出来的跳过，形状问题交给 preset_problems）。"""
+    out: list[str] = []
+    for name, (path, origin) in sorted(preset_sources(root, project).items()):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        out.extend(f"{name}（{origin}）：{w}" for w in preset_warnings(data))
+    return out
+
+
+def preset_card(root: Path, name: str, project: Path | None = None) -> dict:
+    """派活回执：把 preset 解析成「谁上／什么姿态／能干什么／带什么装备」。
+
+    ADR-0049 D4：preset 必须有消费方，否则 /2 只是自娱的 schema。消费方拿到的就是
+    这张卡；缺件或不合法一律抛 RoleError 停下（fail-closed，不猜默认 preset）。
+    """
+    data = resolve_preset(root, name, project)
+    return {
+        "preset": data["name"],
+        "source": data["_source"],
+        "path": data["_path"],
+        "holder": data["holder"],
+        "posture": data["posture"],
+        "permissions": list(data["permissions"]),
+        "target": dict(data["target"]),
+        "equipment": dict(data["equipment"]),
+        "expires_at": data["expires_at"],
+        "roles": list(data["roles"]),
+        "lead": data["lead"],
+        "mode": data["mode"],
+        "tier": data["tier"],
+        "budget": dict(data["budget"]),
+        "memory": dict(data["memory"]),
+        "warnings": preset_warnings(data),
+    }
 
 
 def preset_problems(root: Path, project: Path | None = None) -> list[str]:

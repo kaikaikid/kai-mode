@@ -197,6 +197,23 @@ plugin-check --bump                      # 目标：0 红
 | W8 交接模板 | `HANDOFF-template.md` 含 `target_model_tier` / `decided[]` / `open[]` / `readings[]`；`handoff-slots` 门禁仍绿（未改类型词表） |
 | W9 第九身份（可选） | 仅当会长拍板独立契约时开：`ROLE_IDS` 9、canon/persona 各 9、skins 两段、`chk_role_registry` 合法集 9、ADR-0050 落档；W9 不启动则本条留空 |
 
+### 落地进度（2026-12-04 第一批）
+
+读数：`python scripts/doctor.py` → 44 项 ｜ 绿 41 ｜ 红 1 ｜ 跳过 2。唯一红项 `openbot-projection` 是落点投影落后于正本（`kona`/`reinhardt`/`ellen_joe`/`snow`/`koichi_araki` 正文不一致、`wrathion` 缺 `AGENTS.md`），属投影同步待办，不是本 ADR 判据问题。
+
+| 步 | 状态 | 依据 |
+|---|---|---|
+| W1 白名单 | 已落 | `PRESET_SCHEMA="kai-dispatch-preset/2"`、`PRESET_TOP_KEYS` 17 键；`_source`/`_path` 走 `PRESET_PRIVATE_KEYS` 显式豁免 |
+| W2 三份 preset | 已落 | `chk_dispatch_preset` 绿：`content-small`、`deep-build`、`review-only` 全合法 |
+| W3 消费方 | 已落 | 新增 `scripts/dispatch_preset.py` 作唯一读取入口（`--list` / `--name` / `--json`，缺件、过期、装备未登记一律退 2）；`.coding/dispatch.py` 认 `preset:<name>` 并把 holder/posture/permissions/equipment 随 `kai.task.*` 下发，已实跑一单 |
+| W4 扫描面 | 已落 | `chk_dispatch_preset` 收 `project`；副本仓落 `.ai/presets/proj-broken.json` 实测判红（`roles 不能含 coordinator`／`lead 必须 ∈ roles`／`posture 非法`），真仓未污染 |
+| D11.5 记忆质量 | 已落 | 新判据 `chk_memory_quality` 进注册表（44 项），读数：11 个库 / 4 层双射、canon `bank_id` 恒 null、四节口径齐；`EXPECTED_IDS` 同步锁定 |
+| W8 交接模板 | 已落 | `HANDOFF-template.md` 补 `target_model_tier`/`decided[]`/`open[]`/`readings[]`；`handoff-slots` 仍绿（未动类型词表） |
+| W7 审查装备 | 部分 | 锁内四字段（`source_url`/`source_ref`/`source_sha256`/`audited_on`）与 `plugin-check` 校验已落；`ocr delegate preview` 与 `final-review` 取证链未实测 |
+| W5 违例清零 | 未做 | `roles/` 进 `DECOUPLE_DIRS` 会一次冒出 7 处项目专名，需逐条分类豁免，留作独立一批 |
+| W6 记忆窄口 | 未做 | `dream.py` 的 light/strong 阈值与正反用例未加 |
+| W0 改名 | 未做 | `kai-vass → kai-studio` 未启动；两条自锁（`DECOUPLE_PATTERNS` 自含旧名、`memory-bindings` 与存量归位互锁）须先解 |
+
 ## References
 
 - `docs/adr/0034-role-layer-three-homes-and-four-gates.md`（D1 三判据、D5 四门；本 ADR D7 显式沿用）

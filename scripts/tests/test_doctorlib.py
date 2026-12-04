@@ -39,7 +39,7 @@ EXPECTED_IDS = [
     "role-registry", "landing-compare", "openbot-projection", "persona-layer",
     "spec-shared",
     "output-contract", "depth-publish", "summary-derived", "slot-binding",
-    "emoji-derived", "handoff-slots", "skill-spec", "command-surface",
+    "emoji-derived", "memory-quality", "handoff-slots", "skill-spec", "command-surface",
     "canon-dup", "payload-budget",
 ]
 

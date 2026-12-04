@@ -5,6 +5,7 @@ ticket: "#12"            # 无票写 -
 date: YYYY-MM-DD
 owner_role: -            # 负责角色：八个 role_id 之一（coordinator / researcher / architect / engineer / designer / writer / archivist / reviewer）
 persona: -               # 角色模板 id：这次按哪份模板跑（engineer / reviewer / ...）
+target_model_tier: -     # 下一棒该用什么档位的脑子（light / medium / careful / heavy / fable；ADR-0049 D10）
 ---
 
 # <一句话主题>
@@ -12,6 +13,7 @@ persona: -               # 角色模板 id：这次按哪份模板跑（engineer
 日期：YYYY-MM-DD ｜ 交接自：<会话/角色> ｜ 接收：任何新会话 / 新 agent
 关联票：#<票号>（无票则写「无票」）
 主文档：<相对仓根的路径，只引用不复制内容>
+目标档位：<light / medium / careful / heavy / fable>（换模型交接必填，见 §七）
 
 ---
 
@@ -44,7 +46,21 @@ persona: -               # 角色模板 id：这次按哪份模板跑（engineer
 
 主区：`./`（相对仓根） ／ worktree：`.worktrees/<票号>-<slug>/`（相对仓根）
 
-## 六、已知走不通的路（必写）
+## 六、已定 / 未决（换模型交接必写，不允许只写在正文里）
+
+已定（`decided`，一条一句，带理由）：
+
+- [ ] <决定> —— 因为 <理由>
+
+未决（`open`，一条一句，带卡点）：
+
+- [ ] <待定事项> —— 卡在 <谁 / 什么证据>
+
+## 七、读数（`readings`，一条一句，机器可对）
+
+- <检查名>：<读数>（命令：`<可复跑命令>`）
+
+## 八、已知走不通的路（必写）
 
 | 试过的路 | 为什么不行 | 结论 |
 |---|---|---|

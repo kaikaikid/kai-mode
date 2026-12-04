@@ -464,6 +464,35 @@ def cmd_preset(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dispatch(args: argparse.Namespace) -> int:
+    """派活回执：按 preset 名字取「谁上／姿态／权限／装备」。
+
+    ADR-0049 D4：这是 preset 的第一个正本消费方——派活前先取卡，卡不合契约就停，
+    没有 preset 名字或名字不存在都当缺件处理，不猜默认组合。
+    """
+    root = Path(args.root).resolve() if args.root else repo_root()
+    project = Path(args.project).resolve() if getattr(args, "project", None) else None
+    try:
+        card = rolelib.preset_card(root, args.preset, project)
+    except rolelib.RoleError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(card, ensure_ascii=False, indent=2))
+        return 0
+    print(f"preset {card['preset']}（{card['source']}）：{card['path']}")
+    print(f"持卡人 {card['holder']}｜姿态 {card['posture']}｜权限 {'+'.join(card['permissions'])}")
+    print(f"角色 {'、'.join(card['roles'])}（lead={card['lead']}）｜模式 {card['mode']}｜档 {card['tier']}")
+    tg = card["target"]
+    print(f"执行面 {tg.get('kind')}：{tg.get('project_id')}（仓库 {tg.get('canonical_repo')}，运行时 {tg.get('runtime_root')}）")
+    eq = card["equipment"]
+    print(f"装备 skills={eq.get('skills') or []} mcps={eq.get('mcps') or []} profiles={eq.get('profiles')}")
+    print(f"时限 {card['expires_at']}")
+    for w in card["warnings"]:
+        print(f"软告警：{w}")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="角色正本：现拼与渲染")
     p.add_argument("--root", help="框架仓根（默认脚本所在仓）")
@@ -521,6 +550,11 @@ def main() -> int:
     ps.add_argument("--list", action="store_true", help="列出可见 preset")
     ps.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                     help="机器可读回执")
+    ds = sub.add_parser("dispatch", help="派活回执：preset → 持卡人/姿态/权限/装备（缺件即停）")
+    ds.add_argument("--preset", required=True, help="preset 名字（任务图里只写这个名字）")
+    ds.add_argument("--project", help="项目仓根（读 .ai/presets 覆盖）")
+    ds.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                    help="机器可读回执")
     args = p.parse_args()
     # --target 是产品形态总开关：定了形态就由 resolve_target 同时定死皮肤与是否契约投影。
     if getattr(args, "target", None):
@@ -531,6 +565,7 @@ def main() -> int:
         args.skin = "guild"
     return {"validate": cmd_validate, "render": cmd_render, "emit-table": cmd_emit_table,
             "prompt": cmd_prompt, "contracts": cmd_contracts, "preset": cmd_preset,
+            "dispatch": cmd_dispatch,
             "bootstrap": cmd_bootstrap, "depth": cmd_depth}[args.cmd](args)
 
 

@@ -136,3 +136,37 @@ AIGC:
 **关系卡接入：** 只注入「当前生效＋当前场景」的条目，字段结构与裁剪规则见 `roles/relationship-card.md`。
 - **人格内核文案对齐（会长「都改」裁定）**：`roles/persona/primary.json` 的 `identity_core.identity` 已与 `roles/skins/guild.json` 的 `primary.identity` 逐字统一，`identity_core.version` 与 `persona_version` 同递增至 `1.0.1`。内核基线取酒馆皮措辞是既有判据（`doctor` 的 `persona-layer` 门以 guild 皮为只读基线）；`generic` 皮渲染时取本皮 `identity`（私人书记官），不内联内核正文，故通用皮文案不受影响。
 - **表情归属为皮肤（会长「都改」裁定）**：`summary_emoji` 与 `summary_emoji_situational` 的唯一家是皮肤，两皮各留各的主题表情（`guild` 🦈／`generic` 📔），不要求两皮逐角色一致。`doctor` 的 `emoji-derived` 门判据随之改为「同皮内部自洽」：同一张皮内该角色出现的表情必须落在本皮 `summary_emoji` ＋分档表情允许集内；`roles/canon/*.md` 正本不得出现表情字面量，只许引用皮肤给的表情。
+
+## 九、记忆质量验收（2026-12-04，ADR-0049 D11）
+
+### 九.1 常驻预算：摘要优先
+
+进系统提示的只放摘要（一条一句 + 指针），正文按需召回。单库常驻上限 12 条，
+超出按 `updated_at` 最旧的转冷存——不是删（见九.3）。
+
+### 九.2 数据分治：写之前先问「这是什么」
+
+| 内容 | 落哪 |
+|---|---|
+| 语义记忆（口径、关系、偏好、项目事实） | Hindsight 对应 bank |
+| 精确数字与状态（读数、版本、进度、票号） | `handoff/60-board/` |
+| 任务恢复（做到哪、下一步、卡点） | `handoff/10-session/` |
+| 权威规范（不许凭记忆改的） | `docs/adr/`、`docs/`、`roles/*.md` |
+
+**红线：handoff 里的东西不进 bank；bank 里的东西不复制进 handoff（只引用）。**
+
+### 九.3 过期不删除，只标
+
+被新事实取代的条目写 `superseded_by=<新条目>`，正文保留、不再主动召回。
+只有「忘掉这个」才真删（只留不可召回的审计记录）。默认不删——删了才发现要用，是这本账最常见的亏。
+
+### 九.4 分层用模型
+
+候选生成、去重、摘要压缩走 light 档；冲突判断、关系推理、跨库归位走 strong 档。
+理由：批量提取用强模型是浪费，冲突判断用弱模型必出错。
+
+### 九.5 验收口径
+
+doctor 的 `memory-quality` 项只判可判定项（bank↔layer 双射、canon 的 bank_id 恒 null、
+本节的四小节在），不做语义评分——语义好坏脚本判不了，硬判只会逼出一堆白名单。
+

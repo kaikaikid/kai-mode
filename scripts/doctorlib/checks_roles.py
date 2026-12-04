@@ -225,19 +225,37 @@ def _repo_parent(root: str):
 
 
 def chk_dispatch_preset(root: str, ms):
-    """dispatch preset：框架默认逐份校验；未知 preset 由解析口报缺件。"""
+    """dispatch preset：框架默认 + 项目覆盖逐份校验；未知 preset 由解析口报缺件。
+
+    ADR-0049 D6/W4：项目覆盖层（<项目>/.ai/presets）优先级最高，必须是同一批校验对象，
+    否则「最高优先级的一层反而没人看」。仓根自己带 .ai/presets 时就按项目层核一遍。
+    D10.5：posture=review 却带 write 只做软告警（写进 detail），不判红——schema 判不出
+    语义对错，硬判会把「确实要写一点的审查」逼成改 schema。
+    """
     from pathlib import Path as _P
     rl = _load_rolelib(root)
     if rl is None:
         return "skip", "没有 scripts/rolelib.py（角色层未接入）"
-    bad = rl.preset_problems(_P(root))
+    r = _P(root)
+    project = r if (r / rl.PROJECT_PRESETS_REL).is_dir() else None
+    bad = rl.preset_problems(r, project)
     if bad:
         tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
         return "fail", "dispatch preset 不合契约： " + "；".join(bad[:6]) + tail
-    names = sorted(rl.preset_sources(_P(root)))
-    if not names:
+    sources = rl.preset_sources(r, project)
+    if not sources:
         return "skip", "没有 roles/presets（preset 未接入）"
-    return "ok", f"{len(names)} 个框架 preset 合法：{'、'.join(names)}"
+    fw = sorted(n for n, (_, o) in sources.items() if o == "framework")
+    pj = sorted(n for n, (_, o) in sources.items() if o == "project")
+    msg = f"{len(fw)} 个框架 preset 合法：{'、'.join(fw)}"
+    if pj:
+        msg += f"；项目覆盖 {len(pj)} 份（{'、'.join(pj)}）"
+    warns = rl.preset_semantic_warnings(r, project)
+    if warns:
+        msg += "；软告警：" + "；".join(warns[:4])
+        if len(warns) > 4:
+            msg += f"（共 {len(warns)} 条）"
+    return "ok", msg
 
 
 def chk_landing_compare(root: str, ms):
@@ -572,6 +590,9 @@ def chk_openbot_projection(root: str, ms):
     agents_root = os.path.join(home, "OpenBot", "Agents")
     if not os.path.isdir(agents_root):
         return "skip", "没有 ~/OpenBot/Agents（OpenBot 未装在本机）"
+    pending = plan.get("pending") or []
+    pend_tail = (f"；候选席位 {len(pending)} 席未落点（{'、'.join(pending)}，待 OpenBot 建 agent）"
+                 if pending else "")
     checked, bad = 0, []
     for e in plan["entries"]:
         person, agent, src = e["person"], e["agent"], e["source"]
@@ -599,4 +620,67 @@ def chk_openbot_projection(root: str, ms):
     if bad:
         tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
         return "fail", "OpenBot 投影落后于正本：" + "；".join(bad[:6]) + tail
-    return "ok", f"{checked} 份 OpenBot AGENTS 投影与正本一致"
+    return "ok", f"{checked} 份 OpenBot AGENTS 投影与正本一致{pend_tail}"
+
+
+def chk_memory_quality(root: str, ms):
+    """记忆质量：只判可判定项（ADR-0049 D11.5），不做语义评分。
+
+    判据：① bank↔layer 双射（一个库恰属一层）；② canon 的 bank_id 恒 null；
+    ③ 策略里的四小节在（常驻预算／数据分治／过期不删／分层用模型），防口径漂移。
+    """
+    import json as _json
+    import os as _os
+    import re as _re
+
+    mb_path = _os.path.join(root, "roles", "memory-bindings.json")
+    pol_path = _os.path.join(root, "roles", "memory-bank-policy.md")
+    if not _os.path.isfile(mb_path) or not _os.path.isfile(pol_path):
+        return "skip", "记忆层未接入（缺 memory-bindings.json 或 memory-bank-policy.md）"
+    try:
+        with open(mb_path, encoding="utf-8") as fh:
+            mb = _json.load(fh)
+    except (OSError, ValueError) as exc:
+        return "fail", f"memory-bindings.json 读不出：{exc}"
+
+    bad = []
+    banks = mb.get("banks") if isinstance(mb.get("banks"), dict) else {}
+    layers = mb.get("layers") if isinstance(mb.get("layers"), dict) else {}
+    if not banks or not layers:
+        return "fail", "memory-bindings.json 缺 banks 或 layers（绑定表被掏空）"
+    declared = set()
+    for name in sorted(layers):
+        spec = layers[name]
+        ids = spec.get("bank_ids") if isinstance(spec, dict) else None
+        if not isinstance(ids, list) or not ids:
+            bad.append(f"层 {name} 没有 bank_ids")
+            continue
+        for b in ids:
+            if b in declared:
+                bad.append(f"bank {b} 同时挂在两层（双射破坏）")
+            declared.add(b)
+    for b in sorted(set(banks) - declared):
+        bad.append(f"bank {b} 没归到任何一层")
+    for b in sorted(declared - set(banks)):
+        bad.append(f"层里声明的 bank {b} 在 banks 里没说明")
+
+    canon_dir = _os.path.join(root, "roles", "canon")
+    if _os.path.isdir(canon_dir):
+        for name in sorted(_os.listdir(canon_dir)):
+            if not name.endswith(".md"):
+                continue
+            with open(_os.path.join(canon_dir, name), encoding="utf-8") as fh:
+                for no, line in enumerate(fh, 1):
+                    if _re.match(r"^\s*bank_id\s*:\s*(?!null\s*$|~\s*$|$)\S", line):
+                        bad.append(f"roles/canon/{name}:{no} 的 bank_id 非 null（职业模板恒 null）")
+
+    with open(pol_path, encoding="utf-8") as fh:
+        pol_txt = fh.read()
+    for section in ("常驻预算", "数据分治", "过期不删除", "分层用模型"):
+        if section not in pol_txt:
+            bad.append(f"memory-bank-policy.md 缺「{section}」口径")
+
+    if bad:
+        return "fail", "；".join(bad[:6])
+    return "ok", f"{len(banks)} 个库 / {len(layers)} 层双射，canon bank_id 恒 null，四节口径齐"
+
