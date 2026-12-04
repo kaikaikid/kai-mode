@@ -41,6 +41,11 @@ LOCK_SCHEMA = "kai-mode-plugins-lock/1"
 # 不新开 external-skills.lock.json（平行清单＝第二份真相）。本仓插件没有外来源，
 # 四字段写 null；一旦声明了 source_url，就必须四字段齐。
 LOCK_SOURCE_KEYS = ("source_url", "source_ref", "source_sha256", "audited_on")
+# ADR-0049 W7 装备准入：审查类外部装备（无本地插件目录，不参加安装面对账）
+# 登记在锁的 external 段——同一份文件，不另开清单。装备是否装好不进 CI 门禁，
+# 但登记本身要齐：装好的必须四字段全，没装的必须写清为什么没装。
+LOCK_EXTERNAL_KEYS = ("kind", "status", "surface") + LOCK_SOURCE_KEYS
+EXTERNAL_STATUS = ("installed", "missing")
 PROFILES_SCHEMA = "kai-mode-install-profiles/1"
 
 
@@ -252,11 +257,14 @@ def lock_source(info: dict) -> dict:
     }
 
 
-def build_lock(plugins: dict) -> dict:
+def build_lock(plugins: dict, external: dict | None = None) -> dict:
     return {
         "schema": LOCK_SCHEMA,
         "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。"
-                 "digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。",
+                 "digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。"
+                 "external 段是审查装备登记（W7），bump 时原样保留，不由 discover 生成。",
+        # external 不是 discover 的产物：bump 必须原样带走，否则每刷一次锁就把装备登记抹掉一次。
+        "external": dict(sorted((external or {}).items())),
         "plugins": {
             name: {
                 "version": info["version"],
@@ -267,6 +275,51 @@ def build_lock(plugins: dict) -> dict:
             for name, info in sorted(plugins.items())
         },
     }
+
+
+def read_external(root: str) -> dict:
+    """取旧锁里的 external 段，供 bump 原样带走；读不到就当空。"""
+    path = os.path.join(root, *LOCK_REL.split("/"))
+    if not os.path.isfile(path):
+        return {}
+    try:
+        lock = read_json(path)
+    except (OSError, ValueError):
+        return {}
+    ext = lock.get("external") if isinstance(lock, dict) else None
+    return ext if isinstance(ext, dict) else {}
+
+
+def check_external(lock: dict):
+    """校验 external 段。判的是登记质量，不是装备有没有装好。
+
+    装好（installed）→ 必须四字段溯源齐、surface 写清它接管哪一段；
+    没装（missing）→ 必须写清为什么没装，否则下一个人会以为「没人管」。
+    """
+    ext = lock.get("external")
+    if ext is None:
+        return []
+    if not isinstance(ext, dict):
+        return ["锁文件 external 段必须是对象"]
+    problems = []
+    for name, item in sorted(ext.items()):
+        if not isinstance(item, dict):
+            problems.append(f"external.{name}：条目必须是对象")
+            continue
+        status = item.get("status")
+        if status not in EXTERNAL_STATUS:
+            problems.append(f"external.{name}：status 必须是 {'/'.join(EXTERNAL_STATUS)}，实到 {status!r}")
+            continue
+        missing_keys = [k for k in ("kind", "surface") if not item.get(k)]
+        if missing_keys:
+            problems.append(f"external.{name}：登记不全，缺 {', '.join(missing_keys)}")
+        if status == "installed":
+            lack = [k for k in LOCK_EXTERNAL_KEYS if not item.get(k)]
+            if lack:
+                problems.append(f"external.{name}：装了就必须溯源齐，缺 {', '.join(lack)}")
+        elif not item.get("reason"):
+            problems.append(f"external.{name}：status=missing 必须写 reason（为什么没装/卡在哪）")
+    return problems
 
 
 def check_lock(root: str, plugins: dict):
@@ -299,6 +352,7 @@ def check_lock(root: str, plugins: dict):
                 problems.append(f"{name}：来源字段不全，缺 {', '.join(missing)}")
     for name in sorted(set(pinned) - set(plugins)):
         problems.append(f"锁文件里有已不存在的插件：{name}")
+    problems += check_external(lock)
     return problems
 
 
@@ -308,7 +362,7 @@ def write_lock(root: str, plugins: dict):
     # 先写 .tmp 再 replace：锁文件是 doctor 的输入，中断留半截会被读成「锁坏了」（体检 M18）
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(build_lock(plugins), f, ensure_ascii=False, indent=2)
+        json.dump(build_lock(plugins, read_external(root)), f, ensure_ascii=False, indent=2)
         f.write("\n")
     os.replace(tmp, path)
     return path

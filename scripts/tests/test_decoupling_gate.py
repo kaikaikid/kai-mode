@@ -183,3 +183,28 @@ def test_alias_table_absent_leaves_gate_on_static_scan(tmp_path):
     assert status_of(data, GATE) == "ok"
     assert "project-aliases 判据兜" in detail_of(data, GATE)
     assert status_of(data, "project-aliases") == "fail"
+
+def test_ticket_prefix_alone_is_exempt(tmp_path):
+    """⑨只留票号（旧名#数字）⇒ 绿：票号是既成事实不可重编，属结构自证豁免，不靠 data_face 挂着。"""
+    root = make_repo(tmp_path)
+    (root / "core").mkdir(exist_ok=True)
+    (root / "core" / "board.md").write_text(
+        "- kai-vass#2011 后端切源\n- kai-vass#2012 只读桥\n", encoding="utf-8")
+    write_aliases(root)  # 刻意不给 data_face 登记
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "ok", detail_of(data, GATE)
+    assert "0 处" in detail_of(data, GATE) or "legacy 名 0 处" in detail_of(data, GATE)
+
+
+def test_ticket_exempt_but_plain_name_still_red(tmp_path):
+    """⑩同一行票号放过、非票号的旧名照红：豁免只认 `旧名#数字`，不许拿票号当挡箭牌偷留旧名。"""
+    root = make_repo(tmp_path)
+    (root / "core").mkdir(exist_ok=True)
+    (root / "core" / "board.md").write_text(
+        "- kai-vass#2011 票号（放过）\n- 主树还在 kai-vass（该改）\n", encoding="utf-8")
+    write_aliases(root)
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "fail"
+    detail = detail_of(data, GATE)
+    assert "core/board.md:2:kai-vass" in detail
+    assert "core/board.md:1:kai-vass" not in detail

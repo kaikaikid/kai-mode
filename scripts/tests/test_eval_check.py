@@ -67,3 +67,69 @@ def test_com_only_for_coordinator():
     p = _mod().check(base(), "COM-01", "engineer")
     assert any("coordinator only" in x for x in p)
     assert _mod().check(base(role_id="coordinator"), "COM-01", "coordinator") == []
+
+
+# --- evidence_refs 真解析（ADR-0049 W7：外部工具的 json 要能当证据读） ---
+
+def _env(*refs):
+    return {"claims": [{"kind": "fact", "text": "x", "evidence_refs": list(refs)}]}
+
+
+def _ocr_json(tmp_path):
+    (tmp_path / "ocr-review.json").write_text(
+        json.dumps({"review": {"findings": [{"severity": "MAJOR"}]}}), encoding="utf-8")
+    return tmp_path
+
+
+def test_json_pointer_resolves_into_tool_output(tmp_path):
+    m = _mod()
+    root = _ocr_json(tmp_path)
+    assert m.resolve_evidence(_env("ocr-review.json#/review/findings/0/severity"), root) == []
+
+
+def test_missing_pointer_key_fails(tmp_path):
+    m = _mod()
+    root = _ocr_json(tmp_path)
+    p = m.resolve_evidence(_env("ocr-review.json#/review/findings/9"), root)
+    assert p and "JSON 指针解析不到" in p[0]
+
+
+def test_pointer_on_non_json_file_fails(tmp_path):
+    m = _mod()
+    (tmp_path / "a.md").write_text("hello", encoding="utf-8")
+    p = m.resolve_evidence(_env("a.md#/x"), tmp_path)
+    assert p and "不是 JSON" in p[0]
+
+
+def test_line_ref_bounds(tmp_path):
+    m = _mod()
+    (tmp_path / "a.md").write_text("1\n2\n3\n", encoding="utf-8")
+    assert m.resolve_evidence(_env("a.md:3"), tmp_path) == []
+    p = m.resolve_evidence(_env("a.md:9"), tmp_path)
+    assert p and "行号越界" in p[0]
+
+
+def test_absent_file_fails(tmp_path):
+    m = _mod()
+    p = m.resolve_evidence(_env("nope.json#/x"), tmp_path)
+    assert p and "证据文件不存在" in p[0]
+
+
+def test_bare_file_and_url_pass(tmp_path):
+    m = _mod()
+    (tmp_path / "a.md").write_text("x", encoding="utf-8")
+    assert m.resolve_evidence(_env("a.md", "https://example.invalid/r"), tmp_path) == []
+
+
+def test_unknown_ref_form_fails(tmp_path):
+    m = _mod()
+    (tmp_path / "a.md").write_text("x", encoding="utf-8")
+    p = m.resolve_evidence(_env("a.md?line=2"), tmp_path)
+    assert p and "形式不可解析" in p[0]
+
+
+def test_markdown_link_suffix_tolerated(tmp_path):
+    m = _mod()
+    (tmp_path / "a.md").write_text("x", encoding="utf-8")
+    assert m.resolve_evidence(_env("标 [a.md](a.md)"), tmp_path) == []
+

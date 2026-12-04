@@ -211,6 +211,7 @@ def chk_decoupling(root, ms):
     alias, alias_note, alias_fatal = _load_project_aliases(
         os.path.join(root, *DECOUPLE_ALIAS_REL.split("/")))
     legacy = alias["legacy"] if alias else []
+    legacy_set = set(legacy)
     face = alias["data_face"] if alias else {}
     bases = [os.path.join(root, d) for d in DECOUPLE_DIRS if os.path.isdir(os.path.join(root, d))]
     if not bases:
@@ -235,11 +236,15 @@ def chk_decoupling(root, ms):
                 except (OSError, UnicodeDecodeError):
                     continue
                 for i, line in enumerate(lines, 1):
-                    matched = [x for x in pats if x in line]
+                    # 票号前缀（旧名#数字）是既成事实、不可重编，属结构自证豁免：
+                    # 先把它们抠掉再判，免得上线改名后票号还得靠 data_face 挂着（ADR-0049 D9）
+                    probe = line
+                    for x in legacy:
+                        probe = re.sub(re.escape(x) + r"#\d+", "", probe)
+                    matched = [x for x in pats if x in (probe if x in legacy_set else line)]
                     # 长模式命中就不再报被它包含的短模式
                     matched = [x for x in matched if not any(x != y and x in y for y in matched)]
                     hits.extend((rel, i, x) for x in matched)
-    legacy_set = set(legacy)
     static_hits = [h for h in hits if h[2] not in legacy_set]
     legacy_hits = [h for h in hits if h[2] in legacy_set]
     counted = {}

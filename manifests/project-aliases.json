@@ -28,15 +28,15 @@
         },
         {
           "file": "roles/registry/role-registry/v1.json",
-          "count": 22,
+          "count": 19,
           "class": "ticket-prefix+project-binding",
-          "reason": "22 处两类：3 处是历史票源前缀（kai-vass#2011/#2012/#2013，票号是既成事实不可重编，重编会让 seed 与旧票对不上账）；19 处是角色 projects[] 绑定值，即「该角色受雇于哪个项目」的实例数据，属项目标识而非路径。项目侧改名完成后本文件由 export-role-registry.py 重生成。"
+          "reason": "19 处是角色 projects[] 绑定值，即「该角色受雇于哪个项目」的实例数据，属项目标识而非路径。另有 3 处历史票源前缀（kai-vass#2011/#2012/#2013）不在此计数：票号是既成事实、不可重编，由 chk_decoupling 按 `旧名#数字` 结构自证豁免（ADR-0049 D9），不依赖本表。项目侧改名完成后本文件由 export-role-registry.py 重生成。"
         },
         {
           "file": "roles/registry/profession-registry/v1.json",
-          "count": 11,
+          "count": 8,
           "class": "ticket-prefix+project-binding",
-          "reason": "同 role-registry：3 处历史票号前缀 + 8 处职业侧 projects[] 绑定值，是生成件的字段值，随 export-role-registry.py 重生成统一改写。"
+          "reason": "8 处职业侧 projects[] 绑定值，是生成件的字段值，随 export-role-registry.py 重生成统一改写。另 3 处历史票号前缀同 role-registry，按结构自证豁免、不计入本表。"
         },
         {
           "file": "roles/memory-bank-policy.md",

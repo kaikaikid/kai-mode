@@ -95,11 +95,99 @@ def check(envelope: dict, case: str, role: str | None) -> list[str]:
     return p
 
 
+def resolve_evidence(envelope: dict, root: Path) -> list[str]:
+    """把 evidence_refs 真的解析一遍（ADR-0049 W7：外部工具的 json 要能当证据读）。
+
+    认两种形式：
+      <相对路径>#/<json-pointer>   → 文件里那个位置必须存在（RFC 6901）
+      <相对路径>:<行号>            → 行号必须在文件行数内
+    其余形式（裸 URL、裸路径之外的花样）一律算不可解析——「能当证据读」的前提是有人真去读了。
+    """
+    p: list[str] = []
+    claims = envelope.get("claims") if isinstance(envelope.get("claims"), list) else []
+    for i, c in enumerate(claims):
+        if not isinstance(c, dict):
+            continue
+        for j, ref in enumerate(c.get("evidence_refs") or []):
+            where = f"claims[{i}].evidence_refs[{j}]"
+            if not isinstance(ref, str) or not ref.strip():
+                p.append(f"{where}: 证据引用必须是非空字符串")
+                continue
+            if ref.startswith(("http://", "https://")):
+                continue  # 外链不本地解析，但必须能点到
+            link = re.search(r"\]\(([^)]+)\)", ref)  # 容忍 markdown 链接 `[名字](路径)`
+            if link:
+                ref = link.group(1).strip()
+            rel, sep, frag = ref.partition("#")
+            if not sep:
+                # 没有 json 指针时，尾部 `:196` 才是行号；盘符 C:\ 里的冒号不会被误拆（尾部必须是数字）
+                head, _, tail = ref.rpartition(":")
+                if head and tail.isdigit():
+                    rel, sep, frag = head, ":", tail
+            rel = rel.strip()
+            if not rel or re.search(r"[?\s|<>]", rel):
+                p.append(f"{where}: 证据引用形式不可解析：{ref}（用 path#/json-pointer 或 path:行号）")
+                continue
+            target = (root / rel).resolve()
+            if not target.is_file():
+                p.append(f"{where}: 证据文件不存在：{rel}")
+                continue
+            if not sep:
+                continue  # 只给文件、不给位置：eval-check 不判粗细，只判在不在
+            try:
+                doc = target.read_text(encoding="utf-8")
+            except OSError as exc:
+                p.append(f"{where}: 证据文件读不出：{exc}")
+                continue
+            if frag.startswith("/"):
+                try:
+                    payload = json.loads(doc)
+                except ValueError as exc:
+                    p.append(f"{where}: 指针要求 JSON，但文件不是 JSON：{exc}")
+                    continue
+                if _pointer(payload, frag) is _MISS:
+                    p.append(f"{where}: JSON 指针解析不到：{ref}")
+            elif frag.isdigit():
+                lines = doc.count("\n") + (0 if doc.endswith("\n") else 1)
+                if int(frag) < 1 or int(frag) > lines:
+                    p.append(f"{where}: 行号越界（文件 {lines} 行）：{ref}")
+            else:
+                p.append(f"{where}: 证据引用形式不可解析：{ref}（用 path#/json-pointer 或 path:行号）")
+    return p
+
+
+_MISS = object()
+
+
+def _pointer(doc, pointer: str):
+    """RFC 6901：空指针指向整份文档；数字段对 list 当下标，对 dict 当字符串键。"""
+    if pointer in ("", "/"):
+        return doc
+    node = doc
+    for raw in pointer.lstrip("/").split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict):
+            if token not in node:
+                return _MISS
+            node = node[token]
+        elif isinstance(node, list):
+            if not token.isdigit() or int(token) >= len(node):
+                return _MISS
+            node = node[int(token)]
+        else:
+            return _MISS
+    return node
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--output", required=True, help="envelope JSON file produced by the role")
     ap.add_argument("--role", default=None)
     ap.add_argument("--case", default="")
+    ap.add_argument("--root", default=None,
+                    help="证据引用的相对路径基准（默认＝output 文件所在目录）")
+    ap.add_argument("--resolve-evidence", action="store_true",
+                    help="真去解析 evidence_refs 指向的位置（path#/json-pointer、path:行号）；默认只查非空")
     a = ap.parse_args()
     path = Path(a.output)
     try:
@@ -109,6 +197,9 @@ def main() -> int:
                           "problems": [f"output not parseable: {e}"]}, ensure_ascii=False))
         return 1
     problems = check(envelope, a.case, a.role)
+    if a.resolve_evidence:
+        root = Path(a.root).resolve() if a.root else path.resolve().parent
+        problems += resolve_evidence(envelope, root)
     print(json.dumps({"ok": not problems, "case": a.case, "role": a.role,
                       "problems": problems}, ensure_ascii=False))
     return 0 if not problems else 1

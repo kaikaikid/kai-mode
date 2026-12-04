@@ -1,6 +1,19 @@
 {
   "schema": "kai-mode-plugins-lock/1",
-  "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。",
+  "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。external 段是审查装备登记（W7），bump 时原样保留，不由 discover 生成。",
+  "external": {
+    "ocr": {
+      "kind": "review-tool",
+      "status": "missing",
+      "surface": "审查装备：委托预览（ocr delegate preview）与结构化证据输出（ocr review --format json），供 final-review 取证链读取",
+      "source_url": null,
+      "source_ref": null,
+      "source_sha256": null,
+      "audited_on": null,
+      "reason": "本机 PATH 中无 ocr 可执行文件（Get-Command ocr 无结果），tools 下也无该装备仓；W7 的 delegate preview 需装备到位才能验。取证链不依赖装备本体，已由 eval-check --resolve-evidence 单侧实测（见 ADR-0049 进度表 W7 ②）。装备到位后把四字段补上、status 改 installed 即可。",
+      "blocked_item": "ADR-0049 W7"
+    }
+  },
   "plugins": {
     "board": {
       "version": "1.4.0",
