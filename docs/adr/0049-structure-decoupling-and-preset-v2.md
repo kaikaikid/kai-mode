@@ -211,7 +211,7 @@ plugin-check --bump                      # 目标：0 红
 | W8 交接模板 | 已落 | `HANDOFF-template.md` 补 `target_model_tier`/`decided[]`/`open[]`/`readings[]`；`handoff-slots` 仍绿（未动类型词表） |
 | W7 审查装备 | 部分 | 锁内四字段（`source_url`/`source_ref`/`source_sha256`/`audited_on`）与 `plugin-check` 校验已落；`ocr delegate preview` 与 `final-review` 取证链未实测 |
 | W5 违例清零 | 已落（第二批，登记制） | `roles/` 已进 `DECOUPLE_DIRS`：静态硬路径 0 命中；40 处项目 legacy 名落在 4 份文件，逐条登记在 `manifests/project-aliases.json` 的 data_face（各带 class 与理由），条数对账不符即红（多=未登记命中，少=僵尸豁免）；新增判据 `project-aliases`（注册表 45 项），别名桥正反 6 例测例锁死 |
-| W6 记忆窄口 | 未做 | `dream.py` 的 light/strong 阈值与正反用例未加 |
+| W6 记忆窄口 | 已落（第三批，2026-12-04） | 落点全在 `scripts/dream.py`：① §七 通道判定 `write_channel()` 与 `IMMEDIATE_WRITE_TAGS`（四类只认 `user:*` 痕迹，推断项永远 candidate），`write_items()` 回报 `channels{immediate,candidate}`；② D11.4 分层 `MODEL_TIER_LIGHT/STRONG`、`ESCALATE_SCORE=0.60`、`tier_for_conflict()`，冲突对与报告都带 `model_tier`／`conflict_tiers`（只标抽象档，不写模型名）；③ §九.1 常驻预算 `RESIDENT_MAX_PER_BANK=12` + `apply_resident_budget()`，`candidates` 产出 `resident_budget{max_per_bank,kept,dropped}`；④ §九.2 红线 `validate_item()` 默认拒 `origin=handoff-conclusion`，只有人工加 `write --allow-handoff` 放行、`run` 不透传。判据 `memory-quality` 扩四项：§七 六类枚举与「立即写入／先候选」两侧在、档位只认 light/strong、`ESCALATE_SCORE∈(0,1)`、`RESIDENT_MAX_PER_BANK∈1~50` 与三个函数在。正反用例：`scripts/tests/test_dream_narrow.py` 13 例、`scripts/tests/test_memory_quality.py` 6 例，全过 |
 | W0 改名 | 部分（自锁①已解，②仍锁） | `DECOUPLE_PATTERNS` 已移除旧名，legacy 模式改由 `manifests/project-aliases.json` 在运行时提供（别名表在扫描面外，不再自判红）；`banks.kai-vass` 仍 `pending`（Hindsight 未启动、旧库有存量事实，改名须与库内迁移同批），故旧名未归零：只允许留在 4 份 data_face 登记处，其余任何位置命中即判红 |
 
 ## References

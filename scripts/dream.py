@@ -57,6 +57,22 @@ MIN_TEXT_LEN = 12
 DEFAULT_TYPE_TAG = "type:memory-governance"
 SIM_THRESHOLD = 0.82
 
+# ---------------------------------------------------------------- 分层用模型与写入时级
+# ADR-0049 D11.4：脚本只标「这条判断该由哪一档模型做」，**不写死模型名**。
+# 档位到具体模型的映射由消费方（dispatch preset 的 model_tier）在读取时生效。
+MODEL_TIER_LIGHT = "light"    # 机械活：候选生成、近重复撮合、显式 supersedes 的核对
+MODEL_TIER_STRONG = "strong"  # 需推理：冲突是非、关系推断、高分歧复核
+ESCALATE_SCORE = 0.60         # 冲突分歧分 ≥ 此值 → 升 strong 档，不交 light 自判
+# §七 即时写入窄口：只有会长亲口讲的四类能绕过候选（policy §七表前四行）。
+# 这几个标签是「人说的」的机器痕迹，系统自己推断的条目拿不到它们。
+IMMEDIATE_WRITE_TAGS = (
+    "user:correction", "user:preference", "user:commitment", "user:decision",
+)
+
+# 常驻预算（policy §九.1）：进系统提示的只放摘要，单库上限 12 条，超出转冷存不删除。
+# 脚本侧只负责「这次产出收敛到预算内」，冷存与 superseded_by 由写入方按 §九.3 处理。
+RESIDENT_MAX_PER_BANK = 12
+
 # 冲突判据（与近重复判据分开）：近重复量「同」，冲突量「异」。
 # 借鉴 anthropics/claude-quickstarts knowledge-wiki 的 CONFLICT 标记：
 # 脚本只摆双方原文、日期、来源与共享主题，不猜哪条对；裁定交人或会话里的 LLM。
@@ -335,6 +351,41 @@ def _mem_iso(mem: dict) -> str | None:
     return t.isoformat(timespec="seconds") if t else None
 
 
+def tier_for_conflict(score: float, confidence: str) -> str:
+    """冲突该交哪一档模型裁定（ADR-0049 D11.4）。
+
+    显式 `metadata.supersedes` 指向、且分歧分不高 → 事实已在数据里，light 核对即可；
+    推断出来的取代／对立，或分歧分 ≥ `ESCALATE_SCORE` → strong 判是非。
+    """
+    if confidence == "explicit" and score < ESCALATE_SCORE:
+        return MODEL_TIER_LIGHT
+    return MODEL_TIER_STRONG
+
+
+def write_channel(item: dict) -> str:
+    """§七 写入时机分级：命中四类即时写标签才是 immediate，其余一律 candidate。
+
+    判据只有「是不是会长亲口讲的」这一条，看的是条目带的 `kind`／`tags`，
+    不看内容像不像——系统推测的条目永远拿不到 `user:*` 标签。
+    """
+    kind = str(item.get("kind") or "").strip().lower()
+    tags = {str(t).strip().lower() for t in (item.get("tags") or [])}
+    if kind:
+        tags.add(kind)
+    return "immediate" if tags & set(IMMEDIATE_WRITE_TAGS) else "candidate"
+
+
+def apply_resident_budget(items: list[dict], max_per_bank: int = RESIDENT_MAX_PER_BANK) -> tuple[list[dict], int]:
+    """常驻预算收敛（policy §九.1）：单库进常驻的只留前 `max_per_bank` 条。
+
+    只做截断、不做删除——超出的条目不是被删掉，是这次不进常驻，转冷存由
+    §九.3 的 `superseded_by` 机制接管。返回 (留下, 超出条数)。
+    """
+    if max_per_bank < 0:
+        max_per_bank = 0
+    return items[:max_per_bank], max(0, len(items) - max_per_bank)
+
+
 def detect_conflicts(rows: list[dict], bank: str = "", window_hours: float = 168,
                      threshold: float = SIM_THRESHOLD) -> dict:
     """同主题不同结论的候选对（取代／对立），与近重复簇分开报。
@@ -444,6 +495,7 @@ def detect_conflicts(rows: list[dict], bank: str = "", window_hours: float = 168
                 "a": older["id"], "b": newer["id"],
                 "type": typ, "confidence": confidence,
                 "score": round(min(score, 0.99), 3),
+                "model_tier": tier_for_conflict(min(score, 0.99), confidence),
                 "shared_term": best,
                 "cues": cues[:6],
                 "opposition": opp[:4],
@@ -520,6 +572,11 @@ def collect_handoff(window_hours: float) -> list[dict]:
                     out.append({
                         "text": text, "scope": "task",
                         "evidence_refs": [f"{rel}:{idx}"], "source": rel,
+                        "origin": "handoff-conclusion",
+                        # handoff 的「结论/裁决」是人写下的，但它是交接件而非会长当面对话，
+                        # 按 §七 仍走候选：红线是 handoff 不进 bank，除会长亲口那四类之外。
+                        "model_tier": MODEL_TIER_LIGHT,
+                        "write_channel": "candidate",
                     })
     seen, uniq = set(), []
     for c in out:
@@ -533,9 +590,13 @@ def collect_handoff(window_hours: float) -> list[dict]:
 
 # ---------------------------------------------------------------- 校验与写入
 
-def validate_item(item: dict) -> list[str]:
+def validate_item(item: dict, allow_handoff: bool = False) -> list[str]:
     errs: list[str] = []
     text = (item.get("text") or "").strip()
+    # 红线（policy §九.2）：handoff 里的结论不进 bank，只作候选待人工确认。
+    # allow_handoff 只给「人看过再写」的路径，不给批量 run 开绿灯。
+    if item.get("origin") == "handoff-conclusion" and not allow_handoff:
+        errs.append("红线：handoff 结论不直写 bank（人工确认后加 --allow-handoff 再写）")
     if len(text) < MIN_TEXT_LEN:
         errs.append("text 过短，疑似无长期价值")
     scope = (item.get("scope") or item.get("domain") or "").strip()
@@ -581,16 +642,20 @@ def to_memory_item(item: dict) -> dict:
     return payload
 
 
-def write_items(bank: str, items: list[dict], dry_run: bool = False) -> dict:
+def write_items(bank: str, items: list[dict], dry_run: bool = False,
+                allow_handoff: bool = False) -> dict:
     accepted, rejected = [], []
     for item in items:
-        errs = validate_item(item)
+        errs = validate_item(item, allow_handoff=allow_handoff)
         if errs:
             rejected.append({"text": (item.get("text") or "")[:80], "errors": errs})
             continue
         accepted.append(item)
+    channels: dict[str, int] = {"immediate": 0, "candidate": 0}
+    for item in accepted:
+        channels[write_channel(item)] = channels.get(write_channel(item), 0) + 1
     result = {"accepted": len(accepted), "rejected": rejected,
-              "dry_run": dry_run, "written": 0}
+              "dry_run": dry_run, "written": 0, "channels": channels}
     if dry_run or not accepted:
         result["items"] = [to_memory_item(i) for i in accepted]
         return result
@@ -672,6 +737,8 @@ def main(argv: list[str]) -> int:
     p = sub.add_parser("write", help="写入候选（append-only，缺证据拒写）")
     p.add_argument("--input", required=True)
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--allow-handoff", action="store_true",
+                   help="放行 origin=handoff-conclusion 的条目（人工确认后单独用，run 不给开）")
 
     p = sub.add_parser("run", help="job 主流程：体检→增量→聚类→候选池→(可选)写入→再体检")
     p.add_argument("--window", default="24h")
@@ -733,8 +800,8 @@ def main(argv: list[str]) -> int:
         else:
             print(f"bank={res['bank']} 近窗={res['recent']} 池={res['pool']} 冲突候选={res['pair_count']}")
             for pr in res["pairs"][:10]:
-                print(f"  [{pr['type']}/{pr['confidence']}] {pr['score']}  "
-                      f"{pr['conflict_mark']['reason']}")
+                print(f"  [{pr['type']}/{pr['confidence']}/{pr.get('model_tier')}] "
+                      f"{pr['score']}  {pr['conflict_mark']['reason']}")
                 print(f"      A:{pr['a_text'][:56]}")
                 print(f"      B:{pr['b_text'][:56]}")
         return 0
@@ -745,25 +812,39 @@ def main(argv: list[str]) -> int:
         c = cluster(bank, max(hours, 168))
         cf = conflicts(bank, max(hours, 168))
         h = collect_handoff(hours)
+        # 候选生成是轻活（D11.4）：每条都标 light，写不写另看 §七 的通道判定
+        all_items = [
+            {"text": it["text"], "scope": "task",
+             "evidence_refs": [f"hindsight:{bank}#{it['id']}"],
+             "origin": "hindsight-delta",
+             "model_tier": MODEL_TIER_LIGHT,
+             "write_channel": "candidate"}
+            for it in d["items"]
+        ] + h
+        # 常驻预算（§九.1）：这次产出收敛到单库上限，超出只标不进常驻
+        kept_items, dropped = apply_resident_budget(all_items)
         payload = {
             "bank": bank, "window": args.window,
             "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
             "delta": {k: v for k, v in d.items() if k != "items"},
             "cluster": {k: v for k, v in c.items() if k != "pairs"},
             "conflicts": cf["pairs"],
-            "items": [
-                {"text": it["text"], "scope": "task",
-                 "evidence_refs": [f"hindsight:{bank}#{it['id']}"],
-                 "origin": "hindsight-delta"}
-                for it in d["items"]
-            ] + h,
+            "items": kept_items,
+            "resident_budget": {"max_per_bank": RESIDENT_MAX_PER_BANK,
+                                "kept": len(kept_items), "dropped": dropped},
             "near_duplicates": c["pairs"][:40],
         }
         out = args.out or os.path.join(STATE_DIR, f"candidates-{dt.date.today().isoformat()}.json")
         with open(out, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        print(f"候选 {len(payload['items'])} 条 / 近重复对 {len(payload['near_duplicates'])} "
-              f"/ 冲突候选 {len(payload['conflicts'])} → {out}")
+        tiers: dict[str, int] = {}
+        for pr in payload["conflicts"]:
+            tiers[pr["model_tier"]] = tiers.get(pr["model_tier"], 0) + 1
+        tier_txt = " ".join(f"{k}={v}" for k, v in sorted(tiers.items())) or "无冲突"
+        print(f"候选 {len(payload['items'])} 条（全 light，预算 {RESIDENT_MAX_PER_BANK}/库，"
+              f"超出 {dropped} 条只标不进常驻） / 近重复对 "
+              f"{len(payload['near_duplicates'])} / 冲突候选 {len(payload['conflicts'])}"
+              f"（{tier_txt}） → {out}")
         return 0
 
     if args.cmd == "write":
@@ -771,7 +852,8 @@ def main(argv: list[str]) -> int:
             data = json.load(f)
         items = data.get("items") if isinstance(data, dict) else data
         try:
-            res = write_items(bank, items or [], dry_run=args.dry_run)
+            res = write_items(bank, items or [], dry_run=args.dry_run,
+                              allow_handoff=args.allow_handoff)
         except ApiError as exc:
             print(f"写入失败：{exc}", file=sys.stderr)
             return 1
@@ -806,6 +888,12 @@ def main(argv: list[str]) -> int:
             "invalidated": d["invalidated"],
             "near_duplicate_pairs": c["pair_count"],
             "conflict_pairs": cf["pair_count"],
+            # 分层用模型（D11.4）：报告里给出「这批冲突有几条要 strong 判」，
+            # 消费方据此决定是否值得起强模型，不看脚本自评。
+            "conflict_tiers": {
+                tier: sum(1 for pr in cf["pairs"] if pr.get("model_tier") == tier)
+                for tier in (MODEL_TIER_LIGHT, MODEL_TIER_STRONG)
+            },
             "handoff_conclusions": len(h),
             "written": write_res.get("written", 0),
             "rejected": write_res.get("rejected", [])[:10],

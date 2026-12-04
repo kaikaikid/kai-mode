@@ -144,6 +144,10 @@ AIGC:
 进系统提示的只放摘要（一条一句 + 指针），正文按需召回。单库常驻上限 12 条，
 超出按 `updated_at` 最旧的转冷存——不是删（见九.3）。
 
+脚本落点：`scripts/dream.py` 的 `RESIDENT_MAX_PER_BANK = 12` 与 `apply_resident_budget()`；
+`candidates` 子命令把它写进产出的 `resident_budget{max_per_bank,kept,dropped}`——
+超出条数必须报出来，不许静默丢弃。
+
 ### 九.2 数据分治：写之前先问「这是什么」
 
 | 内容 | 落哪 |
@@ -154,6 +158,9 @@ AIGC:
 | 权威规范（不许凭记忆改的） | `docs/adr/`、`docs/`、`roles/*.md` |
 
 **红线：handoff 里的东西不进 bank；bank 里的东西不复制进 handoff（只引用）。**
+
+执行面：`dream.py` 的 `validate_item()` 对 `origin=handoff-conclusion` 默认判拒，
+只有人看过加 `write --allow-handoff` 才放行；`run` 子命令不透传该开关，批量路径永远关着。
 
 ### 九.3 过期不删除，只标
 
@@ -169,4 +176,9 @@ AIGC:
 
 doctor 的 `memory-quality` 项只判可判定项（bank↔layer 双射、canon 的 bank_id 恒 null、
 本节的四小节在），不做语义评分——语义好坏脚本判不了，硬判只会逼出一堆白名单。
+
+另判（2026-12-04 补，W6）：§七 的六类枚举与「立即写入／先候选」两侧都在；
+`dream.py` 的档位只认 `light`／`strong` 抽象名（不许写死模型）、`ESCALATE_SCORE` 在 (0,1)
+开区间、`RESIDENT_MAX_PER_BANK` 在 1~50、`tier_for_conflict`／`write_channel`／
+`apply_resident_budget` 三个函数在——都是「有人改一行就能悄悄取消窄口」的位置。
 

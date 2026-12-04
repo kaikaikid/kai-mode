@@ -680,7 +680,58 @@ def chk_memory_quality(root: str, ms):
         if section not in pol_txt:
             bad.append(f"memory-bank-policy.md 缺「{section}」口径")
 
+    # §七 写入时机分级：枚举就是窄口的边界（ADR-0049 W6），少一类等于有人把口子改宽，
+    # 多一类也得人看——这里只判「还在不在」，判不了改得对不对。
+    sec7 = pol_txt.split("## 七", 1)
+    if len(sec7) < 2:
+        bad.append("memory-bank-policy.md 缺 §七（写入时机分级与分层写权）")
+    else:
+        body7 = sec7[1]
+        for label in ("纠正", "明确偏好", "明确约定", "重要时刻判定", "重复模式"):
+            if label not in body7:
+                bad.append(f"§七 缺「{label}」这一类，窄口边界已漂移")
+        if "立即写入" not in body7:
+            bad.append("§七 没有任何「立即写入」类，即时窄口被关死")
+        if "先候选" not in body7:
+            bad.append("§七 没有「先候选」类，推断项会绕过候选直写")
+
+    # dream.py 阈值：档位只认 light/strong 两个抽象值，写死模型名即违反 D11.4；
+    # 分歧阈值必须在 (0,1) 开区间，否则「交 strong 判」永远不会触发。
+    dream_path = _os.path.join(root, "scripts", "dream.py")
+    if not _os.path.isfile(dream_path):
+        bad.append("缺 scripts/dream.py（记忆整理 job 执行体）")
+    else:
+        with open(dream_path, encoding="utf-8") as fh:
+            dr = fh.read()
+        for const, want in (("MODEL_TIER_LIGHT", "light"), ("MODEL_TIER_STRONG", "strong")):
+            m = _re.search(r'^%s\s*=\s*"([^"]*)"' % const, dr, _re.M)
+            if not m:
+                bad.append(f"dream.py 缺常量 {const}")
+            elif m.group(1) != want:
+                bad.append(f'dream.py 的 {const}="{m.group(1)}"，档位只许抽象名 "{want}"，不许写死模型')
+        m = _re.search(r"^ESCALATE_SCORE\s*=\s*([0-9.]+)", dr, _re.M)
+        if not m:
+            bad.append("dream.py 缺 ESCALATE_SCORE 分歧阈值")
+        else:
+            try:
+                esc = float(m.group(1))
+            except ValueError:
+                esc = -1.0
+            if not 0.0 < esc < 1.0:
+                bad.append(f"dream.py 的 ESCALATE_SCORE={m.group(1)} 不在 (0,1) 开区间，升档永远不触发")
+        for fn in ("tier_for_conflict", "write_channel", "apply_resident_budget"):
+            if ("def %s(" % fn) not in dr:
+                bad.append(f"dream.py 缺 {fn}()，分层/窄口/预算无落点")
+        m = _re.search(r"^RESIDENT_MAX_PER_BANK\s*=\s*(\d+)", dr, _re.M)
+        if not m:
+            bad.append("dream.py 缺 RESIDENT_MAX_PER_BANK 常驻预算上限")
+        elif not 1 <= int(m.group(1)) <= 50:
+            bad.append(f"dream.py 的 RESIDENT_MAX_PER_BANK={m.group(1)} 不在 1~50 合理区间")
+        if _re.search(r'^\s*MODEL_TIER_\w+\s*=\s*"(?!light"|strong")', dr, _re.M):
+            bad.append("dream.py 出现 light/strong 之外的档位名")
+
     if bad:
         return "fail", "；".join(bad[:6])
-    return "ok", f"{len(banks)} 个库 / {len(layers)} 层双射，canon bank_id 恒 null，四节口径齐"
+    return "ok", (f"{len(banks)} 个库 / {len(layers)} 层双射，canon bank_id 恒 null，"
+                  f"四节口径齐，§七 枚举在，dream 档位与阈值在")
 
