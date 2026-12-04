@@ -93,12 +93,28 @@ def test_missing_source_dir_is_configured_problem(root_ok, tmp_path, monkeypatch
 
 def test_entry_without_agent_id_is_a_problem(root_ok):
     data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
-    data["entries"].append({"person_role_id": "ghost", "status": "draft"})
+    # status 不是 draft：这是「已承诺落点却漏登 agent id」，必须判红。
+    data["entries"].append({"person_role_id": "ghost", "status": "approved"})
     (root_ok / "adapters" / "role-person-ids.json").write_text(
         json.dumps(data, ensure_ascii=False), encoding="utf-8")
     _write_src(root_ok, "ghost", "x")
     p = plan.build_plan(str(root_ok))
     assert any("ghost" in x and "openbot_agent_id" in x for x in p["problems"])
+
+
+def test_draft_seat_without_agent_is_pending_not_problem(root_ok):
+    """候选席位（status=draft，人物卡已登记、OpenBot 侧还没建 agent）只报数不判红。"""
+    import json
+    ids = root_ok / "adapters" / "role-person-ids.json"
+    data = json.loads(ids.read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "tirion", "status": "draft",
+                            "openbot_agent_id": None})
+    ids.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    _write_src(root_ok, "tirion", "x")
+    p = plan.build_plan(str(root_ok))
+    assert p["problems"] == []
+    assert p["pending"] == ["tirion"]
+    assert all(e["person"] != "tirion" for e in p["entries"])
 
 
 def test_not_configured_without_mapping(tmp_path):

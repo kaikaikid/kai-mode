@@ -44,7 +44,8 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
 
     Returns ``{"configured": bool, "reason": str|None,
     "entries": [...], "problems": [...]}`` where each entry is
-    ``{"person", "agent", "source", "source_rel", "target}`` and each
+    ``{"person", "agent", "source", "source_rel", "target}``, ``pending``
+    lists draft seats that have a person card but no agent yet, and each
     problem is a human-readable string that already names the missing
     piece (CLI and doctor print it verbatim so both gates say the same).
     ``agents_root`` is accepted for forward compatibility and recorded
@@ -57,24 +58,25 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
     if not os.path.isfile(ids_file):
         return {"configured": False,
                 "reason": f"没有 {PERSON_IDS_REL}（OpenBot 投影未接入）",
-                "entries": [], "problems": []}
+                "entries": [], "problems": [], "pending": []}
     try:
         with open(ids_file, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 读不出来：{e}"]}
+                "problems": [f"{PERSON_IDS_REL} 读不出来：{e}"], "pending": []}
     if not isinstance(data, dict):
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 顶层不是对象"]}
+                "problems": [f"{PERSON_IDS_REL} 顶层不是对象"], "pending": []}
     if not os.path.isdir(src_dir):
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"没有 {SOURCE_DIR_REL}/（映射已配置，源目录丢了）"]}
+                "problems": [f"没有 {SOURCE_DIR_REL}/（映射已配置，源目录丢了）"],
+                "pending": []}
     raw = data.get("entries")
     if not isinstance(raw, list):
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 缺 entries 数组"]}
-    entries, problems = [], []
+                "problems": [f"{PERSON_IDS_REL} 缺 entries 数组"], "pending": []}
+    entries, problems, pending = [], [], []
     for i, e in enumerate(raw, 1):
         where = f"第{i}条"
         if not isinstance(e, dict):
@@ -82,10 +84,17 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
             continue
         person = (e.get("person_role_id") or "").strip()
         agent = (e.get("openbot_agent_id") or "").strip()
+        status = (e.get("status") or "").strip().lower()
         if not person:
             problems.append(f"{PERSON_IDS_REL} {where}缺 person_role_id")
             continue
         if not agent:
+            # status=draft 是「候选席位」：人物卡已登记，OpenBot 侧还没建 agent
+            # （roles/memory-bindings.json 已记待回填）。不建投影、不判红，
+            # 但必须进 pending 报数——静默少一个人和漏登一样糟。
+            if status == "draft":
+                pending.append(person)
+                continue
             problems.append(f"{person}：缺 openbot_agent_id（映射登了人，落点不知道写哪）")
             continue
         src = os.path.join(src_dir, f"{person}.md")
@@ -99,11 +108,11 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
                         "source": src,
                         "source_rel": os.path.relpath(src, root).replace("\\", "/"),
                         "target": target})
-    if not entries and not problems:
+    if not entries and not problems and not pending:
         return {"configured": False, "reason": "没有可投影的 agent（entries 为空）",
-                "entries": [], "problems": []}
+                "entries": [], "problems": [], "pending": []}
     return {"configured": True, "reason": None,
-            "entries": entries, "problems": problems}
+            "entries": entries, "problems": problems, "pending": pending}
 
 
 def sha256_file(path: str) -> str:
