@@ -24,7 +24,7 @@
     "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
     "assistant:snow": "人物仓库：琼恩·雪诺",
     "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
-    "assistant:wrathion": "人物仓库：{{PERSON_yadidloq}}（已退役，库冻结保留不删）",
+    "assistant:wrathion": "人物仓库：黑龙王子（拉希奥）；2026-12-04 会长恢复常驻，库解冻复用，不新开库",
     "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）"
   },
   "agents": {
@@ -67,12 +67,12 @@
       "reason": "本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。"
     },
     "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
-      "display_name": "参谋长拉希奥",
+      "display_name": "黑龙王子（拉希奥）",
       "role_id": "architect",
       "role_skin": "guild",
       "bank_id": null,
-      "status": "retired",
-      "reason": "已退役：全局战略统筹归会长（速推非红线取舍由会长自决或转 莱恩·逐星 执行面）；人物仓库 assistant:wrathion 冻结保留不删。"
+      "status": "pending",
+      "reason": "2026-12-04 会长恢复常驻（战略军师，决策与设计）；本机 OpenBot\\Agents 下暂无该 agent 目录（未部署），故按未确认处理留 null；重建部署后解冻到既有库 assistant:wrathion 并转 confirmed。"
     },
     "agent-1232d150-e32b-40d1-8263-30f612424b99": {
       "display_name": "艾莲·乔",
@@ -92,6 +92,8 @@
     }
   },
   "pending": [
+    "提里奥·弗丁（tirion）：人物卡已登记（adapters/role-person-ids.json），无 openbot_agent_id，未建人物仓库；待 OpenBot 侧新建 agent 后回填 id 与 bank_id。",
+    "黑龙王子（wrathion）：人物卡与正本已恢复，agent-423534bc 目录本机缺失，待重建后把 status 由 pending 转 confirmed。",
     "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-vass（Hindsight 服务未启动时无法执行，待会长给窗口期与逐库确认）。",
     "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共职业模板上。",
     "writer 职业目前无对应 agent，未绑。",

@@ -6,6 +6,7 @@
     "adapters/openbot/agents/snow.md",
     "adapters/openbot/agents/nordrassil.md",
     "adapters/openbot/agents/koichi_araki.md",
-    "adapters/openbot/agents/wrathion.md"
+    "adapters/openbot/agents/wrathion.md",
+    "adapters/openbot/agents/tirion.md"
   ]
 }

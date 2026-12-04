@@ -27,11 +27,11 @@
       },
       "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
         "bank_id": null,
-        "display_name": "参谋长拉希奥",
-        "reason": "已退役：全局战略统筹归会长（速推非红线取舍由会长自决或转 莱恩·逐星 执行面）；人物仓库 assistant:wrathion 冻结保留不删。",
+        "display_name": "黑龙王子（拉希奥）",
+        "reason": "2026-12-04 会长恢复常驻（战略军师，决策与设计）；本机 OpenBot\\Agents 下暂无该 agent 目录（未部署），故按未确认处理留 null；重建部署后解冻到既有库 assistant:wrathion 并转 confirmed。",
         "role_id": "architect",
         "role_skin": "guild",
-        "status": "retired"
+        "status": "pending"
       },
       "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
         "bank_id": "assistant:koichi_araki",
@@ -80,13 +80,15 @@
       "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
       "assistant:reinhardt": "人物仓库：莱恩·逐星",
       "assistant:snow": "人物仓库：琼恩·雪诺",
-      "assistant:wrathion": "人物仓库：{{PERSON_yadidloq}}（已退役，库冻结保留不删）",
+      "assistant:wrathion": "人物仓库：黑龙王子（拉希奥）；2026-12-04 会长恢复常驻，库解冻复用，不新开库",
       "kai-mode": "项目库：kai-mode 项目上下文",
       "kai-vass": "项目库：kai-vass 项目上下文",
       "personal": "用户库（会长本人偏好、口径、身份背景兜底）"
     },
     "bindings_ref": "roles/memory-bindings.json",
     "pending": [
+      "提里奥·弗丁（tirion）：人物卡已登记（adapters/role-person-ids.json），无 openbot_agent_id，未建人物仓库；待 OpenBot 侧新建 agent 后回填 id 与 bank_id。",
+      "黑龙王子（wrathion）：人物卡与正本已恢复，agent-423534bc 目录本机缺失，待重建后把 status 由 pending 转 confirmed。",
       "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-vass（Hindsight 服务未启动时无法执行，待会长给窗口期与逐库确认）。",
       "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共职业模板上。",
       "writer 职业目前无对应 agent，未绑。",
