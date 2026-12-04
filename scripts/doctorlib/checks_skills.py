@@ -472,10 +472,11 @@ def chk_method_pointers(root, ms):
     """45 方法指针：上游清单可校验、主表覆盖、无死指针、本仓零副本（ADR-0050）。"""
     man = os.path.join(root, "manifests", "method-upstream.json")
     doc = os.path.join(root, "docs", "method-pointers.md")
+    # 清单不在 ⇒ 旧仓/不适用仓 skip（与 package-layout 同例）；清单在而指针表缺 ⇒ 契约破损必红。
     if not os.path.isfile(man):
-        return "fail", "缺件：manifests/method-upstream.json（上游方法清单）"
+        return "skip", "没有 manifests/method-upstream.json（旧仓不适用）"
     if not os.path.isfile(doc):
-        return "fail", "缺件：docs/method-pointers.md（方法指针表）"
+        return "fail", "缺件：docs/method-pointers.md（方法指针表存在清单但无指针表）"
     try:
         with open(man, encoding="utf-8") as f:
             cfg = json.load(f)
