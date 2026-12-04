@@ -2,11 +2,14 @@
 """项目专名改名批次执行器（ADR-0049 W0 / D9）。
 
 为什么要脚本：改名不是「全仓替换」。仓里旧名分四类，处置方式各不相同——
-  1. 源文件里的库名/绑定值（roles/memory-bindings.json）：必须改，改完库要跟着改名；
-  2. 说明文字里的举例（roles/memory-bank-policy.md）：必须改，否则正本与真库脱节；
-  3. 派生件（roles/registry/*.json）：不手改，由 export-role-registry.py 重生成；
-  4. 历史票号（旧名#2011 之类）：不改，票号是既成事实，重编会让 seed 与旧票对不上账。
-手改一遍容易漏第 4 类的边界或忘了第 3 类重生成，所以收成一条命令 + 对账输出。
+  1. 派生件（roles/registry/*.json）：不手改，由 export-role-registry.py 重生成；
+  2. 历史票号（旧名#2011 之类）：不改，票号是既成事实，重编会让 seed 与旧票对不上账，
+     且由 chk_decoupling 按 `旧名#数字` 结构自证豁免、不占 data_face；
+  3. 外部库标识（roles/memory-bindings.json 的 banks）与文案示例（roles/memory-bank-policy.md）：
+     本批次**不碰**——字面量必须等于真实存在的库名，库没迁就先改文本等于把登记改成断链，
+     留在 data_face 里等 Hindsight 迁移同批收；
+  4. 其余项目侧绑定值（导出件由第 1 类重生成覆盖）：改写。
+手改一遍容易把第 2 类票号编了、或把第 3 类提前改了断链，所以收成一条命令 + 分类报账。
 
 用法：
     python scripts/rename-project.py [--root R]            # 默认 dry-run，只报打算改什么
@@ -27,6 +30,16 @@ ALIASES_REL = "manifests/project-aliases.json"
 ALIASES_SCHEMA = "kai-project-aliases/1"
 # 派生件：由生成器从源文件算出，手改会被下次重生成覆盖
 DERIVED_RE = re.compile(r"^roles/registry/")
+# 本次批次不改的 class：字面量必须等于真实存在的库名，库没迁先改文本就是断链。
+# 派生件里也有这一类——registry 的 `memory.shared_read` / `pending` / `banks` 是逐字投影
+# 自正本 memory-bindings.json，正本不改，派生件重生成也不会变（改了反倒与正本不一致）。
+HOLD_CLASSES = ("bank-binding", "doc-example")
+
+
+def is_hold(cls: str) -> bool:
+    return any(h in cls for h in HOLD_CLASSES)
+
+
 # 票号：旧名#数字，历史既成事实
 TICKET_RE = re.compile(r"\{legacy\}#(\d+)")
 
@@ -76,7 +89,11 @@ def scan_text(text: str, legacy: list[str], canonical: str) -> tuple[str, int, i
     lines = 0
     out_lines = []
     for line in text.splitlines(keepends=True):
-        if any(old in line for old in legacy):
+        # 行数只算「去掉票号后仍有旧名」的行，与 data_face 的不含票号口径对齐
+        probe = line
+        for old in legacy:
+            probe = re.sub(re.escape(old) + r"#\d+", "", probe)
+        if any(old in probe for old in legacy):
             lines += 1
         out_lines.append(line)
     out = "".join(out_lines)
@@ -136,7 +153,11 @@ def main(argv: list[str] | None = None) -> int:
         if t["registered_count"] is not None and lines != t["registered_count"]:
             item["note"] = (f"登记行数 {t['registered_count']} 与实际命中行数 {lines} 不符——"
                             f"要么登记过期，要么文件被手工改过")
-        if t["derived"]:
+        if is_hold(t["class"]):
+            # 外部库标识与文案示例：字面量必须等于真实存在的库名，库没迁就先改文本 = 断链。
+            # 这类条目的 data_face 登记也不清空，等库迁移同批一起收。
+            item["action"] = "hold:库侧标识/文案示例，须与 Hindsight 库迁移同批，本次不改"
+        elif t["derived"]:
             item["action"] = "skip:派生件，交给 export-role-registry.py 重生成"
         elif changed == 0:
             item["action"] = "noop:已无旧名"
@@ -147,6 +168,13 @@ def main(argv: list[str] | None = None) -> int:
 
     # 派生件里的旧名只是源文件的投影：源改完后重生成即可，这里只报数不改（已在 data_face 内，不重复扫）
 
+    if not plan:
+        # 全部落在 hold / 派生件上：本仓当前批次没有可改项，结论要说清楚卡在哪
+        report["conclusion"] = (
+            "本批无可改项：全部旧名都在 HOLD 类（外部库标识 / 文案示例）与它们的派生投影上。"
+            "这批不是靠改仓内文本能推进的，得等 Hindsight 库迁移同批做；"
+            "工具留着，库迁完直接 --apply 跑一遍即可。")
+
     if a.apply:
         for path, new_text in plan:
             path.write_text(new_text, encoding="utf-8")
@@ -156,15 +184,22 @@ def main(argv: list[str] | None = None) -> int:
                            "out": (rc.stdout or rc.stderr or "").strip().splitlines()[-3:]}
         if rc.returncode != 0:
             report["problems"].append("export-role-registry.py 重生成失败，派生件可能仍是旧名")
-        # 收尾别名表：data_face 清零、banks 标 done
-        entry["data_face"] = []
+        # 收尾别名表：只清掉本批真改过的登记，HOLD 类留着等库迁移同批；
+        # banks 表示「库本体」状态，库没迁就不许标 done，只记源侧已改。
+        held = [e for e in (entry.get("data_face") or [])
+                if is_hold(e.get("class") or "")]
+        entry["data_face"] = held
+        report["held"] = [{"file": e.get("file"), "class": e.get("class")} for e in held]
         for key, val in banks.items():
-            if isinstance(val, dict):
-                val["state"] = "done"
-                val.pop("blocked_by", None)
-                val["done_on"] = "2026-12-04"
-                val["done_note"] = ("批内已改源文件并重生成派生件；票号前缀按既成事实保留，"
-                                    "不再计入 data_face。库本体改名须与 Hindsight 迁移同批确认。")
+            if not isinstance(val, dict):
+                continue
+            val["state"] = "pending"
+            val["source_state"] = "done"
+            val["source_done_on"] = "2026-12-04"
+            val["blocked_by"] = ("Hindsight 服务未启动：库本体 kai-vass 已有存量事实，"
+                                 "库侧改名与存量归位须同一批次；仓内文本与派生件已改完")
+            val.pop("done_on", None)
+            val.pop("done_note", None)
         (root / ALIASES_REL).write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         report["aliases_updated"] = True

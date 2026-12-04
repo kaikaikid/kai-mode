@@ -29,14 +29,14 @@
         {
           "file": "roles/registry/role-registry/v1.json",
           "count": 19,
-          "class": "ticket-prefix+project-binding",
-          "reason": "19 处是角色 projects[] 绑定值，即「该角色受雇于哪个项目」的实例数据，属项目标识而非路径。另有 3 处历史票源前缀（kai-vass#2011/#2012/#2013）不在此计数：票号是既成事实、不可重编，由 chk_decoupling 按 `旧名#数字` 结构自证豁免（ADR-0049 D9），不依赖本表。项目侧改名完成后本文件由 export-role-registry.py 重生成。"
+          "class": "ticket-prefix+bank-binding-projection",
+          "reason": "19 处命中全部是 `memory.shared_read` / `memory.pending` / `banks` 的逐字投影——源头就是正本 roles/memory-bindings.json 的那 4 行，export-role-registry.py 只是照抄。所以这不是「项目侧绑定值、重生成即可解决」：正本不改，重生成后旧名照样在；强行单独改反倒是让派生件与正本不一致。跟着正本走，等 Hindsight 迁移同批。另 3 处历史票源前缀（kai-vass#2011/#2012/#2013）不在此计数：票号是既成事实、不可重编，由 chk_decoupling 按 `旧名#数字` 结构自证豁免（ADR-0049 D9）。"
         },
         {
           "file": "roles/registry/profession-registry/v1.json",
           "count": 8,
-          "class": "ticket-prefix+project-binding",
-          "reason": "8 处职业侧 projects[] 绑定值，是生成件的字段值，随 export-role-registry.py 重生成统一改写。另 3 处历史票号前缀同 role-registry，按结构自证豁免、不计入本表。"
+          "class": "ticket-prefix+bank-binding-projection",
+          "reason": "8 处同样是从正本 memory-bindings.json 的 banks / shared_read 逐字投影下来的，随正本走、不能单独改。另 3 处历史票号前缀按结构自证豁免、不计入本表。"
         },
         {
           "file": "roles/memory-bank-policy.md",
