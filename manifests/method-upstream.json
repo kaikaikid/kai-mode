@@ -1,0 +1,64 @@
+{
+  "schema": "kai-mode-method-upstream/1",
+  "source": {
+    "repo": "https://github.com/mattpocock/skills",
+    "ref": "main",
+    "commit": "59db609",
+    "checked": "2026-12-05"
+  },
+  "pointer_doc": "docs/method-pointers.md",
+  "constraint_required": ["engineering", "productivity"],
+  "name_only": ["in-progress", "misc"],
+  "categories": {
+    "engineering": [
+      "ask-matt",
+      "code-review",
+      "codebase-design",
+      "diagnosing-bugs",
+      "domain-modeling",
+      "grill-with-docs",
+      "implement",
+      "implement-spec",
+      "improve-codebase-architecture",
+      "pr",
+      "prototype",
+      "research",
+      "retro",
+      "setup-matt-pocock-skills",
+      "tdd",
+      "to-spec",
+      "to-tickets",
+      "triage",
+      "wayfinder",
+      "wizard"
+    ],
+    "productivity": [
+      "grill-me",
+      "grilling",
+      "handoff",
+      "teach",
+      "to-questionnaire",
+      "wait-what",
+      "writing-for-agents"
+    ],
+    "in-progress": [
+      "chief-of-staff",
+      "claude-handoff",
+      "loop-me",
+      "setup-ts-deep-modules",
+      "writing-beats",
+      "writing-fragments",
+      "writing-shape"
+    ],
+    "misc": [
+      "git-guardrails-claude-code",
+      "migrate-to-shoehorn",
+      "scaffold-exercises",
+      "setup-pre-commit"
+    ]
+  },
+  "not_adopted": {
+    "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。"
+  },
+  "copy_forbidden": true
+}

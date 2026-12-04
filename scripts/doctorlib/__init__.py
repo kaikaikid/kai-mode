@@ -27,6 +27,7 @@ from .checks_skills import (
     chk_version_readme,
     chk_skill_tests,
     chk_install_sync,
+    chk_method_pointers,
 )
 from .checks_paths import (
     chk_machine_path,
@@ -117,6 +118,7 @@ CHECKS = (
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
+    ("method-pointers", "方法指针（上游清单覆盖／零副本／无死指针）", chk_method_pointers),
 )
 
 

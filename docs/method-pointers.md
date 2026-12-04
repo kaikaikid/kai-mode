@@ -1,42 +1,159 @@
 # 方法指针 —— 用中央库原版，不维护副本
 
-> 裁决（2026-11-04）：通用方法不 fork、不复制正文、不做 30 天对账。
+> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写）：通用方法不 fork、不复制正文、不做 30 天对账。
 > 宿主中央库里的上游原版（`tdd`、`code-review` 等）直接由 AI 按名使用；
 > 本仓只保留「什么时候该用哪个方法、用之前要补哪条本仓特有的约束」。
+> 上游清单与 commit 的机器可读副本在 `manifests/method-upstream.json`，本表由 doctor 的 `method-pointers` 项对账。
 
-## 使用口径
+## 一、使用口径（三条）
+
+1. **按名调用，零副本**：本仓不存任何上游方法的正文。要读原版就读中央库或投影层里的那一份；本仓目录里出现与上游同名的技能目录即违规。
+2. **本表只写判断，不写步骤**：表里那句约束是本仓对上游方法的**追加限制**，不是上游方法的摘要。想知道怎么做，去读原版。
+3. **上游改名/新增不追账**：上游 `in-progress` 与 `misc` 两档变化快，本表只登记名字与用途，不写约束、不承诺跟进；工程档（`engineering`）与效率档（`productivity`）才逐条给约束。
+
+## 二、主表：什么时候用哪个（27 项）
+
+### 工程档（engineering 20）
 
 | 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
 |---|---|---|
-| 写代码、先红后绿 | `tdd` | 测试只落在**预先确认的接缝**；非代码 / 纯配置 / 纯文案票不硬写测试 |
-| 审查 diff | `code-review` | Standards 与 Spec 双轴分开报，不代替机器门，不越出票面 AC |
+| 不知道该用哪个方法 | `ask-matt` | 先查本表；本表无解再让它路由，路由结果不许覆盖本表已定的口径 |
+| 审查 diff | `code-review` | Standards 与 Spec 双轴分开报；不代替机器门，不越出票面 AC |
+| 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
-| 术语 / ADR / GLOSSARY | `domain-modeling` | 不替项目做业务决策 |
-| 拆票 | `to-tickets` | 只出草案，开票归康娜 |
+| 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
+| 有文档在手要盘问计划 | `grill-with-docs` | 盘问的事实依据必须来自被引用的仓内文档，不许凭记忆 |
+| 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `engine/skills/fleet/SKILL.md` 方法表，本表不复述 |
+| 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
+| 写 PR 正文 | `pr` | 正文按本仓提交口径（门禁读数＋变更面），不贴内部绝对路径 |
+| 先做一次性验证 | `prototype` | 原型不进正本、不进 registry；验完即弃 |
+| 查外部事实 / 技术判断 | `research` | 只认一手来源；结论落 `handoff/30-research` |
+| 一轮活干完复盘 | `retro` | 复盘落 `handoff/40-review`；可执行的改法必须落成票，不口头散场 |
+| 给新宿主接通票源 / 分诊 / 领域文档 | `setup-matt-pocock-skills` | 宿主落点走 adapters；已成型的适配层不重跑这套初始化 |
+| 写代码、先红后绿 | `tdd` | 测试只落在**预先确认的接缝**；非代码 / 纯配置 / 纯文案票不硬写测试 |
+| 把讨论收敛成 spec | `to-spec` | spec 落 `handoff/20-plan`；开票归对应角色 |
+| 拆票 | `to-tickets` | 只出草案，开票归对应角色 |
+| 外部 issue / PR 要过筛 | `triage` | 分诊结论落 `handoff/40-review`；红线项直报会长，不自行处置 |
+| 一块活大过一个会话 | `wayfinder` | 决策票挂本仓 board；地图正文不抄进仓 |
+| 只有人能干的步骤（凭证 / CI / 三方面板） | `wizard` | 只生成一次性向导；不得写入任何凭据明文 |
+
+### 效率档（productivity 7）
+
+| 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
+|---|---|---|
+| 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
+| 想压力测试自己的思路 | `grilling` | 与 `grill-me` 择一，不连用两轮 |
+| 会话要交给下一个 agent | `handoff` | 交接件落 `handoff/10-session`，槽位与命名走 `core/skills/kai-handoff` |
+| 讲个新技能 / 新概念 | `teach` | 本仓不引入（见第五节缺件登记）；要学写技能的用 `writing-for-agents` |
+| 有个决定自己答不了 | `to-questionnaire` | 问卷落 `handoff/50-comms`；问卷不代替裁决 |
+| 上一条没落地，要重讲 | `wait-what` | 重讲只换说法，不改事实与数字 |
 | 写 SKILL / AGENTS 文档 | `writing-for-agents` | 不替代 `docs/skill-layout.md` 的八字段契约 |
-| 安全专项 | `security-review`（宿主自带；中央库没有时按缺件登记） | 无沙箱时最高结论 `needs_validation` |
 
-## 本仓自己保留的
+## 三、只登记名字：in-progress（7 项，不写约束）
 
-只有 `engine/skills/pk/`：通用对比分析（`/pk`、`/对比`），本仓原创，无上游对应件，随 engine 插件安装。
+上游标注为在制，随时会改名或删件；本仓不跟进、不承诺可用。
 
-`core/skills/{how,why,sharpen}` 为借 pstack 结构重写的本仓方法件，非上游正文副本；主责见各 `metadata.owner_role`。
+| 名字 | 上游自述的用途 |
+|---|---|
+| `chief-of-staff` | 单会话内协调子代理追一个长期目标 |
+| `claude-handoff` | 把当前会话交给新的后台 agent 立即接手 |
+| `loop-me` | 盘问要建的流程，直到规格清楚 |
+| `setup-ts-deep-modules` | 给 TypeScript 接依赖巡航守深模块 |
+| `writing-beats` | 把原始素材编排成节拍 |
+| `writing-fragments` | 从原始碎料里挖可用片段 |
+| `writing-shape` | 把原始素材塑成成稿 |
 
-除它以外，`kai-*` 方法副本已全部删除；本仓不再随装任何上游方法正文。
+## 四、只登记名字：misc（4 项，不写约束）
 
-## 缺件怎么办
+多为单一宿主或单一技术栈的接线件，本仓不铺。
 
-宿主中央库找不到对应原版时，按缺件三格登记（缺什么 / 用哪个替代 / 何时补），
+| 名字 | 上游自述的用途 |
+|---|---|
+| `git-guardrails-claude-code` | 拦危险 git 命令 |
+| `migrate-to-shoehorn` | 把 `as` 断言迁到 shoehorn |
+| `scaffold-exercises` | 生成练习结构 |
+| `setup-pre-commit` | 接 lint-staged 的提交钩子 |
+
+## 五、本仓自有件（不引上游，逐条给理由）
+
+这些技能是本仓原创或按本仓剧本重写，**上游没有对应件**，因此不适用「按名用原版」。
+标记 ⚠ 者为退役件，仅留历史验证用例，不得作为现行入口。
+
+### core（18）
+
+| 件 | 为什么不引上游 |
+|---|---|
+| `elite-team-intake` | 精英团接单与越权转接是本仓的职权模型，上游无同类 |
+| `gold` | 协调调度的默认入口，绑本仓金币口径与角色分工 |
+| `kai-mode-sync` | 本仓专属的全面同步流程（门禁→装库→投影） |
+| `role-entry` ⚠ | 角色按需加载入口，已退役；角色改由正本与 projection 提供 |
+| `how` | 只读代码导航，按本仓目录与判据形态重写，非上游正文副本 |
+| `why` | 只读溯源，同上 |
+| `sharpen` | 开工前锐化，同上 |
+| `harness-audit` | 语义审计，量的是本仓门禁与剧本一致性 |
+| `kai-handoff` | 交接件的槽位 / 命名 / frontmatter 契约，本仓独有 |
+| `kai-persona-deep` | 深度人格层，绑本仓人格与皮肤分层 |
+| `principles` | 沟通与决策原则，是本仓的行为口径 |
+| `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |
+| `staff` | 参谋部编排，绑本仓角色席次 |
+| `upgrade-kai-mode` | 本仓升级流程 |
+| `BOOK` | 私人记录与卡片回话格式，绑 KCard 输出 |
+| `dream` | 后台记忆整理，绑统一记忆 API 与追加式写入 |
+| `card-output` | 卡片渲染契约，宿主 UI 层独有 |
+| `project-lead-capability` ⚠ | 项目团长能力已合并进 `gold` 与 `fleet`，仅留验证用例 |
+
+### studio / engine / ops / dna / intake / board（20）
+
+| 件 | 为什么不引上游 |
+|---|---|
+| `accessibility-audit` | 无障碍审计按本仓交付面定义 |
+| `alt-text` | 替代文本产出绑本仓文案与素材口径 |
+| `astryx-ui` | 本仓前端栈（React 19+）约定，上游无对应 |
+| `design-critique` | 设计评审的席位与打分口径是本仓的 |
+| `design-handoff` | 交付规格格式绑本仓 studio 链路 |
+| `director` | 分镜成片编排，绑本仓调用关系 |
+| `final-review` | 交付终审，绑本仓验收四件 |
+| `lead-artist` | 视觉成稿流水，本仓独有 |
+| `lead-writer` | 剧本文案流水，本仓独有 |
+| `marketing` | 物料投放口径，本仓独有 |
+| `producer` | 立项排期，绑本仓流程 |
+| `prototype-demo` | 可点原型的交付形态，与上游 `prototype`（一次性验证）不是一件事 |
+| `security-review-desk` | 本仓安全审查席；上游无对应件（原表误指针 `security-review` 已改指此处） |
+| `fleet` | 执行内核与并发上限，上游无对应 |
+| `pk` | 通用对比分析（`/pk`、`/对比`），本仓原创 |
+| `incident-response` | 事故处置流程，绑本仓上报链 |
+| `runbook` | 运维手册形态，本仓独有 |
+| `dna-flywheel` | 数据工程入口（validate / evaluate / reflux），本仓独有 |
+| `kai-boom-idea-log` | 想法收件口，只贴简述，本仓独有 |
+| `board` | 看板三件套（库＋配置＋产物），本仓独有 |
+
+## 六、缺件三格登记
+
+宿主或中央库找不到对应原版时，按三格如实登记：**缺什么 / 用哪个替代 / 何时补**。
 不假装已具备，也不把正文抄回本仓。
 
-## 旧机制已退役
+| 缺什么 | 用哪个替代 | 何时补 |
+|---|---|---|
+| `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，改回按名调用并把本条降级为备注 |
+| `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；若日后确需面向用户逐段教学，再评估引入 |
+
+## 七、入口双轨（已知偏差，登记不修）
+
+宿主根技能目录（`~/.claude/skills`）当前与中央库并存：绝大多数条目是指向中央库的符号链接，
+另有数个早期实体目录残留。两种入口都能按名解析到同一份正文（零副本不受影响），
+但「从哪个入口解析」没有唯一答案。
+
+本轮裁决：**不动宿主根**，只在本表写明——按名从 magpie 中央库或投影层调用；
+双轨作为已知偏差登记，待 magpie 完全接管后再统一收口（收口需单独裁决，属删除动作）。
+
+## 八、旧机制已退役
 
 - `docs/skill-sources/sources.json` 的 `adopted` / `deltas` / `next_diff_due` 已退役，仅作历史索引；
   `scripts/source-check.py` 不再进 doctor 门。
 - ADR-0026（fork 通用方法）已被本裁决取代，保留原文作历史记录。
 
-## 为什么
+## 九、为什么
 
-维护 9 份上游正文的副本 + 30 天对账，成本高于收益；AI 直接读原版更准、更新更及时。
+维护上游正文的副本 + 定期对账，成本高于收益；AI 直接读原版更准、更新更及时。
 本仓的价值在「剧本与方法论」，不在「镜像上游」。

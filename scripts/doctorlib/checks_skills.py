@@ -466,3 +466,72 @@ def chk_version_readme(root, ms):
     if ver not in text:
         return "fail", f"VERSION={ver} 没出现在 README.md（两处版本口径不一致）"
     return "ok", f"VERSION={ver} 出现在 README.md"
+
+
+def chk_method_pointers(root, ms):
+    """45 方法指针：上游清单可校验、主表覆盖、无死指针、本仓零副本（ADR-0050）。"""
+    man = os.path.join(root, "manifests", "method-upstream.json")
+    doc = os.path.join(root, "docs", "method-pointers.md")
+    if not os.path.isfile(man):
+        return "fail", "缺件：manifests/method-upstream.json（上游方法清单）"
+    if not os.path.isfile(doc):
+        return "fail", "缺件：docs/method-pointers.md（方法指针表）"
+    try:
+        with open(man, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return "fail", f"manifests/method-upstream.json 读不出来：{exc!r}"
+    cats = cfg.get("categories") or {}
+    allnames = {n for v in cats.values() for n in (v or [])}
+    if not allnames:
+        return "fail", "manifests/method-upstream.json 的 categories 是空的"
+    try:
+        with open(doc, encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        return "fail", f"docs/method-pointers.md 读不出来：{exc!r}"
+
+    bad = []
+    # 1 覆盖：须逐条给约束的档与只登记名字的档，件名都要在表里
+    for cat in (cfg.get("constraint_required") or []) + (cfg.get("name_only") or []):
+        miss = [n for n in (cats.get(cat) or []) if "`%s`" % n not in text]
+        if miss:
+            bad.append(f"{cat} 漏登记 {len(miss)} 项：{', '.join(miss[:4])}")
+    # 2 有而不引入的件不得静默消失
+    for n in (cfg.get("not_adopted") or {}):
+        if "`%s`" % n not in text:
+            bad.append(f"`{n}` 属「有而不引入」，指针表未登记")
+    # 3 死指针：只扫「二、主表」段（自有件一节按设计写本仓件名，不能当上游名判）
+    head, tail = text.find("## 二、主表"), text.find("## 三、")
+    if head < 0 or tail <= head:
+        bad.append("指针表缺「## 二、主表」/「## 三、」分节标记，结构契约漂移（ADR-0050 D3）")
+    else:
+        for line in text[head:tail].splitlines():
+            if not line.startswith("|"):
+                continue
+            cols = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cols) < 3:
+                continue
+            for name in re.findall(r"`([^`]+)`", cols[1]):
+                if name not in allnames:
+                    bad.append(f"死指针 `{name}`：不在上游清单里（改指本仓件或按缺件登记）")
+    # 4 零副本：本仓技能目录名不得与上游清单相交
+    on_disk = set()
+    for base in [root] + [os.path.join(root, d) for d in os.listdir(root)
+                          if os.path.isdir(os.path.join(root, d))]:
+        sk = os.path.join(base, "skills")
+        if not os.path.isdir(sk):
+            continue
+        for name in os.listdir(sk):
+            if os.path.isfile(os.path.join(sk, name, "SKILL.md")):
+                on_disk.add(name)
+    dup = sorted(on_disk & allnames)
+    if dup:
+        bad.append(f"上游同名件落进本仓（零副本违规）：{', '.join(dup[:5])}")
+
+    if bad:
+        return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
+    n_c = sum(len(cats.get(c) or []) for c in (cfg.get("constraint_required") or []))
+    n_n = sum(len(cats.get(c) or []) for c in (cfg.get("name_only") or []))
+    return "ok", (f"上游 {len(allnames)} 项：{n_c} 项逐条给约束、{n_n} 项只登记名字、"
+                  f"{len(cfg.get('not_adopted') or {})} 项登记不引入；无死指针；本仓 {len(on_disk)} 件零副本")
