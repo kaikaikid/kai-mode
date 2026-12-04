@@ -254,6 +254,21 @@ def chk_package_layout(root: str, ms):
         problems.append("handoff.board_children 必须是非空数组")
     if set(monthly) | {board_slot} != set(slots):
         problems.append("handoff.monthly_slots ＋ board_slot 必须正好覆盖 slots")
+    # repo_only 落地：被 git 跟踪的顶层项必须都在清单里，清单才算判据而不是描述
+    if isinstance(repo_only, list) and repo_only and os.path.isdir(os.path.join(root, ".git")):
+        try:
+            gp = subprocess.run(["git", "-c", "core.quotepath=false", "-C", root, "ls-files"],
+                                capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            gp = None
+        if gp is not None and gp.returncode == 0:
+            declared = {x.rstrip("/") for x in repo_only if isinstance(x, str)}
+            tops = {ln.strip().strip('"').split("/")[0] for ln in gp.stdout.splitlines() if ln.strip()}
+            missing = sorted(t for t in tops if t not in declared)
+            if missing:
+                problems.append("repo_only 漏登记被跟踪的顶层项：" + "、".join(missing[:8])
+                                + (f"（共 {len(missing)} 项）" if len(missing) > 8 else ""))
     if problems:
         return "fail", "；".join(problems[:6]) + (f"（共 {len(problems)} 处）" if len(problems) > 6 else "")
     # 实跑对账：生成面必须与清单逐件相等

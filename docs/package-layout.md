@@ -54,6 +54,6 @@
 python scripts/doctor.py --with-tests   # 项数看汇总行；package-layout 报安装面条数与骨架件数，config-instance 实跑初始化器，payload-budget 卡分层字节
 ```
 
-`package-layout` 红通常只有三种：安装面混进被排除文件、骨架源越界／缺失、实跑生成集合与清单不一致。
+`package-layout` 红通常只有四种：安装面混进被排除文件、骨架源越界／缺失、实跑生成集合与清单不一致、`repo_only` 漏登记被 git 跟踪的顶层项（清单是判据不是描述：仓根新增任何被跟踪的顶层目录／文件，必须同步登记进 `repo_only`，否则门禁判红）。
 `payload-refs` 红有三类：安装面出现框架仓 URL 或 `ADR-NNNN`／`docs/adr/NNNN-…` 引用；把维护者门禁 `doctor.py` 写成验收步骤；Markdown 相对链接越出插件技能目录。
 `tracked-cache` 红有两种：被跟踪的缓存／运行数据产物；被跟踪的本仓 `handoff/` 流水（规范与模板除外）。
