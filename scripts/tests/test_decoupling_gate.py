@@ -8,12 +8,27 @@ from test_doctor import detail_of, make_repo, run_doctor, status_of
 GATE = "decoupling-gate"
 
 
+def write_aliases(root, *, legacy=("kai-vass",), face=None, canonical="kai-studio"):
+    """把别名表写成指定形态；face 给定时作为 data_face 登记项。"""
+    payload = {
+        "schema": "kai-project-aliases/1",
+        "canonical": canonical,
+        "projects": [{"canonical": canonical, "legacy": list(legacy),
+                      "banks": {}, "data_face": face or []}],
+    }
+    (root / "manifests").mkdir(exist_ok=True)
+    (root / "manifests" / "project-aliases.json").write_text(
+        json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+
 def test_residue_file_turns_gate_red_and_lists_position(tmp_path):
     """①假文件带硬路径残留 ⇒ 门红，且按「文件:行号:模式」点名、给修法。"""
     root = make_repo(tmp_path)
     (root / "core" / "skills" / "alpha").mkdir(parents=True)
     (root / "core" / "skills" / "alpha" / "notes.md").write_text(
         "第一行干净。\n读取 .ai/router.md 的登记面，主树在 kai-vass。\n", encoding="utf-8")
+    # legacy 名来自别名表（ADR-0049 D9），且没在 data_face 登记 ⇒ 红点要逐处点名到行。
+    write_aliases(root)
     rc, data = run_doctor(root)
     assert rc == 1
     assert status_of(data, GATE) == "fail"
@@ -26,6 +41,7 @@ def test_residue_file_turns_gate_red_and_lists_position(tmp_path):
 def test_whitelist_dirs_do_not_report(tmp_path):
     """②白名单目录里的残留不报：插件技能内层的 _superseded/ 归档不算正本。"""
     root = make_repo(tmp_path)
+    write_aliases(root)
     sup = root / "core" / "skills" / "alpha" / "_superseded"
     sup.mkdir(parents=True)
     (sup / "old.md").write_text("旧稿残留 kai-vass 主树。\n", encoding="utf-8")
@@ -118,3 +134,52 @@ def test_template_schema2_skips_models_subcheck(tmp_path):
     rc, data = run_doctor(root)
     assert status_of(data, GATE) == "ok"
     assert "schema=2" in detail_of(data, GATE)
+
+
+def test_legacy_name_in_unregistered_file_is_red(tmp_path):
+    """⑤别名桥：legacy 名命中一份没登记在 data_face 的文件 ⇒ 红，点名该文件。"""
+    root = make_repo(tmp_path)
+    write_aliases(root)
+    (root / "core").mkdir(exist_ok=True)
+    (root / "core" / "stray.md").write_text("主树 kai-vass 的旧口径。\n", encoding="utf-8")
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "fail"
+    detail = detail_of(data, GATE)
+    assert "core/stray.md" in detail
+    assert "未登记" in detail
+
+
+def test_registered_legacy_hits_pass(tmp_path):
+    """⑥登记齐、条数对得上 ⇒ 绿：豁免有出处，不是哑豁免。"""
+    root = make_repo(tmp_path)
+    (root / "core").mkdir(exist_ok=True)
+    (root / "core" / "bindings.json").write_text('{"bank": "kai-vass"}\n', encoding="utf-8")
+    write_aliases(root, face=[{"file": "core/bindings.json", "count": 1,
+                               "class": "bank-binding", "reason": "外部库名，改字面量等于断链"}])
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "ok", detail_of(data, GATE)
+    assert "逐条对上" in detail_of(data, GATE)
+
+
+def test_zombie_exemption_is_red(tmp_path):
+    """⑦登记了却一处都没命中（僵尸豁免）⇒ 红：豁免表会腐，腐了就成掩盖。"""
+    root = make_repo(tmp_path)
+    (root / "core").mkdir(exist_ok=True)
+    (root / "core" / "bindings.json").write_text('{"bank": "kai-mode"}\n', encoding="utf-8")
+    write_aliases(root, face=[{"file": "core/bindings.json", "count": 3,
+                               "class": "bank-binding", "reason": "已不存在的命中"}])
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "fail"
+    assert "僵尸豁免" in detail_of(data, GATE)
+
+
+def test_alias_table_absent_leaves_gate_on_static_scan(tmp_path):
+    """⑧表整个不在：解耦门只做静态扫描并在读数里注明「由 project-aliases 判据兜」，不自己判红。"""
+    root = make_repo(tmp_path)
+    (root / "core" / "skills" / "alpha").mkdir(parents=True)  # 有扫描面才不是 skip
+    (root / "manifests" / "project-aliases.json").rename(
+        root / "manifests" / "project-aliases.json.moved")
+    rc, data = run_doctor(root)
+    assert status_of(data, GATE) == "ok"
+    assert "project-aliases 判据兜" in detail_of(data, GATE)
+    assert status_of(data, "project-aliases") == "fail"

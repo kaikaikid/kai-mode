@@ -172,12 +172,46 @@ def chk_broken_link(root, ms):
     return "ok", f"{scanned} 份 SKILL.md 的相对链接都在；sources 随装件路径 {res_checked} 条都在"
 
 
+def _load_project_aliases(path: str) -> tuple:
+    """读项目别名桥（manifests/project-aliases.json，ADR-0049 D9）。返回 (aliases, note)：
+    aliases = {"legacy": [按长度降序的旧名], "data_face": {仓内相对路径: {count, class, reason}}}。
+    读不到或结构不对返回 (None, 说明)，由调用方判红——解耦门依赖这张表提供项目 legacy 名，缺表不能静默放行。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return None, f"{DECOUPLE_ALIAS_REL} 不在，项目 legacy 名未纳入扫描", False
+    except (OSError, ValueError) as exc:
+        return None, f"{DECOUPLE_ALIAS_REL} 读不了或不是合法 JSON：{exc}", True
+    if data.get("schema") != "kai-project-aliases/1":
+        return None, f"{DECOUPLE_ALIAS_REL} schema={data.get('schema')!r}，期望 kai-project-aliases/1", True
+    legacy, face = [], {}
+    for proj in data.get("projects") or []:
+        for name in proj.get("legacy") or []:
+            if isinstance(name, str) and name and name not in legacy:
+                legacy.append(name)
+        for item in proj.get("data_face") or []:
+            rel = item.get("file")
+            if not isinstance(rel, str) or not rel:
+                continue
+            face[rel] = {"count": int(item.get("count") or 0),
+                         "class": item.get("class") or "",
+                         "reason": item.get("reason") or ""}
+    legacy.sort(key=len, reverse=True)  # 长名先匹配：长名命中不再报被它包含的短名
+    return {"legacy": legacy, "data_face": face}, "", False
+
+
 def chk_decoupling(root, ms):
-    """14 解耦门（ADR-0004「代价与迁移」）：skills/ loops/ templates/ 的文本文件里不许再有项目硬路径
-    （kai-vass、.ai/router、.ai/tasks、docs/artifacts/adrs、.ai/scope、kai-vass-v2），命中即红并按
-    「文件:行号:模式」点名。白名单：docs/adr（出处注记）、_superseded/、缓存产物、本门测试 fixture；
-    配置模板本体只对 .ai/scope 豁免（字段采样值是硬路径的合法新家），其余模式照扫。
-    子检查：配置模板 schema==3 时，models 段只许按人格配、值只许 null（ADR-0008 D3）。"""
+    """14 解耦门（ADR-0004「代价与迁移」/ ADR-0049 D6+D9）：core/ board/ intake/ ops/ templates/ roles/ 的文本文件里
+    不许有静态项目硬路径（.ai/router、.ai/tasks、docs/artifacts/adrs、.ai/scope），也不许出现别名表登记的项目 legacy 名。
+    legacy 名只在 manifests/project-aliases.json 的 data_face 按条数登记过的文件里合法：登记数与实际命中数不等即红
+    （多 = 未登记命中，少 = 僵尸豁免），每条登记必带理由。白名单：docs/adr（出处注记）、_superseded/、缓存产物、
+    本门测试 fixture；配置模板本体只对 .ai/scope 豁免（字段采样值是硬路径的合法新家），其余模式照扫。
+    子检查：配置模板 schema==3/4 时，models 段只许按人格配、值只许 null（ADR-0008 D3）。"""
+    alias, alias_note, alias_fatal = _load_project_aliases(
+        os.path.join(root, *DECOUPLE_ALIAS_REL.split("/")))
+    legacy = alias["legacy"] if alias else []
+    face = alias["data_face"] if alias else {}
     bases = [os.path.join(root, d) for d in DECOUPLE_DIRS if os.path.isdir(os.path.join(root, d))]
     if not bases:
         return "skip", "没有插件目录或 templates/（不适用）"
@@ -193,7 +227,7 @@ def chk_decoupling(root, ms):
                 if _decouple_whitelisted(rel):
                     continue
                 scanned += 1
-                pats = [x for x in DECOUPLE_PATTERNS
+                pats = [x for x in list(DECOUPLE_PATTERNS) + legacy
                         if rel != CONFIG_TEMPLATE_REL or x not in CONFIG_TEMPLATE_EXEMPT]
                 try:
                     with open(p, encoding="utf-8") as f:
@@ -202,13 +236,39 @@ def chk_decoupling(root, ms):
                     continue
                 for i, line in enumerate(lines, 1):
                     matched = [x for x in pats if x in line]
-                    # 长模式命中就不再报被它包含的短模式（kai-vass-v2 命中不重复报 kai-vass）
+                    # 长模式命中就不再报被它包含的短模式
                     matched = [x for x in matched if not any(x != y and x in y for y in matched)]
-                    hits.extend(f"{rel}:{i}:{x}" for x in matched)
+                    hits.extend((rel, i, x) for x in matched)
+    legacy_set = set(legacy)
+    static_hits = [h for h in hits if h[2] not in legacy_set]
+    legacy_hits = [h for h in hits if h[2] in legacy_set]
+    counted = {}
+    for rel, _i, _x in legacy_hits:
+        counted[rel] = counted.get(rel, 0) + 1
     problems = []
-    if hits:
-        head = "；".join(hits[:6]) + (f"（共 {len(hits)} 处）" if len(hits) > 6 else "")
-        problems.append(f"硬路径残留：{head}")
+    if alias_fatal:  # 表在场却坏了：有人正在改坏它，判红；表整个不在由 project-aliases 判据兜
+        problems.append(alias_note)
+    if static_hits:
+        head = "；".join(f"{r}:{i}:{x}" for r, i, x in static_hits[:6])
+        more = f"（共 {len(static_hits)} 处）" if len(static_hits) > 6 else ""
+        problems.append(f"硬路径残留：{head}{more}")
+    unregistered = [h for h in legacy_hits if h[0] not in face]
+    if unregistered:
+        head = "；".join(f"{r}:{i}:{x}" for r, i, x in unregistered[:6])
+        more = f"（共 {len(unregistered)} 处）" if len(unregistered) > 6 else ""
+        problems.append(f"项目 legacy 名落在未登记文件（先改读项目配置实例字段，或在 {DECOUPLE_ALIAS_REL} 的 data_face 登记并写理由）：{head}{more}")
+    drifted = {r: (face[r]["count"], n) for r, n in counted.items()
+               if r in face and face[r]["count"] != n}
+    if drifted:
+        head = "；".join(f"{r} 登记 {a} 实际 {b}" for r, (a, b) in sorted(drifted.items()))
+        problems.append(f"别名表条数对不上（多 = 未登记命中，少 = 僵尸豁免，两边都要清零）：{head}")
+    zombie = {r: v["count"] for r, v in face.items() if v["count"] and r not in counted}
+    if zombie:
+        problems.append("僵尸豁免（文件里已无该名，台账还留着）：" +
+                        "；".join(f"{r}:{n} 处" for r, n in sorted(zombie.items())))
+    reasonless = [r for r, v in face.items() if not (v.get("reason") or "").strip()]
+    if reasonless:
+        problems.append(f"data_face 登记缺理由（ADR-0049 W5 要求逐条理由）：{'、'.join(sorted(reasonless))}")
     tpl_note = ""
     tpl_path = os.path.join(root, *CONFIG_TEMPLATE_REL.split("/"))
     if os.path.isfile(tpl_path):
@@ -226,8 +286,13 @@ def chk_decoupling(root, ms):
         tpl_note = "；配置模板不在，models 子检查跳过"
     if problems:
         return "fail", "；".join(problems) + "。" + DECOUPLE_FIX
-    return "ok", (f"{'/'.join(DECOUPLE_DIRS)} 扫了 {scanned} 份文本文件，六种硬路径 0 命中；"
-                  f"配置模板 models 只按人格配、无模型 slug{tpl_note}")
+    detail = (f"{'/'.join(DECOUPLE_DIRS)} 扫了 {scanned} 份文本文件，静态硬路径 0 命中；"
+              f"项目 legacy 名 {len(legacy_hits)} 处 / {len(counted)} 份文件与 {DECOUPLE_ALIAS_REL} "
+              f"data_face 逐条对上（登记 {len(face)} 份、各带理由）；"
+              f"配置模板 models 只按人格配、无模型 slug{tpl_note}")
+    if alias is None:
+        detail += f"；注：{alias_note}，由 project-aliases 判据兜"
+    return "ok", detail
 
 
 def chk_gitattributes(root, ms):

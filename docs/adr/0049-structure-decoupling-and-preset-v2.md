@@ -207,12 +207,12 @@ plugin-check --bump                      # 目标：0 红
 | W2 三份 preset | 已落 | `chk_dispatch_preset` 绿：`content-small`、`deep-build`、`review-only` 全合法 |
 | W3 消费方 | 已落 | 新增 `scripts/dispatch_preset.py` 作唯一读取入口（`--list` / `--name` / `--json`，缺件、过期、装备未登记一律退 2）；`.coding/dispatch.py` 认 `preset:<name>` 并把 holder/posture/permissions/equipment 随 `kai.task.*` 下发，已实跑一单 |
 | W4 扫描面 | 已落 | `chk_dispatch_preset` 收 `project`；副本仓落 `.ai/presets/proj-broken.json` 实测判红（`roles 不能含 coordinator`／`lead 必须 ∈ roles`／`posture 非法`），真仓未污染 |
-| D11.5 记忆质量 | 已落 | 新判据 `chk_memory_quality` 进注册表（44 项），读数：11 个库 / 4 层双射、canon `bank_id` 恒 null、四节口径齐；`EXPECTED_IDS` 同步锁定 |
+| D11.5 记忆质量 | 已落 | 新判据 `chk_memory_quality` 进注册表（当时 44 项，第二批后 45 项），读数：11 个库 / 4 层双射、canon `bank_id` 恒 null、四节口径齐；`EXPECTED_IDS` 同步锁定 |
 | W8 交接模板 | 已落 | `HANDOFF-template.md` 补 `target_model_tier`/`decided[]`/`open[]`/`readings[]`；`handoff-slots` 仍绿（未动类型词表） |
 | W7 审查装备 | 部分 | 锁内四字段（`source_url`/`source_ref`/`source_sha256`/`audited_on`）与 `plugin-check` 校验已落；`ocr delegate preview` 与 `final-review` 取证链未实测 |
-| W5 违例清零 | 未做 | `roles/` 进 `DECOUPLE_DIRS` 会一次冒出 7 处项目专名，需逐条分类豁免，留作独立一批 |
+| W5 违例清零 | 已落（第二批，登记制） | `roles/` 已进 `DECOUPLE_DIRS`：静态硬路径 0 命中；40 处项目 legacy 名落在 4 份文件，逐条登记在 `manifests/project-aliases.json` 的 data_face（各带 class 与理由），条数对账不符即红（多=未登记命中，少=僵尸豁免）；新增判据 `project-aliases`（注册表 45 项），别名桥正反 6 例测例锁死 |
 | W6 记忆窄口 | 未做 | `dream.py` 的 light/strong 阈值与正反用例未加 |
-| W0 改名 | 未做 | `kai-vass → kai-studio` 未启动；两条自锁（`DECOUPLE_PATTERNS` 自含旧名、`memory-bindings` 与存量归位互锁）须先解 |
+| W0 改名 | 部分（自锁①已解，②仍锁） | `DECOUPLE_PATTERNS` 已移除旧名，legacy 模式改由 `manifests/project-aliases.json` 在运行时提供（别名表在扫描面外，不再自判红）；`banks.kai-vass` 仍 `pending`（Hindsight 未启动、旧库有存量事实，改名须与库内迁移同批），故旧名未归零：只允许留在 4 份 data_face 登记处，其余任何位置命中即判红 |
 
 ## References
 

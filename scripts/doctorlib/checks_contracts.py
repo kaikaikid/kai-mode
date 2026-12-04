@@ -388,3 +388,105 @@ def chk_summary_derived(root: str, ms):
     if bad:
         return "fail", "派生体例漂移： " + "；".join(bad[:6])
     return "ok", "summary-convention／summary-slots 派生一致；gold 仅短指针；commands／eval-cases 对齐，退役标签零命中"
+
+ALIAS_STATES = ("pending", "done")
+
+
+def chk_project_aliases(root: str, ms):
+    """新增「项目别名桥」（ADR-0049 D9）：manifests/project-aliases.json 是项目专名的唯一登记处——
+    解耦门靠它取 legacy 名与 data_face 条数，改名归位靠它的 banks 映射对账。表不在、schema 不对、
+    canonical 与 legacy 混用、banks 目标解析不到 canonical、state=pending 缺 blocked_by、
+    data_face 指向不存在的文件或 count 非正、class/reason 为空，任一条即红。"""
+    path = os.path.join(root, *DECOUPLE_ALIAS_REL.split("/"))
+    if not os.path.isfile(path):
+        return "fail", (f"{DECOUPLE_ALIAS_REL} 不存在：项目专名没有登记处，解耦门拿不到 legacy 名，"
+                        f"改名归位也没有 banks 映射表（ADR-0049 D9）")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError) as exc:
+        return "fail", f"{DECOUPLE_ALIAS_REL} 不是合法 JSON：{exc}"
+    problems = []
+    if data.get("schema") != "kai-project-aliases/1":
+        problems.append(f"schema={data.get('schema')!r}，期望 kai-project-aliases/1")
+    top_canonical = data.get("canonical")
+    if not isinstance(top_canonical, str) or not top_canonical:
+        problems.append("canonical 必须是非空字符串（新名的唯一口径）")
+    projects = data.get("projects")
+    if not isinstance(projects, list) or not projects:
+        problems.append("projects 必须是非空列表")
+        projects = []
+    canon_names, legacy_count, banks_count, pending, face_count = set(), 0, 0, 0, 0
+    seen_face = set()
+    for idx, proj in enumerate(projects):
+        where = f"projects[{idx}]"
+        canon = proj.get("canonical")
+        if not isinstance(canon, str) or not canon:
+            problems.append(f"{where}.canonical 缺失")
+            continue
+        if canon != top_canonical:
+            problems.append(f"{where}.canonical={canon!r} 与顶层 canonical={top_canonical!r} 不一致")
+        canon_names.add(canon)
+        legacy = proj.get("legacy")
+        if not isinstance(legacy, list) or not legacy:
+            problems.append(f"{where}.legacy 必须是非空列表")
+            legacy = []
+        for name in legacy:
+            if not isinstance(name, str) or not name:
+                problems.append(f"{where}.legacy 有空项或非字符串")
+            elif name == canon:
+                problems.append(f"{where}.legacy 里出现了 canonical 本身（{name}）")
+            else:
+                legacy_count += 1
+    for idx, proj in enumerate(projects):
+        where = f"projects[{idx}]"
+        legacy = [x for x in (proj.get("legacy") or []) if isinstance(x, str) and x]
+        banks = proj.get("banks") or {}
+        if not isinstance(banks, dict):
+            problems.append(f"{where}.banks 必须是对象")
+            banks = {}
+        for old, item in banks.items():
+            banks_count += 1
+            if old not in legacy:
+                problems.append(f"{where}.banks 键 {old!r} 不在 legacy 列表里")
+            if not isinstance(item, dict):
+                problems.append(f"{where}.banks[{old}] 必须是对象")
+                continue
+            target = item.get("target")
+            if target not in canon_names:
+                problems.append(f"{where}.banks[{old}].target={target!r} 对不上任何 canonical")
+            state = item.get("state")
+            if state not in ALIAS_STATES:
+                problems.append(f"{where}.banks[{old}].state={state!r}，只认 {'/'.join(ALIAS_STATES)}")
+            if state == "pending":
+                pending += 1
+                if not (item.get("blocked_by") or "").strip():
+                    problems.append(f"{where}.banks[{old}] state=pending 必须写 blocked_by（谁卡住、等什么）")
+        face = proj.get("data_face")
+        if not isinstance(face, list):
+            problems.append(f"{where}.data_face 必须是列表")
+            face = []
+        for j, item in enumerate(face):
+            fen = f"{where}.data_face[{j}]"
+            rel = item.get("file")
+            if not isinstance(rel, str) or not rel:
+                problems.append(f"{fen}.file 缺失")
+                continue
+            if rel in seen_face:
+                problems.append(f"{fen}.file={rel} 重复登记")
+            seen_face.add(rel)
+            face_count += 1
+            if not os.path.isfile(os.path.join(root, *rel.split("/"))):
+                problems.append(f"{fen}.file={rel} 在仓里不存在")
+            count = item.get("count")
+            if not isinstance(count, int) or count <= 0:
+                problems.append(f"{fen}.count={count!r}，必须是正整数")
+            if not (item.get("class") or "").strip():
+                problems.append(f"{fen}.class 必写（bank-binding / ticket-prefix / project-binding / doc-example …）")
+            if not (item.get("reason") or "").strip():
+                problems.append(f"{fen}.reason 必写理由（ADR-0049 W5：豁免逐条理由）")
+    if problems:
+        return "fail", "；".join(problems)
+    return "ok", (f"{DECOUPLE_ALIAS_REL}：canonical={top_canonical}，{len(projects)} 个项目 / legacy 名 "
+                  f"{legacy_count} 个；banks 映射 {banks_count} 条（pending {pending}，均写阻塞）；"
+                  f"data_face 登记 {face_count} 份、各带 class 与理由")

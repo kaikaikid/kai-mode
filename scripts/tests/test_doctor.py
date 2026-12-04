@@ -59,6 +59,14 @@ def make_repo(tmp_path, skills=("alpha",)):
     (root / "docs" / "canon.json").write_text(json.dumps({
         "retired_terms": [], "scan_roots": ["skills"], "exempt": [], "canon_keys": [],
     }, ensure_ascii=False), encoding="utf-8")
+    # project-aliases 是解耦门取项目 legacy 名的唯一来源（ADR-0049 D9）：「处处合规的假仓」得带一份最小别名表，
+    # 否则 project-aliases 判据自己会红，假仓不再「处处合规」。
+    (root / "manifests").mkdir(exist_ok=True)
+    (root / "manifests" / "project-aliases.json").write_text(json.dumps({
+        "schema": "kai-project-aliases/1",
+        "canonical": "fake-proj",
+        "projects": [{"canonical": "fake-proj", "legacy": ["fake-legacy-proj"], "banks": {}, "data_face": []}],
+    }, ensure_ascii=False), encoding="utf-8")
     return root
 
 
@@ -335,7 +343,7 @@ def test_sources_shipped_path_is_green(tmp_path):
 
 def test_install_profiles_bad_reference_is_red(tmp_path):
     root = make_repo(tmp_path)
-    (root / "manifests").mkdir()
+    (root / "manifests").mkdir(exist_ok=True)
     (root / "manifests" / "install-profiles.json").write_text(json.dumps({
         "schema": "kai-mode-install-profiles/1", "version": 1,
         "profiles": {

@@ -34,7 +34,7 @@ EXPECTED_IDS = [
     "machine-path", "broken-link", "pointer-targets", "tracked-cache",
     "gitattributes-bat", "install-set-match", "version-in-readme", "skill-tests",
     "install-sync", "install-profiles", "install-receipt", "package-layout",
-    "config-instance", "payload-refs", "decoupling-gate", "host-neutral",
+    "config-instance", "payload-refs", "decoupling-gate", "project-aliases", "host-neutral",
     "role-canon", "role-projection", "dispatch-preset", "role-boundary",
     "role-registry", "landing-compare", "openbot-projection", "persona-layer",
     "spec-shared",
@@ -52,7 +52,7 @@ def _module_names(path: Path) -> list:
 
 
 def test_registry_ids_and_order_are_locked():
-    """42 项一个不少、顺序不变：漏登记或挪位置都在这里红。"""
+    """期望项一个不少、顺序不变：漏登记或挪位置都在这里红。"""
     ids = [cid for cid, _t, _f in doctorlib.CHECKS]
     assert ids == EXPECTED_IDS
     assert len(ids) == len(set(ids)), "检查 id 有重复"

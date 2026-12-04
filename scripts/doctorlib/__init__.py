@@ -57,6 +57,7 @@ from .checks_roles import (
     chk_memory_quality,
 )
 from .checks_contracts import (
+    chk_project_aliases,
     chk_spec_shared,
     chk_output_contract,
     chk_summary_derived,
@@ -94,6 +95,7 @@ CHECKS = (
     ("config-instance", "配置实例零虚构值（实跑 init-project）", chk_config_instance),
     ("payload-refs", "安装面零开发史引用", chk_payload_refs),
     ("decoupling-gate", "解耦门（项目硬路径零残留）", chk_decoupling),
+    ("project-aliases", "项目别名桥（专名唯一登记处 / legacy 名与 banks 映射）", chk_project_aliases),
     ("host-neutral", "宿主专有 token 不进正本", chk_host_neutral),
     ("role-canon", "角色正本契约（七角色 × 双皮 × 六宿主）", chk_role_canon),
     ("role-projection", "角色投影分层（会话/agent/profile + 15k 预算）", chk_role_projection),

@@ -1,0 +1,50 @@
+{
+  "schema": "kai-project-aliases/1",
+  "note": "项目专名的唯一别名桥（ADR-0049 D9）：canonical 是新名，legacy 是历史名。解耦门不再把旧名写死在 DECOUPLE_PATTERNS 里，改为运行时读本表生成 legacy 模式；banks 段承担 memory-bindings 旧库名 → 新库名的映射（归位执行时逐条对账）。data_face 段登记「旧名合法留存的位置与条数」，条数必须与实际命中数一致，多一处或少一处都判红（多 = 未登记命中，少 = 僵尸豁免）。",
+  "canonical": "kai-studio",
+  "projects": [
+    {
+      "canonical": "kai-studio",
+      "renamed_on": "2026-12-04",
+      "legacy": [
+        "kai-vass-v2",
+        "kai-vass"
+      ],
+      "legacy_note": "legacy 列表按长度降序，判据先匹配长名，长名命中不再报被它包含的短名。",
+      "banks": {
+        "kai-vass": {
+          "target": "kai-studio",
+          "state": "pending",
+          "blocked_by": "Hindsight 服务未启动：旧库 kai-vass 已有存量事实，改名必须与库内数据迁移同一批次执行，先改名会让存量事实失去归属。",
+          "execute_with": "会长给的窗口期 + 逐库确认（roles/memory-bindings.json:97 已记同一待办）"
+        }
+      },
+      "data_face": [
+        {
+          "file": "roles/memory-bindings.json",
+          "count": 4,
+          "class": "bank-binding",
+          "reason": "banks 的键值与说明文字即 Hindsight 外部库名：库 kai-vass 已在服务端有存量，改名须与库迁移同批次（见 banks.kai-vass.blocked_by）。此处是外部库标识，不是仓内路径，改字面量等于断链。"
+        },
+        {
+          "file": "roles/registry/role-registry/v1.json",
+          "count": 22,
+          "class": "ticket-prefix+project-binding",
+          "reason": "22 处两类：3 处是历史票源前缀（kai-vass#2011/#2012/#2013，票号是既成事实不可重编，重编会让 seed 与旧票对不上账）；19 处是角色 projects[] 绑定值，即「该角色受雇于哪个项目」的实例数据，属项目标识而非路径。项目侧改名完成后本文件由 export-role-registry.py 重生成。"
+        },
+        {
+          "file": "roles/registry/profession-registry/v1.json",
+          "count": 11,
+          "class": "ticket-prefix+project-binding",
+          "reason": "同 role-registry：3 处历史票号前缀 + 8 处职业侧 projects[] 绑定值，是生成件的字段值，随 export-role-registry.py 重生成统一改写。"
+        },
+        {
+          "file": "roles/memory-bank-policy.md",
+          "count": 3,
+          "class": "doc-example",
+          "reason": "记忆正本里「项目层」「写入目标」「候选区」三处项目库举例，示例值必须等于真实存在的库名；库 kai-vass 尚在（改名受 banks 阻塞），先改文案会让策略正本与实际库名脱节。待库迁移同批改。"
+        }
+      ]
+    }
+  ]
+}

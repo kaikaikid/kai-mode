@@ -60,19 +60,22 @@ ALLOW_MARK = "# doctor:allow-machine-path"
 
 
 # ── 14 解耦门（ADR-0004「代价与迁移」）：项目硬路径不许回流进框架正本 ──────────
-DECOUPLE_DIRS = ("core", "board", "intake", "ops", "templates")
+DECOUPLE_DIRS = ("core", "board", "intake", "ops", "templates", "roles")
 
 
 DECOUPLE_EXT = (".md", ".py", ".json", ".bat", ".tsv")
 
 
 # 模式按 ADR 判据的 grep 口径（大小写敏感）；命中行报「文件:行号:模式」。
-DECOUPLE_PATTERNS = ("kai-vass", ".ai/router", ".ai/tasks", "docs/artifacts/adrs", ".ai/scope", "kai-vass-v2")
+# 项目专名不写死在这里（ADR-0049 D9「解自锁 1」）：legacy 名由 manifests/project-aliases.json
+# 运行时提供，判据按条数与该表 data_face 对账，避免扫描器把自己的模式表判红。
+DECOUPLE_PATTERNS = (".ai/router", ".ai/tasks", "docs/artifacts/adrs", ".ai/scope")
+DECOUPLE_ALIAS_REL = "manifests/project-aliases.json"
 
 
 # 配置模板本体是项目差异层的载体：audit_dir 等字段采样值就是硬路径的合法新家（ADR-0004 D2 把
 # .ai/scope/audit 收编进 paths.audit_dir），所以模板只对 .ai/scope 豁免；退役面（.ai/router）与
-# 项目专名（kai-vass）在模板里同样不许出现，照扫。
+# 项目专名（别名表里的 legacy 名）在模板里同样不许出现，照扫。
 CONFIG_TEMPLATE_REL = "templates/kai-mode.project.json"
 
 
