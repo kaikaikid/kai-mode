@@ -14,37 +14,14 @@
       "banks": {
         "kai-vass": {
           "target": "kai-studio",
-          "state": "pending",
-          "blocked_by": "Hindsight 服务未启动：旧库 kai-vass 已有存量事实，改名必须与库内数据迁移同一批次执行，先改名会让存量事实失去归属。",
-          "execute_with": "会长给的窗口期 + 逐库确认（roles/memory-bindings.json:97 已记同一待办）"
+          "state": "done",
+          "migrated_on": "2026-12-04",
+          "migrated_facts": 199,
+          "backup_bank": "kai-vass-backup-20261204",
+          "note": "2026-12-04 执行：Hindsight 服务在跑，kai-vass 199 条事实克隆至 kai-studio（同量、文本零丢失），目标库 name/mission 同步改为 Kai-studio；改名前先克隆出 kai-vass-backup-20261204 作回滚副本。旧库 kai-vass 保留未删，删除属高危动作待会长确认。"
         }
       },
-      "data_face": [
-        {
-          "file": "roles/memory-bindings.json",
-          "count": 4,
-          "class": "bank-binding",
-          "reason": "banks 的键值与说明文字即 Hindsight 外部库名：库 kai-vass 已在服务端有存量，改名须与库迁移同批次（见 banks.kai-vass.blocked_by）。此处是外部库标识，不是仓内路径，改字面量等于断链。"
-        },
-        {
-          "file": "roles/registry/role-registry/v1.json",
-          "count": 19,
-          "class": "ticket-prefix+bank-binding-projection",
-          "reason": "19 处命中全部是 `memory.shared_read` / `memory.pending` / `banks` 的逐字投影——源头就是正本 roles/memory-bindings.json 的那 4 行，export-role-registry.py 只是照抄。所以这不是「项目侧绑定值、重生成即可解决」：正本不改，重生成后旧名照样在；强行单独改反倒是让派生件与正本不一致。跟着正本走，等 Hindsight 迁移同批。另 3 处历史票源前缀（kai-vass#2011/#2012/#2013）不在此计数：票号是既成事实、不可重编，由 chk_decoupling 按 `旧名#数字` 结构自证豁免（ADR-0049 D9）。"
-        },
-        {
-          "file": "roles/registry/profession-registry/v1.json",
-          "count": 8,
-          "class": "ticket-prefix+bank-binding-projection",
-          "reason": "8 处同样是从正本 memory-bindings.json 的 banks / shared_read 逐字投影下来的，随正本走、不能单独改。另 3 处历史票号前缀按结构自证豁免、不计入本表。"
-        },
-        {
-          "file": "roles/memory-bank-policy.md",
-          "count": 3,
-          "class": "doc-example",
-          "reason": "记忆正本里「项目层」「写入目标」「候选区」三处项目库举例，示例值必须等于真实存在的库名；库 kai-vass 尚在（改名受 banks 阻塞），先改文案会让策略正本与实际库名脱节。待库迁移同批改。"
-        }
-      ]
+      "data_face": []
     }
   ]
 }

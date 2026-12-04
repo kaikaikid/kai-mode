@@ -82,24 +82,25 @@
       "assistant:snow": "人物仓库：琼恩·雪诺",
       "assistant:wrathion": "人物仓库：黑龙王子（拉希奥）；2026-12-04 会长恢复常驻，库解冻复用，不新开库",
       "kai-mode": "项目库：kai-mode 项目上下文",
-      "kai-vass": "项目库：kai-vass 项目上下文",
+      "kai-studio": "项目库：kai-studio 项目上下文",
       "personal": "用户库（会长本人偏好、口径、身份背景兜底）"
     },
     "bindings_ref": "roles/memory-bindings.json",
     "pending": [
       "提里奥·弗丁（tirion）：人物卡已登记（adapters/role-person-ids.json），无 openbot_agent_id，未建人物仓库；待 OpenBot 侧新建 agent 后回填 id 与 bank_id。",
       "黑龙王子（wrathion）：人物卡与正本已恢复，agent-423534bc 目录本机缺失，待重建后把 status 由 pending 转 confirmed。",
-      "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-vass（Hindsight 服务未启动时无法执行，待会长给窗口期与逐库确认）。",
+      "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-studio（Hindsight 服务已于 2026-12-04 启动，库改名已随本批完成；assistant 库内的项目事实归位仍待逐库确认后执行）。",
       "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是职业模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共职业模板上。",
       "writer 职业目前无对应 agent，未绑。",
-      "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待会长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。"
+      "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待会长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。",
+      "库侧改名已执行（2026-12-04）：旧项目库 199 条事实已克隆入 kai-studio（文本零丢失、事实数一致）；服务端现另存两个未登记库——改名前的旧项目库（保留未删，删除属高危动作待会长确认）与回滚副本（同为 199 条，名称见 manifests/project-aliases.json banks 段 note），备份确认后再定去留，不擅自删除。"
     ],
     "policy_ref": "roles/memory-bank-policy.md",
     "schema": "memory-bindings/v1",
     "shared_read": [
       "agent-30bc9422",
       "kai-mode",
-      "kai-vass",
+      "kai-studio",
       "personal"
     ],
     "updated": "2026-12-03"
@@ -114,7 +115,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -147,7 +148,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -180,7 +181,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -213,7 +214,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -246,7 +247,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -279,7 +280,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -312,7 +313,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -345,7 +346,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -378,7 +379,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -411,7 +412,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -444,7 +445,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -477,7 +478,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -510,7 +511,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -543,7 +544,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -576,7 +577,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
@@ -609,7 +610,7 @@
         "shared_read": [
           "agent-30bc9422",
           "kai-mode",
-          "kai-vass",
+          "kai-studio",
           "personal"
         ],
         "status": "unbound"
