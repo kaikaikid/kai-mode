@@ -218,8 +218,7 @@ plugin-check --bump                      # 目标：0 红
 
 - `python scripts/doctor.py` → **45 项 ｜ 绿 43 ｜ 红 0 ｜ 跳过 2 ｜ 绿**。本次收口清掉的唯一红项是 `openbot-projection`（6 个落点 drift／missing），已跑 `render-openbot.py --apply` 同步，`--check` 六席全 `synced`；正本仍是唯一可编辑源，投影只是副本。
 - `python scripts/plugin-check.py` → 7 插件 / 37 技能 / 0 项红。
-- 本批回归：`test_rename_project.py`(6) + `test_decoupling_gate.py`(14) + `test_doctorlib.py`(16) +
-  `test_eval_check.py` + `test_plugin_lock_external.py` 合计 **62 例全过**。
+- 全量回归：`python -m pytest scripts/tests` → **609 passed / 2 skipped，rc=0**（6 分 45 秒）。
 - 仍跳过 2 项（环境依赖，非本 ADR 判据）：与 `ocr` 可执行文件缺失、外部服务未起有关。
 
 ## References
