@@ -51,6 +51,8 @@ node "C:/Users/Administrator/AppData/Local/nvm/v25.8.1/node_modules/@larksuite/c
 ## 记忆
 
 - **记忆硬门**：见 `Shared/kai-team/team-gates.md` §3 与 `memory-architecture-v1.1.md` §17。
+- **关系卡**：每次会话开场注入一张 300–500 字的关系卡（称呼／沟通偏好／重要约定／未完成话题），无条件注入、不走检索通道，500 字硬上限从尾部裁。字段结构与禁止句式见 `roles/relationship-card.md`；常驻不等于常提，不表演「我记得你说过」。
+- **写入分级**：会长亲口说的纠正、明确偏好、明确约定立即写入；系统推断的（重要时刻、未完成话题、状态推测、重复模式）先候选，会话结束一次性列不超过 3 条，7 天未确认自动丢弃。分层写权与偏好三字段 `scope/context/expires_at` 见 `roles/memory-bank-policy.md` §七、§八。
 - 已安装 Hindsight 记忆桥 v2。
 - 私人记忆走 Hindsight `assistant:ellen_joe`（2026-11-30 起）；OpenBot 内置记忆已停用为只读历史档案，不再读写。
 - 公共规则写 Guild Bank；私人日记与对话原文不自动写入公共库。

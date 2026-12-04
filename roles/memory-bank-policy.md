@@ -41,7 +41,9 @@ AIGC:
 - **人物仓库红线**：项目事实一律不得进 `assistant:*`。同一事件若同时含项目事实与人物反应，拆两条：项目事实进项目库，人物反应进人物仓库。
 - **私人记录不进 Hindsight**：纯私人叙述走 BOOK（`persona.primary.memory.note`：「私人记录走 BOOK，不自动晋升长期记忆」）。
 - **写入权**：写库由**后台 job `dream-nightly`**（`scripts/dream.py`，走 Hindsight MCP）承担；
-  各角色只提候选（`write_policy=candidate_only`）。`shaman` 是历史兼容的写者标识
+  其余情形各角色只提候选（`write_policy=candidate_only`）。**唯一的立即写入窄口子**见 §七：
+  会长亲口讲的纠正、明确偏好、明确约定，以及本人人物库里关于她／他自己的互动，允许直接写；
+  项目库与公会库仍只提候选。`shaman` 是历史兼容的写者标识
   （`engine/memory/archive/` 下的旧账本仍保留该写者契约，仅作历史兼容），
   不再代表某个在编角色。
 - **职业模板不绑库**：`canon` 的 7 个 `role_id` 是职业模板不是人物，`registry` 中 `memory.bank_id` 恒为 `null`（`status=unbound`），不得把某人私库挂到公共职业模板上。
@@ -71,5 +73,66 @@ AIGC:
 - 康娜统一为 `kona`：依 `role-person-ids.json`（`person_role_id=kona`, `status=approved`），绑 `assistant:kona`，原 `assistant:koichi_araki` 系笔误，岸边露伴独占该库。
 - 艾莲·乔身份为 `primary`（非 `designer`，`designer` 在 guild 皮肤下是泰兰德·语风），与私人书记官共用 `assistant:ellen_joe`。
 - 可莉已退役：不在 `role-person-ids.json` 正本条目内，绑定表置 `retired`，`engineer` 席位 `vacant`。
+
+## 七、写入时机分级与分层写权（2026-12-04）
+
+划分线只有一条：**会长亲口明确讲的，还是系统后面推断的。**
+
+| 类别 | 判定 | 写入方式 |
+|---|---|---|
+| 纠正 | 「以后叫我老板」「不是这样，是那样」 | **立即写入**，绕过候选，下一次行为即生效 |
+| 明确偏好 | 「我不吃香菜」「我喜欢短一点」 | **立即写入** |
+| 明确约定／时间约束 | 「周五之前别找我」「下周三要交稿」 | **立即写入** |
+| 重要时刻判定 | 系统认为「这可能是个重要节点」 | 先候选 |
+| 未完成话题 | 系统认为「这事好像还没完」 | 先候选 |
+| 状态／情绪推测 | 系统认为「最近老提加班，大概压力大」 | 先候选，且默认不写 |
+| 重复模式 | 系统统计出「他每次都要求 X」 | 先候选 |
+
+**候选的处理规则：**
+
+- 不在对话中打断。候选先落库，不改行为、不进关系卡。
+- 会话结束一次性列出，不超过 3 条，口头一句确认即可，不逐条问。
+- 未确认的候选默认 7 天后自动丢弃，不反复打扰、不累积。
+- **敏感信息优先级最高**（隐私、健康、财务、他人信息）：无论亲口还是推断，一律先问会长，不得因属「亲口说的」就直接写。
+- 立即写也必须保留旧版本与回滚点；试点期新写入统一打标 `source=persona-pilot`，便于回滚时按标记收敛。
+
+**分层写权（窄口子，不是全面放开）：**
+
+| 范围 | 权限 |
+|---|---|
+| `personal` 层：会长亲口说的纠正与偏好 | 允许直接写 |
+| 本人人物库 `assistant:<person_role_id>`：关于她／他自己的互动 | 允许直接写 |
+| 项目库 `kai-mode` / `kai-vass` | 仍只提候选 |
+| 公会库 `agent-30bc9422` | 仍只提候选 |
+
+理由一句话：私人侧求快，慢半拍纠正就不生效；项目与公会侧求稳，错一条会影响全团。
+「忘掉这个」是唯一的高优先级立即动作：立即从可用记忆与关系卡移除，后台只留不可召回的审计记录。
+
+## 八、偏好时效三字段（2026-12-04）
+
+每条偏好／约定除正文外带三个字段：
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `scope` | `global` / `context` / `temporary` | 生效范围 |
+| `context` | `work` / `home` / `health` | 场景限定，可空 |
+| `expires_at` | 时间戳或空 | `temporary` 必填 |
+
+**scope 判定从会长措辞取，不靠模型猜：**
+
+| 措辞 | scope | 附加 |
+|---|---|---|
+| 时间窗（今天／这周／这阵子／这几天／最近在） | `temporary` | `expires_at` 必填：「今天」取当日 23:59，「这周」取当周周日 |
+| 场景限定（上班时／在家／健身时／冬天） | `context` | 记 `context` |
+| 无限定 | `global` | — |
+| 时间窗与场景同时出现 | `temporary` 优先 | `context` 一并记录，到期自动降级为 `context` 条 |
+
+判断不了就不猜：按 `global` 写入并标「未限定时效」。
+
+**优先级与冲突：** 生效中的 `temporary` > 当前场景 `context` > `global`；同范围最近明确表达优先；过期项退出关系卡与召回，只留历史。冲突时新旧两条都留，`superseded_by` 指向新条目；过期读取时按 `expires_at` 过滤，不跑定时清理任务。
+
+**召回联动：** `global` 参与常规召回；`context` 仅场景命中时召回；`temporary` 不写入长期召回索引。
+
+**关系卡接入：** 只注入「当前生效＋当前场景」的条目，字段结构与裁剪规则见 `roles/relationship-card.md`。
 - **人格内核文案对齐（会长「都改」裁定）**：`roles/persona/primary.json` 的 `identity_core.identity` 已与 `roles/skins/guild.json` 的 `primary.identity` 逐字统一，`identity_core.version` 与 `persona_version` 同递增至 `1.0.1`。内核基线取酒馆皮措辞是既有判据（`doctor` 的 `persona-layer` 门以 guild 皮为只读基线）；`generic` 皮渲染时取本皮 `identity`（私人书记官），不内联内核正文，故通用皮文案不受影响。
 - **表情归属为皮肤（会长「都改」裁定）**：`summary_emoji` 与 `summary_emoji_situational` 的唯一家是皮肤，两皮各留各的主题表情（`guild` 🦈／`generic` 📔），不要求两皮逐角色一致。`doctor` 的 `emoji-derived` 门判据随之改为「同皮内部自洽」：同一张皮内该角色出现的表情必须落在本皮 `summary_emoji` ＋分档表情允许集内；`roles/canon/*.md` 正本不得出现表情字面量，只许引用皮肤给的表情。

@@ -202,13 +202,17 @@ def chk_spec_shared(root: str, ms):
                 errs.append(f"roles/canon/{rid}.md 抄了共享块内容「{b}」"
                             f"（规格只有共享块一个家）")
     # (2) 渲染：四块共享契约都在，且顺序正确
-    heads = (
-        ("## 输入契约", _rl.load_input_contract(_P(root))),
-        ("## 信封规格", _rl.load_envelope_spec(_P(root))),
-        ("## 输出契约", _rl.load_output_contract(_P(root))),
-        ("## 总结体例", _rl.load_summary_convention(_P(root))),
+    # 判据是「合成基准」而不是「正本全文」：该角色有覆盖层且开关开着时，基准换成
+    # 覆盖层正文（正本一字不改）。覆盖层不存在时 effective_block 逐字等于正本，
+    # 行为与改造前完全一致——回滚天然成立，不用把门改回去。
+    head_kinds = (
+        ("## 输入契约", "input"),
+        ("## 信封规格", "envelope"),
+        ("## 输出契约", "output"),
+        ("## 总结体例", "summary"),
     )
     for rid in _rl.ROLE_IDS:
+        heads = [(h, _rl.effective_block(_P(root), rid, k)) for h, k in head_kinds]
         for sk in _rl.SKINS:
             try:
                 rendered = _rl.render_prompt(_P(root), rid, sk)
@@ -228,6 +232,24 @@ def chk_spec_shared(root: str, ms):
                 errs.append(f"{rid}/{sk} 的 identity 排在共享契约之后（人格应在前）")
             if any(pos[i] >= pos[i + 1] for i in range(len(pos) - 1)):
                 errs.append(f"{rid}/{sk} 共享块顺序不对（应按 输入契约→信封规格→输出契约→总结体例）")
+    # (3) 覆盖层反向检查：可以裁结构条文（首行结论／四段段名／三槽总结），
+    # 但不许裁安全与红线句子。与开关无关——文件在就先验，关着也不放过。
+    ovdir = _P(root) / _rl.OUTPUT_OVERRIDE_DIR_REL
+    if ovdir.is_dir():
+        for f in sorted(ovdir.glob("*.md")):
+            if f.name == "README.md":
+                continue
+            stem = f.name[:-3]
+            r, _, kind = stem.partition(".")
+            if not kind or kind not in _rl.OVERRIDE_KINDS:
+                errs.append(f"roles/output-override/{f.name} 命名不合规"
+                            f"（应为 <角色>.<类型>.md，类型限 {_rl.OVERRIDE_KINDS}）")
+                continue
+            if r not in _rl.override_ids(_P(root)):
+                errs.append(f"roles/output-override/{f.name} 的「{r}」既不在 ROLE_IDS 也不在"
+                            f"人物卡映射层里（覆盖层只认这两类键）")
+                continue
+            errs += _rl.check_override_text(r, kind, f.read_text(encoding="utf-8"))
     if errs:
         return "fail", "共享契约一个家不过： " + "；".join(errs[:6])
     return "ok", (f"canon 零抄写（{len(_rl.ROLE_IDS)} 份）；"

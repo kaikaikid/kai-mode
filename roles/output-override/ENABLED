@@ -1,0 +1,12 @@
+S1 角色输出覆盖层总开关。
+
+存在即开；删掉本文件即回滚到改造前（投影自动退回全局 output-contract.md 的四段＋三槽）。
+关闭时不需要改代码、不需要重新部署，重跑 `python scripts/render-openbot.py --apply` 让投影落回去。
+
+- 覆盖层正文：`roles/output-override/<person>.output.md`
+- 注入位置：投影正文的第一个二级标题之前，标题为「输出结构（角色覆盖层）」
+- 反向红线：覆盖层只许裁结构条文，不许裁安全与红线句子，由 doctor 的 `spec-shared` 项校验
+- 试点标记：本档开启期间的新写入记忆必须打 `source=persona-pilot`
+
+打开时间：2026-12-04
+打开原因：会长决定试点期三档全开（S1 覆盖层 / S2 写入分级 / S3 关系卡），本次为 S1。

@@ -32,6 +32,11 @@ import os
 PERSON_IDS_REL = os.path.join("adapters", "role-person-ids.json")
 SOURCE_DIR_REL = os.path.join("adapters", "openbot", "agents")
 FP_PREFIX = "<!-- kai-openbot"
+# 角色输出覆盖层（S1 回滚档）。开关＝ENABLED 文件存在；关掉不删覆盖层正文，
+# 投影立刻退回原样——「关开关即回滚」就落在这两个常量的判断上。
+OVERRIDE_DIR_REL = os.path.join("roles", "output-override")
+OVERRIDE_ENABLE_REL = os.path.join("roles", "output-override", "ENABLED")
+OVERRIDE_MARK = "<!-- kai-output-override"
 
 
 def build_plan(root: str, agents_root: str | None = None) -> dict:
@@ -114,7 +119,56 @@ def fingerprint(person: str, source: str, root: str) -> str:
     return f"{FP_PREFIX} person={person} source={rel} sha256={sha256_file(source)} -->"
 
 
+def read_override(person: str, root: str) -> str:
+    """该人物的输出覆盖层正文；没有开关或没有文件就返回空串。
+
+    开关关闭是**默认状态**：覆盖层文件可以一直在仓里躺着，不打开就等于不存在。
+    """
+    root = os.path.abspath(root)
+    if not os.path.isfile(os.path.join(root, OVERRIDE_ENABLE_REL)):
+        return ""
+    p = os.path.join(root, OVERRIDE_DIR_REL, f"{person}.output.md")
+    if not os.path.isfile(p):
+        return ""
+    try:
+        with open(p, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _override_block(person: str, override: str) -> str:
+    """把覆盖层正文拼成投影里的一段，标题降一级，并留可追溯标记。"""
+    lines = []
+    for ln in override.splitlines():
+        if ln.startswith("# "):
+            continue                      # 覆盖层的一级标题不进投影，用下面这行代替
+        lines.append("#" + ln if ln.startswith("## ") else ln)
+    return ("## 输出结构（角色覆盖层）\n\n"
+            f"{OVERRIDE_MARK} person={person} source="
+            f"{os.path.join(OVERRIDE_DIR_REL, person + '.output.md').replace(os.sep, '/')} -->\n\n"
+            "> 本节优先于末尾的全员统一口径；与那行全局指引冲突时按本节执行。\n\n"
+            + "\n".join(lines).strip() + "\n\n")
+
+
+def with_override(person: str, root: str, body: str) -> str:
+    """在正文第一个二级标题之前插入覆盖层段；没有覆盖层原样返回。
+
+    插在标题之后、正文之前，是因为原有的「全员统一口径」引语留在文件首部不动：
+    覆盖层只加一节、不删一行，正本源与投影的差异一眼可查。
+    """
+    override = read_override(person, root)
+    if not override:
+        return body
+    block = _override_block(person, override)
+    idx = body.find("\n## ")
+    if idx < 0:
+        return body.rstrip("\n") + "\n\n" + block
+    return body[:idx + 1] + block + body[idx + 1:]
+
+
 def expected_copy(person: str, source: str, root: str) -> str:
     with open(source, encoding="utf-8") as f:
         body = f.read()
+    body = with_override(person, root, body)
     return fingerprint(person, source, root) + "\n\n" + body

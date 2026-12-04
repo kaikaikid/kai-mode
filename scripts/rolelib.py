@@ -27,6 +27,17 @@ OUTPUT_CONTRACT_REL = "roles/output-contract.md"
 ENVELOPE_HEADER_REL = "roles/envelope-header.md"
 SUMMARY_CONVENTION_REL = "roles/summary-convention.md"
 SUMMARY_SLOTS_REL = "roles/summary-slots.json"
+# 角色级覆盖层：正本一字不改，渲染时叠加。目录或开关不在＝未启用，行为与改造前逐字相同。
+OUTPUT_OVERRIDE_DIR_REL = "roles/output-override"
+OVERRIDE_ENABLE_REL = "roles/output-override/ENABLED"
+OVERRIDE_KINDS = ("input", "envelope", "output", "summary")
+# 覆盖层只许裁结构条文（首行结论、四段段名、三槽总结），这几条安全与红线句子必须逐字保留。
+OVERRIDE_MUST_KEEP = (
+    "证据槽必填",
+    "不因≤5 截断",
+    "不带敏感数据",
+    "机读回执不写人读总结",
+)
 PERSON_ROLE_IDS_REL = "adapters/role-person-ids.json"
 PERSON_ROLE_ID_SCHEMA = "kai-person-role-ids/1"
 SUMMARY_SLOT_KEYS = ("title", "done", "open", "ask", "none", "tone_cap")
@@ -699,6 +710,73 @@ def load_summary_slots(root: Path) -> dict:
     return data
 
 
+def override_enabled(root: Path) -> bool:
+    """覆盖层总开关：`roles/output-override/ENABLED` 存在即开。默认关闭。
+
+    关掉不需要改代码重新部署——删掉这一个文件就回到改造前状态（S1 回滚）。
+    """
+    return (Path(root) / OVERRIDE_ENABLE_REL).is_file()
+
+
+def override_path(root: Path, role_id: str, kind: str) -> Path:
+    """覆盖层文件位：`roles/output-override/<role_id>.<kind>.md`。"""
+    if kind not in OVERRIDE_KINDS:
+        raise RoleError(f"未知覆盖层类型：{kind}（只认 {OVERRIDE_KINDS}）")
+    return Path(root) / OUTPUT_OVERRIDE_DIR_REL / f"{role_id}.{kind}.md"
+
+
+def override_ids(root: Path) -> tuple[str, ...]:
+    """覆盖层可以按职业模板写，也可以按人物写。
+
+    按职业写＝该职业的渲染产物一起生效；按人物写（`ellen_joe`/`reinhardt` 这类
+    直接由 OpenBot 承载、没有兼容 role_id 的人）＝只对该 agent 生效。人物 id 从
+    映射层现读，新增成员自动可写覆盖层，不用回来改这里。
+    """
+    return tuple(ROLE_IDS) + tuple(load_person_role_ids(root))
+
+
+def load_override(root: Path, role_id: str, kind: str) -> str:
+    """读角色覆盖层正文；没有就返回空串（覆盖层是可选层，不抛错）。"""
+    p = override_path(root, role_id, kind)
+    if not p.is_file():
+        return ""
+    return p.read_text(encoding="utf-8").strip()
+
+
+def effective_block(root: Path, role_id: str, kind: str) -> str:
+    """有效块＝合成基准：开关开着且有该块覆盖层时用覆盖层正文，否则用正本。
+
+    正本文件一字不改；覆盖层目录、开关或该角色覆盖层任缺一项，返回值与正本逐字
+    相同，门的行为与改造前完全一致——这就是「回滚天然成立」的实现落点。
+    """
+    base = {
+        "input": load_input_contract,
+        "envelope": load_envelope_spec,
+        "output": load_output_contract,
+        "summary": load_summary_convention,
+    }[kind](root)
+    if not override_enabled(root):
+        return base
+    ov = load_override(root, role_id, kind)
+    return ov or base
+
+
+def check_override_text(role_id: str, kind: str, text: str) -> list[str]:
+    """覆盖层反向检查：可以裁结构条文，但不许裁安全与红线句子。
+
+    不比字数、不比风格，只比「这几句还在不在」。删了直接红。
+    """
+    errs: list[str] = []
+    label = f"{OUTPUT_OVERRIDE_DIR_REL}/{role_id}.{kind}.md"
+    body = (text or "").strip()
+    if not body:
+        return [f"{label} 是空的（要么写内容，要么删掉文件）"]
+    for sentence in OVERRIDE_MUST_KEEP:
+        if sentence not in body:
+            errs.append(f"{label} 删了安全句「{sentence}」（覆盖层只许裁结构，不许裁红线）")
+    return errs
+
+
 def summary_slot_block(root: Path, role_id: str, emoji: str = "",
                        situational: dict | None = None) -> str:
     """本角色的总结措辞：从唯一家现读，渲染时随体例一并前置。
@@ -741,14 +819,16 @@ def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> st
     """
     meta = canon["meta"]
     root = canon["path"].parents[2]
+    rid = meta["role_id"]
     # 失败关闭：契约四块都是常驻层必件，缺了就抛，不静默降级成
     # 「没有输入契约／没有信封规格」的提示词。缺失由 validate() 兜住。
-    input_block = load_input_contract(root)
-    envelope_block = load_envelope_spec(root)
-    output_contract_block = load_output_contract(root)
+    # 走 effective_block：该角色有覆盖层且开关开着就用覆盖层，否则与正本逐字相同。
+    input_block = effective_block(root, rid, "input")
+    envelope_block = effective_block(root, rid, "envelope")
+    output_contract_block = effective_block(root, rid, "output")
     # 失败关闭：体例与措辞表缺了就抛，不静默产出「没有总结体例」的提示词——
     # 体例恒在常驻层是设计，不是可选装饰。
-    conv = load_summary_convention(root)
+    conv = effective_block(root, rid, "summary")
     parts = [
         fingerprint(meta, canon["sha256"], skin_name,
                     skin_meta.get("skin_version", ""), entry_sha256(entry)),

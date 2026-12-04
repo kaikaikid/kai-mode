@@ -87,6 +87,7 @@ def build_registries(root: Path) -> dict[str, dict]:
         skin = skins[skin_name]
         entry = skin["roles"][rid]
         p = personas[rid]
+        ov_text = rolelib.load_override(root, rid, "output")
         return {
             "profession_id": rid,
             "profession_name": skins["generic"]["roles"][rid]["name"],
@@ -97,7 +98,13 @@ def build_registries(root: Path) -> dict[str, dict]:
             "persona_sha256": persona_lib.fingerprint(p),
             "persona_memory_sha256": _sha_json(p["memory"]),
             "persona_depth_sha256": _sha_json(p.get("depth")),
-            "summary_slots_sha256": _sha_json(slots_roles.get(rid)),
+            # 指纹二元组（2026-12-04）：正本槽位与角色覆盖层分开记。单一哈希会把
+            # 「正本被改」和「某角色覆盖层被改」混成同一个数，出问题查不出源头。
+            # override 为 null 表示该角色没有覆盖层。
+            "summary_slots_sha256": {
+                "base": _sha_json(slots_roles.get(rid)),
+                "override": (_sha_json(ov_text) if ov_text else None),
+            },
             "team": dict(TEAM_PLACEHOLDER),
             # bank_id 恒为 None：canon 的 role_id 是职业模板而非人物，把某人私库挂到公共
             # 职业模板上会让 7 个职业互相污染。人物级绑定记在顶层 memory.agents 里。

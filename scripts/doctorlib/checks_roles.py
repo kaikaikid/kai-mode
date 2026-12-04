@@ -586,12 +586,14 @@ def chk_openbot_projection(root: str, ms):
         with open(target, encoding="utf-8-sig") as f:
             got = f.read()
         with open(src, encoding="utf-8") as f:
-            src_body = f.read().strip()
+            src_body = f.read()
+        # 投影期望值＝正本正文 + 本角色覆盖层段（开关关着时 with_override 原样返回）。
+        want_body = plan_mod.with_override(person, root, src_body).strip()
         head = got.splitlines()[0].strip() if got.strip() else ""
         if head != want:
             bad.append(f"{person}: 投影指纹落后于正本")
-        elif got.split("\n\n", 1)[-1].strip() != src_body:
-            bad.append(f"{person}: 投影正文与正本不一致")
+        elif got.split("\n\n", 1)[-1].strip() != want_body:
+            bad.append(f"{person}: 投影正文与正本（含覆盖层）不一致")
         else:
             checked += 1
     if bad:
