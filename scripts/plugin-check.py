@@ -37,6 +37,10 @@ REGISTRY_REL = "registry.json"
 LOCK_REL = "manifests/plugins.lock.json"
 PROFILES_REL = "manifests/install-profiles.json"
 LOCK_SCHEMA = "kai-mode-plugins-lock/1"
+# ADR-0049 D5 装备准入：外部技能（非本仓来源）的溯源四字段，落在既有锁里，
+# 不新开 external-skills.lock.json（平行清单＝第二份真相）。本仓插件没有外来源，
+# 四字段写 null；一旦声明了 source_url，就必须四字段齐。
+LOCK_SOURCE_KEYS = ("source_url", "source_ref", "source_sha256", "audited_on")
 PROFILES_SCHEMA = "kai-mode-install-profiles/1"
 
 
@@ -113,6 +117,7 @@ def discover(root: str):
             except (OSError, ValueError) as exc:
                 problems.append(f"{name}：{rel} 读不出：{exc}")
         versions = set()
+        source = None
         for rel, data in manifests.items():
             if not isinstance(data, dict):
                 problems.append(f"{name}：{rel} 不是对象")
@@ -126,6 +131,8 @@ def discover(root: str):
                 versions.add(ver)
             if not data.get("description"):
                 problems.append(f"{name}：{rel} 缺 description")
+            if isinstance(data.get("source"), dict):
+                source = data["source"]
         if len(versions) > 1:
             problems.append(f"{name}：两份 plugin.json 的 version 不一致：{sorted(versions)}")
         version = next(iter(versions), "0.0.0")
@@ -152,7 +159,8 @@ def discover(root: str):
                 skills[skill] = fm.get("version", "")
         if not skills:
             problems.append(f"{name}：一个技能都没有")
-        plugins[name] = {"dir": plugin_dir, "version": version, "skills": skills}
+        plugins[name] = {"dir": plugin_dir, "version": version, "skills": skills,
+                         "source": source}
 
     # registry 标 retired 的技能不进入安装面/锁文件。
     retired = set()
@@ -233,15 +241,28 @@ def check_profiles(root: str, plugins: dict):
     return problems
 
 
+def lock_source(info: dict) -> dict:
+    """把 plugin.json 的 source 摊成锁里的四字段；没声明就四个 null（本仓插件）。"""
+    src = info.get("source") or {}
+    return {
+        "source_url": src.get("url"),
+        "source_ref": src.get("ref"),          # commit 或 tag，二选一都塞这里
+        "source_sha256": src.get("sha256"),
+        "audited_on": src.get("audited_on"),
+    }
+
+
 def build_lock(plugins: dict) -> dict:
     return {
         "schema": LOCK_SCHEMA,
-        "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。digest 是插件安装面的内容摘要。",
+        "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。"
+                 "digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。",
         "plugins": {
             name: {
                 "version": info["version"],
                 "digest": plugin_digest(info["dir"]),
                 "skills": dict(sorted(info["skills"].items())),
+                **lock_source(info),
             }
             for name, info in sorted(plugins.items())
         },
@@ -271,6 +292,11 @@ def check_lock(root: str, plugins: dict):
             problems.append(f"{name}：内容摘要漂移；确认改动后跑 --bump")
         if want.get("skills") != dict(sorted(info["skills"].items())):
             problems.append(f"{name}：技能版本与锁文件不一致；跑 --bump")
+        # 声明了外来源就必须四字段齐：准入靠溯源，不是靠自觉。
+        if want.get("source_url"):
+            missing = [k for k in LOCK_SOURCE_KEYS if not want.get(k)]
+            if missing:
+                problems.append(f"{name}：来源字段不全，缺 {', '.join(missing)}")
     for name in sorted(set(pinned) - set(plugins)):
         problems.append(f"锁文件里有已不存在的插件：{name}")
     return problems
