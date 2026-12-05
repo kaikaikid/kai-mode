@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 50 份 ｜ accepted 45 ｜ proposed 3 ｜ unknown 2
+共 52 份 ｜ accepted 47 ｜ proposed 3 ｜ unknown 2
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -57,3 +57,5 @@
 | 0048 | wikitrace-asset-provenance | unknown | [0048-wikitrace-asset-provenance.md](0048-wikitrace-asset-provenance.md) |
 | 0049 | 0049 结构解耦落地：术语归位、preset 升 /2、装备准入与记忆窄口 | accepted | [0049-structure-decoupling-and-preset-v2.md](0049-structure-decoupling-and-preset-v2.md) |
 | 0050 | 0050 方法指针式接入：零副本、清单可校验、死指针对账 | accepted | [0050-method-pointers-zero-copy.md](0050-method-pointers-zero-copy.md) |
+| 0051 | 0051 Framework repo 升格为统管：一个仓、两条职责 | accepted | [0051-framework-repo-as-home-entry.md](0051-framework-repo-as-home-entry.md) |
+| 0052 | 0052 无外部票源：票状态正本归于看板卡片 id | accepted | [0052-no-external-ticket-source.md](0052-no-external-ticket-source.md) |
