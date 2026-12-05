@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "5979da09c5a063326975dddc50cbe6a28d115ae8c03c916ce0dab7be7a24dd63",
+      "digest": "df84eaa56f4d8eee0468240fdf9b241655afe238e6301e8ae840de36441f9552",
       "skills": {
         "board": "1.7.0"
       },
@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "b4ceac951a03c40716279ba28a600d168d7a182ce29ebfc9ebbe43245d23570c",
+      "digest": "be6382528eb965564b38d5d36d9cd42c2aa358d7ced1b574d33f662a7a9d9476",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",

@@ -175,7 +175,7 @@ fleet gate <run> g2 approve
 ```
 
 发货失败不硬撑：产出保留、run 转 blocked、说清卡在哪、下一步谁来做。
-push 目标按项目：kai-mode→main，Kai-vass→dev；速推内自动推当前项目的**工作分支**，非工作分支／tag／release／force 仍先问团长。**推成功以远端回读为准**；失败一次自动 `pull --rebase` 重试，第二次转 blocked 报团长，不连环重试。
+push 目标按项目自身的默认分支（各项目仓的配置说了算，本仓不代记具体项目名与分支）；速推内自动推当前项目的**工作分支**，非工作分支／tag／release／force 仍先问团长。**推成功以远端回读为准**；失败一次自动 `pull --rebase` 重试，第二次转 blocked 报团长，不连环重试。
 
 **终点**：远端回读与本地 HEAD 一致；该关的票已关。
 

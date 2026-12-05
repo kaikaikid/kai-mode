@@ -878,7 +878,7 @@ class TestUrgentLane(unittest.TestCase):
 
 
 class TestDayTableRobustness(unittest.TestCase):
-    """Kai-vass 2026-10-27 实测事故回归：任务表历史别名备注列里的裸 `|` 撑破一行表格，
+    """2026-10-27 实测事故回归：任务表历史别名备注列里的裸 `|` 撑破一行表格，
     解析器把列映射冲掉 ⇒ 「序」3/4/5/10 被当成票号 ⇒ 板库多出 4 张不存在的票。"""
 
     def _repo(self, body):

@@ -311,7 +311,7 @@ def build_summary(conn, cfg: dict, board_dir: str | None = None) -> dict:
     schedules = db.fetch_schedules(conn, run) if run else []
     # 任务表只出「每个槽位自己最新那张表」：各槽位写表的日子不一样
     # （康娜天天写；加急委托槽位只在有加急活时才写），取**全场**最大日期会把落后
-    # 槽位的整张表筛掉（Kai-vass 2026-10-29 实测：主/副槽位 10-29、加急委托槽位 10-27
+    # 槽位的整张表筛掉（2026-10-29 实测：主/副槽位 10-29、加急委托槽位 10-27
     # ⇒ 加急委托槽位的行一条不剩，看着像"加急委托手上没活"）。
     if schedules:
         latest: dict[str, str] = {}

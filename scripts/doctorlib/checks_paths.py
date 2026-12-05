@@ -240,8 +240,12 @@ def chk_decoupling(root, ms):
                     # 先把它们抠掉再判，免得上线改名后票号还得靠 data_face 挂着（ADR-0049 D9）
                     probe = line
                     for x in legacy:
-                        probe = re.sub(re.escape(x) + r"#\d+", "", probe)
-                    matched = [x for x in pats if x in (probe if x in legacy_set else line)]
+                        probe = re.sub(re.escape(x) + r"#\d+", "", probe, flags=re.IGNORECASE)
+                    # legacy 名按大小写不敏感比对（任意大小写组合都算命中）：
+                    # 大小写不能当遮羞布，与 rename-project.py 的 scan_text 同口径。
+                    # 静态硬路径仍按字面量比对（路径本身大小写敏感）。
+                    matched = [x for x in pats
+                               if (x.lower() in probe.lower() if x in legacy_set else x in line)]
                     # 长模式命中就不再报被它包含的短模式
                     matched = [x for x in matched if not any(x != y and x in y for y in matched)]
                     hits.extend((rel, i, x) for x in matched)
