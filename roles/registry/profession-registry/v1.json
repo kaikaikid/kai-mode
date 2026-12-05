@@ -39,8 +39,8 @@
       }
     },
     {
-      "canon_sha256": "13cea28b21cb3e70a04b4e34911469bd009a29ce7cece84fae41168d1c729f0c",
-      "canon_version": "1.6.1",
+      "canon_sha256": "42176a493006cd669009e3efa612dd5c3ea747a3067bd2cc2434aa42151d1b76",
+      "canon_version": "1.6.2",
       "memory": {
         "bank_id": null,
         "bindings_ref": "roles/memory-bindings.json",
