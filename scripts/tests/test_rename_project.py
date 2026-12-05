@@ -1,7 +1,8 @@
 """rename-project.py 的分类与收尾口径（ADR-0049 W0/D9）。
 
 守的是「改名不是全仓替换」这条结论本身：
-  ① 外部库标识（bank-binding）与文案示例（doc-example）不许本批改——改了就是断链；
+  ① 外部库标识（bank-binding）不许本批改——改了就是断链；文案示例（doc-example）
+     自 2026-12-05 拍板起放开可改（票 20261205-01），但放行范围不外溢到其他 class；
   ② 派生件里的这一类（bank-binding-projection）同样不许改——它是正本的逐字投影，
      单独改会让派生件与正本不一致，重生成也消不掉；
   ③ 票号不计入命中行数（与 data_face 的 count 口径一致）；
@@ -75,13 +76,21 @@ FULL_FACE = [
 ]
 
 
-def test_bank_binding_and_doc_example_are_held(tmp_path):
+HOLD_ONLY_FACE = [
+    {"file": "roles/memory-bindings.json", "count": 1, "class": "bank-binding"},
+    {"file": "roles/registry/role-registry/v1.json", "count": 1,
+     "class": "ticket-prefix+bank-binding-projection"},
+]
+
+
+def test_bank_binding_held_doc_example_released(tmp_path):
     root = _make_repo(tmp_path, FULL_FACE)
     rc, rep = _run(root)
     assert rc == 0
     actions = {f["file"]: f["action"] for f in rep["files"]}
     assert actions["roles/memory-bindings.json"].startswith("hold")
-    assert actions["roles/memory-bank-policy.md"].startswith("hold")
+    # 2026-12-05 拍板：doc-example 放开可改
+    assert actions["roles/memory-bank-policy.md"] == "rewrite"
 
 
 def test_derived_bank_projection_is_held_not_regenerated(tmp_path):
@@ -96,7 +105,7 @@ def test_derived_bank_projection_is_held_not_regenerated(tmp_path):
 
 
 def test_hold_only_repo_reports_conclusion_and_touches_nothing(tmp_path):
-    root = _make_repo(tmp_path, FULL_FACE)
+    root = _make_repo(tmp_path, HOLD_ONLY_FACE)
     before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     rc, rep = _run(root)
     after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
@@ -138,8 +147,45 @@ def test_apply_keeps_hold_entries_and_banks_pending(tmp_path):
     entry = aliases["projects"][0]
     kept = {e["file"] for e in entry["data_face"]}
     assert "roles/memory-bindings.json" in kept
-    assert "roles/memory-bank-policy.md" in kept
+    # doc-example 已放开：改完就该出账，不留登记
+    assert "roles/memory-bank-policy.md" not in kept
+    assert "kai-vass" not in (root / "roles" / "memory-bank-policy.md").read_text(
+        encoding="utf-8")
     bank = entry["banks"]["kai-vass"]
     assert bank["state"] == "pending", "库本体没迁，banks 不许标 done"
     assert bank["source_state"] == "done"
     assert "done_on" not in bank
+
+
+def test_history_doc_and_fixture_are_exempt_by_path(tmp_path):
+    """历史记录与测试夹具按路径口径豁免：不逐行改历史文本，也不进改动清单。"""
+    root = _make_repo(tmp_path, FULL_FACE)
+    (root / "docs" / "adr").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / "adr" / "9999-sample.md").write_text(
+        "旧名 kai-vass 出处注记\n", encoding="utf-8")
+    (root / "scripts" / "tests").mkdir(parents=True, exist_ok=True)
+    (root / "scripts" / "tests" / "test_decoupling_gate.py").write_text(
+        'LEGACY = "kai-vass"\n', encoding="utf-8")
+    rc, rep = _run(root)
+    assert rc == 0 and not rep["problems"]
+    by_class = rep["remaining"]["by_class"]
+    assert by_class["history-doc"]["lines"] == 1
+    assert not by_class["history-doc"]["alterable"], "history-doc 是豁免类"
+    assert by_class["fixture"]["lines"] == 1
+    assert not by_class["fixture"]["alterable"], "fixture 是豁免类"
+    assert "docs/adr/9999-sample.md" not in {f["file"] for f in rep["files"]}
+
+
+def test_case_insensitive_hits_are_classified(tmp_path):
+    """大小写不能当遮羞布：大写写法同样算命中，归类口径与解耦扫描面一致。"""
+    root = _make_repo(tmp_path, FULL_FACE)
+    (root / "roles" / "memory-bank-policy.md").write_text(
+        "项目库 `KAI-VASS`\n", encoding="utf-8")
+    (root / "docs" / "adr").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / "adr" / "9999-upper.md").write_text(
+        "历史 KAI-VASS 写法\n", encoding="utf-8")
+    rc, rep = _run(root)
+    assert rc == 0
+    actions = {f["file"]: f["action"] for f in rep["files"]}
+    assert actions["roles/memory-bank-policy.md"] == "rewrite", "可改类的大写写法要能改"
+    assert rep["remaining"]["by_class"]["history-doc"]["lines"] == 1
