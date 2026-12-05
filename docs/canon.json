@@ -133,6 +133,30 @@
         "AGENTS.md"
       ],
       "pattern": "旧称「|旧称『"
+    },
+    {
+      "key": "layer-ownership",
+      "home": "docs/adr/0016-convergence-design-and-byte-budget.md",
+      "forbidden": [
+        "core",
+        "board",
+        "intake",
+        "ops",
+        "studio",
+        "engine",
+        "adapters",
+        "roles",
+        "templates",
+        "manifests",
+        "manual",
+        "scripts",
+        "docs",
+        "handoff",
+        "README.md",
+        "AGENTS.md",
+        "GLOSSARY.md"
+      ],
+      "pattern": "换一个项目还成立|只有这个项目成立"
     }
   ],
   "runtime_roots": [
