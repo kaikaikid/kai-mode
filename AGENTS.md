@@ -1,6 +1,6 @@
 # kai-mode
 
-Framework repo, independent of any project repo. Run `python scripts/doctor.py` before and after
+Framework repo, independent of any project repo; also the central entry and project index for all of them. Run `python scripts/doctor.py` before and after
 every change — the 总结 line prints the check count; red means `rc=1`.  
 `engine/skills/` holds the execution kernel (`fleet`) and our own method skill (`pk`); generic
 methods are used by upstream name from the host library, never copied here (see `docs/method-pointers.md`);

@@ -16,8 +16,7 @@
 kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 → 发货」的闭环框架。
 用户只跟**康娜**（主 AI 人格，通用职业名「协调调度」）说话；`gold` 是她的方法正文，不是另一个角色。
 
-**仓定位**：本仓**独立于任何项目仓**，只放**跨项目通用**的部分（别的仓能直接拿去用的那种）。
-项目自己的 ADR、票、日报、门禁脚本与项目专用剧本留在项目仓。
+**仓定位**：见 [`GLOSSARY.md`](GLOSSARY.md) 的「Framework repo」词条（框架职责＋统管职责），此处不复述。
 
 - 技能清单：**以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为准**（单一事实源；安装器从插件目录现场派生）。
 - 执行内核：`engine/`；控制面命令 `fleet <子命令>`（launcher `engine/bin/fleet`；`travel`、`coding` 是兼容别名）。
