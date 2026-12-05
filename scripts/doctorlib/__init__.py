@@ -41,6 +41,8 @@ from .checks_paths import (
     chk_host_neutral,
 )
 from .checks_payload import (
+    _cfg_leaves,
+    _cfg_values,
     chk_package_layout,
     chk_config_instance,
     chk_payload_refs,

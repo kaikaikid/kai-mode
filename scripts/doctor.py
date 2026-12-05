@@ -34,6 +34,7 @@ except Exception:
     pass
 
 from doctorlib import CHECKS, canon_scan, run_checks
+from doctorlib import _cfg_leaves, _cfg_values  # check-instance.py 需借 doctor 模块取配置叶子键
 from doctorlib.common import OWN_ROOT
 
 
