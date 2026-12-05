@@ -3,11 +3,11 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 52 份 ｜ accepted 47 ｜ proposed 3 ｜ unknown 2
+共 52 份 ｜ accepted 50 ｜ proposed 1 ｜ retired 1
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
-| 0001 | kai-mode 是独立仓，自有 ADR 系列 | unknown | [0001-repo-independence.md](0001-repo-independence.md) |
+| 0001 | kai-mode 是独立仓，自有 ADR 系列 | accepted | [0001-repo-independence.md](0001-repo-independence.md) |
 | 0002 | 0002 单句入口、拷问定稿一次拍板与双轨换轨 | accepted | [0002-single-entry-and-dual-lane.md](0002-single-entry-and-dual-lane.md) |
 | 0003 | 0003 机场体系重做：地勤／塔台／机长／副机长四角色与默认 60 分钟唤醒 | accepted | [0003-airport-rebuild-four-roles.md](0003-airport-rebuild-four-roles.md) |
 | 0004 | 0004 项目配置面 schema 3：项目差异层唯一事实源 | accepted | [0004-project-config-schema.md](0004-project-config-schema.md) |
@@ -43,10 +43,10 @@
 | 0034 | 0034 职业/角色/团队三层分家 + 派生电话簿 + 四门验收口径 | accepted | [0034-role-layer-three-homes-and-four-gates.md](0034-role-layer-three-homes-and-four-gates.md) |
 | 0035 | 0035 普适角色投影：一份内核，两种角色驻留形态 | accepted | [0035-universal-role-projection.md](0035-universal-role-projection.md) |
 | 0036 | 0036 角色层 4+4：primary / core / specialist 与 dispatch preset | proposed | [0036-role-core-specialist-and-preset.md](0036-role-core-specialist-and-preset.md) |
-| 0037 | 0037 记忆地基：账本、引擎适配与 daemon | proposed | [0037-memory-ledger-and-engine.md](0037-memory-ledger-and-engine.md) |
+| 0037 | 0037 记忆地基：账本、引擎适配与 daemon | retired | [0037-memory-ledger-and-engine.md](0037-memory-ledger-and-engine.md) |
 | 0038 | 0038 团长模板、职业/角色分层与项目冒险团 | accepted | [0038-leader-class-and-guild-team-model.md](0038-leader-class-and-guild-team-model.md) |
 | 0039 | 0039 经批准的具名施工引擎：Hermes 调 CC CLI | accepted | [0039-approved-cross-host-build-engine.md](0039-approved-cross-host-build-engine.md) |
-| 0040 | 0040 本地优先发布门禁 | proposed | [0040-local-first-release-gate.md](0040-local-first-release-gate.md) |
+| 0040 | 0040 本地优先发布门禁 | accepted | [0040-local-first-release-gate.md](0040-local-first-release-gate.md) |
 | 0041 | 0041 输出契约唯一化 | accepted | [0041-output-contract-unification.md](0041-output-contract-unification.md) |
 | 0042 | 0042 角色架构 v2.4：双轨产品形态与单人格裁剪 | accepted | [0042-role-architecture-v2-4-dual-track.md](0042-role-architecture-v2-4-dual-track.md) |
 | 0043 | 0043 run 分支命名：单级前缀与唯一正本 | accepted | [0043-run-branch-naming-single-segment.md](0043-run-branch-naming-single-segment.md) |
@@ -54,7 +54,7 @@
 | 0045 | ADR-0045：临时产物与工作树落点收口 | accepted | [0045-tmp-artifacts-in-repo.md](0045-tmp-artifacts-in-repo.md) |
 | 0046 | ADR-0046：看板样式/脚本拆成源文件，产物保持单文件自包含 | accepted | [0046-asset-files-single-file-output.md](0046-asset-files-single-file-output.md) |
 | 0047 | ADR-0047：执行内核命令层显式声明 needs，统一进出口 | accepted | [0047-command-layer-needs-declaration.md](0047-command-layer-needs-declaration.md) |
-| 0048 | wikitrace-asset-provenance | unknown | [0048-wikitrace-asset-provenance.md](0048-wikitrace-asset-provenance.md) |
+| 0048 | wikitrace-asset-provenance | accepted | [0048-wikitrace-asset-provenance.md](0048-wikitrace-asset-provenance.md) |
 | 0049 | 0049 结构解耦落地：术语归位、preset 升 /2、装备准入与记忆窄口 | accepted | [0049-structure-decoupling-and-preset-v2.md](0049-structure-decoupling-and-preset-v2.md) |
 | 0050 | 0050 方法指针式接入：零副本、清单可校验、死指针对账 | accepted | [0050-method-pointers-zero-copy.md](0050-method-pointers-zero-copy.md) |
 | 0051 | 0051 Framework repo 升格为统管：一个仓、两条职责 | accepted | [0051-framework-repo-as-home-entry.md](0051-framework-repo-as-home-entry.md) |

@@ -5,6 +5,14 @@
 **proposed（草案）** —— 2026-11-19 设计会话收敛，待团长复核后转 accepted。
 计划：`handoff/20-plan/2026-11/2026-11-19-role-memory-convergence-plan.md`（§七、§九）。
 
+> **演变注（2026-12-05 补登，[ADR-0042](0042-role-architecture-v2-4-dual-track.md) D1／D2，2026-12-02 已接受）**：本文 D1 的 `core` 档与 D3 的三层投影**已被取代**。
+> D1 的 `core`：`roles/canon/` 七份职能正本全部降为 `kind: specialist`，`KIND_BY_ROLE` 里不再有 `core`，`CORE_IDS` 恒空；
+> 主 AI 改由新增的 `roles/canon/primary.md` 承担，`PRIMARY_ID` 改为 `"primary"`；D1 所列 archivist 在现行角色表（`ROLE_IDS`）中无对应正本。
+> D3 的投影：原「核心进宿主 agent 目录／专家进 `profiles_dir`」两层合并为一轨——职能子代理统一落宿主 agent 目录，
+> 主 AI 走会话级 `_primary.md`，不进 agent 目录；验证段第 2 条按 `--kind core|specialist` 验收随之失效。
+> 以上两处的**历史决策文字与设计理由保留不变**，被废止的只是它们蕴含的分层结论；本注不重写 D1／D3 任何一句。
+> 其余条款（D2 的 15k 度量面与「估算」口径、D4 的 preset 形状校验、D5–D8）不受本注影响，仍按本文执行。
+
 ## Context
 
 - 八个角色的 canon 正本已存在；ADR-0033 定角色层，ADR-0035 定普适投影。

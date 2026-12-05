@@ -9,6 +9,13 @@ AIGC:
     ReservedCode2: UWPEDBhhzfufO00uHezQN87uYs6Wl3V1J5LqizsqLiZNhGQ+piWbeQXMRMywgL+nZBOiDH617UNr3yjrsmSTjbnmmDZxl1OA1cpcjjgqO6hehESsTwNtN0FTvoiDuNfGMSjffx/2XMCev5gjqV/ganvCx8v+tuBKrGafqoGcoyn0eL9dfn5uX64LXqw=
 ---
 
+## Status
+
+**accepted** —— 2026-12-05 补登本段；实现已落 `engine/memory/hindsight/adapt/adapters/wikitrace.py`（294 行，按适配层插件约定 `register(registry)` 自动发现，两个工具名 `memory_wikitrace_link` / `memory_wikitrace_trace` 已定）。
+
+- 本条决策要点、备选否决与后果三节保留不改，本段只补记状态。
+- 落地核对（2026-12-05）：`TOOL_LINK` / `TOOL_TRACE` 与 D3 定的工具名一致；`PERSON_BANK_PREFIX = "assistant:"` 落在写入路径上，对应 D4 硬拒绝；`WIKITRACE_DB` 可覆盖默认库路径，对应 D1 与测试位。
+
 ## 核心目标
 给"资源"（图稿、素材、外部链接）一个独立的溯源索引：一条资源能回答它出自哪个项目、依据哪几条记忆。不改 Hindsight 本体、不动原生工具、不写入任何人物仓库。
 

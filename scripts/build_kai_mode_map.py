@@ -708,7 +708,7 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
         ["安装档位", "「core 10 / full 27」", "core %d / full %d" % (prof_core, prof_full), badge(D["profiles_src"])],
         ["解耦门目录", "「不含 roles/skills」", "实际含 roles：%s" % esc("、".join(D["decouple_dirs"])),
          badge(D["decouple_src"])],
-        ["解耦门模式", "「DECOUPLE_PATTERNS 含 kai-vass」",
+        ["解耦门模式", "「DECOUPLE_PATTERNS 含 legacy 名」",
          "实际模式 %s；旧项目名走别名桥 data_face 登记" % esc("、".join(D["decouple_patterns"])),
          badge(D["decouple_src"])],
         ["记忆库数", "「四层四个库」", "四层 %d 层、库 %d 个（公会 1 + 项目 2 + 人物 %d + 用户 1）"

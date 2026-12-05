@@ -39,6 +39,9 @@ STATUS_WORDS = (
     ("已被取代", "superseded"),
     ("deprecated", "deprecated"),
     ("已废弃", "deprecated"),
+    ("retired", "retired"),
+    ("已退役", "retired"),
+    ("退役", "retired"),
 )
 INDEX_NAME = "README.md"
 
@@ -91,7 +94,7 @@ def render(rows: list) -> str:
     counts = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    order = ["accepted", "proposed", "superseded", "deprecated", "unknown"]
+    order = ["accepted", "proposed", "superseded", "deprecated", "retired", "unknown"]
     tally = " ｜ ".join(f"{k} {counts[k]}" for k in order if counts.get(k))
     out = [
         "# ADR 索引",
