@@ -2,6 +2,15 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.50.0 — 2026-12-05
+
+- **长跑门禁拆段（ADR-0049 遗留待办收口）**：`--with-tests` 三段串跑约 11 分 30 秒，超单次调用上限被中断，此前只能「跑不完就跳过」。改法不动门禁语义，只把一段拆成可按需选择的段：`chk_skill_tests` 增 `TESTS_SCOPE`（`all`／`skills`／`repo`），`run_checks(root, with_tests, tests_scope)` 透传，`scripts/doctor.py` 新增 `--tests {none,all,skills,repo}`，`--with-tests` 等价 `all`。`repo` 只跑仓级 `scripts/tests`＋`engine/tests`，`skills` 只跑各技能自带测试；判据红绿标准、返回文案与 `--json` 形状不变（detail 追加 `scope=`）。实测 `--tests skills`＝4 个技能测试目录全绿、47 项｜绿 46｜红 0｜跳过 1。
+- **ADR 索引（50 份 ADR 此前只能按文件名找）**：新增 `scripts/gen-adr-index.py` 生成 `docs/adr/README.md`（编号／标题／状态／文件四列，状态归一为 accepted／proposed／superseded／deprecated／unknown，都不命中记 unknown 不猜）。当前读数：50 份｜accepted 45｜proposed 3｜unknown 2（unknown＝0001、0048，正文确无状态表述）。索引是派生视图，单一真相仍是各 ADR 正文；`--check` 只对账不代刷新。
+- **doctor 新增第 47 项 `adr-index`**：跑生成器 `--check`，索引与目录不一致即红，防索引腐化；没有 `docs/adr` 的旧仓判 skip。`scripts/tests/test_doctorlib.py` 顺序契约同步登记该项（落在末位）。
+- **判据修正：`package-layout` 的 ADR 文件名集合排除索引件 `README.md`**。索引进 `docs/adr/` 后，骨架里任何提到 `README.md` 的说明件（如 `handoff/*/.gitkeep`）会被「骨架夹带本仓 ADR 文件名」误判成红；`README.md` 是派生视图不是 ADR 本体，从集合里剔除，判据原意（ADR 正文不许混进骨架）不变。
+- 文档同步：`README.md` 状态行与验证命令块、`docs/package-layout.md` 跑法、`AGENTS.md` 门禁说明均补「分段落跑」两档。
+- 门禁读数：47 项｜绿 45｜红 0｜跳过 2｜rc=0；`plugin-check.py` 7 插件／37 技能／0 项红。`VERSION=0.50.0`。
+
 ## 0.49.0 — 2026-12-05
 
 - **方法指针式接入升为正本（ADR-0050，取代 ADR-0026 口径）**：`docs/method-pointers.md` 重写为定式结构（使用口径三条 → 主表 27 项＝engineering 20／productivity 7，逐条「何时用＋本仓一句约束」→ in-progress 7 只列名 → misc 4 只列名 → 本仓自有件 38 条逐条理由（退役件标 ⚠）→ 缺件三格 → 入口双轨登记 → 退役说明）；新增 `manifests/method-upstream.json`（schema `kai-mode-method-upstream/1`，上游 `mattpocock/skills` ref main commit `59db609`，38 项四分类）；doctor 新增第 46 项 `method-pointers`（清单可解析／件名全覆盖／主表无死指针／本仓零副本）。零副本口径：不 fork、不抄正文，只存件名与一句本仓约束。ADR-0050 同日转 `accepted`（用户拍板「同意，继续推进」），审查证据读数（doctor 46 项｜绿 45｜红 0｜跳过 1｜rc=0；仓级 609 passed／2 skipped）记入该 ADR 的 Status 段。

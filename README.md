@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.49.0（2026-12-05 方法指针式接入升为正本——`manifests/method-upstream.json`＋`docs/method-pointers.md`＋doctor 第 46 项 `method-pointers`，ADR-0050 取代 ADR-0026；打包分层清单升 v3 并加 repo_only 漏登记对账；补齐 snow／tirion／wrathion 三席输出结构覆盖层；安装回执门禁修掉符号链接备份崩溃。0.48.0 的 `elite-team-intake`（精英团自动接单，五席口径，团队手动件）、0.47.0 的 `kai-mode-sync`（全面同步）、0.46.0 的 OpenBot AGENTS 正本＋同步脚本与 `openbot-projection` 门、审查台知识页、knowledge page 超时修复、两席退役仍在；0.45.1 的后台 job 手动激活、0.45.0 的 dream 冲突判据仍在；7 插件 38 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
+> **状态：0.50.0（2026-12-05 长跑门禁拆段——doctor 新增 `--tests {none,all,skills,repo}`，`--with-tests` 等价 `all`，三段串跑约 11 分 30 秒超单次上限的老问题按段解决；新增 ADR 索引 `docs/adr/README.md`（由 `scripts/gen-adr-index.py` 生成，50 份：accepted 45／proposed 3／unknown 2）与 doctor 第 47 项 `adr-index` 对账判据，`package-layout` 的 ADR 文件名集合排除索引件。0.49.0 的方法指针式接入（`manifests/method-upstream.json`＋`docs/method-pointers.md`＋doctor `method-pointers`，ADR-0050 取代 ADR-0026）、打包分层清单 v3 repo_only 对账、snow／tirion／wrathion 三席输出结构覆盖层仍在；0.48.0 的 `elite-team-intake`、0.47.0 的 `kai-mode-sync`、0.46.0 的 OpenBot AGENTS 正本＋同步脚本仍在；7 插件 38 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
@@ -112,7 +112,9 @@ CHANGELOG.md  版本变更记录
 ## 验证
 
 ```bash
-python scripts/doctor.py --with-tests
+python scripts/doctor.py --with-tests   # = --tests all；三段串跑约 11 分 30 秒，单次超时内慎跑
+python scripts/doctor.py --tests repo     # 只跑仓级测试（scripts/tests＋engine/tests）
+python scripts/doctor.py --tests skills   # 只跑各技能自带测试
 ```
 
 覆盖：市场清单与插件清单、技能目录与 frontmatter、三处 name 一致、断链与正文指针、机器绝对路径、

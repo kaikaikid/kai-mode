@@ -373,34 +373,49 @@ def chk_skill_spec(root, ms):
     return "ok", f"{scanned} 份 SKILL.md 对齐规范 1.2（version/description/行数/name）{tail}"
 
 
+# 长跑分段口径（ADR-0049 待办：--with-tests 三段串跑约 11 分 30 秒，超单次上限）。
+# scope: all=技能自带 + 仓级；skills=只技能自带；repo=只仓级（scripts/tests、engine/tests）。
+TESTS_SCOPES = ("all", "skills", "repo")
+TESTS_SCOPE = "all"
+
+
+def set_tests_scope(scope: str) -> None:
+    """由 scripts/doctor.py --tests 注入；非法值退回 all，不抛。"""
+    global TESTS_SCOPE
+    TESTS_SCOPE = scope if scope in TESTS_SCOPES else "all"
+
+
 def chk_skill_tests(root, ms):
     """12 --with-tests：跑各技能自带测试 + 仓级 `scripts/tests`、`engine/tests`。
     有 pytest 用 pytest；技能测试在没有 pytest 时退化到标准库 unittest；
     仓级测试是 doctor 自己的回归网，pytest 不可用即如实报红，不静默跳过。"""
+    scope = TESTS_SCOPE
     skills_dir = os.path.join(root, "skills")
     targets = []
     seen = set()
     # 新布局：按清单里每个技能的路径找自带测试；老布局：skills/<名> 平铺
-    data, _ = registry(root, ms)
-    skill_dirs = []
-    for entry in (data or {}).get("skills") or []:
-        rel = str((entry or {}).get("path") or "")
-        if rel:
-            skill_dirs.append((str(entry.get("name") or rel), os.path.join(root, *rel.split("/"))))
-    if os.path.isdir(skills_dir):
-        for name in sorted(os.listdir(skills_dir)):
-            skill_dirs.append((name, os.path.join(skills_dir, name)))
-    for name, skill_dir in skill_dirs:
-        for sub in ("scripts/tests", "tests"):
-            d = os.path.join(skill_dir, *sub.split("/"))
-            if os.path.isdir(d) and d not in seen:
-                seen.add(d)
-                targets.append((name, d))
-    repo_tests_dirs = [os.path.join(root, "scripts", "tests"), os.path.join(root, "engine", "tests")]
+    if scope != "repo":
+        data, _ = registry(root, ms)
+        skill_dirs = []
+        for entry in (data or {}).get("skills") or []:
+            rel = str((entry or {}).get("path") or "")
+            if rel:
+                skill_dirs.append((str(entry.get("name") or rel), os.path.join(root, *rel.split("/"))))
+        if os.path.isdir(skills_dir):
+            for name in sorted(os.listdir(skills_dir)):
+                skill_dirs.append((name, os.path.join(skills_dir, name)))
+        for name, skill_dir in skill_dirs:
+            for sub in ("scripts/tests", "tests"):
+                d = os.path.join(skill_dir, *sub.split("/"))
+                if os.path.isdir(d) and d not in seen:
+                    seen.add(d)
+                    targets.append((name, d))
+    repo_tests_dirs = [] if scope == "skills" else [
+        os.path.join(root, "scripts", "tests"), os.path.join(root, "engine", "tests")]
     repo_tests_dirs = [d for d in repo_tests_dirs if os.path.isdir(d)]
     has_repo_tests = bool(repo_tests_dirs)
     if not targets and not has_repo_tests:
-        return "skip", "没有技能自带的测试目录，也没有仓级测试目录"
+        return "skip", f"没有技能自带的测试目录，也没有仓级测试目录（scope={scope}）"
 
     # Windows 上没有 symlink 权限时，pytest 建 <TMP>/pytest-of-<user>/pytest-current
     # 会抛 WinError 5，测试根本没跑起来却被记成红。显式给 --basetemp 就不建那条软链，
@@ -446,10 +461,13 @@ def chk_skill_tests(root, ms):
                 mode = mode or "pytest"
     if bad:
         return _finish("fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else ""))
-    label = f"{len(targets)} 个技能测试目录" if targets else "无技能测试目录"
-    repo_label = " ＋ ".join("仓级 " + os.path.relpath(d, root).replace(os.sep, "/")
-                            for d in repo_tests_dirs)
-    return _finish("ok", f"{label} ＋ {repo_label} 全绿（跑法 {mode or 'pytest'}）")
+    parts = []
+    if targets:
+        parts.append(f"{len(targets)} 个技能测试目录")
+    for d in repo_tests_dirs:
+        parts.append("仓级 " + os.path.relpath(d, root).replace(os.sep, "/"))
+    label = " ＋ ".join(parts) if parts else "无目标"
+    return _finish("ok", f"{label} 全绿（跑法 {mode or 'pytest'}；scope={scope}）")
 
 
 def chk_version_readme(root, ms):

@@ -5,7 +5,9 @@ kai-mode 框架仓 doctor（单一校验入口）
 =====================================
 用法：
     python scripts/doctor.py                # 逐项检查
-    python scripts/doctor.py --with-tests   # 追加跑各技能自己的 pytest
+    python scripts/doctor.py --with-tests   # 追加跑全部自带测试（三段串跑，约 11 分钟，慎在单次超时内跑）
+    python scripts/doctor.py --tests skills # 只跑各技能自带测试（约 1-2 分钟）
+    python scripts/doctor.py --tests repo   # 只跑仓级测试（scripts/tests + engine/tests）
     python scripts/doctor.py --json         # 机器可读：{"ok":bool,"checks":[{id,status,detail}]}
 
 仓根默认＝脚本上溯一级（`<仓根>/scripts/doctor.py` → `<仓根>`），`--root` 可指到别的根（假仓自测用）。
@@ -38,7 +40,9 @@ from doctorlib.common import OWN_ROOT
 def main() -> int:
     ap = argparse.ArgumentParser(description="kai-mode 框架仓 doctor")
     ap.add_argument("--root", default=None, help="仓根（默认＝脚本上溯一级）")
-    ap.add_argument("--with-tests", action="store_true", help="追加跑各技能自己的 pytest")
+    ap.add_argument("--with-tests", action="store_true", help="追加跑全部自带测试（= --tests all）")
+    ap.add_argument("--tests", choices=("none", "all", "skills", "repo"), default=None,
+                    help="分段跑自带测试：skills=技能自带、repo=仓级、all=两者；none=不跑（长跑拆段用）")
     ap.add_argument("--json", action="store_true", help="机器可读输出")
     ap.add_argument("--list-retired", action="store_true",
                     help="只跑口径尺并逐条打印全部命中（file:line 类别 词）；不跑其它门")
@@ -53,7 +57,11 @@ def main() -> int:
         for relf, i, kind, term in hits:
             print(f"{relf}:{i}\t{kind}\t{term}")
         return 1 if hits else 0
-    results = run_checks(root, a.with_tests)
+    if a.tests is not None:
+        with_tests, tests_scope = a.tests != "none", (a.tests if a.tests != "none" else "all")
+    else:
+        with_tests, tests_scope = a.with_tests, "all"
+    results = run_checks(root, with_tests, tests_scope)
     reds = [r for r in results if r["status"] == "fail"]
     ok = not reds
     if a.json:

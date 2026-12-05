@@ -299,8 +299,10 @@ def chk_package_layout(root: str, ms):
             for fn in files:
                 actual.add(os.path.relpath(os.path.join(base, fn), target).replace(os.sep, "/"))
         adr_src = os.path.join(root, "docs", "adr")
+        # 索引 `README.md` 是派生视图（gen-adr-index.py 生成），不是 ADR 本体；
+        # 把它算进「本仓 ADR 文件名」会让骨架里任何提到 README.md 的说明件被误判夹带。
         adr_names = sorted(fn for fn in os.listdir(adr_src)
-                           if fn.endswith(".md")) if os.path.isdir(adr_src) else []
+                           if fn.endswith(".md") and fn != "README.md") if os.path.isdir(adr_src) else []
         leaked = []
         if adr_names:
             for rel in sorted(actual):

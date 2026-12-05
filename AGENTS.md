@@ -4,7 +4,7 @@ Framework repo, independent of any project repo. Run `python scripts/doctor.py` 
 every change — the 总结 line prints the check count; red means `rc=1`.  
 `engine/skills/` holds the execution kernel (`fleet`) and our own method skill (`pk`); generic
 methods are used by upstream name from the host library, never copied here (see `docs/method-pointers.md`);
-`scripts/tests/` runs under `doctor.py --with-tests` (needs pytest) and is part of that gate.
+`scripts/tests/` runs under `doctor.py --with-tests` (needs pytest) and is part of that gate; the three test segments take ~11m30s chained, so split with `--tests repo` (repo-level only) or `--tests skills` (skill-bundled only) when a single call would time out.
 
 ## Writing docs: run the script, don't hand-write
 

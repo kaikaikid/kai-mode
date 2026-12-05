@@ -28,6 +28,7 @@ from .checks_skills import (
     chk_skill_tests,
     chk_install_sync,
     chk_method_pointers,
+    set_tests_scope,
 )
 from .checks_paths import (
     chk_machine_path,
@@ -64,6 +65,7 @@ from .checks_contracts import (
     chk_summary_derived,
     chk_emoji_derivation,
     chk_canon,
+    chk_adr_index,
 )
 from .checks_handoff import (
     chk_handoff,
@@ -119,15 +121,18 @@ CHECKS = (
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
     ("method-pointers", "方法指针（上游清单覆盖／零副本／无死指针）", chk_method_pointers),
+    ("adr-index", "ADR 索引与目录正文一致", chk_adr_index),
 )
 
 
-def run_checks(root: str, with_tests: bool = False) -> list:
+def run_checks(root: str, with_tests: bool = False, tests_scope: str = "all") -> list:
+    # tests_scope 只管 skill-tests 一项的长跑分段（all/skills/repo），别的判据不受影响。
+    set_tests_scope(tests_scope)
     ms = load_magpie_sync()
     results = []
     for cid, _title, fn in CHECKS:
         if cid == "skill-tests" and not with_tests:
-            results.append({"id": cid, "status": "skip", "detail": "未加 --with-tests，跳过"})
+            results.append({"id": cid, "status": "skip", "detail": "未加 --with-tests/--tests，跳过"})
             continue
         try:
             status, detail = fn(root, ms)

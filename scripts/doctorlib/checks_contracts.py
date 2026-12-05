@@ -490,3 +490,24 @@ def chk_project_aliases(root: str, ms):
     return "ok", (f"{DECOUPLE_ALIAS_REL}：canonical={top_canonical}，{len(projects)} 个项目 / legacy 名 "
                   f"{legacy_count} 个；banks 映射 {banks_count} 条（pending {pending}，均写阻塞）；"
                   f"data_face 登记 {face_count} 份、各带 class 与理由")
+
+
+def chk_adr_index(root: str, ms):
+    """ADR 索引：`docs/adr/README.md` 必须与目录内 ADR 正文一致（派生视图不许腐化）。
+
+    索引由 `scripts/gen-adr-index.py` 生成，单一真相是各 ADR 正文；本条只跑 `--check`，
+    不替人刷新——不一致即红，提示跑一次生成器。没有 `docs/adr` 的旧仓跳过。
+    """
+    adr_dir = os.path.join(root, "docs", "adr")
+    if not os.path.isdir(adr_dir):
+        return "skip", "没有 docs/adr（旧仓/不适用）"
+    script = os.path.join(root, "scripts", "gen-adr-index.py")
+    if not os.path.isfile(script):
+        return "fail", "缺件：scripts/gen-adr-index.py（索引生成器不在，索引无法对账）"
+    p = subprocess.run([sys.executable, script, "--root", root, "--check"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()
+    tail = out[-1][:160] if out else "生成器无输出"
+    if p.returncode != 0:
+        return "fail", tail
+    return "ok", tail

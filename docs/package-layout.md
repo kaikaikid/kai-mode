@@ -51,6 +51,7 @@
 ## 校验
 
 ```bash
+python scripts/doctor.py --tests repo   # 只跑仓级测试（超时拆段用，与上者覆盖仓级部分等价）
 python scripts/doctor.py --with-tests   # 项数看汇总行；package-layout 报安装面条数与骨架件数，config-instance 实跑初始化器，payload-budget 卡分层字节
 ```
 

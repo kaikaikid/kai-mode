@@ -40,7 +40,7 @@ EXPECTED_IDS = [
     "spec-shared",
     "output-contract", "depth-publish", "summary-derived", "slot-binding",
     "emoji-derived", "memory-quality", "handoff-slots", "skill-spec", "command-surface",
-    "canon-dup", "payload-budget", "method-pointers",
+    "canon-dup", "payload-budget", "method-pointers", "adr-index",
 ]
 
 DOMAIN_FILES = sorted(p.name for p in PKG.glob("checks_*.py"))

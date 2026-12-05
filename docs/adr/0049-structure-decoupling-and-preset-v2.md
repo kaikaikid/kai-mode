@@ -13,7 +13,14 @@ AIGC:
 
 ## Status
 
-**proposed（草案）** —— 2026-12-04 起草。经两份独立审查（事实核查 + 对抗审查）后由 v3 收敛版改写；与 ADR-0034 D1 有一处显式部分修订，待会长复核后转 accepted 再动代码。
+**accepted（已定稿）** —— 2026-12-04 起草，2026-12-05 复核转 accepted。经两份独立审查（事实核查 + 对抗审查）后由 v3 收敛版改写。
+
+复核结论（2026-12-05，会长授权裁决，取代起草期表述）：
+
+- 起草期 Status 标注的「与 ADR-0034 D1 有一处显式部分修订」，在 v3 收敛版中**已不存在**。D7 明写「与 ADR-0034 D1 冲突的 v3 提议，本条不执行」：`access_need` / `model_tier` / `effect` 继续留在 `roles/canon/*.md` frontmatter 作结构化判据，8 份 canon 与 `rolelib` 6 处本轮零改动。
+- 该「部分修订」由此被 D7 撤销，降级为 P3 备选（判据下沉到动作面），启动前提是先证明 `ACCESS` 可无损映射到动作面粒度，且须另立 ADR。不满足前提不启动。
+- 故本 ADR 对 ADR-0034 D1 **不构成修订**，只作补充：preset 侧新增 `permissions` 动作面，与 `access_need` 粒度不同、彼此**不得互相翻译**（D2）。
+- 批复：转 accepted，按 W0–W8 施工。W0 改名仍受 Hindsight 库迁移阻塞（D9、进度表），维持旧名不归零；W9 第九身份留空不启动，须会长另行拍板独立契约。
 
 取代前置：`docs/design/` 无。本 ADR 是 `output/kai-mode-结构解耦-v3收敛版-2026-12-04.md` 的规范载体，v3 文字稿自此仅作讨论记录。
 
@@ -227,7 +234,8 @@ plugin-check --bump                      # 目标：0 红
 - 补测扒出一个真缺陷（假红，非判据问题）：`engine/tests/test_kernel_ship_fixes.py` 两例在默认临时目录下必红。根因是 push 对账走 `fetch` + `rev-parse origin/<base>`，而临时根落在 `<仓同级>/.kai-mode-tmp` 时本地 remote-tracking ref 写不落盘——实测 `git update-ref refs/remotes/origin/main <sha>` 返回 0 但 ref 不存在，`push_matches_remote` 因此恒判假阴性；同一流程放到 `D:\Temp` 下则正常。属该路径下 git ref 写入被静默吞掉的环境故障，与代码逻辑无关。
 - 修法（不迁就环境，改判据口径）：`engine/coding/worktree.py` 新增 `remote_head_sha()`，直接 `git ls-remote --heads origin <base>` 问远端 sha；`push_matches_remote()` 改为「本地 base == 远端 base」即真，不再依赖 fetch 写本地 ref。调用点 `engine/coding/shipping.py:153`、`worktree.py:206` 只用布尔值，语义兼容且更严（问的是远端是否真有这个提交）。测试断言同步改用 `wt.remote_head_sha()`。修后 `engine/tests` 在默认临时目录下 142 passed，`scripts/tests` 全量 609 passed / 2 skipped 无回归。
 - 改 engine 后 `plugin-manifest` 报 engine 内容摘要漂移（预期内的锁跟随），跑 `python scripts/plugin-check.py --bump` 刷新 `manifests/plugins.lock.json`；复验 → **7 插件 / 37 技能 / 0 项红**，doctor 复跑回到 **45 项 ｜ 绿 43 ｜ 红 0 ｜ 跳过 2 ｜ 绿（rc=0）**。
-- 仍待办：`--with-tests` 若要在 CI 一次跑完，需拆分入口（技能自带测试 / 仓级测试分开）或提高单次超时，本批未动门禁语义。
+- 已落地（0.50.0，2026-12-05）：`--with-tests` 单次跑不完的问题按拆段解决，未动门禁语义——`chk_skill_tests` 增 `TESTS_SCOPE`（all／skills／repo）按段采集目标目录，`run_checks(root, with_tests, tests_scope)` 透传，`scripts/doctor.py` 增 `--tests {none,all,skills,repo}`（`--with-tests` 等价 `all`）；实测 `--tests skills`＝4 个技能测试目录全绿（47 项｜绿 46｜红 0｜跳过 1），`--tests repo` 覆盖仓级 `scripts/tests`＋`engine/tests`。CI 按段串两次即可，不必提高超时上限。
+- 同批落地（0.50.0）：ADR 索引 `docs/adr/README.md` 由 `scripts/gen-adr-index.py` 生成（50 份：accepted 45／proposed 3／unknown 2；unknown＝0001、0048 正文确无状态表述，不猜），doctor 新增第 47 项 `adr-index`（`--check` 对账，不一致即红）；`package-layout` 的「本仓 ADR 文件名」集合排除索引件 `README.md`（派生视图不是 ADR 本体，否则骨架里提到 README.md 的说明件会被误判夹带）。
 
 ### 门禁读数（W7 装备到位与登记，2026-12-04）
 - 装备到位：`ocr` v1.14.9 (90457245) 独立二进制，`ocr delegate preview --from HEAD~1 --to HEAD --format json` 实跑 **rc=0**，4 total / 2 reviewable，`.md` 与测试文件按 `unsupported_ext`／`default_path` 精确排除，无人工干预。
