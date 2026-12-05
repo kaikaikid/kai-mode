@@ -252,6 +252,14 @@ python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> -
 - P2 输出契约：人读输出见 `output-contract.md`；简单优先文字，组合呈现时每种载体须有独立价值。
 - P3 信封与证据：信封头三行与 claims 四类见 `envelope-header.md` 与 `docs/schema.md`；`fact` 必带 `evidence_refs`（URI 真实可访问）；执行状态不自写，只引用内核事件。
 
+## 项目上下文（project_context）
+
+canon 不写死项目专名：角色服务的项目名、项目边界与判据一律取自本段，canon 只留指针（`roles/README.md#项目上下文project_context`）。
+
+- 本团当前服务的项目：`kai-studio`（正本名）。历史名由 `manifests/project-aliases.json` 在运行时提供，正本里不写死任何旧名。
+- 项目侧的业务取舍归该项目团长；本仓只提供方法与门，不替项目做产品判断。
+- 换项目或换团长时只改本段，不改 canon——canon 内不得出现项目专名。
+
 ## 记忆
 
 角色经验日志只有记忆治理职业（shaman）能写，工具与判据住 [`scripts/role-memory.py`](../scripts/role-memory.py)。

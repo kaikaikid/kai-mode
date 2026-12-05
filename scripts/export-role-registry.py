@@ -12,7 +12,7 @@
 - 指纹口径与 #14 一致：canon 指纹走 `rolelib.load_canon` 的 LF 归一哈希；skin 指纹走
   `rolelib.entry_sha256`；persona 指纹走 `persona.fingerprint`；memory 契约按稳定 JSON 哈希。
 - 幂等：无时间戳、无路径、无随机量；连跑两次逐字节相等。
-- 下游只读消费：kai-vass #2011（后端切源）· #2012（只读桥 + 前端页签）· #2013（四门验收）。
+- 下游只读消费：kai-vass#2011（后端切源）· #2012（只读桥 + 前端页签）· #2013（四门验收）。
 
 用法：
   python scripts/export-role-registry.py [--root <仓根>] [--out <输出目录>]
@@ -32,7 +32,7 @@ import rolelib  # noqa: E402
 SCHEMA_PROFESSION = "profession-registry/v1"
 SCHEMA_ROLE = "role-registry/v1"
 # 版本策略：新增字段 = 次版本 +1（向后兼容，消费方按旧键读不受影响）；
-# 删改既有字段语义 = 主版本 +1，并同步 kai-vass #2011/#2012/#2013 三个消费方。
+# 删改既有字段语义 = 主版本 +1，并同步 kai-vass#2011/#2012/#2013 三个消费方。
 # 1.1.0: 每条 role 增加 memory 段；文档顶层增加 memory 段（绑定正本见 roles/memory-bindings.json）。
 CONTRACT_VERSION = "1.1.0"
 SCHEMA_MEMORY_BINDINGS = _mb.SCHEMA_MEMORY_BINDINGS
