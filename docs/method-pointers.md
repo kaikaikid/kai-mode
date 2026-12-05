@@ -144,6 +144,14 @@
 另有数个早期实体目录残留。两种入口都能按名解析到同一份正文（零副本不受影响），
 但「从哪个入口解析」没有唯一答案。
 
+2026-12-05 实测（`~/.claude/skills` 共 159 项）：符号链接 152（全部指向 `<magpie>/data/library/skills`）、
+实体目录 7、断链 0。7 个实体件的分布如下：
+
+| 实体件 | 宿主侧 | 中央库侧 | 性质 |
+|---|---|---|---|
+| `Hindsight-605f9c2b` / `Kai-mode-8e9929e1` / `Kai-mode-Skill` / `skill-a5cc88f6` / `skill-c72d4ba1` / `skill-f43ed270` | 各 1 份 `SKILL.md`，比库侧多一行 `build-skills-zh.py` 生成注释 | 各 1 份 `SKILL.md`；`library.json` 里只有 `name`，无 `source` / `hash` / `agents` | 早期一次性任务技能，无正本来源的空壳登记 |
+| `_disabled-2026-11-26-final` | 空壳（0 文件，仅空空目录 `ask-matt`） | 9 文件（`ask-matt` 实名件 + 书记官等） | 禁用改名壳；`ask-matt` 在宿主根已另有软链指向库 |
+
 本轮裁决：**不动宿主根**，只在本表写明——按名从 magpie 中央库或投影层调用；
 双轨作为已知偏差登记，待 magpie 完全接管后再统一收口（收口需单独裁决，属删除动作）。
 
