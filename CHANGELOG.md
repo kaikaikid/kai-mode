@@ -2,6 +2,15 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.51.0 — 2026-12-05
+
+- **结构页生成器入仓（看板票 20261205-02）**：`build_kai_mode_map.py` 此前只活在会话 `temp/` 里，页面数据只能跟一次会话走。现落到 `scripts/build_kai_mode_map.py`：默认仓根由脚本位置推导（`scripts/` 的上一级），`--repo`／`--out` 仍可覆盖；删掉写死的 `D:\` 盘符与用法示例里的机器路径。
+- **顺手修一处派生口误**：`docs/adr/` 列目录时把索引件 `README.md` 当成「最新 ADR」，页面显示成「最新 ADR：README.md，状态未读取到，共 51 份」。改为排序前剔除索引件，与 `package-layout` 的 ADR 文件名集合口径对齐（50 份，最新 0050）。
+- **产物不入仓**：页面是现场快照（含 HEAD、源文件 mtime／sha1 前 8 位、工作区项数），每跑一次都变，入仓只产生 diff 噪声；`/kai-mode-structure-flow.html` 进 `.gitignore`，随跑随生成。
+- 新增 `scripts/tests/test_build_kai_mode_map.py`（6 例）：默认仓根＝仓根、默认输出落在仓根且后缀 `.html`、源码无盘符硬编码、台账 ≥15 份、`adr_last` 不是 `README.md`、`collect`＋`render` 冒烟（含 `runCheck` 自检与 ≥5 张表）。
+- 文档同步：`docs/package-layout.md` 校验段补生成器跑法。
+- 门禁读数：47 项｜绿 45｜红 0｜跳过 2｜rc=0；`VERSION=0.51.0`。
+
 ## 0.50.0 — 2026-12-05
 
 - **长跑门禁拆段（ADR-0049 遗留待办收口）**：`--with-tests` 三段串跑约 11 分 30 秒，超单次调用上限被中断，此前只能「跑不完就跳过」。改法不动门禁语义，只把一段拆成可按需选择的段：`chk_skill_tests` 增 `TESTS_SCOPE`（`all`／`skills`／`repo`），`run_checks(root, with_tests, tests_scope)` 透传，`scripts/doctor.py` 新增 `--tests {none,all,skills,repo}`，`--with-tests` 等价 `all`。`repo` 只跑仓级 `scripts/tests`＋`engine/tests`，`skills` 只跑各技能自带测试；判据红绿标准、返回文案与 `--json` 形状不变（detail 追加 `scope=`）。实测 `--tests skills`＝4 个技能测试目录全绿、47 项｜绿 46｜红 0｜跳过 1。

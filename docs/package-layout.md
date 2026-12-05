@@ -53,6 +53,7 @@
 ```bash
 python scripts/doctor.py --tests repo   # 只跑仓级测试（超时拆段用，与上者覆盖仓级部分等价）
 python scripts/doctor.py --with-tests   # 项数看汇总行；package-layout 报安装面条数与骨架件数，config-instance 实跑初始化器，payload-budget 卡分层字节
+python scripts/build_kai_mode_map.py    # 结构页现场生成到仓根 kai-mode-structure-flow.html（不入仓）；--out 改路径，--doctor 顺带实跑门禁取读数
 ```
 
 `package-layout` 红通常只有四种：安装面混进被排除文件、骨架源越界／缺失、实跑生成集合与清单不一致、`repo_only` 漏登记被 git 跟踪的顶层项（清单是判据不是描述：仓根新增任何被跟踪的顶层目录／文件，必须同步登记进 `repo_only`，否则门禁判红）。
