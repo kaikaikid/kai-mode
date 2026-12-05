@@ -2,7 +2,10 @@
 
 ## Status
 
-**proposed（草案）** —— 2026-11-19 设计会话收敛，待团长复核后转 accepted。
+**accepted（2026-12-05 转正）** —— 2026-11-19 设计会话收敛，2026-12-05 依 [登记件：ADR-0036 落地现状对账](../adr-reconcile-0036-role-layer.md) 复核后接受。
+生效范围：D2（15k 度量面与「估算」口径）、D4（preset 形状校验）、D5–D8 继续按本文执行；
+D1 的 `core` 档与 D3 的三层投影按下方演变注由 ADR-0042 D1／D2 取代，D4 正文的 schema `/1` 由 ADR-0049 D4 升 `/2`，这三处不再按原文验收；
+`roles/classes/` 迁移属 ADR-0038 D10，不在本文收口范围。Verification 的「四周数据」仍属待观察项，不影响本状态。
 计划：`handoff/20-plan/2026-11/2026-11-19-role-memory-convergence-plan.md`（§七、§九）。
 
 > **演变注（2026-12-05 补登，[ADR-0042](0042-role-architecture-v2-4-dual-track.md) D1／D2，2026-12-02 已接受）**：本文 D1 的 `core` 档与 D3 的三层投影**已被取代**。

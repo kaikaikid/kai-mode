@@ -81,8 +81,11 @@ EXEMPT_RULES = (
     ("external-project",
      ("adapters/openbot/**", "studio/**", "scripts/map-write.py", "docs/projects-index.md"),
      None, False,
-     "真实外部项目/线路名：这几处整份写的是对侧项目（openbot 人物正本与路由、astryx 进场判据、"
-     "map-write 用法示例里的真实项目登记），对侧没改名，仓内文本先改就是指错仓、推错分支"),
+     "引用外部现存活名：这 17 行整份写的是对侧在用的项目仓与其技术栈事实（openbot 人物正本与路由、"
+     "astryx 进场判据、map-write 用法示例里的真实登记、projects-index 的 workspaces 表条目）。"
+     "2026-12-05 只读实证：map.json 的 region `kai-vass-control` 指向 D:\\kaikaikid\\workspaces 下同名目录，"
+     "该目录实存且为 git 仓、HEAD=refs/heads/dev、remote 指向 GitHub 同名仓，对侧 "
+     "`.ai/kai-mode.project.json` 亦称同名；对侧未改名，仓内文本先改即指错仓、推错分支"),
 )
 ALTERABLE_CLASS = "doc-example"
 TICKET_CLASS = "ticket-prefix"

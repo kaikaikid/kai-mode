@@ -11,7 +11,7 @@ AIGC:
 
 # 登记件：ADR-0036 落地现状对账
 
-> **本文件是登记件，不是定义件。** 规则正本仍是 `docs/adr/0036-role-core-specialist-and-preset.md`（proposed）。
+> **本文件是登记件，不是定义件。** 规则正本仍是 `docs/adr/0036-role-core-specialist-and-preset.md`（2026-12-05 已转 accepted）。
 > 这里只登记「0036 各条在仓内的落地程度」，不改 0036 正文、不改票状态、不另立定义。
 > 已被后续 ADR 改写的部分，事实依据写在其后（0042 / 0049 / 0038），同样只引用不重述。
 
