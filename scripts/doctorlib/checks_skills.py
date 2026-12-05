@@ -554,3 +554,41 @@ def chk_method_pointers(root, ms):
     n_n = sum(len(cats.get(c) or []) for c in (cfg.get("name_only") or []))
     return "ok", (f"上游 {len(allnames)} 项：{n_c} 项逐条给约束、{n_n} 项只登记名字、"
                   f"{len(cfg.get('not_adopted') or {})} 项登记不引入；无死指针；本仓 {len(on_disk)} 件零副本")
+
+def chk_host_root_links(root: str, ms):
+    """宿主根入口形态：~/.claude/skills 必须全是软链，防漂移回实体副本。
+
+    装机的入口是双轨：宿主根只放指向中央库／本仓的软链，技能正文不留副本
+    （见 docs/method-pointers.md 第七节）。手工 `cp -r`、解压覆盖或某个工具自己
+    落一份，会把某一项变成实体目录——技能照跑，但它从此与正本脱钩，下次 sync
+    又盖回去，中间这段没人报红。判据只卡形态（实体 0／断链 0），不卡数量：
+    技能增减是正常变化，形态漂移才是事故。非开发机（没装宿主）判 skip。
+    """
+    home = os.environ.get("KAI_DOCTOR_FAKE_HOME") or os.path.expanduser("~")
+    host = os.path.join(home, ".claude", "skills")
+    if not os.path.isdir(host):
+        return "skip", "没有 ~/.claude/skills（本机没装宿主，形态判据不适用）"
+    total = links = solid = broken = 0
+    solid_names, broken_names = [], []
+    for name in sorted(os.listdir(host)):
+        p = os.path.join(host, name)
+        total += 1
+        if os.path.islink(p):
+            links += 1
+            if not os.path.exists(p):
+                broken += 1
+                broken_names.append(name)
+        else:
+            solid += 1
+            solid_names.append(name)
+    if total == 0:
+        return "skip", "~/.claude/skills 是空目录（还没 sync 过）"
+    if solid or broken:
+        parts = []
+        if solid:
+            parts.append(f"实体 {solid} 项（{'、'.join(solid_names[:5])}）")
+        if broken:
+            parts.append(f"断链 {broken} 项（{'、'.join(broken_names[:5])}）")
+        return "fail", ("宿主根入口形态漂移：" + "；".join(parts)
+                        + "。修法：删掉实体项后重跑 `magpie-sync apply --root <本仓>`，入口应全是软链")
+    return "ok", f"宿主根 {total} 项＝软链 {links}／实体 0／断链 0（{host}）"
