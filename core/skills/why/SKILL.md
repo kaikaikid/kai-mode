@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-19
 sources:
-  - resource: "../role-entry/SKILL.md"
-    note: "专家入口：researcher 的派发与配对技能注入口径"
+  - resource: "../principles/SKILL.md"
+    note: "四类词与一次一问等通用判据的单一住处，本技能不复述"
 description: >
   只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。
   不改 issue/PR、不写文件、不自动写记忆。

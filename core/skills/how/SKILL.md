@@ -4,8 +4,6 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-19
 sources:
-  - resource: "../role-entry/SKILL.md"
-    note: "专家入口：由它按 role_id 加载 profile 并注入配对方法技能路径"
   - resource: "../principles/SKILL.md"
     note: "四类词与一次一问等通用判据的单一住处，本技能不复述"
 description: >

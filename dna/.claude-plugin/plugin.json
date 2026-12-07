@@ -1,7 +1,7 @@
 {
   "name": "dna",
   "version": "0.1.0",
-  "description": "DNA 飞轮：视觉 DNA 阅卷的规则校验、评估验收与知识回流（v1 三子命令）。",
+  "description": "视觉 DNA 阅卷的数据工程入口：一个入口七个子命令，v1 实现 validate／evaluate／reflux；只读文件＋算数＋产提案，不写正本。",
   "author": {
     "name": "kaikaikid"
   }

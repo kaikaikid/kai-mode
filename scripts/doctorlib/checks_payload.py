@@ -48,15 +48,25 @@ def _cfg_values(node, prefix=""):
 
 
 def _framework_url_rx(root: str):
-    """框架仓 URL 的匹配式从市场清单派生（owner + name），换组织不用改代码（体检 L9）。
-    清单读不出来就不查这一条——宁可少一条，不写死一个会过期的地址。"""
+    """框架仓 URL 的匹配式从插件源派生（owner + name），换组织不用改代码（体检 L9）。
+    registry.json 是唯一源；旧仓没有 owner/name 时才回落到市场清单。"""
+    owner = name = None
     try:
-        with open(os.path.join(root, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
-            m = json.load(f)
+        with open(os.path.join(root, "registry.json"), encoding="utf-8") as f:
+            reg = json.load(f)
+        if isinstance(reg, dict):
+            owner = (reg.get("owner") or {}).get("name") if isinstance(reg.get("owner"), dict) else None
+            name = reg.get("name")
     except (OSError, ValueError):
-        return None
-    owner = (m.get("owner") or {}).get("name") if isinstance(m.get("owner"), dict) else None
-    name = m.get("name")
+        pass
+    if not (isinstance(owner, str) and isinstance(name, str) and owner and name):
+        try:
+            with open(os.path.join(root, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
+                m = json.load(f)
+        except (OSError, ValueError):
+            return None
+        owner = (m.get("owner") or {}).get("name") if isinstance(m.get("owner"), dict) else None
+        name = m.get("name")
     if not (isinstance(owner, str) and isinstance(name, str) and owner and name):
         return None
     return re.compile(r"github\.com/" + re.escape(owner) + r"/" + re.escape(name), re.IGNORECASE)
@@ -146,8 +156,8 @@ def chk_package_layout(root: str, ms):
             or not all(isinstance(x, str) and x for x in repo_only)):
         problems.append("repo_only 必须是非空字符串数组")
     hp = data.get("host_payload") if isinstance(data.get("host_payload"), dict) else {}
-    if hp.get("source") != ".claude-plugin/marketplace.json#plugin-skills":
-        problems.append("host_payload.source 必须指向 .claude-plugin/marketplace.json#plugin-skills（名单不另抄一份）")
+    if hp.get("source") != "registry.json#plugins":
+        problems.append("host_payload.source 必须指向 registry.json#plugins（名单不另抄一份）")
     dirs = hp.get("exclude_dirs")
     sufs = hp.get("exclude_suffixes")
     need_dirs = {"tests", "__pycache__", ".pytest_cache"}

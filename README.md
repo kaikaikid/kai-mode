@@ -18,7 +18,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 
 **仓定位**：见 [`GLOSSARY.md`](GLOSSARY.md) 的「Framework repo」词条（框架职责＋统管职责），此处不复述。
 
-- 技能清单：**以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为准**（单一事实源；安装器从插件目录现场派生）。
+- 技能清单：**以 [`registry.json`](registry.json) 为准**（插件源单一事实源；`.claude-plugin/marketplace.json` 与各 `plugin.json` 由 `scripts/gen-host-manifests.py` 生成）。
 - 执行内核：`engine/`；控制面命令 `fleet <子命令>`（launcher `engine/bin/fleet`；`travel`、`coding` 是兼容别名）。
 - 通用方法：直接用宿主中央库里的上游原版（`mattpocock/skills` 等），本仓不维护拷贝、不做 30 天对账；只保留与本仓流程挂钩的特化指针（见 [`docs/method-pointers.md`](docs/method-pointers.md)）。
 - 项目配置模板：`templates/kai-mode.project.json`（schema 5）。
@@ -72,7 +72,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 ## 目录
 
 ```text
-.claude-plugin/marketplace.json   唯一分发清单：插件名、版本、来源
+registry.json                     插件源：插件名、版本、来源（marketplace 与 plugin.json 由它生成）
 core/       侍从长入口、规划方法、安装/升级、交接、方法原则
 engine/     执行内核：fleet 命令、任务图、worktree、状态机，以及自有方法件 pk
 intake/     想法池
@@ -102,7 +102,7 @@ CHANGELOG.md  版本变更记录
 ## 加一个技能（四步）
 
 1. **选剧本**：把 [`templates/skill/SKILL.md`](templates/skill/SKILL.md) 复制到 `<插件>/skills/<名>/SKILL.md`，把 `<占位>` 全替换掉。
-2. **登记剧本**：已有剧本直接放进去；新剧本才在 marketplace 加一个插件目录（含两份 `plugin.json`）。
+2. **登记剧本**：已有剧本直接放进去；新剧本才在 `registry.json` 的 `plugins[]` 加一条（`marketplace.json` 与两份 `plugin.json` 由 `scripts/gen-host-manifests.py` 生成）。
 3. **体检**：跑 `python scripts/plugin-check.py --bump && python scripts/doctor.py`，全绿才算加完。
 4. **刷新手册**：跑 `python scripts/manual-gen.py`。
 
@@ -141,7 +141,7 @@ python scripts/plugin-check.py
 - 评估与安装治理：本仓 [`docs/adr/0009-harness-audit-install-profiles-and-host-neutrality.md`](docs/adr/0009-harness-audit-install-profiles-and-host-neutrality.md)
 - 三层打包边界：[`manifests/package-layout.json`](manifests/package-layout.json) ＋ [`docs/package-layout.md`](docs/package-layout.md)
 - 全局 agent 数据根：[`docs/agent-data-layout.md`](docs/agent-data-layout.md)
-- **技能清单与装机清单**：[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)
+- **技能清单与装机清单**：[`registry.json`](registry.json)
 - **技能目录契约**：[`docs/skill-layout.md`](docs/skill-layout.md)
 - 版本与设计沿革：`CHANGELOG.md` ＋ `docs/adr/`
 

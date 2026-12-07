@@ -1,19 +1,62 @@
 {
   "schema": "kai-mode-registry/1",
   "version": 1,
-  "skills": [
+  "name": "kai-mode",
+  "owner": {
+    "name": "kaikaikid"
+  },
+  "plugins": [
     {
-      "name": "project-lead-capability",
-      "path": "core/skills/project-lead-capability",
-      "kind": "framework",
-      "scope": "global",
-      "install": "manual",
-      "summary": "已退役：队长能力合并进 gold 与 fleet；保留历史验证用例。",
-      "plugin": "core",
-      "version": "1.0.1",
-      "since": "0.48.0",
-      "status": "retired"
+      "name": "core",
+      "displayName": "酒馆冒险团与安装",
+      "source": "./core",
+      "version": "1.5.0",
+      "description": "侍从长（鲨鱼妹）与七位可派发角色、装机、升级、交接与原则合集。"
     },
+    {
+      "name": "board",
+      "displayName": "看板",
+      "source": "./board",
+      "version": "1.4.0",
+      "description": "Board 看板：SQLite 落库，出 board.json 与 index.html。"
+    },
+    {
+      "name": "intake",
+      "displayName": "想法池",
+      "source": "./intake",
+      "version": "1.0.1",
+      "description": "收想法：全文落盘，汇总票只贴简述。"
+    },
+    {
+      "name": "ops",
+      "displayName": "事故与运维",
+      "source": "./ops",
+      "version": "1.0.1",
+      "description": "事故分级、时间线、复盘补票；可重复运维步骤与回滚。"
+    },
+    {
+      "name": "studio",
+      "displayName": "武器集",
+      "source": "./studio",
+      "version": "1.1.0",
+      "description": "十二把可复用武器：立项排期、剧本文案、视觉成稿、分镜成片、设计评审、交付规格、可点原型、替代文本、无障碍审计、安全审查、交付终审、物料投放；按角色认领，侍从长或用户点名调用。"
+    },
+    {
+      "name": "engine",
+      "displayName": "执行内核",
+      "source": "./engine",
+      "version": "0.7.0",
+      "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk；通用方法按名用宿主中央库原版。"
+    },
+    {
+      "name": "dna",
+      "displayName": "DNA 飞轮",
+      "source": "./dna",
+      "version": "0.1.0",
+      "description": "视觉 DNA 阅卷的数据工程入口：一个入口七个子命令，v1 实现 validate／evaluate／reflux；只读文件＋算数＋产提案，不写正本。"
+    }
+  ],
+  "skills": [
     {
       "name": "elite-team-intake",
       "path": "core/skills/elite-team-intake",
@@ -46,17 +89,6 @@
       "plugin": "core",
       "version": "1.4.0",
       "since": "1.4.0"
-    },
-    {
-      "name": "role-entry",
-      "path": "core/skills/role-entry",
-      "kind": "framework",
-      "scope": "global",
-      "install": "auto",
-      "summary": "role-entry",
-      "plugin": "core",
-      "version": "0.1.0",
-      "since": "0.1.0"
     },
     {
       "name": "how",

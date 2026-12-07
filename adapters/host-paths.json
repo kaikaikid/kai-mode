@@ -1,0 +1,12 @@
+{
+  "schema": "kai-mode-host-paths/1",
+  "_note": "宿主私有路径唯一登记处（ADR-0054 D5）：通用脚本只读本表，不硬编码宿主目录。registry.json 是插件清单唯一源；本表只登记各宿主清单的落点。",
+  "repo_markers": [
+    "registry.json"
+  ],
+  "marketplace": ".claude-plugin/marketplace.json",
+  "plugin_manifests": {
+    "claude": ".claude-plugin/plugin.json",
+    "qoder": ".qoder-plugin/plugin.json"
+  }
+}

@@ -63,9 +63,9 @@ AIGC:
 | `roles/memory-bindings.json`、`roles/summary-slots.json` | 公共 | ADR-0016 D1 | 同上契约的机器可读面 |
 | `adapters/README.md` | 公共 | ADR-0016 D1 | 宿主派发口径的唯一家（`role-host-dispatch` 键） |
 | `manifests/package-layout.json` | 公共 | ADR-0016 D1 | 三层打包边界的机械正本 |
-| `.claude-plugin/marketplace.json` | 公共 | ADR-0016 D1 | 技能清单单一事实源，安装器现场派生 |
+| `registry.json` | 公共 | ADR-0016 D1 | 插件源单一事实源；marketplace 与 plugin.json 为生成物 |
 | `core/PLAYBOOK.md`、`board/PLAYBOOK.md`、`intake/PLAYBOOK.md`、`ops/PLAYBOOK.md`、`studio/PLAYBOOK.md` | 公共 | ADR-0016 D1 | 五个域各自的剧本，随插件走 |
-| `core/skills/*/SKILL.md` | 公共 | ADR-0016 D1 | 技能正文；每份的家＝自身插件目录，清单以 marketplace 为准 |
+| `core/skills/*/SKILL.md` | 公共 | ADR-0016 D1 | 技能正文；每份的家＝自身插件目录，清单以 registry.json 为准 |
 | `scripts/`（含 `scripts/tests/`） | 公共 | ADR-0016 D1 | 判据实现与门禁脚本，不承载口径 |
 
 ## 三、模板源（公共源件 → 项目内产物）

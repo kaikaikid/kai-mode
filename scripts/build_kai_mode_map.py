@@ -123,9 +123,11 @@ def collect(root: str, run_doctor: bool) -> dict:
     D["worktrees"] = [l.strip() for l in git("worktree", "list").splitlines() if l.strip()]
 
     # --- 插件与技能
+    regp = os.path.join(root, "registry.json")
+    reg = load_json(regp) or {}
     mp = os.path.join(root, ".claude-plugin", "marketplace.json")
-    mk = load_json(mp) or {}
-    D["marketplace_src"] = track(root, mp, "插件清单")
+    mk = {"plugins": reg.get("plugins") or (load_json(mp) or {}).get("plugins", [])}
+    D["marketplace_src"] = track(root, regp, "插件源")
     plugins = []
     for p in mk.get("plugins", []):
         sd = os.path.join(root, (p.get("source") or "").lstrip("./"))
@@ -1254,7 +1256,7 @@ window.__LINKMAP = {{}};
                   esc(", ".join(v["skills"]))] for k, v in D["profiles"].items()]
     p.append(f"""<h2>三、装备层 · 插件与技能</h2>
 <p class="sub">插件 {len(D["plugins"])} 个、技能 {D["skill_total"]} 份（现场点数，不引用文档口径）。</p>
-<details class="layer" style="--c:var(--l2)" open><summary><b>插件分发</b><span class="cn">.claude-plugin/marketplace.json</span>
+<details class="layer" style="--c:var(--l2)" open><summary><b>插件分发</b><span class="cn">registry.json</span>
 <span class="cnt">{len(D["plugins"])} 插件 · {D["skill_total"]} 技能</span></summary><div class="body">
 {T(pl_rows, ["插件", "显示名", "职责", "技能数"])}
 {badge(D["marketplace_src"])}

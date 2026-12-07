@@ -1,6 +1,6 @@
 # 技能与插件目录契约
 
-> 正本：[`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)（插件清单）＋ 本文（目录、frontmatter、插件字段）。
+> 正本：[`registry.json`](../registry.json)（插件源）＋ 本文（目录、frontmatter、插件字段）。`.claude-plugin/marketplace.json` 与各 `plugin.json` 由 `scripts/gen-host-manifests.py` 生成，不手改。
 > 校验入口：[`scripts/plugin-check.py`](../scripts/plugin-check.py) ＋ [`scripts/doctor.py`](../scripts/doctor.py)。
 
 ## 1. 仓定位
@@ -17,10 +17,11 @@
 ## 2. 目录契约
 
 ```text
-.claude-plugin/marketplace.json   市场清单：插件名、displayName、本地 source、描述
+registry.json                     插件源：插件名、displayName、source、version、description
+.claude-plugin/marketplace.json   生成物：由 registry.json 生成（Claude Code 市场清单）
 <plugin>/
-  .claude-plugin/plugin.json      Claude Code 插件清单：name、version、description、author
-  .qoder-plugin/plugin.json       Qoder 插件清单：同一份内容
+  .claude-plugin/plugin.json      生成物：Claude Code 插件清单
+  .qoder-plugin/plugin.json       生成物：Qoder 插件清单（同一份内容）
   PLAYBOOK.md                     剧本总览：角色、阶段、记录面、红线指针
   CONNECTORS.md                   工具类别与降级（~~source control 等）
   commands/<role>.md              角色触发口：只写「读取并执行哪份技能」
@@ -100,7 +101,7 @@ updated: <YYYY-MM-DD>
 
 ## 5. 插件清单字段
 
-### 5.1 marketplace.json
+### 5.1 registry.json（生成 marketplace.json）
 
 | 字段 | 必需 | 取值 | 含义 |
 |---|---|---|---|
@@ -110,13 +111,16 @@ updated: <YYYY-MM-DD>
 | `plugins[].name` | 是 | kebab-case | 插件名＝目录名 |
 | `plugins[].displayName` | 否 | 字符串 | 给人看的中文名 |
 | `plugins[].source` | 是 | `./<插件>` | 本地目录；上游插件将来用 sha 钉死 |
+| `plugins[].version` | 是 | semver | 插件版本；生成到两份 `plugin.json` |
 | `plugins[].description` | 是 | 一句话 | 剧本干什么 |
+
+`.claude-plugin/marketplace.json` 由 `scripts/gen-host-manifests.py` 从本表生成，不手改。
 
 ### 5.2 plugin.json
 
 | 字段 | 必需 | 含义 |
 |---|---|---|
-| `name` | 是 | 必须等于插件目录名与 marketplace 条目 |
+| `name` | 是 | 必须等于插件目录名与 registry.plugins 条目 |
 | `version` | 是 | semver；插件发布版本，钉在 `manifests/plugins.lock.json` |
 | `description` | 是 | 一句话 |
 | `author.name` | 否 | 作者 |
@@ -133,7 +137,7 @@ Claude Code 与 Qoder 两份 `plugin.json` 的 `name`／`version` 必须一致�
 ## 7. 加一个技能（三步）
 
 1. **复制骨架**：[`templates/skill/SKILL.md`](../templates/skill/SKILL.md) → `<插件>/skills/<名>/SKILL.md`，把 `<占位>` 全替换掉。
-2. **登记剧本**：已有剧本直接放进去；新剧本才在 `marketplace.json` 加一个插件目录（含两份 `plugin.json`）。
+2. **登记剧本**：已有剧本直接放进去；新剧本才在 `registry.json` 的 `plugins[]` 加一条（`marketplace.json` 与两份 `plugin.json` 由 `scripts/gen-host-manifests.py` 生成）。
 3. **体检**：`python scripts/plugin-check.py --bump && python scripts/doctor.py --with-tests` 全绿才算加完。
 
 漏第 2 步＝技能装了但没登记（红）；漏第 1 步＝没有正本（红）。

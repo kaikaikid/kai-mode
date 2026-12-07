@@ -306,18 +306,34 @@ def chk_unregistered(root, ms):
     if legacy_extra:
         problems.append(f"盘上有技能目录没登记：{'、'.join(legacy_extra)}（补市场清单/插件目录）")
 
-    # 插件布局：市场清单里的每个插件 skills/* 必须在清单里；有 plugin.json 却没进市场的目录也红
-    market = os.path.join(root, ".claude-plugin", "marketplace.json")
-    if not os.path.isfile(market):
-        if problems:
-            return "fail", "；".join(problems)
-        return "skip", "没有 skills/ 也没有市场清单"
-    try:
-        with open(market, encoding="utf-8") as f:
-            m = json.load(f)
-    except (OSError, ValueError):
-        return "skip", "市场清单 JSON 解析失败"
-    plugins = [x for x in (m.get("plugins") or []) if isinstance(x, dict)]
+    # 插件布局：registry.plugins[] 里的每个插件 skills/* 必须在清单里；
+    # 旧仓没有 plugins[] 时才回落到市场清单。有 plugin.json 却没登记的目录也红。
+    plugins = [x for x in ((data or {}).get("plugins") or []) if isinstance(x, dict)]
+    if not plugins:
+        market = os.path.join(root, ".claude-plugin", "marketplace.json")
+        if not os.path.isfile(market):
+            if problems:
+                return "fail", "；".join(problems)
+            return "skip", "没有 skills/、registry.plugins 与市场清单"
+        try:
+            with open(market, encoding="utf-8") as f:
+                m = json.load(f)
+        except (OSError, ValueError):
+            return "skip", "市场清单 JSON 解析失败"
+        plugins = [x for x in (m.get("plugins") or []) if isinstance(x, dict)]
+    # 插件源里的 skills/* 也计入清单（旧仓只有 marketplace 时，registry 合成已退役）。
+    for plugin in plugins:
+        pname, src = plugin.get("name"), plugin.get("source")
+        if not isinstance(pname, str) or not isinstance(src, str):
+            continue
+        if src.startswith(("http://", "https://", "git@", "github.com", "gitlab.com")):
+            continue
+        sd = os.path.join(root, *src.replace("\\", "/").split("/"), "skills")
+        if not os.path.isdir(sd):
+            continue
+        for sk in os.listdir(sd):
+            if os.path.isfile(os.path.join(sd, sk, "SKILL.md")):
+                inventory.add(f"{pname}/skills/{sk}")
     names = {x.get("name") for x in plugins if isinstance(x.get("name"), str)}
     on_disk = set()
     for plugin in plugins:
@@ -343,10 +359,10 @@ def chk_unregistered(root, ms):
         if os.path.isfile(os.path.join(pd, ".claude-plugin", "plugin.json")) and d not in names:
             orphans.append(d)
     if orphans:
-        problems.append(f"插件目录没进市场清单：{'、'.join(orphans)}（补 .claude-plugin/marketplace.json）")
+        problems.append(f"插件目录没进插件源：{'、'.join(orphans)}（补 registry.json 的 plugins[]）")
     if problems:
         return "fail", "；".join(problems)
-    msg = f"市场布局中 {len(on_disk)} 个技能都登记了；市场插件 {len(names)} 个"
+    msg = f"插件源中 {len(on_disk)} 个技能都登记了；插件 {len(names)} 个"
     if legacy_on_disk:
         msg += f"；skills/ 旧布局 {len(legacy_on_disk)} 个都登记了"
     return "ok", msg

@@ -74,22 +74,47 @@ def frontmatter(text: str):
     }
 
 
+def _manifest_rels(root: str):
+    """宿主清单落点从适配层数据读（ADR-0054 D5）；缺表时回落到两种已知格式。"""
+    path = os.path.join(root, "adapters", "host-paths.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        rels = list((data.get("plugin_manifests") or {}).values())
+        if rels and all(isinstance(x, str) and x for x in rels):
+            return rels
+    except (OSError, ValueError):
+        pass
+    return [".claude-plugin/plugin.json", ".qoder-plugin/plugin.json"]
+
+
 def discover(root: str):
     """返回 (plugins, problems)。plugins[name] = {dir, version, skills{name: version}}。
+    registry.json 的 plugins[] 是唯一源；旧仓没有 plugins[] 时才回落到市场清单。
     registry 标 retired 的技能保留在文件里作历史，但不进入安装面发现。"""
-    market_path = os.path.join(root, ".claude-plugin", "marketplace.json")
-    if not os.path.isfile(market_path):
-        return None, [f"缺市场清单：{market_path}"]
-    try:
-        market = read_json(market_path)
-    except (OSError, ValueError) as exc:
-        return None, [f"市场清单读不出：{exc}"]
+    entries = None
+    registry_path = os.path.join(root, *REGISTRY_REL.split("/"))
+    if os.path.isfile(registry_path):
+        try:
+            reg = read_json(registry_path)
+        except (OSError, ValueError) as exc:
+            return None, [f"注册表读不出：{exc}"]
+        if isinstance(reg, dict) and isinstance(reg.get("plugins"), list) and reg["plugins"]:
+            entries = reg["plugins"]
+    if entries is None:
+        market_path = os.path.join(root, ".claude-plugin", "marketplace.json")
+        if not os.path.isfile(market_path):
+            return None, [f"缺插件源：{registry_path} 没有 plugins[]，也没有市场清单"]
+        try:
+            market = read_json(market_path)
+        except (OSError, ValueError) as exc:
+            return None, [f"市场清单读不出：{exc}"]
+        entries = market.get("plugins") if isinstance(market, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return None, ["插件源没有 plugins[]"]
 
     plugins = {}
     problems = []
-    entries = market.get("plugins") if isinstance(market, dict) else None
-    if not isinstance(entries, list) or not entries:
-        return None, ["市场清单没有 plugins[]"]
 
     for entry in entries:
         if not isinstance(entry, dict):
@@ -112,7 +137,7 @@ def discover(root: str):
             continue
 
         manifests = {}
-        for rel in (".claude-plugin/plugin.json", ".qoder-plugin/plugin.json"):
+        for rel in _manifest_rels(root):
             p = os.path.join(plugin_dir, *rel.split("/"))
             if not os.path.isfile(p):
                 problems.append(f"{name}：缺 {rel}")
@@ -140,7 +165,15 @@ def discover(root: str):
                 source = data["source"]
         if len(versions) > 1:
             problems.append(f"{name}：两份 plugin.json 的 version 不一致：{sorted(versions)}")
-        version = next(iter(versions), "0.0.0")
+        want_version = entry.get("version")
+        if want_version is not None:
+            if not isinstance(want_version, str) or not SEMVER_RE.match(want_version):
+                problems.append(f"{name}：registry plugins[].version 不是 semver：{want_version!r}")
+            elif versions and want_version not in versions:
+                problems.append(f"{name}：registry version={want_version} 与 plugin.json 不一致：{sorted(versions)}")
+            version = want_version if isinstance(want_version, str) else "0.0.0"
+        else:
+            version = next(iter(versions), "0.0.0")
 
         skills_dir = os.path.join(plugin_dir, "skills")
         skills = {}

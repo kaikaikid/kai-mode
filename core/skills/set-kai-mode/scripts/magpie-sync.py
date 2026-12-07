@@ -90,7 +90,7 @@ ANCHOR_MARKERS = (
     os.path.join(REGISTRY_SKILLS_DEFAULT["project_skills_dir"], ANCHOR, "SKILL.md"),
     os.path.join("skills", ANCHOR, "SKILL.md"),
     os.path.join("core", "skills", ANCHOR, "SKILL.md"),
-    os.path.join(".claude-plugin", "marketplace.json"),
+    "registry.json",
 )
 # 坑 A（Issue #2）：`skills/<anchor>/SKILL.md` 是**相对布局**，插件子目录也会命中——
 # `<repo>/core/skills/gold/SKILL.md` 确实存在，于是 `<repo>/core` 被当成仓根。
@@ -98,7 +98,7 @@ ANCHOR_MARKERS = (
 # 必须另有根级件才算（插件子目录只有 `.claude-plugin/plugin.json`，没有下面这些）。
 ANCHOR_ROOT_MARKERS = (
     os.path.join(REGISTRY_SKILLS_DEFAULT["project_skills_dir"], ANCHOR, "SKILL.md"),
-    os.path.join(".claude-plugin", "marketplace.json"),
+    "registry.json",
 )
 ROOT_MARKERS = (
     "VERSION",
@@ -330,13 +330,7 @@ def read_skill_registry(root: str) -> tuple:
     （中央库的注册档是另一个东西，见下面那个 `read_registry`。）"""
     path = os.path.join(root, REGISTRY_NAME)
     if not os.path.isfile(path):
-        # Try marketplace layout if registry.json doesn't exist
-        marketplace_path = os.path.join(root, ".claude-plugin", "marketplace.json")
-        if os.path.isfile(marketplace_path):
-            try:
-                return synthesize_registry_from_marketplace(root, marketplace_path), None
-            except SystemExit as exc:
-                return None, str(exc)
+        # 没有 registry.json 的老根目录回落内置默认清单（不猜宿主清单）。
         return None, None
     try:
         with open(path, encoding="utf-8") as f:
@@ -348,117 +342,6 @@ def read_skill_registry(root: str) -> tuple:
     if data.get("schema") != REGISTRY_SCHEMA:
         return None, f"注册档 schema 不认识：{path}（期望 {REGISTRY_SCHEMA}，读到 {data.get('schema')!r}）"
     return data, None
-
-
-def _frontmatter_description(text: str) -> str:
-    """取 frontmatter 里 description 的第一行正文（inline 或块式都认），取不到返回空串。"""
-    m = re.search(r"^---\s*\n(.*?)\n---\s*$", text, re.MULTILINE | re.DOTALL)
-    if not m:
-        return ""
-    lines = m.group(1).splitlines()
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        if not stripped.startswith("description:"):
-            continue
-        val = stripped[len("description:"):].strip()
-        if val and val not in (">", "|", ">-", "|-", ">+", "|+"):
-            return val
-        for nxt in lines[i + 1:]:
-            s = nxt.strip()
-            if not s:
-                continue
-            if not nxt[:1].isspace():
-                break  # 到了下一个顶层键
-            return s
-    return ""
-
-
-def synthesize_registry_from_marketplace(root: str, marketplace_path: str) -> dict:
-    """从 .claude-plugin/marketplace.json 合成注册表数据，保持向后兼容的内存形状。"""
-    try:
-        with open(marketplace_path, encoding="utf-8") as f:
-            marketplace = json.load(f)
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"市场清单读不出：{marketplace_path}（{exc}）")
-
-    if not isinstance(marketplace, dict) or "plugins" not in marketplace:
-        raise SystemExit(f"市场清单格式错误：{marketplace_path}（期望包含 'plugins' 键）")
-
-    plugins = marketplace.get("plugins", [])
-    if not isinstance(plugins, list) or not plugins:
-        raise SystemExit(f"市场清单 plugins 为空：{marketplace_path}")
-
-    skills = []
-
-    for plugin in plugins:
-        if not isinstance(plugin, dict):
-            continue
-
-        plugin_name = plugin.get("name")
-        plugin_source = plugin.get("source")
-
-        # Skip plugins with non-string/remote source
-        if not isinstance(plugin_name, str) or not isinstance(plugin_source, str):
-            continue
-
-        # Skip remote sources (only local directory sources)
-        if plugin_source.startswith(("http://", "https://", "git@", "github.com", "gitlab.com")):
-            continue
-
-        # Read plugin manifest
-        plugin_dir = os.path.normpath(os.path.join(root, plugin_source))
-        plugin_manifest_path = os.path.join(plugin_dir, ".claude-plugin", "plugin.json")
-
-        if not os.path.isfile(plugin_manifest_path):
-            continue
-
-        try:
-            with open(plugin_manifest_path, encoding="utf-8") as f:
-                plugin_manifest = json.load(f)
-        except (OSError, ValueError):
-            continue
-
-        # Validate plugin manifest
-        if not isinstance(plugin_manifest, dict) or plugin_manifest.get("name") != plugin_name:
-            continue
-
-        plugin_version = plugin_manifest.get("version", "0.0.0")
-
-        # Find skills in this plugin
-        skills_dir = os.path.join(plugin_dir, "skills")
-        if os.path.isdir(skills_dir):
-            for skill_name in os.listdir(skills_dir):
-                skill_dir = os.path.join(skills_dir, skill_name)
-                skill_md_path = os.path.join(skill_dir, "SKILL.md")
-
-                if os.path.isdir(skill_dir) and os.path.isfile(skill_md_path):
-                    # summary = frontmatter description 的第一行（取不到回落技能名）
-                    summary = skill_name
-                    try:
-                        with open(skill_md_path, encoding="utf-8") as f:
-                            summary = _frontmatter_description(f.read()) or skill_name
-                    except (OSError, ValueError):
-                        pass
-
-                    # Add skill entry
-                    install_type = "auto" if skill_name != "harness-audit" else "manual"
-                    skills.append({
-                        "name": skill_name,
-                        "path": f"{plugin_name}/skills/{skill_name}",
-                        "kind": "framework",
-                        "scope": "global",
-                        "install": install_type,
-                        "summary": summary or skill_name,
-                        "plugin": plugin_name,
-                        "version": plugin_version,
-                        "since": plugin_version
-                    })
-
-    return {
-        "schema": "kai-mode-registry/1",
-        "version": 1,
-        "skills": skills
-    }
 
 
 def registry_entry_problems(data: dict) -> list:

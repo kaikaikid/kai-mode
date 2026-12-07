@@ -182,100 +182,20 @@ def test_source_marker_receipt_fields(tmp_path):
     assert ms.marked_profile(lib) == "core"
 
 
-def test_marketplace_synthesis(tmp_path):
-    """测试从 marketplace.json 合成注册表"""
+def test_registry_is_the_only_source(tmp_path):
+    """registry.json 是唯一源；只有 marketplace 的旧根不再合成注册表。"""
     root = str(tmp_path / "repo")
-    os.makedirs(root, exist_ok=True)
-
-    # Create marketplace.json
-    marketplace = {
-        "name": "kai-mode",
-        "plugins": [
-            {
-                "name": "airport",
-                "source": "./airport",
-                "description": "五岗位剧本"
-            },
-            {
-                "name": "core",
-                "source": "./core",
-                "description": "统一入口、装机"
-            }
-        ]
-    }
     os.makedirs(os.path.join(root, ".claude-plugin"), exist_ok=True)
     with open(os.path.join(root, ".claude-plugin", "marketplace.json"), "w", encoding="utf-8") as f:
-        json.dump(marketplace, f, ensure_ascii=False)
-
-    # Create plugin manifests
-    for plugin in ["airport", "core"]:
-        plugin_dir = os.path.join(root, plugin)
-        os.makedirs(plugin_dir, exist_ok=True)
-        os.makedirs(os.path.join(plugin_dir, ".claude-plugin"), exist_ok=True)
-
-        manifest = {
-            "name": plugin,
-            "version": "1.0.0",
-            "description": f"{plugin} 描述"
-        }
-        with open(os.path.join(plugin_dir, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
-            json.dump(manifest, f, ensure_ascii=False)
-
-        # Create some skills
-        skills_dir = os.path.join(plugin_dir, "skills")
-        os.makedirs(skills_dir, exist_ok=True)
-
-        for skill in ["test-skill-1", "test-skill-2"]:
-            skill_dir = os.path.join(skills_dir, skill)
-            os.makedirs(skill_dir, exist_ok=True)
-
-            # Create SKILL.md with frontmatter
-            skill_md = f"""---
-name: {skill}
-status: active
-approved_by: human:test
-approved: 2026-10-27
-sources:
-  - resource: "test"
-    note: "test"
-description: >
-  {skill} 的说明。
-version: 1.0.0
-updated: 2026-10-27
----
-
-# {skill}
-
-正文。
-"""
-            with open(os.path.join(skill_dir, "SKILL.md"), "w", encoding="utf-8") as f:
-                f.write(skill_md)
-
-    # Test synthesis
+        json.dump({"name": "kai-mode", "plugins": [{"name": "core", "source": "./core", "description": "x"}]},
+                  f, ensure_ascii=False)
     data, err = ms.read_skill_registry(root)
-    assert data is not None
-    assert err is None
-    assert data["schema"] == "kai-mode-registry/1"
-    assert data["version"] == 1
+    assert data is None and err is None
 
-    # Check skills
-    skills = data["skills"]
-    assert len(skills) == 4  # 2 plugins × 2 skills each
-
-    # Verify skill structure
-    skill_names = [s["name"] for s in skills]
-    assert "test-skill-1" in skill_names
-    assert "test-skill-2" in skill_names
-
-    # Check specific skill
-    skill = next(s for s in skills if s["name"] == "test-skill-1")
-    assert skill["path"] in ["./airport/skills/test-skill-1", "./core/skills/test-skill-1", "airport/skills/test-skill-1", "core/skills/test-skill-1"]
-    assert skill["kind"] == "framework"
-    assert skill["scope"] == "global"
-    assert skill["install"] == "auto"
-    assert skill["plugin"] in ["airport", "core"]
-    assert skill["version"] == "1.0.0"
-    assert skill["since"] == "1.0.0"
+    _write(root, [_entry("only-skill")])
+    data, err = ms.read_skill_registry(root)
+    assert data is not None and err is None
+    assert [s["name"] for s in data["skills"]] == ["only-skill"]
 
 
 def test_marketplace_synthesis_fallback_to_legacy(tmp_path):
@@ -309,76 +229,23 @@ def test_marketplace_synthesis_fallback_to_legacy(tmp_path):
     assert data["skills"][0]["name"] == "legacy-skill"
 
 
-def test_marketplace_invalid_format_errors(tmp_path):
-    """测试无效的 marketplace.json 格式会报错"""
+def test_registry_missing_is_not_an_error(tmp_path):
+    """没有 registry.json 不是错误：回落内置默认清单。"""
     root = str(tmp_path / "repo")
     os.makedirs(root, exist_ok=True)
-
-    # Invalid marketplace - missing plugins
-    os.makedirs(os.path.join(root, ".claude-plugin"), exist_ok=True)
-    with open(os.path.join(root, ".claude-plugin", "marketplace.json"), "w", encoding="utf-8") as f:
-        json.dump({"name": "test"}, f, ensure_ascii=False)
-
     data, err = ms.read_skill_registry(root)
-    assert data is None
-    assert "plugins" in err
+    assert data is None and err is None
 
 
-def test_marketplace_remote_source_skipped(tmp_path):
-    """测试远程 source 的插件会被跳过"""
+def test_registry_bad_schema_errors(tmp_path):
+    """registry.json schema 不认识 ⇒ 报错，不猜。"""
     root = str(tmp_path / "repo")
     os.makedirs(root, exist_ok=True)
-
-    # Marketplace with remote source
-    marketplace = {
-        "name": "kai-mode",
-        "plugins": [
-            {
-                "name": "remote-plugin",
-                "source": "https://github.com/example/plugin",
-                "description": "远程插件"
-            },
-            {
-                "name": "local-plugin",
-                "source": "./local-plugin",
-                "description": "本地插件"
-            }
-        ]
-    }
-    os.makedirs(os.path.join(root, ".claude-plugin"), exist_ok=True)
-    with open(os.path.join(root, ".claude-plugin", "marketplace.json"), "w", encoding="utf-8") as f:
-        json.dump(marketplace, f, ensure_ascii=False)
-
-    # Create local plugin
-    plugin_dir = os.path.join(root, "local-plugin")
-    os.makedirs(plugin_dir, exist_ok=True)
-    os.makedirs(os.path.join(plugin_dir, ".claude-plugin"), exist_ok=True)
-
-    manifest = {
-        "name": "local-plugin",
-        "version": "1.0.0",
-        "description": "本地插件描述"
-    }
-    with open(os.path.join(plugin_dir, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
-        json.dump(manifest, f, ensure_ascii=False)
-
-    # Add one skill inside the local plugin
-    skill_dir = os.path.join(plugin_dir, "skills", "local-skill")
-    os.makedirs(skill_dir)
-    with open(os.path.join(skill_dir, "SKILL.md"), "w", encoding="utf-8") as f:
-        f.write("---\nname: local-skill\ndescription: >\n  本地技能。\n---\n\n# local-skill\n")
-
-    # Test synthesis
+    with open(os.path.join(root, "registry.json"), "w", encoding="utf-8") as f:
+        json.dump({"schema": "wrong", "version": 1, "skills": []}, f, ensure_ascii=False)
     data, err = ms.read_skill_registry(root)
-    assert data is not None
-    assert err is None
+    assert data is None and err and "schema" in err
 
-    # Only local plugin skills should be included
-    skills = data["skills"]
-    skill_names = [s["name"] for s in skills]
-    assert "local-plugin" not in skill_names  # The plugin itself is not a skill
-    assert "local-skill" in skill_names
-    assert any("local-plugin/skills/" in s["path"] for s in skills)
 
 
 def test_backup_and_restore_roundtrip(tmp_path):

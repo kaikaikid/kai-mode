@@ -35,10 +35,16 @@
     "doctor.allowlist.json",
     "kai-mode-manual.html"
   ],
-  "_repo_only_note": "插件目录下的 skills/ 与 commands/ 是安装件；PLAYBOOK.md、CONNECTORS.md、plugin.json 也随插件走。handoff/ 里只有 project_scaffold.handoff.files 列出的 4 件规范/模板可作生成源；其余（日期目录、评审件、归档、看板工单）都是本仓开发记录——既不能当源，也不入库（.gitignore 屏蔽，doctor 的 tracked-cache 拦被跟踪的）。docs/ 任何内容都不得复制进用户项目。",
+  "_repo_only_note": "插件目录下的 skills/ 与 commands/ 是安装件；PLAYBOOK.md、CONNECTORS.md、生成的 plugin.json 也随插件走。handoff/ 里只有 project_scaffold.handoff.files 列出的 4 件规范/模板可作生成源；其余（日期目录、评审件、归档、看板工单）都是本仓开发记录——既不能当源，也不入库（.gitignore 屏蔽，doctor 的 tracked-cache 拦被跟踪的）。docs/ 任何内容都不得复制进用户项目。",
+  "host_forced_paths": [
+    {
+      "path": ".github/workflows/",
+      "reason": "GitHub Actions 强制路径；是外部宿主契约，不是产品资产，登记为例外。"
+    }
+  ],
   "host_payload": {
-    "_note": "装到宿主中央库的内容＝marketplace 列出的每个插件的 skills/*（逐字复制）＋每个插件的 commands/、PLAYBOOK.md、CONNECTORS.md 与两份 plugin.json；下列开发件即使住在技能目录里也不随装，apply 时还要从库里清掉。",
-    "source": ".claude-plugin/marketplace.json#plugin-skills",
+    "_note": "装到宿主中央库的内容＝registry.plugins 列出的每个插件的 skills/*（逐字复制）＋每个插件的 commands/、PLAYBOOK.md、CONNECTORS.md 与生成的 plugin.json；下列开发件即使住在技能目录里也不随装，apply 时还要从库里清掉。",
+    "source": "registry.json#plugins",
     "exclude_dirs": [
       "tests",
       "__pycache__",

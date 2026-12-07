@@ -456,7 +456,7 @@ def add_layout(root, *, handoff_files=None, exclude_dirs=None, config_from=None)
         "schema": "kai-mode-package-layout/1",
         "repo_only": ["docs/"],
         "host_payload": {
-            "source": ".claude-plugin/marketplace.json#plugin-skills",
+            "source": "registry.json#plugins",
             "exclude_dirs": exclude_dirs or ["tests", "__pycache__", ".pytest_cache"],
             "exclude_suffixes": [".pyc"],
         },
@@ -920,7 +920,7 @@ def test_marketplace_layout_skills_registered_correctly(tmp_path):
 
     rc, data = run_doctor(root)
     assert status_of(data, "unregistered-skill") == "ok"
-    assert "市场布局中 1 个技能都登记了" in detail_of(data, "unregistered-skill")
+    assert "插件源中 1 个技能都登记了" in detail_of(data, "unregistered-skill")
 
 
 def test_marketplace_layout_payload_budget_paths(tmp_path):

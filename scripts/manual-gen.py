@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+REGISTRY = ROOT / "registry.json"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 LOCK = ROOT / "manifests" / "plugins.lock.json"
 PLAIN = ROOT / "manual" / "skills-plain.json"
@@ -115,14 +116,15 @@ def command_map(plugin_dir: Path) -> dict[str, str]:
 
 
 def main() -> int:
-    marketplace = json.loads(read_text(MARKETPLACE))
+    registry = json.loads(read_text(REGISTRY)) if REGISTRY.exists() else {}
+    plugins = registry.get("plugins") or json.loads(read_text(MARKETPLACE))["plugins"]
     lock = json.loads(read_text(LOCK))
     plain = json.loads(read_text(PLAIN)) if PLAIN.exists() else {}
 
     rows = []
     missing_plain = []
 
-    for plugin in marketplace["plugins"]:
+    for plugin in plugins:
         plugin_dir = ROOT / plugin["source"].lstrip("./")
         skills_dir = plugin_dir / "skills"
         if not skills_dir.is_dir():
