@@ -479,3 +479,17 @@ Step 3 起点 28 文件 / 75 处 → 收尾 **22 文件 / 44 处**（另有生�
 - `openbot-projection` 四份投影（`ellen_joe` / `kona` / `reinhardt` / `koichi_araki`）经 `scripts/render-openbot.py --apply` 同步，门禁转绿（4 份投影与正本一致）；适配层正本件未改，只刷新宿主落点。
 - `summary-derived` 曾因本文写入角色槽位标记词转红，已改写去词，复测转绿。
 - 改动见本轮提交；门禁 49 项复测与 pytest 全量结果见 14.6。
+
+### 14.6 收尾读数
+
+| 项 | 结果 |
+|---|---|
+| 提交 | `ba21161` v8 架构落地（91 文件）、`06f1f39` 门禁与工具链（33 文件）、`2467ba7` 打包边界补登（2 文件） |
+| 推送 | 未推，本地领先 3 个提交（推送需单独授权） |
+| doctor | 49 项｜绿 46｜红 0｜跳过 3｜rc=0 |
+| plugin-check | 7 插件 / 37 技能 / 0 项红 |
+| pytest | 529 passed, 1 skipped（327s）；doctorlib+doctor 定向 84 passed |
+| 结构页 | 46230 字符 / 20 份源文件；`roles/canon`、`roles/skins`、`roles/persona` 旧路径词零命中；magpie artifact 已发 v9 |
+| 未处理 | `engine/memory/hindsight/` 8 项（记忆服务运维，非 v8 议题）留工作区未提交，含一份 `.bak` 备份不拟入库 |
+
+提交按议题三段切分，全程未用 `git add -A`，删除均经系统回收站或既定隔离区，未做物理删除。
