@@ -774,7 +774,7 @@ def chk_profiles(root: str, ms):
                     bad.append(f"{pid}：写 {w!r} 不是自己的库——写权门禁只允许写本人库"
                                f"（跨库写是记忆治理归口的专项职责）")
             elif w == "agent-30bc9422":
-                # 公会库（跨项目共享）只有记忆治理归口可写——项目团长写它就是越界。
+                # 公会库（跨项目共享）只有记忆治理归口可写——队长写它就是越界。
                 if role != "reinhardt":
                     bad.append(f"{pid}：写 {w!r} 超出授权——公会库只有记忆治理归口可写")
             elif w.startswith("project:"):

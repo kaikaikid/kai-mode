@@ -101,7 +101,7 @@
 | `BOOK` | 私人记录与卡片回话格式，绑 KCard 输出 |
 | `dream` | 后台记忆整理，绑统一记忆 API 与追加式写入 |
 | `card-output` | 卡片渲染契约，宿主 UI 层独有 |
-| `project-lead-capability` ⚠ | 项目团长能力已合并进 `gold` 与 `fleet`，仅留验证用例 |
+| `project-lead-capability` ⚠ | 队长能力已合并进 `gold` 与 `fleet`，仅留验证用例 |
 
 ### studio / engine / ops / dna / intake / board（20）
 

@@ -40,21 +40,21 @@
       "role_id": "coordinator",
       "role_skin": "guild",
       "bank_id": "assistant:kona",
-      "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 团长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。"
+      "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 队长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。"
     },
     "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef": {
       "display_name": "莱恩·逐星",
       "role_id": "coordinator",
       "role_skin": "generic",
       "bank_id": "assistant:reinhardt",
-      "reason": "2026-12-07 团长身份定案：主责工服 coordinator，专属领域 Kai-mode 单仓正本与本机 OpenBot 管理。"
+      "reason": "2026-12-07 队长身份定案：主责工服 coordinator，专属领域 Kai-mode 单仓正本与本机 OpenBot 管理。"
     },
     "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
       "display_name": "岸边露伴",
       "role_id": "coordinator",
       "role_skin": "guild",
       "bank_id": "assistant:koichi_araki",
-      "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（团长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。"
+      "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（队长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。"
     },
     "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
       "display_name": "琼恩·雪诺",

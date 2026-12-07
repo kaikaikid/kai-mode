@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "785b7aedb3fdb08ea3491c47e4dd14ff44da7f00fb7bb9ac1db5d04d0874d821",
+      "digest": "92aa4227c4dd7d11a2213612bbdc2f7c66e9da4c2ce189448bcf0ceb7f8743d8",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -65,7 +65,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "eb08e061ad82ad412d4838f411fb36f95f7ced264f4a8e2839152a70bf8c03fd",
+      "digest": "f3a5b623c402b5d25aa531ec962969102c2d6bebb42f23d505556d4c9840a74e",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
@@ -100,7 +100,7 @@
     },
     "studio": {
       "version": "1.1.0",
-      "digest": "88dc9ba4b4b04fb60cd6554f20b0bf106f71611359a1b321d1c9ead583369f0f",
+      "digest": "1a3340867949fe07d39cd4c7070a2cffe96d8195740ec87aa6331994f4ec5ad3",
       "skills": {
         "accessibility-audit": "1.0.0",
         "alt-text": "1.0.0",

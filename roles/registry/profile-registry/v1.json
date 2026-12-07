@@ -37,21 +37,21 @@
       "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
         "bank_id": "assistant:koichi_araki",
         "display_name": "岸边露伴",
-        "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（团长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。",
+        "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（队长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。",
         "role_id": "coordinator",
         "role_skin": "guild"
       },
       "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4": {
         "bank_id": "assistant:kona",
         "display_name": "康娜",
-        "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 团长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。",
+        "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 队长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。",
         "role_id": "coordinator",
         "role_skin": "guild"
       },
       "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef": {
         "bank_id": "assistant:reinhardt",
         "display_name": "莱恩·逐星",
-        "reason": "2026-12-07 团长身份定案：主责工服 coordinator，专属领域 Kai-mode 单仓正本与本机 OpenBot 管理。",
+        "reason": "2026-12-07 队长身份定案：主责工服 coordinator，专属领域 Kai-mode 单仓正本与本机 OpenBot 管理。",
         "role_id": "coordinator",
         "role_skin": "generic"
       },
@@ -131,7 +131,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "d23e101b626a0ddff196d43dd8b3834c9fc6c6253eefc4bed25849c8c845ebd2",
+      "role_instruction_sha256": "d14e1cf3115d4cc83b71c7fc66b10c19802af1478404fa752e315fb483a13e46",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -188,7 +188,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "5114558f5656342eb2f857492e3427fd7de1f52768530e6c6017fd24e041788c",
+      "role_instruction_sha256": "663a31af4127c62b32f140823e7686e276ba969bf60c678bb90e741ae100933c",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
@@ -243,7 +243,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "a3b427415a16a70ecf7d43c2d8390b660ca65e65477418c5592ffa65c1ac39d8",
+      "role_instruction_sha256": "ad1fec78ea47eddc979800e2dcb075f7aaffe2db95db788b59047a43141de511",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -300,7 +300,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "c9a40199c651581675bb098228d7853973520d76697443d46c88eba739d0ec4d",
+      "role_instruction_sha256": "388193c241e1cec278b2e810896cc79e97d2efb99d184efdf2a4c6efbf091485",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
@@ -348,7 +348,7 @@
       "profile_id": "snow",
       "role": "snow",
       "role_instruction": "roles/role-instructions/snow.md",
-      "role_instruction_sha256": "454ef972f18fb958d8c044fe60e86a1549fa147894c6fba7335e760e20938f5b",
+      "role_instruction_sha256": "9c2101041ca736499383b86b6ce6e7543b7a7a51914d1fc43a1268d5eaae7e41",
       "sandbox": {
         "level": "readonly",
         "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。",

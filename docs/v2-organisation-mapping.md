@@ -8,7 +8,7 @@
 
 | 席位 / 实例 | 职业 | 判定 | 承载与说明 |
 |---|---|---|---|
-| 莱恩·逐星 `agent-8a75b2f8…` | Kai-mode 项目团长 | **保留** | 七名常驻之一；项目内协调、任务组织、上下文维护，兼 V2.0 人读出口 |
+| 莱恩·逐星 `agent-8a75b2f8…` | Kai-mode 队长 | **保留** | 七名常驻之一；项目内协调、任务组织、上下文维护，兼 V2.0 人读出口 |
 | 维克斯 `agent-2db956e0…` | 工匠 | **留档不动 → 能力转 Skill + Workflow** | 角色档案保留；能力由 Coding Skill（tdd/code-review/diagnosing-bugs/prototype/pr/implement-spec）＋ Development Workflow 承载；执行 Worker 按需 |
 | 杰洛 `agent-985b5317…` | 游侠 | **留档不动 → 能力转 Skill + Workflow** | 档案保留；Research Skill（research）＋ 检索 Workflow（来源核验、证据链）＋ 临时 Worker |
 | 洛温·风栖 `agent-d70fdb6e…` | 大法师 | **留档不动 → 能力转 Skill + Workflow** | 档案保留；架构/根因 Skill（codebase-design、diagnosing-bugs、domain-modeling）＋ 技术决策 Workflow |
@@ -18,7 +18,7 @@
 | 诺恩·星夜 `agent-0eac6c53…` | 奇想师 | **留档不动 → 能力转 Skill** | 档案保留；Ideation Skill（sharpen、grilling、prototype、pk）＋ 创意发散 Workflow |
 | 塔雅·星垒 `agent-b3838eb4…` | 萨满·记忆治理 | **留档不动 → 能力转 Skill + 变更审批 Workflow** | 档案保留；记忆治理 Skill（dream）＋ 变更审批 Workflow；项目记忆仍归 project:kai-mode |
 | 奥斯温·灰钟 `agent-20e849b3…` | 守夜人（Kai-mode 待合并） | **待合并** | V2.0 七名常驻只保留一名守夜人职业，姓名琼恩·雪诺；本席位保留档案待会长决定合并/停用，不自行删实例；巡检优先 Script |
-| 可莉 `agent-8eb5fdea…` | 私人伙伴/飞书前台 | **留档不动** | V2.0 定位：私人小跟班，不承担项目调度；前台路由能力抽成 Workflow/Skill，由项目团长或路由器承接（OpenBot 侧由诺兹多姆负责） |
+| 可莉 `agent-8eb5fdea…` | 私人伙伴/飞书前台 | **留档不动** | V2.0 定位：私人小跟班，不承担项目调度；前台路由能力抽成 Workflow/Skill，由队长或路由器承接（OpenBot 侧由诺兹多姆负责） |
 | 参谋长（拉希奥） | 全局战略参谋 | **待建卡** | V2.0 已入编，但只建角色卡/职业规范/准入评估；不新建 Bot、不改权限 |
 | 创作伙伴（岸边露伴） | 造境艺术家 | **待建卡** | V2.0 七名常驻之一；只在会长个人创作域使用；不建 Bot、不并项目资料 |
 

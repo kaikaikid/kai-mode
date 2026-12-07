@@ -8,7 +8,7 @@
       "kind": "framework",
       "scope": "global",
       "install": "manual",
-      "summary": "已退役：项目团长能力合并进 gold 与 fleet；保留历史验证用例。",
+      "summary": "已退役：队长能力合并进 gold 与 fleet；保留历史验证用例。",
       "plugin": "core",
       "version": "1.0.1",
       "since": "0.48.0",

@@ -6,7 +6,7 @@
   "policy": {
     "one_profile_per_role": "一个在岗角色一个 Profile；待岗角色保留 Profile 模板但 status=retired，不启动、不投影。",
     "state_dir_isolation": "每个 Profile 有独立运行状态目录（state_dir），不许两个 Profile 写同一个目录——共用即串状态。",
-    "entry_is_optional": "entry 声明是否开放对外入口。鲨鱼妹必须开；项目团长可开可不开；专项角色可以只作内部 Agent。",
+    "entry_is_optional": "entry 声明是否开放对外入口。鲨鱼妹必须开；队长可开可不开；专项角色可以只作内部 Agent。",
     "memory_split_read_write": "memory.read 与 memory.write 分开声明。只读不写是常态——写权唯一家在 roles/memory-bank-policy.md，本表只声明本 Profile 的授权范围。",
     "sandbox_is_not_profile": "Profile 管运行空间隔离；Sandbox 管文件与系统操作权限。sandbox 字段声明本 Profile 的工具层权限档位，实际校验由工具与服务端执行，不靠提示词约束。",
     "skills_are_not_identity": "skills[] 是本 Profile 授权可加载的技能集合，不改变角色身份；需要专业能力时按需加载，没匹配到就走核心协议的无 Skill 回退。"

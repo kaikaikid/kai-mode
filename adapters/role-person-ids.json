@@ -44,7 +44,7 @@
       "top_router": false,
       "project_lead": "工程与主线项目",
       "status": "active",
-      "reason": "团长：专属领域＝工程与主线项目，在 bot 内管理该单项目。团长身份是字段不是工服档位——他穿 coordinator 工服，也可按情况穿其他工服调用能力（ADR-0053 D2）。"
+      "reason": "队长：专属领域＝工程与主线项目，在 bot 内管理该单项目。队长身份是字段不是工服档位——他穿 coordinator 工服，也可按情况穿其他工服调用能力（ADR-0053 D2）。"
     },
     {
       "person_role_id": "reinhardt",
@@ -56,7 +56,7 @@
       "top_router": false,
       "project_lead": "框架与单仓正本项目",
       "status": "active",
-      "reason": "团长：专属领域＝框架与单仓正本（发布、本地部署与 OpenBot 本机管理），在 bot 内管理该单项目。通用 Skill/Workflow 与记忆治理归口人。穿 coordinator 工服。"
+      "reason": "队长：专属领域＝框架与单仓正本（发布、本地部署与 OpenBot 本机管理），在 bot 内管理该单项目。通用 Skill/Workflow 与记忆治理归口人。穿 coordinator 工服。"
     },
     {
       "person_role_id": "koichi_araki",
@@ -68,7 +68,7 @@
       "top_router": false,
       "project_lead": "创作域",
       "status": "active",
-      "reason": "团长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 会长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归会长。"
+      "reason": "队长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 会长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归会长。"
     },
     {
       "person_role_id": "snow",

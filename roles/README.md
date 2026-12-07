@@ -61,7 +61,7 @@ role_type: top_router          # top_router | project_lead | specialist
 status: active                 # active | retired
 model_tier: strong
 effort: high
-project_lead: null             # 团长职责绑定的项目 id；无则 null
+project_lead: null             # 队长职责绑定的项目 id；无则 null
 default_entry: true
 top_router: true
 summary_emoji: 🦈
