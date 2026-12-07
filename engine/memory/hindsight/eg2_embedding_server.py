@@ -1,4 +1,10 @@
-"""OpenAI-compatible embeddings server: kai-vass EG2 (768d native) -> 512d MRL truncated + L2 renorm.
+"""DEPRECATED 2026-12-07 - superseded by llama_embed_proxy.py + llama-server.exe (llama.cpp GGUF).
+
+Kept only as a rollback path. start-memory.ps1 no longer launches this file.
+To roll back: stop 8890/8899, then run this script directly (needs torch +
+sentence-transformers in the venv) and drop the llama.cpp backend.
+
+Original purpose: OpenAI-compatible embeddings server: kai-vass EG2 (768d native) -> 512d MRL truncated + L2 renorm.
 
 Reuses the exact EG2 weight files from kai-vass backend. No torch DLL issues:
 sentence-transformers is used from the hindsight venv (torch fixed there).

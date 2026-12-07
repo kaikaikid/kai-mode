@@ -7,7 +7,11 @@
     (handoff/2026-12/plan-hindsight-into-kaimode.md §3.4-2 / §3.5-1).
 
     Starts, in order, with reuse-if-already-listening:
-      1) EG2 512-dim embedding server   127.0.0.1:8890
+      1) EG2 512-dim embedding stack (llama.cpp backend + proxy)
+           llama-server.exe (GGUF Q8_0, CUDA)  127.0.0.1:8899   <- inference
+           llama_embed_proxy.py (prefix+512 MRL) 127.0.0.1:8890 <- OpenAI face
+           (torch server eg2_embedding_server.py retired 2026-12-07; drop-in,
+            cosine 0.999868 against the existing 512-dim vector space)
       2) Hindsight API                  127.0.0.1:8888  -> pg0://<instance>
       3) Review UI                      127.0.0.1:8889
 
@@ -19,7 +23,7 @@
     The venv is NOT moved by this migration; only referenced.
 
 .PARAMETER Stop
-    Stop EG2 / API / UI processes listening on 8890 / 8888 / 8889.
+    Stop embedding (8899 / 8890) / API / UI processes listening on 8899 / 8890 / 8888 / 8889.
 
 .PARAMETER Status
     Print port, health and pg0 data_dir, then exit. Starts nothing.
@@ -33,6 +37,7 @@
 param(
     [switch]$Stop,
     [switch]$Status,
+    [switch]$KeepConsole,
     [string]$Venv = ""
 )
 
@@ -43,6 +48,20 @@ $Root = $PSScriptRoot                                  # engine/memory/hindsight
 $MemoryRoot = Split-Path -Parent $Root                  # engine/memory
 $PathsFile = Join-Path $MemoryRoot 'memory.paths'
 $DefaultVenv = 'D:\kaikaikid\tools\hindsight-venv'
+
+# Embedding backend (since 2026-12-07): llama.cpp GGUF replaces the torch EG2 server.
+# Override the install dir with KAI_LLAMA_DIR if llama.cpp moves.
+$LlamaDir = $env:KAI_LLAMA_DIR
+if (-not $LlamaDir) { $LlamaDir = 'D:\kaikaikid\tools\llama.cpp' }
+$LlamaExe = Join-Path $LlamaDir 'llama-server.exe'
+$LlamaPort = 8899
+$LlamaArgs = @(
+    '-m', 'models\embeddinggemma-2-Q8_0.gguf',
+    '--mmproj', 'models\mmproj-embeddinggemma-2-Q8_0.gguf',
+    '--embeddings', '--pooling', 'mean', '--embd-normalize', '2',
+    '-c', '4096', '-ngl', '99',
+    '--host', '127.0.0.1', '--port', '8899'
+)
 
 function Read-MemoryPaths {
     param([string]$File)
@@ -115,19 +134,35 @@ if (-not $Venv) {
 $Py = Join-Path $Venv 'Scripts\python.exe'
 $Api = Join-Path $Venv 'Scripts\hindsight-api.exe'
 
+# The embedding proxy runs on the SYSTEM python (pythonw.exe = no console window), NOT on the
+# hindsight venv. Never resolve this through PATH: `python` here points at the Marvis runtime.
+function Resolve-EmbedPy {
+    if ($env:KAI_EMBED_PYTHON -and (Test-Path $env:KAI_EMBED_PYTHON)) { return $env:KAI_EMBED_PYTHON }
+    $cands = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\pythonw.exe'),
+        'C:\Python312\pythonw.exe',
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
+        'C:\Python312\python.exe'
+    )
+    foreach ($c in $cands) { if (Test-Path $c) { return $c } }
+    throw 'system python not found - set KAI_EMBED_PYTHON to pythonw.exe'
+}
+$EmbedPy = Resolve-EmbedPy
+
 if ($Status) {
     Write-Output ("repo        : {0}" -f (Split-Path -Parent (Split-Path -Parent $MemoryRoot)))
     Write-Output ("paths file  : {0} (exists={1})" -f $PathsFile, (Test-Path $PathsFile))
     Write-Output ("venv        : {0} (exists={1})" -f $Venv, (Test-Path $Py))
+    Write-Output ("embed python: {0} (exists={1})" -f $EmbedPy, (Test-Path $EmbedPy))
     Write-Output ("pg0 instance: {0}" -f $instance)
     Write-Output ("pg0 datadir : {0} (exists={1})" -f $dataDir, (Test-Path $dataDir))
     Write-Output ("log dir     : {0}" -f $LogDir)
-    foreach ($p in 8890, 8888, 8889, 8788) {
+    foreach ($p in 8891, 8890, 8899, 8888, 8889, 8788) {
         $c = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
         if ($c) { Write-Output ("port {0,-5}: LISTEN pid={1}" -f $p, $c.OwningProcess) }
         else { Write-Output ("port {0,-5}: -" -f $p) }
     }
-    foreach ($pair in @(@(8888, '/health'), @(8890, '/v1/models'))) {
+    foreach ($pair in @(@(8888, '/health'), @(8890, '/v1/models'), @(8891, '/api/status'))) {
         try {
             $r = Invoke-WebRequest -Uri ("http://127.0.0.1:{0}{1}" -f $pair[0], $pair[1]) -TimeoutSec 5 -UseBasicParsing
             Write-Output ("http {0}{1,-10}: {2}" -f $pair[0], $pair[1], $r.Content.Substring(0, [Math]::Min(160, $r.Content.Length)))
@@ -139,10 +174,13 @@ if ($Status) {
 }
 
 if ($Stop) {
+    # -KeepConsole keeps the console alive so the page can report the result of its own click.
+    if (-not $KeepConsole) { Stop-Port 8891 }
     Stop-Port 8889
     Stop-Port 8888
     Stop-Port 8890
-    Write-Output 'memory service stopped (pg0 instance left running; use pg0.exe stop if needed)'
+    Stop-Port $LlamaPort
+    Write-Output 'memory service stopped (embedding backend + API + UI + console; pg0 instance left running; use pg0.exe stop if needed)'
     exit 0
 }
 
@@ -167,22 +205,41 @@ Write-Output ("venv : {0}" -f $Venv)
 Write-Output ("data : {0}" -f $dataDir)
 Write-Output ''
 
-# ---------------------------------------------------------------- 1) EG2
-Write-Output '[1/3] EG2 512-dim embedding server (127.0.0.1:8890)...'
-if (Test-Port 8890) {
-    Write-Output '  EG2 already running'
+# ---------------------------------------------------------------- 1) Embedding
+Write-Output '[1/4] EG2 512-dim embedding (llama.cpp :8899 -> proxy :8890)...'
+# Backend first: llama.cpp does the inference. Only started here when 8899 is idle, so a
+# manually launched start-embed.bat keeps owning the process.
+if (Test-Port $LlamaPort) {
+    Write-Output ('  llama.cpp backend already running on {0}' -f $LlamaPort)
+} elseif (Test-Path $LlamaExe) {
+    Start-Process -FilePath $LlamaExe -ArgumentList $LlamaArgs `
+        -WorkingDirectory $LlamaDir -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $LogDir 'llama-embed.log') `
+        -RedirectStandardError (Join-Path $LogDir 'llama-embed.err.log') | Out-Null
+    if (Wait-Http -Url ('http://127.0.0.1:{0}/health' -f $LlamaPort) -Seconds 180) {
+        Write-Output ('  llama.cpp backend ready on {0}' -f $LlamaPort)
+    } else {
+        Write-Output '  llama.cpp backend NOT READY - see logs\llama-embed.err.log'
+    }
 } else {
-    Start-Process -FilePath $Py `
-        -ArgumentList (Join-Path $Root 'eg2_embedding_server.py') `
+    Write-Output ('  FATAL: llama-server.exe not found: {0} (set KAI_LLAMA_DIR)' -f $LlamaExe)
+    exit 1
+}
+# Then the OpenAI-compatible face upstream already points at (8890).
+if (Test-Port 8890) {
+    Write-Output '  embedding proxy already running on 8890'
+} else {
+    Start-Process -FilePath $EmbedPy `
+        -ArgumentList (Join-Path $Root 'llama_embed_proxy.py') `
         -WorkingDirectory $Root -WindowStyle Hidden `
-        -RedirectStandardOutput (Join-Path $LogDir 'eg2-server.log') `
-        -RedirectStandardError (Join-Path $LogDir 'eg2-server.err.log') | Out-Null
-    if (Wait-Http -Url 'http://127.0.0.1:8890/v1/models' -Seconds 120) { Write-Output '  EG2 ready' }
-    else { Write-Output '  EG2 NOT READY - see logs\eg2-server.err.log' }
+        -RedirectStandardOutput (Join-Path $LogDir 'embed-proxy.log') `
+        -RedirectStandardError (Join-Path $LogDir 'embed-proxy.err.log') | Out-Null
+    if (Wait-Http -Url 'http://127.0.0.1:8890/v1/models' -Seconds 120) { Write-Output '  proxy ready on 8890 (512-dim)' }
+    else { Write-Output '  proxy NOT READY - see logs\embed-proxy.err.log' }
 }
 
 # ---------------------------------------------------------------- 2) API
-Write-Output ("[2/3] Hindsight API (127.0.0.1:8888 -> pg0://{0})..." -f $instance)
+Write-Output ("[2/4] Hindsight API (127.0.0.1:8888 -> pg0://{0})..." -f $instance)
 # Inherited verbatim from tools\hindsight\start-hindsight.bat (10 vars). Changing any of
 # these changes recall quality or the memory gate — do not edit without a migration note.
 $env:HINDSIGHT_API_DATABASE_URL              = "pg0://$instance"
@@ -229,7 +286,7 @@ try {
 }
 
 # ---------------------------------------------------------------- 3) UI
-Write-Output '[3/3] Review UI (127.0.0.1:8889)...'
+Write-Output '[3/4] Review UI (127.0.0.1:8889)...'
 if (Test-Port 8889) {
     Write-Output '  UI already running'
 } else {
@@ -240,6 +297,22 @@ if (Test-Port 8889) {
         -RedirectStandardError (Join-Path $LogDir 'ui-server.err.log') | Out-Null
     if (Wait-Http -Url 'http://127.0.0.1:8889/' -Seconds 60) { Write-Output '  UI ready' }
     else { Write-Output '  UI NOT READY - see logs\ui-server.err.log' }
+}
+
+# ---------------------------------------------------------------- 4) Console
+Write-Output '[4/4] Control console (127.0.0.1:8891)...'
+# Runs on pythonw.exe so it never opens a console window; the page is the only UI.
+if (Test-Port 8891) {
+    Write-Output '  console already running'
+} else {
+    Start-Process -FilePath $EmbedPy `
+        -ArgumentList (Join-Path $Root 'memory_console.py') `
+        -WorkingDirectory $Root -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $LogDir 'console.log') `
+        -RedirectStandardError (Join-Path $LogDir 'console.err.log') | Out-Null
+    if (Wait-Http -Url 'http://127.0.0.1:8891/api/status' -Seconds 60) {
+        Write-Output '  console ready - http://127.0.0.1:8891'
+    } else { Write-Output '  console NOT READY - see logs\console.err.log' }
 }
 
 exit 0
