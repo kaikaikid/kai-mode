@@ -300,7 +300,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "9bb284e110441508be349fd9e27f313644aed890d9cd1d16332d955c5e290f72",
+      "role_instruction_sha256": "f3295eb844e647b96ccf9744c0e8f5d9e52db7748a72e32b282e14a016951093",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
