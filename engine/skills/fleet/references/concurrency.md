@@ -12,12 +12,12 @@
   可拆的执行单元上限。Worker 不突破 Crew：`plan` 任务图可带 `worker_count`（缺省 0＝
   旧任务不参与），`claim` 按 `min(worker_count, worker_limit≤8, crew_limit−active_sessions)`
   钳制，超钳记 `worker_clamped` 事件（requested／effective／limits），不静默放行；旧任务不回填。
-- 并发是天花板，不是目标：默认 0 个子代理，康娜能直接做完的不派；派之前报「几个、为什么、上限几」。
+- 并发是天花板，不是目标：默认 0 个子代理，侍从长能直接做完的不派；派之前报「几个、为什么、上限几」。
   机械／单一活 ≤1 个，标准施工 ≤3 个；只有真实并行、互不重叠的子问题才并行。
 
 - `--ships N` 一次创建 N 个 run，各自 worktree ＋ 分支，共享 `fleet_id`（`<宿主>-<时间戳><后缀>`）。
 - 混搭开团与速推时，给多条命令传同一个 `--fleet <ID>`，总数仍受上限约束。
-- 不同康娜／不同 agent 框架互不抢占槽位；但 **touchset 冲突检测是全局的**。
+- 不同侍从长／不同 agent 框架互不抢占槽位；但 **touchset 冲突检测是全局的**。
 - 用户说「开团 2 队」「晚上用 3 队」→ 翻译成 `--ships N`，不问第二遍。
 
 ## 排队

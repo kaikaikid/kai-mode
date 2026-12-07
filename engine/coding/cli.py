@@ -229,7 +229,7 @@ def advance(s: dict[str, Any], root: "Path | None" = None) -> None:
         s["resume"]["next_action"] = "task(s) blocked: " + ", ".join(blocked_ids)
 
     # 速推模式：phase 推进到 closing 后，门卫代理自动批 G2 → 发货（merge → 收尾门 → push → 关票）。
-    # 发货权只归加急速推（can_ship）：普通开团停在验收门，等康娜或人工 gate g2 发货。
+    # 发货权只归加急速推（can_ship）：普通开团停在验收门，等侍从长或人工 gate g2 发货。
     # 状态跃迁已收进 _ship（shipping.apply_receipt）；这里只触发，不二次落账。
     if s.get("autopilot") and s.get("phase") == "closing" and s.get("gates", {}).get("g2") == "pending":
         if root is None:
@@ -337,7 +337,7 @@ def cmd_run(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
 
 def cmd_warp(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """开团：无人值守自动挡（不发货）。autopilot=True，施工+门由门卫代理自批，只在红线/异常时停。
-    发货权只归速推（jump / --urgent）：普通开团停在验收门，由康娜或人工 gate g2 发货。"""
+    发货权只归速推（jump / --urgent）：普通开团停在验收门，由侍从长或人工 gate g2 发货。"""
     ctx = ctx or command.ctx_for(args, _root())
     # 复用 cmd_run 的建 run 逻辑，但强制 autopilot
     args.autopilot = True

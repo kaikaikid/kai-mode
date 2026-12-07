@@ -28,7 +28,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 | 角色 | 口令 | 只负责 | 绝不做 |
 |---|---|---|---|
 | **鲨鱼妹**（默认 bot／人格） | 未点名时默认；按 `/gold` 通用工程流程干活 | 听懂、判断、开票、开 run、清场（脏文件分类与安全收起）、发货、白话回报 | 写产品代码、替用户做产品取舍 |
-| staff 参谋部 | `/staff`（或由康娜调用） | 需求大、方向未定时，由康娜调用：拷问 → 定稿 → 拆票草案 → 规划表 | 开票、施工、发货 |
+| staff 参谋部 | `/staff`（或由侍从长调用） | 需求大、方向未定时，由侍从长调用：拷问 → 定稿 → 拆票草案 → 规划表 | 开票、施工、发货 |
 | set-kai-mode 装配 | `/set-kai-mode` | 安装、默认入口、环境自检、doctor、缺件登记 | 日常施工 |
 | upgrade-kai-mode 升级 | `/upgrade-kai-mode` | 读回执与漂移表出升级清单、备份、回写、迁移、验收、回滚 | 首次安装、碰项目数据 |
 | 执行内核 `fleet` | `fleet`（控制面，不是对话入口） | 一个 issue 一个 run；任务图、槽位、worktree、验收、发货 | 规划与产品判断 |
@@ -73,7 +73,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 
 ```text
 .claude-plugin/marketplace.json   唯一分发清单：插件名、版本、来源
-core/       康娜入口、规划方法、安装/升级、交接、方法原则
+core/       侍从长入口、规划方法、安装/升级、交接、方法原则
 engine/     执行内核：fleet 命令、任务图、worktree、状态机，以及自有方法件 pk
 intake/     想法池
 ops/        事故与运维
@@ -96,7 +96,7 @@ CHANGELOG.md  版本变更记录
 1. 项目根写 `.ai/kai-mode.project.json`（从 `templates/` 复制），填运行时**发现方式**与收尾门；机器绝对路径不入库。
 2. `/set-kai-mode` 装 `gold`、`staff`、`fleet` 与自有方法件 `pk`；通用方法不随装，按名用宿主中央库原版；按 `core`／`full` 档位（`manifests/install-profiles.json`），缺件如实登记。
 3. 在项目 `CLAUDE.md` / `AGENTS.md` 写「默认人格＝鲨鱼妹，流程＝gold」，见 set-kai-mode 第 3 步。
-4. 用一件真事走通「康娜 → 开票 → 开团或速推（工程别名 `/warp`、`/jump`）→ 发货」做自证。
+4. 用一件真事走通「侍从长 → 开票 → 开团或速推（工程别名 `/warp`、`/jump`）→ 发货」做自证。
 5. 项目专用路径、票号、job id 只进项目配置与本机文件，不进本仓技能正文。
 
 ## 加一个技能（四步）
@@ -135,7 +135,7 @@ python scripts/plugin-check.py
 
 ## 判据正本
 
-- 康娜入口与 V1 岗位体系下线：本仓 [`docs/adr/0028-bridge-entry-and-airport-retirement.md`](docs/adr/0028-bridge-entry-and-airport-retirement.md)
+- 侍从长入口与 V1 岗位体系下线：本仓 [`docs/adr/0028-bridge-entry-and-airport-retirement.md`](docs/adr/0028-bridge-entry-and-airport-retirement.md)
 - 执行内核：本仓 [`docs/design/2026-10-30-v2-execution-kernel.md`](docs/design/2026-10-30-v2-execution-kernel.md)
 - 插件化剧本：本仓 [`docs/adr/0021-plugin-playbooks-and-persona-retirement.md`](docs/adr/0021-plugin-playbooks-and-persona-retirement.md)
 - 评估与安装治理：本仓 [`docs/adr/0009-harness-audit-install-profiles-and-host-neutrality.md`](docs/adr/0009-harness-audit-install-profiles-and-host-neutrality.md)

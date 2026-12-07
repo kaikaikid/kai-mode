@@ -94,7 +94,7 @@ run 集合 (fleet, fleet_id = TRAVEL_HOST 或 git config 推断)
 槽位按 run 集合独立计数：不同宿主 / agent 框架互不抢占；默认 1 个 run，只有用户明确要多 run 或确有互不重叠的独立工作流才 `--ships 2-3`。
 `--ships N` 会一次创建 N 个 run（各自 worktree + 分支），共享同一个 `fleet_id`；`--tasks` 只规划第一个，其余各自规划。
 混搭开团/速推时用 `--fleet <同一ID>` 把它们并入同一 run 集合（总数受 `--ships` 限制）。
-用户大白话（「开团 2 个 run」「晚上用 3 个 run」）由康娜解析成 `--ships`。
+用户大白话（「开团 2 个 run」「晚上用 3 个 run」）由侍从长解析成 `--ships`。
 
 ## 环境变量
 

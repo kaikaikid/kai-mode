@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "9f5b408dac1c0d24c8d010542230de8b484697d74792d4347cd224f1eed21d72",
+      "digest": "f5462ec2bd12036e5d84445b05293e59c187c6c30a6fc74774cb2dfaade3eeda",
       "skills": {
         "board": "1.7.0"
       },
@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "a6ff59bbbef524117e3e961c34523682e63e366617359d75e2f8be645c38ac37",
+      "digest": "f2c10b5b8d1232cde76b418533d44ba0bb5ee40c917949a141b901603cab5d56",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -65,7 +65,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "e7fe53689657a0a0a5fa4dca5f88bb220003ca302da730635fbb1d91b5f7ed0d",
+      "digest": "8b3281cb38f8f4b24289a9983c2cd46fb193e674e7f22f8b21741d325c23157e",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
@@ -77,7 +77,7 @@
     },
     "intake": {
       "version": "1.0.1",
-      "digest": "104260fdbe7deff20cfaf5cacbb298249b6b37229ab318e7f4fde5a352ade0bf",
+      "digest": "badc6811c34c19123ae4e46e3c2a8694eab8e0e9f47c591b1442401f13462ce6",
       "skills": {
         "kai-boom-idea-log": "0.1.4"
       },
@@ -88,7 +88,7 @@
     },
     "ops": {
       "version": "1.0.1",
-      "digest": "f1bbd059e0e4e6c1bafb32d011b625010b05e554acae9d40b511985a6a0504cb",
+      "digest": "d1c6b15a785067938f56bcc4d1185a7c3db4b3aae916e0ba163ce39d4e9ef9a9",
       "skills": {
         "incident-response": "0.1.0",
         "runbook": "0.1.0"
@@ -100,7 +100,7 @@
     },
     "studio": {
       "version": "1.1.0",
-      "digest": "1a3340867949fe07d39cd4c7070a2cffe96d8195740ec87aa6331994f4ec5ad3",
+      "digest": "e04c1a010cdc7e753bd3839e5cc506cd8218ffeb5213277232cfbee39f25cf35",
       "skills": {
         "accessibility-audit": "1.0.0",
         "alt-text": "1.0.0",

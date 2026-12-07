@@ -16,7 +16,7 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 
 ## 档位与回执
 
-- **安装档位**：`manifests/install-profiles.json` 定两档——`core`（康娜 ＋ 内核 ＋ 安装/升级 ＋ 交接）、
+- **安装档位**：`manifests/install-profiles.json` 定两档——`core`（侍从长 ＋ 内核 ＋ 安装/升级 ＋ 交接）、
   `full`（全部自动件）。`apply/check --profile core|full`。
 - **安装回执**：库根 `.kai-mode-source.json` 记来源根、HEAD、档位、技能清单与每技能哈希。
   写库前整包备份到 `<库根>/.backups/`（保留 5 份），失败自动还原。

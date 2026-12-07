@@ -11,7 +11,7 @@
 
 ## 工作树槽位
 
-任务表源默认读 `*-main.md`／`*-deputy.md`／`*-second.md`／`*-ace.md`；加急委托的任务表只读，康娜不写。
+任务表源默认读 `*-main.md`／`*-deputy.md`／`*-second.md`／`*-ace.md`；加急委托的任务表只读，侍从长不写。
 
 ## 纪律
 

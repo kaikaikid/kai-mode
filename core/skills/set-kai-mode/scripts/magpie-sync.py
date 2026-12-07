@@ -57,7 +57,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 import install_equivalence as _ie  # noqa: E402 — R4 single home for copy equivalence
 
-ANCHOR = "gold"  # 库位与落点面都沿这条既有条目反查（康娜的方法是永久入口）；不写死机器路径
+ANCHOR = "gold"  # 库位与落点面都沿这条既有条目反查（默认入口的方法是永久入口）；不写死机器路径
 LIBRARY_ENV = "KAI_MAGPIE_LIBRARY"
 # 无符号链接的宿主（Windows 复制安装）靠这个指针文件反查中央库；apply 成功时写入 ~。
 LIBRARY_POINTER = ".kai-mode-library"

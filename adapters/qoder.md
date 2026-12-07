@@ -46,7 +46,7 @@
 
 Qoder 没有 Claude Code 那种 `/plugin:command` 命名空间。叫她有两种叫法：
 
-1. **自然语言**：说「康娜」「开工」「发货」「清理脏文件」——技能 `description` 里的触发词负责命中。
+1. **自然语言**：说「侍从长」「开工」「发货」「清理脏文件」——技能 `description` 里的触发词负责命中。
 2. **显式提示词**：
 
 ```text
@@ -60,7 +60,7 @@ Qoder 没有 Claude Code 那种 `/plugin:command` 命名空间。叫她有两种
 
 V1 岗位体系下线后没有定时轮巡，也没有 60 分钟唤醒定时器。
 
-- 在项目 `CLAUDE.md` / `AGENTS.md` 末尾写一段「默认入口＝康娜」；
+- 在项目 `CLAUDE.md` / `AGENTS.md` 末尾写一段「默认入口＝侍从长（鲨鱼妹）」；
 - 用户按需起会话；会话里不打斜杠命令时，读 `gold` 技能执行；
 - 施工由开团／速推（工程别名 `fleet warp`／`fleet jump`）派宿主原生子代理，不靠宿主定时任务。
 
@@ -119,7 +119,7 @@ test -f .qoder/skills/gold/SKILL.md && echo skill-ok
 test -f .qoder-plugin/plugin.json && echo plugin-ok
 ```
 
-再跑一次真实的康娜提示词，确认它能读到技能并只做技能里的事；做不到的写「未测」，不算完成。
+再跑一次真实的侍从长提示词，确认它能读到技能并只做技能里的事；做不到的写「未测」，不算完成。
 
 ## 6. 降级与缺件
 
@@ -133,7 +133,7 @@ test -f .qoder-plugin/plugin.json && echo plugin-ok
 
 ## 7. 边界
 
-- 不替康娜施工；只把 `gold` 按契约跑起来。
+- 不替侍从长施工；只把 `gold` 按契约跑起来。
 - 不建/删其他宿主的定时任务。
 - 付费／额度未授权 ⇒ `paid-not-authorized`，不偷偷换模型。
 - 版本、认证状态与探针读数写进项目本机配置，不回写框架正文。
@@ -160,7 +160,7 @@ test -f .qoder-plugin/plugin.json && echo plugin-ok
 > （工作树隔离／范围校验／发货单点），并按 `soft-permission-only` 登记。
 
 - 起新上下文：Qoder 原生 subagent，角色文件装项目级 `.qoder/agents/<名>.md`，由角色正本渲染而来、头部记正本指纹。
-  **只装可派发的七个**；主 AI 人格（康娜）不进这一堆，她是会话级人格，走 `--agent` 那条路。
+  **只装可派发的七个**；侍从长（鲨鱼妹）不进这一堆，她是会话级人格，走 `--agent` 那条路。
 - 只读：`tools` 白名单 ＋ `disallowedTools`；起只读子代理让它写临时文件，**必须被拒**。
 - 身份：`name` 只是调用方的选择键，子代理上下文里看不到它，也看不到调用时传的运行时名字；
   角色名与职业必须写进正文（正文＝子代理系统提示），实例编号写进任务包 prompt。
