@@ -63,7 +63,7 @@ SIM_THRESHOLD = 0.82
 MODEL_TIER_LIGHT = "light"    # 机械活：候选生成、近重复撮合、显式 supersedes 的核对
 MODEL_TIER_STRONG = "strong"  # 需推理：冲突是非、关系推断、高分歧复核
 ESCALATE_SCORE = 0.60         # 冲突分歧分 ≥ 此值 → 升 strong 档，不交 light 自判
-# §七 即时写入窄口：只有会长亲口讲的四类能绕过候选（policy §七表前四行）。
+# §七 即时写入窄口：只有团长亲口讲的四类能绕过候选（policy §七表前四行）。
 # 这几个标签是「人说的」的机器痕迹，系统自己推断的条目拿不到它们。
 IMMEDIATE_WRITE_TAGS = (
     "user:correction", "user:preference", "user:commitment", "user:decision",
@@ -365,7 +365,7 @@ def tier_for_conflict(score: float, confidence: str) -> str:
 def write_channel(item: dict) -> str:
     """§七 写入时机分级：命中四类即时写标签才是 immediate，其余一律 candidate。
 
-    判据只有「是不是会长亲口讲的」这一条，看的是条目带的 `kind`／`tags`，
+    判据只有「是不是团长亲口讲的」这一条，看的是条目带的 `kind`／`tags`，
     不看内容像不像——系统推测的条目永远拿不到 `user:*` 标签。
     """
     kind = str(item.get("kind") or "").strip().lower()
@@ -573,8 +573,8 @@ def collect_handoff(window_hours: float) -> list[dict]:
                         "text": text, "scope": "task",
                         "evidence_refs": [f"{rel}:{idx}"], "source": rel,
                         "origin": "handoff-conclusion",
-                        # handoff 的「结论/裁决」是人写下的，但它是交接件而非会长当面对话，
-                        # 按 §七 仍走候选：红线是 handoff 不进 bank，除会长亲口那四类之外。
+                        # handoff 的「结论/裁决」是人写下的，但它是交接件而非团长当面对话，
+                        # 按 §七 仍走候选：红线是 handoff 不进 bank，除团长亲口那四类之外。
                         "model_tier": MODEL_TIER_LIGHT,
                         "write_channel": "candidate",
                     })

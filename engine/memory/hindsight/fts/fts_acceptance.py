@@ -72,7 +72,7 @@ QUERIES = [
     ("agent-30bc9422", "WikiTrace 证据 关联 设计"),
     ("agent-30bc9422", "dreaming 复盘 整合"),
     ("assistant:reinhardt", "Hindsight 迁移 终态 tools"),
-    ("assistant:reinhardt", "会长 偏好 图形化 信息"),
+    ("assistant:reinhardt", "团长 偏好 图形化 信息"),
     ("assistant:kona", "Kai-vass 速推 工单 run"),
     ("assistant:kona", "BOOK 外发 确认 边界"),
 ]

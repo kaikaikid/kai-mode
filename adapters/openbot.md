@@ -49,13 +49,13 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 | 康娜：系列任务、干净起点 | `kai-new-chat.ps1 <agent>` 一次后 `kai-run.ps1` 连发 | 仅当任务契约已落盘、旧上下文可丢弃 | 同一 agent 同时只有一个活动话题 |
 | 提里奥：重大/最终成功审计、高风险复核 | 界面新话题或 routine（独立上下文） | 不为了审计去 clear 原会话 | reviewer canon 要求另一段新上下文；新话题须人工确认挂对 agent |
 | 瑞兹：自己复查自己的方案（Critic） | 界面新话题或 routine | 不为 Critic clear 主会话 | 只看原始需求与候选方案，不继承作者推理 |
-| 卓尔游侠、布莱恩、游学者、泰兰德：跨项目取证/施工/写作/设计 | 每个项目用界面新话题或 routine；连续迭代留在原话题 | 只在换任务且旧上下文无用、契约已落盘时 | 脚本无法定向指定话题，别把 A 项目后续消息发进 B 活动话题；不同项目长期并行且要常驻上下文时，考虑按项目扩 agent（需会长批准） |
+| 卓尔游侠、布莱恩、游学者、泰兰德：跨项目取证/施工/写作/设计 | 每个项目用界面新话题或 routine；连续迭代留在原话题 | 只在换任务且旧上下文无用、契约已落盘时 | 脚本无法定向指定话题，别把 A 项目后续消息发进 B 活动话题；不同项目长期并行且要常驻上下文时，考虑按项目扩 agent（需团长批准） |
 
 选择顺序：要保留常驻上下文 → 新话题/routine；要干净起点且旧上下文没用 → clear→派；怕偏见的一次性评审 → routine。脚本侧没有「选话题 / 清指定话题」入口，`threadId` 定向未验证，不要靠它做隔离。
 
 ## 6. 2026-11-28 现行团队投影
 
-- 当前 OpenBot 常驻为冒险公会当前七席，编制不固定，可依会长决议增员，不是旧八角色；名单、agent id 与 `role_id` 的唯一家在 OpenBot 本机团队名册（不属本仓路径），本仓不复制。
+- 当前 OpenBot 常驻为冒险公会当前七席，编制不固定，可依团长决议增员，不是旧八角色；名单、agent id 与 `role_id` 的唯一家在 OpenBot 本机团队名册（不属本仓路径），本仓不复制。
 - `role_id` 以角色卡元数据为准：`kona`、`reinhardt`、`ellen_joe`、`snow`、`nordrassil`、`koichi_araki`、`wrathion`。旧 `coordinator`/`researcher`/`architect`/`engineer`/`designer`/`writer`/`reviewer` 属历史模板 ID，不作为新人物命名规则。
 - 人物卡机器可读映射层：`adapters/role-person-ids.json`；只登记 `person_role_id ↔ class_id ↔ OpenBot agent id ↔ 状态`，不锁席位数。
 - 渲染口已支持 `person_role_id` 别名；`kona → coordinator` 显式兼容可用，其余新 `role_id` 仍待 `compatibility_role_id` 或主键迁移。

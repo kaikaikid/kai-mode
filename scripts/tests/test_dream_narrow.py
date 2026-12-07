@@ -23,7 +23,7 @@ _spec.loader.exec_module(dream)
 # ---------------------------------------------------------------- §七 写入通道
 
 def test_immediate_channel_for_user_claims():
-    """正例：会长亲口讲的四类（纠正/偏好/约定/决定）→ immediate。"""
+    """正例：团长亲口讲的四类（纠正/偏好/约定/决定）→ immediate。"""
     for tag in ("user:correction", "user:preference", "user:commitment", "user:decision"):
         assert dream.write_channel({"tags": [tag], "text": "随便什么内容"}) == "immediate", tag
 

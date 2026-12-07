@@ -8,10 +8,10 @@
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `BOOK` | BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理会长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互… | BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 Gi… | `core/skills/BOOK/SKILL.md` |
+| `BOOK` | BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理团长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互… | BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 Gi… | `core/skills/BOOK/SKILL.md` |
 | `card-output` | 对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，。当回复会超过几… | 比较、确认、进度、追问、变更、交互页； | `core/skills/card-output/SKILL.md` |
 | `dream`（已退役） | 旧后台记忆整理入口；能力并入 Hindsight 记忆桥的「深度整理」流程，触发词兼容 | dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来 | `Hindsight 记忆桥` |
-| `elite-team-intake` | 精英团自动接单：用户只说需求时在本人职权内理解、分诊、选工具、执行与回执；越权转接，红线报会长。五席口径 | 需求、要做、开工、帮我弄、自己判断、不要问我、自动接单、少 agent 多 skill | `core/skills/elite-team-intake/SKILL.md` |
+| `elite-team-intake` | 精英团自动接单：用户只说需求时在本人职权内理解、分诊、选工具、执行与回执；越权转接，红线报团长。五席口径 | 需求、要做、开工、帮我弄、自己判断、不要问我、自动接单、少 agent 多 skill | `core/skills/elite-team-intake/SKILL.md` |
 | `gold` | 康娜（主 AI 人格，通用职业名「协调调度」）的方法正文与默认入口——不是另一个角色。 金币（gold）是驱动康娜干活的代价（… | `/gold`（旧名 `/bridge`、曾用 `/guild` 兼容）、 开团 <任务>、速… | `core/skills/gold/SKILL.md` |
 | `harness-audit` | 语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merg… | 发版前、月度体检、发现同一判据有两个家、或 doctor 全绿但怀疑正本已漂 | `core/skills/harness-audit/SKILL.md` |
 | `how` | 只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。 不写代码、不改设计、不开票、不自动写记忆 | /how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」 | `core/skills/how/SKILL.md` |

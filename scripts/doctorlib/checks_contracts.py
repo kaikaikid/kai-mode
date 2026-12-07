@@ -787,9 +787,9 @@ def chk_profiles(root: str, ms):
                 if own.startswith("project:") and w != own:
                     bad.append(f"{pid}：写 {w!r} 不是自己的项目（sandbox.scope={own!r}）——跨项目写需明确授权")
             elif w == "personal":
-                # 用户库：只有会长亲口说的偏好可写，且只限总调度（v1.1 §9.2）。
+                # 用户库：只有团长亲口说的偏好可写，且只限总调度（v1.1 §9.2）。
                 if role != "ellen_joe":
-                    bad.append(f"{pid}：写 {w!r} 超出授权——personal 只限总调度按会长亲口偏好写")
+                    bad.append(f"{pid}：写 {w!r} 超出授权——personal 只限总调度按团长亲口偏好写")
         # sandbox 必须声明权限档位（实际校验由工具层做，这里只查声明在不在）。
         sb = pf.get("sandbox")
         if not isinstance(sb, dict) or not sb.get("level"):

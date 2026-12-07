@@ -68,7 +68,7 @@
       "top_router": false,
       "project_lead": "创作域",
       "status": "active",
-      "reason": "队长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 会长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归会长。"
+      "reason": "队长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 团长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归团长。"
     },
     {
       "person_role_id": "snow",
@@ -80,7 +80,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工穿 reviewer／工程类工服承接（临时工不入库、不占册）。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工穿 reviewer／工程类工服承接（临时工不入库、不占册）。"
     },
     {
       "person_role_id": "wrathion",
@@ -92,7 +92,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工穿 architect 工服承接。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工穿 architect 工服承接。"
     },
     {
       "person_role_id": "tirion",
@@ -104,7 +104,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant。人物卡原为 draft、宿主 agent 从未部署，无人物库。终审改由临时工穿 reviewer 工服承接（fresh context 只读）。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant。人物卡原为 draft、宿主 agent 从未部署，无人物库。终审改由临时工穿 reviewer 工服承接（fresh context 只读）。"
     },
     {
       "person_role_id": "nordrassil",

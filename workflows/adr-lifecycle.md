@@ -43,8 +43,8 @@
 
 ### ④ 批准
 
-- **门点**：会长明确批准，Status 从 `proposed` 转 `accepted`。
-- **异常**：会长没批 → 保持 `proposed`，**不得按已批准执行**（批准不等于已落地，要写清）。
+- **门点**：团长明确批准，Status 从 `proposed` 转 `accepted`。
+- **异常**：团长没批 → 保持 `proposed`，**不得按已批准执行**（批准不等于已落地，要写清）。
 
 ### ⑤ 落地
 
@@ -75,4 +75,4 @@
 - **门禁**：`scripts/doctor.py` 的 `adr-index` 项
 - **生成器**：`scripts/gen-adr-index.py`
 - **工作契约**：`core/protocol/agent-core-protocol.md`（L0）
-- **谁在跑**：任何要定架构决策的角色；批准权只归会长
+- **谁在跑**：任何要定架构决策的角色；批准权只归团长

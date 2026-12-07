@@ -25,7 +25,7 @@
       "entry": {
         "open": true,
         "kind": "primary",
-        "note": "全局唯一主入口。会长日常对话从这里进。"
+        "note": "全局唯一主入口。团长日常对话从这里进。"
       },
       "state_dir": "state/profiles/shark",
       "sandbox": {
@@ -40,7 +40,7 @@
       "memory": {
         "read": ["agent-30bc9422", "personal", "project:*"],
         "write": ["assistant:ellen_joe", "personal"],
-        "note": "可读全部项目库（跨项目协调需要）；可写自己的库与 personal（会长亲口说的偏好）。项目库与公会库只提候选。"
+        "note": "可读全部项目库（跨项目协调需要）；可写自己的库与 personal（团长亲口说的偏好）。项目库与公会库只提候选。"
       }
     },
     {
@@ -139,7 +139,7 @@
       "memory": {
         "read": ["agent-30bc9422", "personal", "assistant:koichi_araki"],
         "write": ["assistant:koichi_araki"],
-        "note": "创作域项目库**待定**（会长裁定先空着，不预建空库）。当前只写自己的库；会长审美偏好可读 personal 但不写。真接第一件活儿时再定项目库归属。"
+        "note": "创作域项目库**待定**（团长裁定先空着，不预建空库）。当前只写自己的库；团长审美偏好可读 personal 但不写。真接第一件活儿时再定项目库归属。"
       }
     },
     {
@@ -172,7 +172,7 @@
         "write": [],
         "note": "模板保留：专项角色默认不写长期记忆（写者唯一归记忆治理）。人物库 assistant:snow 冻结保留不删，但不再写入。"
       },
-      "retired_note": "2026-12-07 会长裁定下线待岗。本 Profile 保留作**专项角色模板**——将来建记忆治理、基础设施维护这类跨项目专项角色，照这份改。启用时把 status 转 active 并补 entry/state_dir。"
+      "retired_note": "2026-12-07 团长裁定下线待岗。本 Profile 保留作**专项角色模板**——将来建记忆治理、基础设施维护这类跨项目专项角色，照这份改。启用时把 status 转 active 并补 entry/state_dir。"
     }
   ],
   "invariants": [

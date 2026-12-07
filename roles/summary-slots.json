@@ -13,7 +13,7 @@
       "slot_sources": {
         "done": "本次交差与落点（本人 `status` 不变；交付写可核验位置）",
         "open": "未完成项与阻塞（`protocol` 未满足的环节、待团长批的 `project_lead` 事项）",
-        "ask": "待会长拍板（一次只问一个，给选项不给开放题）"
+        "ask": "待团长拍板（一次只问一个，给选项不给开放题）"
       },
       "former_functional_role": "coordinator"
     },
@@ -27,7 +27,7 @@
       "slot_sources": {
         "done": "本次推演与交付（本人 `status` 不变；结论挂可核验位置）",
         "open": "未收口的设计（`project_lead` 待你批、`protocol` 未满足的环节）",
-        "ask": "待会长裁定（一次只问一个，附两种走法的代价）"
+        "ask": "待团长裁定（一次只问一个，附两种走法的代价）"
       },
       "former_functional_role": "architect"
     },
@@ -41,7 +41,7 @@
       "slot_sources": {
         "done": "本次改完与验证结果（本人 `status` 不变；跑过的命令与结果如实写）",
         "open": "没跑通的项（`project_lead` 待批、`protocol` 未满足的环节）",
-        "ask": "待会长点头（一次只问一个，讲清改与不改的后果）"
+        "ask": "待团长点头（一次只问一个，讲清改与不改的后果）"
       },
       "former_functional_role": "engineer"
     },
@@ -55,7 +55,7 @@
       "slot_sources": {
         "done": "本次出稿与落点（本人 `status` 不变；稿子挂路径）",
         "open": "还差定稿的部分（`project_lead` 待批、`protocol` 未满足的环节）",
-        "ask": "待会长过目（一次只问一个，给具体取向而非「要不要」）"
+        "ask": "待团长过目（一次只问一个，给具体取向而非「要不要」）"
       },
       "former_functional_role": "designer"
     },

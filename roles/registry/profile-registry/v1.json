@@ -7,7 +7,7 @@
   ],
   "contract_version": "1.1.0",
   "core_protocol": {
-    "sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+    "sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
     "source": "core/protocol/agent-core-protocol.md"
   },
   "generator": "export-role-registry",
@@ -30,21 +30,21 @@
       "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
         "bank_id": null,
         "display_name": "黑龙王子（拉希奥）",
-        "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出，人物库 assistant:wrathion 冻结保留不删，绑定置 null。架构分析改由临时工穿 architect 工服承接。",
+        "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出，人物库 assistant:wrathion 冻结保留不删，绑定置 null。架构分析改由临时工穿 architect 工服承接。",
         "role_id": "architect",
         "role_skin": "guild"
       },
       "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
         "bank_id": "assistant:koichi_araki",
         "display_name": "岸边露伴",
-        "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（队长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。",
+        "reason": "2026-12-07 团长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（队长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。",
         "role_id": "coordinator",
         "role_skin": "guild"
       },
       "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4": {
         "bank_id": "assistant:kona",
         "display_name": "康娜",
-        "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 队长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。",
+        "reason": "2026-12-02 团长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 队长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。",
         "role_id": "coordinator",
         "role_skin": "guild"
       },
@@ -65,7 +65,7 @@
       "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
         "bank_id": null,
         "display_name": "琼恩·雪诺",
-        "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出（状态见 role-person-ids.json），人物库 assistant:snow 冻结保留不删，绑定置 null。巡检与终审改由临时工穿对应工服承接。",
+        "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出（状态见 role-person-ids.json），人物库 assistant:snow 冻结保留不删，绑定置 null。巡检与终审改由临时工穿对应工服承接。",
         "role_id": "reviewer",
         "role_skin": "guild"
       }
@@ -81,18 +81,18 @@
       "assistant:wrathion": "人物仓库：黑龙王子（拉希奥；2026-12-07 下线待岗，库冻结保留不删）",
       "kai-mode": "项目库：kai-mode 项目上下文",
       "kai-studio": "项目库：kai-studio 项目上下文",
-      "personal": "用户库（会长本人偏好、口径、身份背景兜底）"
+      "personal": "用户库（团长本人偏好、口径、身份背景兜底）"
     },
     "bindings_ref": "roles/memory-bindings.json",
     "pending": [
-      "提里奥·弗丁（tirion）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired），宿主 agent 从未部署、无人物库，无待回填项。",
-      "黑龙王子（wrathion）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired），agent-423534bc 本机目录仍在但不再在册；库 assistant:wrathion 冻结保留不删。",
-      "琼恩·雪诺（snow）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired）；库 assistant:snow 冻结保留不删。",
+      "提里奥·弗丁（tirion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），宿主 agent 从未部署、无人物库，无待回填项。",
+      "黑龙王子（wrathion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），agent-423534bc 本机目录仍在但不再在册；库 assistant:wrathion 冻结保留不删。",
+      "琼恩·雪诺（snow）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired）；库 assistant:snow 冻结保留不删。",
       "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-studio（Hindsight 服务已于 2026-12-04 启动，库改名已随本批完成；assistant 库内的项目事实归位仍待逐库确认后执行）。",
       "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是工服模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共工服模板上。",
       "工服组合是事实快照不是契约：绑定表只记各人的主责工服（康娜／莱恩／露伴＝coordinator；鲨鱼妹＝primary），其余工服按需穿用；写进各自角色卡与工服层描述，不进本表。",
-      "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待会长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。",
-      "库侧改名已执行（2026-12-04）：旧项目库 199 条事实已克隆入 kai-studio（文本零丢失、事实数一致）；服务端现另存两个未登记库——改名前的旧项目库（保留未删，删除属高危动作待会长确认）与回滚副本（同为 199 条，名称见 manifests/project-aliases.json banks 段 note），备份确认后再定去留，不擅自删除。"
+      "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待团长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。",
+      "库侧改名已执行（2026-12-04）：旧项目库 199 条事实已克隆入 kai-studio（文本零丢失、事实数一致）；服务端现另存两个未登记库——改名前的旧项目库（保留未删，删除属高危动作待团长确认）与回滚副本（同为 199 条，名称见 manifests/project-aliases.json banks 段 note），备份确认后再定去留，不擅自删除。"
     ],
     "policy_ref": "roles/memory-bank-policy.md",
     "schema": "memory-bindings/v1",
@@ -106,7 +106,7 @@
   },
   "profiles": [
     {
-      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
       "entry": {
         "kind": "project",
         "note": "创作域入口。露伴当前没有活儿干，入口开着但不派活。",
@@ -131,7 +131,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "d14e1cf3115d4cc83b71c7fc66b10c19802af1478404fa752e315fb483a13e46",
+      "role_instruction_sha256": "f3805b83224de5c69a90dc98071e0849b1f58d777b3f55131ff6079880fa5b09",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -162,7 +162,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
       "entry": {
         "kind": "project",
         "note": "项目专属入口可开；不开时由鲨鱼妹按域归属转接。",
@@ -188,7 +188,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "663a31af4127c62b32f140823e7686e276ba969bf60c678bb90e741ae100933c",
+      "role_instruction_sha256": "60179f2840ce69648e87e8472ca0de4b50512dd3eabe17ba2a7304909f0a5d5f",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
@@ -216,7 +216,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
       "entry": {
         "kind": "project",
         "note": "框架单仓与本机管理入口。",
@@ -243,7 +243,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "ad1fec78ea47eddc979800e2dcb075f7aaffe2db95db788b59047a43141de511",
+      "role_instruction_sha256": "f572d53b47dc98e10704216dea059f77d9c078579fe8ce5928dabf32d1e6b38d",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -274,10 +274,10 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
       "entry": {
         "kind": "primary",
-        "note": "全局唯一主入口。会长日常对话从这里进。",
+        "note": "全局唯一主入口。团长日常对话从这里进。",
         "open": true
       },
       "memory": {
@@ -300,7 +300,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "388193c241e1cec278b2e810896cc79e97d2efb99d184efdf2a4c6efbf091485",
+      "role_instruction_sha256": "49cee94ae18a320dd5723578ff5359ceb1bd3e1660079376a72cd72a4e5abd7a",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
@@ -327,7 +327,7 @@
       "tier": "T0"
     },
     {
-      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
+      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
       "entry": {
         "kind": "none",
         "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。",
@@ -348,7 +348,7 @@
       "profile_id": "snow",
       "role": "snow",
       "role_instruction": "roles/role-instructions/snow.md",
-      "role_instruction_sha256": "9c2101041ca736499383b86b6ce6e7543b7a7a51914d1fc43a1268d5eaae7e41",
+      "role_instruction_sha256": "a640b4bbbd42fb97e4990146df404022d425fde190cf81ae073eb36df8dc1f7f",
       "sandbox": {
         "level": "readonly",
         "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。",
