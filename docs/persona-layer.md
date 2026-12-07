@@ -1,14 +1,17 @@
 # 人格层（persona layer）
 
+> **已退役（v8，2026-12-07）**：本文描述的分层已并入角色指令 `roles/role-instructions/`，只留历史；现行口径见 `roles/README.md` 与 `core/protocol/agent-core-protocol.md`。
+
+
 > **v8 状态：本层已退役，正文保留为设计史。** `roles/persona/` 目录已移入隔离区
-> （`C:/tmp/kai-mode-v7-archive/2026-12-07/`），`scripts/persona.py` 不再产出绿；
+> （`C:/tmp/kai-mode-v7-archive/2026-12-07/`），原 persona 校验器已随层删除（归档区留副本），不再产出绿；
 > 人格内核（是谁、什么脾气、什么能做什么不许做）并入角色指令
 > `roles/role-instructions/<person_id>.md` 的「身份」与「禁止事项」段，
 > 记忆接口声明由 `roles/memory-bindings.json` 承接，写入判据见 `roles/memory-bank-policy.md`。
 > 下面讲的 canon／skin／persona 三层是三者的 v7 形态，**不要再按本文新建目录**。
 
 > 三层分工：**canon**＝职责四块（宿主中立，逐字共用）· **skin**＝名字/身份/性格 · **persona**＝人格分层与记忆接口。
-> 正本住 `roles/persona/<role>.json`，校验器 `scripts/persona.py`，机器门 `doctor.py` 的 `persona-layer`。
+> 正本住 `roles/persona/<role>.json`，校验器与 `doctor.py` 的 `persona-layer` 机器门已随层一并删除。
 >
 > **别和「人格层激活」混为一谈**：装配技能里那节（`core/skills/set-kai-mode/references/default-entry.md`）
 > 管的是**把 canon＋skin 渲染成会话提示词**这件装配动作，口语里也简称「人格层」；
@@ -73,7 +76,7 @@ v1 只落三类：`task_fact` / `failure_lesson` / `preference`。所有角色�
 
 ## 指纹
 
-`python scripts/persona.py fingerprint <role>` 输出 `identity_core` 的 sha256。
+`persona.py fingerprint <role>`（已归档）曾输出 `identity_core` 的 sha256。
 用途：记忆注入前核对内核未变；迁移/压缩后仍可复算；改内核必然换指纹。
 
 ## 改动纪律

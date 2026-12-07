@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""角色层：role-canon/projection/boundary/registry、dispatch-preset、landing-compare、persona-layer、slot-binding。
+"""角色层：role-boundary／role-registry／dispatch-preset／landing-compare／slot-binding。
 
-判据自 scripts/doctor.py 原样迁入，未改一字。"""
+判据自 scripts/doctor.py 原样迁入。role-canon、role-projection、persona-layer 三道门已随
+canon／skins／persona 退役删除（2026-12-07），本文件不再有它们的实现。"""
 
 from __future__ import annotations
 
@@ -24,58 +25,6 @@ def _auto_landing_dirs(root: str):
         if os.path.isdir(cand) and cand not in extra:
             extra.append(cand)
     return extra
-
-
-def _compare_file(base: str, name: str, path: str, checked: int, skipped: int, bad: list,
-                  skip_skipped: int, canon: dict, skins: dict, rl):
-    """两类宿主形态共用同一段指纹比对：读文件 → 取指纹 → 五项比对 → 计数。
-
-    ``skip_skipped`` 是本形态的无指纹跳过计数，回传调用方做分形态 detail 报数。
-    """
-    try:
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
-    except OSError as e:
-        bad.append(f"{name}/{path} 读不出来：{e}")
-        return
-    m = KAI_ROLE_FP_RE.search(text)
-    if not m:
-        skip_skipped += 1
-        return
-    fields = dict(
-        (kv.split("=", 1)[0].strip(), kv.split("=", 1)[1].strip())
-        for kv in m.group(1).split()
-        if "=" in kv
-    )
-    rid = fields.get("role_id")
-    skin = fields.get("skin")
-    c = canon.get(rid)
-    if c is None:
-        bad.append(f"{rid} 落点（{os.path.basename(path)}）：指纹里的 role_id={rid!r} 不在正本里")
-        return
-    sk = skins.get(skin)
-    if sk is None:
-        bad.append(f"{rid} 落点（{os.path.basename(path)}）：指纹里的 skin={skin!r} 不是已知皮肤")
-        return
-    entry = (sk.get("roles") or {}).get(rid)
-    if entry is None:
-        bad.append(f"{rid} 落点（{os.path.basename(path)}）：皮肤 {skin} 里没有角色 {rid}")
-        return
-    expected = {
-        "canon_version": c["meta"].get("canon_version", ""),
-        "canon_sha256": rl.sha256_normalized(c["raw"]),
-        "skin_version": str(sk.get("skin_version", "")),
-        "skin_sha256": rl.entry_sha256(entry),
-    }
-    checked += 1
-    for key, want in expected.items():
-        got = fields.get(key, "")
-        if got != want:
-            where = f"{name}/{os.path.basename(path)}"
-            bad.append(
-                f"{where}：{rid} 的 {key} 落点值 {got[:12]} ≠ 现渲值 {want[:12]}"
-            )
-    return checked
 
 
 def _coordinator_diff_hits(node, in_coord: bool = False, faces=("ellen_joe",)) -> list[str]:

@@ -21,8 +21,9 @@ v8 之前的分层（canon × 皮肤 × persona depth）与其对账登记见
 
 1. **人是唯一运行实体。** 角色不再是「职业模板 + 皮肤」拼出来的合成物，而是一个具体的人
    带一份指令、一份 Profile。`person_role_id` 是唯一稳定标识。
-2. **失败关闭。** `rolelib.load_canon()` / `load_skin()` / `render_depth()` 现均抛 `RoleError`，
-   不再静默返回空数据；v8 的唯一入口是 `rolelib.render_v8_prompt(root, profile_id)`。
+2. **失败关闭。** v8 的唯一入口是 `rolelib.render_v8_prompt(root, profile_id)`；读不到核心协议／
+   角色指令／Profile 正本一律抛 `RoleError`，不静默返回空数据。旧入口 `load_canon()` / `load_skin()` /
+   `render_depth()` 已随 canon／皮肤／persona 退役整体删除（2026-12-07），调用即 `AttributeError`。
 3. **零同步。** 没有「正本与派生物对账」这道工序：核心协议／角色指令改了就是改完了，
    Profile 不复制角色正文，落点只记指纹做校验，不做版本搬运。
 

@@ -145,8 +145,8 @@ def collect(root: str, run_doctor: bool) -> dict:
     D["roles_src"] = track(root, os.path.join(rp, "README.md"), "角色层说明")
 
     # v8：职业正本与人格层的目录采集整段删除——唯一正本是 roles/role-instructions/
-    # 与 adapters/profiles.json（见下方 v8 三层）。旧目录哪怕被重建，也不许再被读活。
-    D["canon"] = []
+    # 与 adapters/profiles.json（见下方 v8 三层）。旧目录已随 canon／skins／persona 退役，
+    # 连空键也不再留给下游（2026-12-07）。
 
     # v8 三层：核心协议（L0）/ 角色指令（L1）/ Profile（人 × 运行空间）。
     # canon × 皮肤矩阵已随 v8 退役（文件已移归档区）；页面按 D["v8"]["enabled"] 渲染三层，
@@ -172,10 +172,9 @@ def collect(root: str, run_doctor: bool) -> dict:
     if v8["profiles"]:
         track(root, prof_p, "Profile ×%d" % len(v8["profiles"]))
         v8["enabled"] = True
-        for gone, label in ((os.path.join(rp, "canon"), "canon"), (os.path.join(rp, "skins"), "skins"),
-                            (os.path.join(rp, "persona"), "persona")):
-            if not (os.path.isdir(gone) and [x for x in os.listdir(gone) if not x.startswith(".")]):
-                v8["retired"].append(label)
+        # 三层退役是既定事实：不探已删目录。探测只会让「目录被重建」看起来像复活，
+        # 也会在页面拖出无意义的「未读取到」条目。
+        v8["retired"] = ["canon", "skins", "persona"]
     D["v8"] = v8
 
     def jsons(d):
@@ -188,9 +187,7 @@ def collect(root: str, run_doctor: bool) -> dict:
                                 "file": rel(os.path.join(dd, f), root)})
         return out
 
-    # 退役层不再采集：读活等于续命。只留空键给下游渲染判空。
-    D["skins"] = []
-    D["persona"] = []
+    # 退役层不再采集，也不再留空键：读活等于续命，留空键只会让下游以为还有这层。
     D["presets"] = jsons("presets")
     if D["presets"]:
         track(root, os.path.join(rp, "presets"), f"presets ×{len(D['presets'])}")
@@ -465,11 +462,634 @@ border-radius:6px;padding:6px 12px;cursor:pointer}
 """
 
 
+# ===== 交互层样式：目录导航 / 进度 / 文件悬停 / 阅读器 / 右键菜单 =====
+NAV_CSS = """
+  .wrap code.i.nx{color:#6b7a90;background:#121a28;border-bottom:1px dashed #33435c;cursor:not-allowed}
+  .wrap code.i.nx:hover{background:#121a28;color:#6b7a90}
+  #reader .ln.hl{background:#fff4c9}
+  #reader .ln.hl .no{color:#b07d00}
+body{padding-left:236px}
+.wrap{max-width:1240px}
+#prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:70;
+background:linear-gradient(90deg,var(--l0),var(--l1));box-shadow:0 0 8px rgba(122,162,247,.55);transition:width .08s linear}
+nav.toc{position:fixed;top:0;left:0;bottom:0;width:236px;z-index:60;overflow:auto;padding:20px 12px 24px 14px;
+border-right:1px solid var(--line);background:linear-gradient(180deg,#0c1320,#090e17);scrollbar-width:thin}
+nav.toc .ttl{margin:0 0 10px;padding-left:8px;font-size:10.5px;letter-spacing:.14em;color:var(--dim2);text-transform:uppercase}
+nav.toc a{display:flex;gap:8px;align-items:baseline;padding:6px 9px;border-radius:7px;border-left:2px solid transparent;
+color:var(--dim);text-decoration:none;line-height:1.35;font-size:12.6px}
+nav.toc a .no{flex:0 0 14px;font-family:var(--mono);font-size:10.5px;color:var(--dim2);text-align:right}
+nav.toc a .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.toc a:hover{color:var(--txt);background:#131c2a}
+nav.toc a.on{color:#cfe3ff;background:#16233a;border-left-color:var(--l0)}
+nav.toc a.on .no{color:var(--l0)}
+nav.toc .tail{margin-top:12px;padding:12px 8px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+nav.toc .tail button{flex:1 1 46%;font:inherit;font-size:11.5px;color:var(--dim);background:#131d2b;
+border:1px solid var(--line);border-radius:6px;padding:5px 6px;cursor:pointer}
+nav.toc .tail button:hover{color:#fff;border-color:var(--l0)}
+#tocBtn{display:none;position:fixed;left:14px;bottom:16px;z-index:65;font:inherit;font-size:12px;color:var(--txt);
+background:#16233a;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+@media (max-width:1240px){
+body{padding-left:0}
+nav.toc{transform:translateX(-101%);transition:transform .18s ease;box-shadow:14px 0 40px rgba(0,0,0,.5)}
+nav.toc.open{transform:none}
+#tocBtn{display:block}
+}
+.hintbar{margin:10px 0 16px;padding:10px 14px;border-left:3px solid #4a86d8;background:#121e31;
+color:#a9c3e6;font-size:12.5px;line-height:1.6;border-radius:6px}
+code.i.fn{position:relative;cursor:pointer;color:#7fb3ff;border-bottom:1px dotted #4a7ec0;border-radius:4px;padding:0 2px;
+transition:color .12s,background .12s,border-color .12s,box-shadow .12s}
+code.i.fn::after{content:"\2197";position:absolute;right:-11px;top:-3px;font-size:8px;line-height:1;
+color:#7fb3ff;opacity:.8;transition:opacity .12s}
+code.i.fn:hover{color:#d3e8ff;background:#1a2740;border-bottom-color:#7fb3ff;box-shadow:0 0 0 2px #1a2740}
+code.i.fn:hover::after{opacity:1}
+#reader{position:fixed;inset:0;z-index:90;display:none;background:rgba(4,7,12,.74)}
+#reader.open{display:flex;align-items:center;justify-content:center;padding:34px 26px}
+#reader .box{width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;
+border:1px solid #24344c;border-radius:14px;background:linear-gradient(180deg,#111a29,#0b111d);
+box-shadow:0 26px 70px rgba(0,0,0,.55)}
+#reader.big .box{width:min(1560px,100%)}
+#reader .hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
+#reader .hd .p{font-family:var(--mono);font-size:12.4px;color:#cfe3ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader .hd .m{font-family:var(--mono);font-size:11px;color:var(--dim2);white-space:nowrap;margin-left:auto}
+#reader .hd button{font:inherit;font-size:11.5px;color:var(--txt);background:#16233a;border:1px solid var(--line);
+border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+#reader .hd button:hover{border-color:var(--l0);color:#fff}
+#reader .body{flex:1 1 auto;overflow:auto;background:#080d15;overscroll-behavior:contain}
+#reader .code{width:max-content;min-width:100%;padding:10px 16px 26px}
+#reader .ln{display:flex;gap:10px;font-family:var(--mono);font-size:12.3px;line-height:1.68;white-space:pre;color:#c8d4e6}
+#reader .ln:hover{background:#101a2a}
+#reader .ln .no{flex:0 0 46px;text-align:right;color:#3c4c66;user-select:none}
+#reader .ln .lc{white-space:pre}
+#reader .note2{padding:14px 16px;color:var(--dim);font-size:12px;white-space:pre-wrap;line-height:1.7}
+#reader .ld{padding:40px 16px;color:var(--dim);font-size:12.5px;white-space:pre-wrap;line-height:1.8}
+#ctx{position:fixed;z-index:95;display:none;min-width:250px;padding:6px;border:1px solid #24344c;border-radius:10px;
+background:#101a29;box-shadow:0 16px 40px rgba(0,0,0,.5);font-size:12.5px}
+#ctx.open{display:block}
+#ctx button{display:flex;width:100%;gap:8px;align-items:center;padding:7px 10px;border:0;border-radius:7px;
+background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+#ctx button:hover{background:#18253b}
+#ctx button i{font-style:normal;color:var(--dim2);font-family:var(--mono);font-size:10.5px;margin-left:auto}
+#ctx .sep{height:1px;margin:5px 6px;background:var(--line)}
+#ctx .p{padding:5px 10px 7px;color:var(--dim2);font-family:var(--mono);font-size:10.5px;
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:26px;z-index:99;max-width:min(760px,86vw);padding:9px 15px;border-radius:9px;
+background:#17263d;border:1px solid #2f4a70;color:#d6e6ff;font-size:12.4px;line-height:1.6;
+opacity:0;transform:translate(-50%,10px);transition:.18s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+"""
+
+
+# ===== 交互层脚本：目录导航 / 文件名悬停 / 阅读器 / 右键菜单 =====
+NAV_JS = r"""
+(() => {
+  const wrap = document.querySelector('.wrap');
+  if (!wrap) return;
+  const REPO = (typeof REPO_ROOT !== 'undefined' && REPO_ROOT) ? String(REPO_ROOT) : '';
+  const MAXCHARS = 800 * 1024, MAXLINES = 4000;
+
+  const fmtSize = (n) => { n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB'; };
+  const absOf = (p) => REPO ? (REPO.replace(/[\\/]+$/, '') + '\\' + String(p).replace(/^[\\/]+/, '').replace(/\//g, '\\')) : String(p);
+
+  let toastEl, toastTimer;
+  function toast(msg, ms) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.id = 'toast'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms || 4200);
+  }
+  function copy(text) {
+    const done = () => toast('已复制：' + text, 2600);
+    const fallback = (t) => {
+      const ta = document.createElement('textarea'); ta.value = t;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0'; document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选择：' + t); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback(text));
+    else fallback(text);
+  }
+
+  /* ---------- 一、目录导航 + 阅读进度 ---------- */
+  const h2s = [...wrap.querySelectorAll(':scope > h2')];
+  h2s.forEach((h, i) => { if (!h.id) h.id = 'sec-' + (i + 1); });
+  const labelOf = (h) => {
+    const t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+    const m = t.match(/^([零一二三四五六七八九十百]+)、\s*(.*)$/);
+    return m ? { no: m[1], tx: m[2] } : { no: '·', tx: t };
+  };
+
+  const nav = document.createElement('nav'); nav.className = 'toc';
+  const ttl = document.createElement('p'); ttl.className = 'ttl';
+  ttl.textContent = '目录 · ' + h2s.length + ' 节'; nav.appendChild(ttl);
+  const links = [];
+  h2s.forEach((h) => {
+    const { no, tx } = labelOf(h);
+    const a = document.createElement('a'); a.href = '#' + h.id;
+    const n = document.createElement('span'); n.className = 'no'; n.textContent = no;
+    const s = document.createElement('span'); s.className = 'tx'; s.textContent = tx;
+    a.append(n, s);
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try { history.replaceState(null, '', '#' + h.id); } catch (e) {}
+      nav.classList.remove('open');
+    });
+    nav.appendChild(a); links.push({ a, h });
+  });
+  const tail = document.createElement('div'); tail.className = 'tail';
+  const mkb = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.addEventListener('click', fn); tail.appendChild(b); };
+  mkb('全部展开', () => document.querySelectorAll('details.layer').forEach(d => { d.open = true; }));
+  mkb('全部收起', () => document.querySelectorAll('details.layer').forEach(d => { d.open = false; }));
+  mkb('回到顶部', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  mkb('刷新数据', () => location.reload());
+  nav.appendChild(tail);
+
+  const bar = document.createElement('div'); bar.id = 'prog';
+  const tabBtn = document.createElement('button'); tabBtn.id = 'tocBtn'; tabBtn.type = 'button'; tabBtn.textContent = '目录';
+  tabBtn.addEventListener('click', () => nav.classList.toggle('open'));
+  document.body.append(bar, nav, tabBtn);
+
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const doc = document.documentElement;
+      bar.style.width = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight) * 100).toFixed(2) + '%';
+      let cur = links[0];
+      for (const it of links) { if (it.h.getBoundingClientRect().top <= 130) cur = it; }
+      links.forEach(it => it.a.classList.toggle('on', it === cur && it.h.getBoundingClientRect().top <= 130));
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 二、文件能力（懒取，null 即无权限） ---------- */
+  let apiCache, apiAsked = false, apiPending = false;
+  async function fileApi() {
+    if (apiAsked) return apiCache;
+    apiAsked = true;
+    const p = (typeof claude !== 'undefined' && claude.use) ? claude.use('files') : Promise.resolve(null);
+    const guard = new Promise((r) => setTimeout(() => r('__pending__'), 3000));
+    try { apiCache = await Promise.race([p, guard]); }
+    catch (e) { apiCache = null; }
+    if (apiCache === '__pending__') {
+      // 授权请求还没回来：先把状态标成「等待授权」，授权成功后缓存下来，用户再点一次即可预览
+      apiPending = true; apiCache = null;
+      p.then((v) => { apiCache = v; apiPending = false; }).catch(() => { apiPending = false; });
+    }
+    return apiCache;
+  }
+
+  /* ---------- 三、阅读器 ---------- */
+  let R = null;
+  function ensureReader() {
+    if (R) return R;
+    const el = document.createElement('div'); el.id = 'reader';
+    const box = document.createElement('div'); box.className = 'box';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    const hd = document.createElement('div'); hd.className = 'hd';
+    const pEl = document.createElement('span'); pEl.className = 'p'; pEl.textContent = '—';
+    const mEl = document.createElement('span'); mEl.className = 'm'; mEl.textContent = '';
+    hd.append(pEl, mEl);
+    [['abs', '复制完整路径'], ['copy', '复制全文'], ['dl', '下载'], ['max', '全屏'], ['close', '关闭 Esc']].forEach(([k, label]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.act = k; b.textContent = label; hd.appendChild(b);
+    });
+    const body = document.createElement('div'); body.className = 'body';
+    box.append(hd, body); el.appendChild(box); document.body.appendChild(el);
+    R = { el, body, pEl, mEl, path: '', text: '', api: null };
+    el.addEventListener('click', (ev) => {
+      if (ev.target === el) return closeReader();
+      const b = ev.target.closest('button[data-act]');
+      if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'close') closeReader();
+      else if (act === 'max') el.classList.toggle('big');
+      else if (act === 'abs') { copy(REPO ? absOf(R.path) : R.path); }
+      else if (act === 'copy') { R.text ? copy(R.text) : toast('没有可复制的文本'); }
+      else if (act === 'dl') {
+        if (!R.api) return toast('当前视图拿不到文件权限，无法下载');
+        R.api.download(R.path).catch((err) => toast('下载失败：' + ((err && (err.code || err.message)) || '未知原因')));
+      }
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeReader(); });
+    return R;
+  }
+  function closeReader() {
+    if (!R) return;
+    R.el.classList.remove('open'); R.el.classList.remove('big');
+    document.body.style.overflow = '';
+  }
+  function bodyMsg(text) {
+    R.body.innerHTML = '';
+    const d = document.createElement('div'); d.className = 'ld'; d.textContent = text; R.body.appendChild(d);
+  }
+  function absBar() {
+    const b = document.createElement('div'); b.className = 'note2';
+    b.style.cssText = 'padding:8px 16px 2px;font-size:11.5px;color:#7f92ad;word-break:break-all';
+    b.textContent = '完整路径：' + (REPO ? absOf(R.path) : R.path) + '  （点右上「复制完整路径」可粘到资源管理器地址栏）';
+    return b;
+  }
+  function renderDir(path, entries) {
+    R.body.innerHTML = '';
+    R.body.appendChild(absBar());
+    const head = document.createElement('div'); head.className = 'note2';
+    head.textContent = '目录：' + (path || '.') + '（' + entries.length + ' 个条目，点击继续查看）';
+    R.body.appendChild(head);
+    const box = document.createElement('div'); box.className = 'code';
+    entries.forEach((it) => {
+      const row = document.createElement('div'); row.className = 'ln'; row.style.cursor = 'pointer';
+      const nm = document.createElement('span'); nm.className = 'lc';
+      nm.textContent = (it.isDirectory ? '▸ ' : '  ') + it.path;
+      const sz = document.createElement('span'); sz.className = 'no';
+      sz.style.flex = '0 0 auto'; sz.style.textAlign = 'left'; sz.textContent = it.isDirectory ? '' : fmtSize(it.size);
+      row.append(nm, sz);
+      row.addEventListener('click', () => openReader(it.path));
+      box.appendChild(row);
+    });
+    R.body.appendChild(box);
+    R.mEl.textContent = entries.length + ' 条目';
+  }
+  function renderText(text, size, line, end) {
+    const lines = text.split('\n');
+    const cutLines = lines.length > MAXLINES, cutBytes = size > text.length;
+    const shown = cutLines ? lines.slice(0, MAXLINES) : lines;
+    R.body.innerHTML = '';
+    R.body.appendChild(absBar());
+    const box = document.createElement('div'); box.className = 'code';
+    const frag = document.createDocumentFragment();
+    shown.forEach((ln, i) => {
+      const row = document.createElement('div'); row.className = 'ln';
+      const no = document.createElement('span'); no.className = 'no'; no.textContent = String(i + 1);
+      const lc = document.createElement('span'); lc.className = 'lc'; lc.textContent = ln === '' ? ' ' : ln;
+      row.append(no, lc); frag.appendChild(row);
+    });
+    box.appendChild(frag); R.body.appendChild(box);
+    R.text = shown.join('\n');
+    if (line) {
+      const rows = box.querySelectorAll('.ln');
+      const a = Math.max(1, Math.min(line, rows.length || 1));
+      const bb = Math.max(a, Math.min(end || a, rows.length || a));
+      for (let k = a - 1; k < bb; k++) rows[k].classList.add('hl');
+      try { rows[a - 1].scrollIntoView({ block: 'center' }); } catch (e) {}
+      R.mEl.textContent += ' · 定位 L' + a + (bb > a ? '-' + bb : '');
+    }
+    R.mEl.textContent = [lines.length + ' 行', fmtSize(size), (cutLines || cutBytes) ? '预览已截断' : '完整'].join(' · ');
+    if (cutLines || cutBytes) {
+      const n = document.createElement('div'); n.className = 'note2';
+      n.textContent = '预览只显示前 ' + shown.length + ' 行 / ' + fmtSize(MAXCHARS) + '（原文件 ' + fmtSize(size)
+        + '）。完整内容请右键「在资源管理器中打开」，或点「下载」。';
+      R.body.appendChild(n);
+    }
+  }
+  async function readRetry(api, path) {
+    const waits = [0, 700, 1800];
+    let last = null;
+    for (let i = 0; i < waits.length; i++) {
+      if (waits[i]) { R.mEl.textContent = '限流重试中…（第 ' + (i + 1) + ' 次）'; await new Promise(r => setTimeout(r, waits[i])); }
+      try { return await api.read(path, { offset: 0, length: MAXCHARS }); }
+      catch (e) { last = e; if (!(e && e.code === 'rate_limited')) throw e; }
+    }
+    throw last;
+  }
+  async function openReader(path, line, end) {
+    ensureReader();
+    R.el.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    R.path = path; R.text = ''; R.pEl.textContent = path + (line ? (":" + line + (end && end > line ? "-" + end : "")) : ""); R.pEl.title = REPO ? absOf(path) : path;
+    R.mEl.textContent = apiAsked ? '读取中…' : '正在申请文件授权…';
+    bodyMsg('正在读取 ' + path + ' …（首次点击需向 magpie 申请文件授权，最多等 3 秒）');
+    const api = await fileApi();
+    R.api = api;
+    if (!api) {
+      if (apiPending) {
+        R.mEl.textContent = '等待授权…';
+        bodyMsg('正在等待 magpie 的文件访问授权：若刚弹出授权提示，请允许本页读取；授权完成后重新点一次文件名即可预览。\n\n'
+          + (REPO ? '授权目标：' + REPO : ''));
+        return;
+      }
+      R.mEl.textContent = '无文件权限';
+      bodyMsg('当前视图拿不到文件权限（共享副本、或未在 magpie 中授权文件夹），因此读不到 ' + path + '。\n\n'
+        + (REPO ? '完整路径（可复制到资源管理器地址栏）：\n' + absOf(path) + '\n' : '')
+        + '在本机 magpie 中打开本页即可预览，或右键该文件名「在资源管理器中打开」。');
+      return;
+    }
+    /* 只有文件名、没有目录时，按仓内常见前缀逐个探测，尽量把点击真正落到某个存在的文件上 */
+  const CAND_PREFIX = ['manifests/', 'core/', 'engine/', 'roles/', 'roles/role-instructions/', 'roles/output-override/',
+    'adapters/', 'docs/', 'scripts/', 'skills/', 'skills/core/', 'presets/', 'config/', 'data/', 'tests/', '.ai/'];
+  const candidates = (raw) => {
+    const sp = String(raw || '');
+    if (/[\\/]/.test(sp)) return [sp];
+    const out = [sp];
+    CAND_PREFIX.forEach((pre) => out.push(pre + sp));
+    return out;
+  };
+  {
+    let got = null, used = path, lastErr = null;
+    const order = candidates(path);
+    for (let ci = 0; ci < order.length; ci++) {
+      const cand = order[ci];
+      try {
+        got = (ci === 0) ? await readRetry(api, cand) : await api.read(cand, { offset: 0, length: MAXCHARS });
+        used = cand;
+        break;
+      } catch (e0) {
+        lastErr = e0;
+        const c0 = e0 && e0.code;
+        if (c0 === 'not_granted' || c0 === 'rate_limited' || c0 === 'invalid_argument') break;
+      }
+    }
+    if (got) {
+      R.path = used; R.pEl.textContent = used; R.pEl.title = REPO ? absOf(used) : used;
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(got.bytes);
+      if (text.indexOf('\u0000') >= 0) {
+        R.mEl.textContent = fmtSize(got.size);
+        bodyMsg('这是二进制文件（' + fmtSize(got.size) + '），不做文本预览。\n右键可复制路径或下载。');
+        return;
+      }
+      return renderText(text, got.size, line, end);
+    }
+    const e = lastErr || {};
+      const code = e && e.code;
+      if (code === 'not_found' || code === 'invalid_argument') {
+        try {
+          const res = await api.list({ path: String(used).replace(/[\\/]+$/, '').replace(/^[\\/]+/, ''), recursive: false });
+          return renderDir(used, res.entries || []);
+        } catch (e2) {
+          R.mEl.textContent = '读不到';
+          bodyMsg('读不到 ' + used + '：' + ((e2 && (e2.code || e2.message)) || '不存在或不在允许的目录内')
+            + (REPO ? '\n\n完整路径：' + absOf(used) : ''));
+          return;
+        }
+      }
+      if (code === 'not_granted') {
+        R.mEl.textContent = '未授权';
+        bodyMsg('你拒绝了文件访问授权，无法预览。刷新页面后会重新询问。');
+        return;
+      }
+      if (code === 'rate_limited') {
+        R.mEl.textContent = '限流';
+        bodyMsg('magpie 的文件读取被限流（短时间内读取次数过多），已自动重试 3 次仍失败。\n\n'
+          + '等 10~20 秒后再点一次文件名即可；急看原文可右键「在资源管理器中打开」。');
+        return;
+      }
+      R.mEl.textContent = '读取失败';
+      bodyMsg('读取 ' + used + ' 失败：' + ((e && (e.code || e.message)) || '未知原因')
+      + (REPO ? '\n\n完整路径：' + absOf(used) : ''));
+    }
+  }
+
+  /* ---------- 四、右键菜单 ---------- */
+  let ctxEl;
+  function hideCtx() { if (ctxEl) ctxEl.classList.remove('open'); }
+  function reveal(path) {
+    const abs = absOf(path);
+    const dir = /[\\/]/.test(abs) ? abs.replace(/[\\/][^\\/]*$/, '') : abs;
+    if (location.protocol === 'file:') { window.location.href = 'file:///' + dir.replace(/\\/g, '/'); return; }
+    copy(dir);
+    toast('浏览器安全限制：网页不能直接唤起资源管理器。已复制目录 ' + dir
+      + ' — 打开资源管理器后按 Ctrl+L 粘贴回车即可定位。', 7000);
+  }
+  function showCtx(x, y, path) {
+    if (!ctxEl) { ctxEl = document.createElement('div'); ctxEl.id = 'ctx'; document.body.appendChild(ctxEl); }
+    ctxEl.innerHTML = '';
+    const head = document.createElement('div'); head.className = 'p'; head.textContent = path; ctxEl.appendChild(head);
+    const mk = (label, hint, fn, sep) => {
+      if (sep) { const s = document.createElement('div'); s.className = 'sep'; ctxEl.appendChild(s); }
+      const b = document.createElement('button'); b.type = 'button';
+      const t = document.createElement('span'); t.textContent = label; b.appendChild(t);
+      if (hint) { const h = document.createElement('i'); h.textContent = hint; b.appendChild(h); }
+      b.addEventListener('click', () => { hideCtx(); fn(); });
+      ctxEl.appendChild(b);
+    };
+    mk('预览内容', '左键', () => openReader(path));
+    mk('复制相对路径', 'path', () => copy(path));
+    mk('复制完整路径', 'abs', () => copy(absOf(path)));
+    mk('在资源管理器中打开', 'reveal', () => reveal(path), true);
+    mk('下载到本地', 'download', () => {
+      fileApi().then((api) => api ? api.download(path).catch((e) => toast('下载失败：' + ((e && (e.code || e.message)) || '?')))
+        : toast('当前视图拿不到文件权限'));
+    });
+    ctxEl.classList.add('open');
+    const w = ctxEl.offsetWidth, h = ctxEl.offsetHeight;
+    ctxEl.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 10)) + 'px';
+    ctxEl.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 10)) + 'px';
+  }
+  document.addEventListener('click', hideCtx);
+  document.addEventListener('scroll', hideCtx, true);
+
+  /* ---------- 五、路径识别与可导航化（仓内索引驱动） ---------- */
+  const LM = (typeof __LINKMAP !== 'undefined' && __LINKMAP) ? __LINKMAP : (window.__LINKMAP || {});
+  const EXT = /\.(md|markdown|json|jsonl|py|txt|ya?ml|toml|ini|cfg|sh|ps1|js|mjs|cjs|ts|css|html|sql|csv|png|jpe?g|svg|pdf)$/i;
+  const clean = (v) => String(v == null ? '' : v).replace(/^[\u2713\u00a0\s"\'\[]+/, '').replace(/[\s"\'\]]+$/, '').trim().replace(/^\.\//, '');
+  const splitLine = (v) => {
+    const t = String(v);
+    const m = t.match(/^(.*?):(\d+)(?:-(\d+))?$/);
+    if (!m || /^[A-Za-z]:[\\/]/.test(t)) return { p: t, a: 0, b: 0 };
+    return { p: m[1], a: +m[2], b: m[3] ? +m[3] : +m[2] };
+  };
+  const isPathLike = (v) => !!v && !/\s/.test(v) && !/["*?<>|]/.test(v) && !/\\[0-7]{3}/.test(v)
+    && !/:\/\//.test(v) && (/[\\/]/.test(v) || EXT.test(v));
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  /* 裸名别名：角色名 / 预设名 -> 仓内文件 */
+  const ROLEMAP = {
+    'ellen_joe': 'roles/role-instructions/ellen_joe.md',
+    'koichi_araki': 'roles/role-instructions/koichi_araki.md',
+    'araki': 'roles/role-instructions/koichi_araki.md',
+    'kona': 'roles/role-instructions/kona.md',
+    'reinhardt': 'roles/role-instructions/reinhardt.md',
+    'snow': 'roles/role-instructions/snow.md',
+    'tirion': 'roles/output-override/tirion.output.md',
+    'wrathion': 'roles/output-override/wrathion.output.md',
+    'content-small': 'roles/presets/content-small.json',
+    'deep-build': 'roles/presets/deep-build.json',
+    'review-only': 'roles/presets/review-only.json',
+  };
+  const LMKEYS = Object.keys(LM).length;
+  const resolvePath = (raw) => {
+    const t = clean(raw);
+    if (!t) return null;
+    const sl = splitLine(t);
+    const key = sl.p.replace(/[\\/]+$/, '');
+    if (has(LM, key)) return LM[key] ? { path: LM[key], a: sl.a, b: sl.b } : null;
+    const alias = (key && !/[\\/]/.test(key) && !EXT.test(key)) ? ROLEMAP[key.toLowerCase()] : '';
+    if (alias && has(LM, alias) && LM[alias]) return { path: LM[alias], a: sl.a, b: sl.b };
+    if (has(LM, sl.p)) return LM[sl.p] ? { path: LM[sl.p], a: sl.a, b: sl.b } : null;
+    if (!LMKEYS && isPathLike(key)) return { path: key, a: sl.a, b: sl.b };  /* 共享副本兜底 */
+    return null;
+  };
+  const serve = (el, raw) => {
+    const r = resolvePath(raw);
+    if (!r) {
+      const t = clean(raw), key = t ? splitLine(t).p.replace(/[\\/]+$/, '') : '';
+      if (key && has(LM, key) && !LM[key]) {
+        el.classList.add('nx'); el.title = '仓库内暂无此路径：' + key;
+      }
+      return false;
+    }
+    el.classList.add('fn');
+    el.dataset.path = r.path;
+    el.title = '点击预览 · 右键菜单：' + (REPO ? absOf(r.path) : r.path);
+    if (r.a) { el.dataset.line = String(r.a); el.dataset.end = String(r.b); }
+    el.style.cursor = 'pointer';
+    const loc = r.path + (r.a ? (':' + r.a + (r.b > r.a ? '-' + r.b : '')) : '');
+    el.title = (el.title ? el.title + ' · ' : '') + '点击预览 · 右键更多 · ' + loc;
+    return true;
+  };
+  /* 1) 结构化的 code.i / 徽章：优先走索引 */
+  wrap.querySelectorAll('code.i, code.src').forEach((c) => serve(c, c.textContent));
+  /* 2) 正文里的裸路径文本：就地转成可点 code.i */
+  const TPATH = /(?:[A-Za-z]:[\\/])?(?:[A-Za-z0-9_@~.\-]+[\\/])+[A-Za-z0-9_@~.\-]*|[A-Za-z0-9_@~\-][A-Za-z0-9_@~.\-]*\.(?:md|markdown|json|jsonl|py|txt|ya?ml|toml|ini|cfg|sh|ps1|js|mjs|cjs|ts|css|html|sql|csv|png|jpe?g|svg|pdf)/g;
+  wrap.querySelectorAll('td, li, p, span.src, div.note2, footer span').forEach((nd) => {
+    if (nd.closest('#reader, pre, code, .code')) return;
+    if (!nd.textContent || !TPATH.test(nd.textContent)) { TPATH.lastIndex = 0; return; }
+    TPATH.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0, hit = 0;
+    nd.textContent.replace(TPATH, (m0, off) => {
+      if (!serve(document.createElement('span'), m0)) return m0;
+      hit++;
+      if (off > last) frag.appendChild(document.createTextNode(nd.textContent.slice(last, off)));
+      const c = document.createElement('code'); c.className = 'i';
+      c.textContent = m0; serve(c, m0);
+      frag.appendChild(c); last = off + m0.length;
+      return m0;
+    });
+    if (hit && last) {
+      if (last < nd.textContent.length) frag.appendChild(document.createTextNode(nd.textContent.slice(last)));
+      nd.parentNode.replaceChild(frag, nd);
+    }
+  });
+  wrap.addEventListener('click', (ev) => {
+    const c = ev.target.closest('code.i.fn');
+    if (!c || !c.dataset.path) return;
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    if (sel && sel.length > 3) return;
+    openReader(c.dataset.path, +(c.dataset.line || 0), +(c.dataset.end || 0));
+  });
+  wrap.addEventListener('contextmenu', (ev) => {
+    const c = ev.target.closest('code.i.fn');
+    if (!c || !c.dataset.path) return;
+    ev.preventDefault();
+    showCtx(ev.clientX, ev.clientY, c.dataset.path);
+  });
+})();
+"""
+
+
 def T(rows, head):
     """通用表格。rows: list[list[str]]（已含 HTML 片段）。"""
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
+
+
+PATH_TOKEN_RE = re.compile(
+    r'(?:[A-Za-z]:[\\/])?(?:[A-Za-z0-9_@~.\-\\]+[\\/])+[A-Za-z0-9_@~.\-\\]*'
+    r'|[A-Za-z0-9_@~\-][A-Za-z0-9_@~.\-]*\.(?:md|markdown|json|jsonl|py|txt|ya?ml|toml|ini|cfg|sh|ps1|js|mjs|cjs|ts|css|html|sql|csv|png|jpe?g|svg|pdf)'
+)
+_SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".worktrees",
+              ".mypy_cache", ".pytest_cache", ".idea", "dist", "build", ".next"}
+
+
+def build_linkmap(page_text: str, root: str) -> dict:
+    """扫描最终页面文本，把其中的路径串解析成仓内真实相对路径，供前端点击直达。"""
+    if not root or not os.path.isdir(root):
+        return {}
+    files, dirs = set(), set()
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel = os.path.relpath(dirpath, root).replace(os.sep, "/")
+        rel = "" if rel == "." else rel
+        dirnames[:] = [d for d in dirnames
+                       if d not in _SKIP_DIRS and not (rel == ".claude" and d == "worktrees")]
+        if rel:
+            dirs.add(rel)
+        for fn in filenames:
+            if fn.endswith((".pyc", ".log")):
+                continue
+            files.add((rel + "/" + fn) if rel else fn)
+    by_name = {}
+    for f in files:
+        by_name.setdefault(f.split("/")[-1], []).append(f)
+
+    def unesc(t: str) -> str:
+        def conv(m):
+            try:
+                return bytes(int(x, 8) for x in re.findall(r"\\([0-7]{3})", m.group(0))).decode("utf-8")
+            except Exception:
+                return m.group(0)
+        return re.sub(r"(?:\\[0-7]{3})+", conv, t)
+
+    def norm(t: str) -> str:
+        t = unesc(str(t)).strip().strip('"\'[]').replace("\\", "/")
+        if t.startswith("./"):
+            t = t[2:]
+        return t.rstrip("/")
+
+    def resolve(tok: str):
+        t = norm(tok)
+        if not t or " " in t or any(ch in t for ch in '*?<>|"'):
+            return None
+        if re.match(r"^[A-Za-z]:/", t):
+            try:
+                t = os.path.relpath(t, root).replace(os.sep, "/")
+            except ValueError:
+                return None
+        if t in files or t in dirs:
+            return t
+        if t.startswith("claude/"):
+            alt = ".claude/worktrees/" + t[len("claude/"):]
+            if alt in dirs or alt in files:
+                return alt
+        if t.startswith("tools/"):
+            alt2 = t[len("tools/"):]
+            if alt2 in dirs or alt2 in files:
+                return alt2
+        base = t.split("/")[-1]
+        cands = by_name.get(base) or []
+        if cands:
+            return sorted(cands, key=lambda x: (x.count("/"), len(x)))[0]
+        return None
+
+    extra = {}
+    for sub, ext, pref in (("roles/role-instructions", ".md", "roles/role-instructions/"),
+                           ("roles/presets", ".json", "roles/presets/"),
+                           ("adapters", ".md", "adapters/"),
+                           ("adapters/channels", ".md", "adapters/channels/")):
+        d = os.path.join(root, *sub.split("/"))
+        if os.path.isdir(d):
+            for fn in os.listdir(d):
+                if fn.endswith(ext):
+                    extra.setdefault(fn[: -len(ext)], pref + fn)
+
+    toks = set()
+    for m in PATH_TOKEN_RE.finditer(page_text):
+        toks.add(m.group(0))
+        toks.add(m.group(0).strip('"\'[]'))
+    for m in re.finditer(r'<code class="i">([^<>]{1,160})</code>', page_text):
+        t = m.group(1).replace("&quot;", "").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").strip()
+        if t:
+            toks.add(t)
+    out = {}
+    for t in sorted(toks):
+        key = norm(t)
+        if not key:
+            continue
+        hit = resolve(key) or extra.get(key)
+        val = hit if hit else ""
+        if hit:
+            out[key] = hit
+        elif "/" in key or re.search(r"\.[A-Za-z0-9]+$", key):
+            out[key] = ""
+        raw = str(t).strip().strip('"\'[]').strip()
+        if raw and raw != key:
+            out.setdefault(raw, val)
+    return out
 
 
 def render(D: dict) -> str:
@@ -482,6 +1102,7 @@ def render(D: dict) -> str:
         doc_badge = f'<span class="tag {"ok" if ok else "hi"}">doctor：{esc(D["doctor"])}</span>'
     p.append(f"""<header>
 <h1>kai-mode 结构与数据流转 <small>源驱动版 · 每个数据点带出处徽标</small></h1>
+<p class="hintbar">蓝色带虚线下划线的文件名均可点击：左键预览文件内容，右键复制相对路径 / 完整路径、下载，或在资源管理器中定位。灰色虚线框为仓内不存在的标识，不可点击。</p>
 <div class="meta">
 <span class="tag">repo&nbsp;{esc(D["root"])}</span>
 <span class="tag">VERSION&nbsp;{esc(D["version"])}</span>
@@ -529,13 +1150,14 @@ def render(D: dict) -> str:
 <script>
 const SRC_LEDGER = {json.dumps([{"file": s["file"], "sha": s["sha"], "mtime": s["mtime"]} for s in SOURCES], ensure_ascii=False)};
 const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
+window.__LINKMAP = {{}};
 </script>""")
 
     # ============ 角色层：v8 三层（旧 canon × 皮肤布局回退渲染）
     v8 = D["v8"]
     if v8["enabled"]:
         cp = v8["core_protocol"] or {}
-        ri_rows = [[f'<code class="i">{esc(r["role"])}</code>', esc(r["file"]), f'{r["chars"]} 字符']
+        ri_rows = [[f'<code class="i">{esc(r["role"])}</code>', f'<code class="i">{esc(r["file"])}</code>', f'{r["chars"]} 字符']
                    for r in v8["role_instructions"]]
         pf_rows = [[f'<code class="i">{esc(x["profile_id"])}</code>', esc(x["role"]),
                     f'<span class="state {"t" if x["status"] == "active" else "b"}">{esc(x["status"])}</span>',
@@ -575,7 +1197,7 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
                     esc("有" if x.get("openbot_agent_id") else "无"),
                     f'<span class="state {"t" if x.get("status") == "approved" else "b"}">{esc(x.get("status"))}</span>']
                    for x in D["persons"]]
-    ov_rows = [[esc(o["name"]), f'{o["size"]}B', esc(o["git"])] for o in D["override"]]
+    ov_rows = [[f'<code class="i">{esc(o["name"])}</code>', f'{o["size"]}B', esc(o["git"])] for o in D["override"]]
     p.append(f"""<h2>公会层 · 契约与人</h2>
 <details class="layer" style="--c:var(--l0)"><summary><b>共享契约 · 人物席位 · 覆盖层</b>
 <span class="cnt">契约 {len(D["contracts"])} 份 · 人物 {len(D["persons"])} 席 · 覆盖层 {len(D["override"])} 份</span></summary>
@@ -716,20 +1338,12 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
 </div></details>""")
 
     # ============ 勘误
-    if D["v8"]["enabled"]:
-        err_skin = ["角色层结构", "「8 角色齐全的 skins」",
-                    "v8 已退役 canon × 皮肤矩阵：现为核心协议 1 份 + 角色指令 %d 份 + Profile %d 条"
-                    % (len(D["v8"]["role_instructions"]), len(D["v8"]["profiles"])),
-                    badge("adapters/profiles.json")]
-    else:
-        err_skin = ["角色层结构", "「8 角色齐全的 skins」",
-                    "未读到 adapters/profiles.json，角色层失败关闭，不再按旧布局判结构",
-                    badge("adapters/profiles.json")]
+    # 角色层结构一条已撤：「8 角色齐全的 skins」是 v7 说法，v8 连同 canon／skins／persona
+    # 一起退役，勘误表里再端一次旧概念只会续命。角色层现状由上方 v8 三层渲染承担。
     prof_core = len((D["profiles"].get("core") or {}).get("skills") or [])
     prof_full = len((D["profiles"].get("full") or {}).get("skills") or [])
     bank_total = len(D["persons"]) + 3
     errs = [
-        err_skin,
         ["简版覆盖层", "「三席（snow/tirion/wrathion）」",
          "实际 %d 份（含 ellen_joe、reinhardt 与 ENABLED）；未提交的只是 3 份" % len(D["override"]),
          badge("roles/output-override/")],
@@ -783,7 +1397,7 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
 
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kai-mode 结构与数据流转</title><style>{CSS}</style></head>
+<title>kai-mode 结构与数据流转</title><style>{CSS}{NAV_CSS}</style></head>
 <body><div class="wrap">{''.join(p)}</div>
 <script>
 (async () => {{
@@ -806,41 +1420,52 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
       return;
     }}
     const rows = [];
-    let changed = 0, missing = 0;
+    let changed = 0, missing = 0, limited = 0;
     for (const s of SRC_LEDGER) {{
       if (!s.sha || s.sha === '—') continue;
       let cls = 'missrow', mark = '读不到', cur = '—';
-      try {{
-        const {{ bytes }} = await files.read(s.file, {{ offset: 0, length: 8 * 1024 * 1024 }});
+      let bytes = null, err = null;
+      for (let k = 0; k < 3 && !bytes; k++) {{
+        if (k) {{ hint.textContent = '读取限流，正在重试第 ' + k + ' 次…'; await new Promise(r => setTimeout(r, 800 * k)); }}
+        try {{ bytes = (await files.read(s.file, {{ offset: 0, length: 8 * 1024 * 1024 }})).bytes; }}
+        catch (e) {{ err = e; if (!(e && e.code === 'rate_limited')) break; }}
+      }}
+      if (bytes) {{
         const buf = await crypto.subtle.digest('SHA-1', bytes);
         const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
         cur = hex;
         if (hex === s.sha) {{ cls = 'okrow'; mark = '未变'; }}
         else {{ cls = 'chgrow'; mark = '已改动'; changed++; }}
-      }} catch (e) {{
-        if (e && e.code === 'not_granted') {{ mark = '未授权'; }}
+      }} else if (err && err.code === 'rate_limited') {{
+        mark = '限流'; limited++;
+      }} else {{
+        if (err && err.code === 'not_granted') {{ mark = '未授权'; }}
         missing++;
       }}
+      await new Promise(r => setTimeout(r, 150));
       rows.push('<tr><td><code class="i">' + s.file.replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}})[c]) +
                 '</code></td><td class="' + cls + '">' + mark + '</td><td><span class="mono">' + s.sha + '</span></td><td><span class="mono">' + cur + '</span></td><td><span class="mono">' + s.mtime + '</span></td></tr>');
     }}
     out.innerHTML = '<table><thead><tr><th>源文件</th><th>结论</th><th>页面记录 sha1</th><th>当前 sha1</th><th>页面记录时间</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
-      '<div class="note">' + (changed === 0 && missing === 0
+      '<div class="note">' + (changed === 0 && missing === 0 && limited === 0
         ? '全部 ' + rows.length + ' 份源文件与页面记录一致：页面数据即当前源码状态。'
-        : changed + ' 份源文件已改动、' + missing + ' 份读不到：页面上的数字已落后于源码，请重跑生成器刷新。') + '</div>';
+        : changed + ' 份源文件已改动、' + missing + ' 份读不到' + (limited ? '、' + limited + ' 份被限流（可稍后重试）' : '')
+          + '：未改动项以页面记录为准，已改动项请重跑生成器刷新。') + '</div>';
     if (fresh) {{
-      fresh.textContent = (changed === 0 && missing === 0) ? ('数据新鲜度：与源码一致（' + rows.length + ' 份文件）')
-        : ('数据新鲜度：' + changed + ' 份已过期' + (missing ? '、' + missing + ' 份读不到' : ''));
-      fresh.className = 'tag ' + ((changed === 0 && missing === 0) ? 'ok' : 'hi');
+      fresh.textContent = (changed === 0 && missing === 0 && limited === 0) ? ('数据新鲜度：与源码一致（' + rows.length + ' 份文件）')
+        : ('数据新鲜度：' + changed + ' 份已过期' + (missing ? '、' + missing + ' 份读不到' : '') + (limited ? '、' + limited + ' 份限流' : ''));
+      fresh.className = 'tag ' + ((changed === 0 && missing === 0 && limited === 0) ? 'ok' : 'hi');
     }}
     hint.textContent = '校验完成（' + rows.length + ' 份带哈希的源文件）';
     btn.disabled = false;
   }}
   btn.addEventListener('click', () => runCheck(false));
-  // 打开即校验：首次会请求一次目录授权，之后每次打开都自动对照源文件
-  setTimeout(() => {{ runCheck(true); }}, 900);
+  // 打开页面不自动全量校验：artifact 的文件读取有速率限制，20 份一次性读会把配额耗掉，
+  // 反而让「点文件名预览」失败。校验改为用户按需点击，且每份间隔重试。
+  if (hint) {{ hint.textContent = '按需校验：点右侧按钮对照源文件（会读取 ' + SRC_LEDGER.length + ' 份文件，可能触发限流）'; }}
 }})();
 </script>
+<script>{NAV_JS}</script>
 </body></html>"""
 
 
@@ -857,6 +1482,9 @@ def main() -> int:
     t0 = time.time()
     D = collect(a.repo, a.doctor)
     html_text = render(D)
+    _lm = build_linkmap(html_text, D.get("root") or "")
+    _lm_json = json.dumps(_lm, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
+    html_text = html_text.replace("window.__LINKMAP = {};", "window.__LINKMAP = " + _lm_json + ";")
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(html_text)
     print(f"已生成 {a.out}（{len(html_text)} 字符，{len(SOURCES)-1} 份源文件，{time.time()-t0:.1f}s）")

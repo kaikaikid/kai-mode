@@ -7,7 +7,7 @@ v8 是「三层 + 零同步」：
 - L1 ``roles/role-instructions/<role>.md``（角色身份唯一家）
 - Profile ``adapters/profiles.json``（人 × 运行空间）
 
-canon × 皮肤矩阵已随 v8 退役（``rolelib.load_canon`` / ``load_skin`` 失败关闭），
+canon × 皮肤矩阵已随 v8 退役（旧入口 ``rolelib.load_canon`` / ``load_skin`` 已从代码中删除），
 所以本 CLI 不再提供任何写盘渲染：``prompt`` 现读现拼、不落文件、不比对 canonical。
 """
 import argparse
