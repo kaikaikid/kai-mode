@@ -14,7 +14,9 @@ AIGC:
 > 本文件是 Hindsight bank 归属与写入判据的唯一正本。
 > 绑定表 `roles/memory-bindings.json` 只记「谁绑哪个库」，判据以本文件为准；
 > 二者冲突时改绑定表，不改本文件的口径除非会长裁定。
-> 关联：`roles/persona/<role_id>.json` 的 memory 段（谁能写）、`adapters/role-person-ids.json`（人物身份键）、ADR-0042。
+> **人物身份与状态**在 `adapters/role-person-ids.json`（唯一写点，ADR-0053 D3）：绑定表不再自持 status。
+> 关联：角色指令 `roles/role-instructions/<person_id>.md` 的「身份」段（记忆内核与边界）、`adapters/role-person-ids.json`（人物身份键）、ADR-0042、ADR-0053。
+> （v7 的 `roles/persona/<role_id>.json` memory 段已随 v8 退役；接口声明改由 `roles/memory-bindings.json` 承接。）
 
 ## 一、四层结构
 
@@ -65,14 +67,18 @@ AIGC:
 
 - 人物库命名：`assistant:<person_role_id>`，与 `role-person-ids.json` 一一对应，一人一库。
 - 项目库命名：直接用项目 id，不写 `project:` 前缀（历史兼容）。
-- **退役不删库**：人物退役时把绑定表 `status` 改为 `retired`，库冻结保留；删除或迁移历史记忆属高危动作，须单独确认。
+- **退役不删库**：人物退役（下线待岗）时在 `adapters/role-person-ids.json` 把 `status` 改为 `retired`，
+  绑定表 `bank_id` 置 `null` 并记 reason，**库冻结保留不删**；删除或迁移历史记忆属高危动作，须单独确认。
 - 席位空置标 `vacant`，不沿用退役人物身份。
+- **退役者的库仍在 person 层**：`layers.person.bank_ids` 保留冻结库；人在不在册看正本 `status`，不看本表。
 
 ## 六、当前已裁定事项（2026-12-02）
 
-- 康娜统一为 `kona`：依 `role-person-ids.json`（`person_role_id=kona`, `status=approved`），绑 `assistant:kona`，原 `assistant:koichi_araki` 系笔误，岸边露伴独占该库。
+- 康娜统一为 `kona`：依 `role-person-ids.json`（`person_role_id=kona`, `status=active`），绑 `assistant:kona`，原 `assistant:koichi_araki` 系笔误，岸边露伴独占该库。
 - 艾莲·乔身份为 `primary`（非 `designer`，`designer` 在 guild 皮肤下是泰兰德·语风），与私人书记官共用 `assistant:ellen_joe`。
-- 可莉已退役：不在 `role-person-ids.json` 正本条目内，绑定表置 `retired`，`engineer` 席位 `vacant`。
+- 可莉已退役并补登记进正本（`status=retired`），`engineer` 席位 `vacant`。
+- 2026-12-07 会长裁定：拉希奥、琼恩、提里奥**下线待岗**（`status=retired`），席位 `vacant`，
+  人物库冻结保留不删；其活改由临时工穿对应工服承接（临时工不入库、不占册、只回摘要）。
 
 ## 七、写入时机分级与分层写权（2026-12-04）
 
@@ -134,12 +140,43 @@ AIGC:
 **召回联动：** `global` 参与常规召回；`context` 仅场景命中时召回；`temporary` 不写入长期召回索引。
 
 **关系卡接入：** 只注入「当前生效＋当前场景」的条目，字段结构与裁剪规则见 `roles/relationship-card.md`。
-- **人格内核文案对齐（会长「都改」裁定）**：`roles/persona/primary.json` 的 `identity_core.identity` 已与 `roles/skins/guild.json` 的 `primary.identity` 逐字统一，`identity_core.version` 与 `persona_version` 同递增至 `1.0.1`。内核基线取酒馆皮措辞是既有判据（`doctor` 的 `persona-layer` 门以 guild 皮为只读基线）；`generic` 皮渲染时取本皮 `identity`（私人书记官），不内联内核正文，故通用皮文案不受影响。
-- **表情归属为皮肤（会长「都改」裁定）**：`summary_emoji` 与 `summary_emoji_situational` 的唯一家是皮肤，两皮各留各的主题表情（`guild` 🦈／`generic` 📔），不要求两皮逐角色一致。`doctor` 的 `emoji-derived` 门判据随之改为「同皮内部自洽」：同一张皮内该角色出现的表情必须落在本皮 `summary_emoji` ＋分档表情允许集内；`roles/canon/*.md` 正本不得出现表情字面量，只许引用皮肤给的表情。
+- **人格内核并入角色指令（v8）**：人物是谁、什么脾气、什么能做什么不许做，统一写在角色指令 `roles/role-instructions/<person_id>.md` 的「身份」与「禁止事项」段；v7 的皮肤层（`roles/skins`）与人格正本（`roles/persona`）已退役归档，不再作为只读基线，换皮不换底座的旧口径随之作废。
+- **表情跟随角色指令（v8）**：`summary_emoji` 与 `summary_emoji_situational` 的唯一家是角色指令的 frontmatter／正文，一人一套，不要求全员一致；角色指令正文不得出现表情字面量，只许引用 frontmatter 给的键。`doctor` 的 `emoji-derived` 门按此判据校验。
 
-## 九、记忆质量验收（2026-12-04，ADR-0049 D11）
+## 九、创作域写入判据（2026-12-07，ADR-0053 D5）
 
-### 九.1 常驻预算：摘要优先
+创作域**不新增第五层**——复用上面四层。判据跟通用四层一致，只是把创作特有的东西点名：
+
+| 内容 | 写哪 | 判据 |
+|---|---|---|
+| 作品事实、风格决策、DNA 结论 | 项目库 `kai-studio` | 换个人做这个项目，这句话仍成立 → 项目层 |
+| 会长的审美偏好（「我更喜欢冷色」这类） | 用户库 `personal` | 主体是会长本人 → 用户层 |
+| 通用创作规范（跨项目都成立的口径） | 冒险公会层 `agent-30bc9422` | 与具体作品无关 → 公会层 |
+| 露伴本人的关系、性格、创作习惯 | 人物仓库 `assistant:koichi_araki` | 只与该人有关 → 人物层 |
+
+**占位期规则**（露伴本人库尚未建）：占位期内**不建替代库、不往公会层凑合**——
+宁可判不了留 `bank_id=null` + reason，也不为了「有地方写」而违反一人一库。
+「一人两库」比「暂时没地方写」更糟：串库从这里开始。
+
+## 十、写权门禁（2026-12-07，ADR-0053 D2 红线）
+
+**只写自己的库。** 这条先于工服复用上线——多团长＋工服可串用之后，
+最大风险不再是「谁干不了活」，而是**写到别人的库里去了**。
+
+- 每个注册角色只有**一个可写目标**：他自己的人物仓库 `assistant:<person_role_id>`，
+  外加按 §二 判据落到的项目库／公会库／用户库——但**人物仓库只写关于他自己的事**。
+- 工服**不持写权**：`bank_id` 恒 null。穿哪件工服都不改变写权归属——
+  露伴穿 `designer` 工服写进 `assistant:koichi_araki`，穿 `coordinator` 工服也一样。
+- **临时工不写库**：临时工穿工服干活，本回合上下文即用即毁，只回摘要。
+  它没有人物仓库，也没有写入权——这是「临时工不入库」在写权上的含义。
+- **单一执笔人保留**：创作域由露伴提候选、莱恩统一写（记忆治理归口）。
+  露伴不直接 commit 长期记忆。
+- 判不了归属 → 不写，留 `bank_id=null` + reason，禁止臆造 bank_id。
+- 退役待岗者的库冻结保留，但**谁都不再往里写**——冻结是只读的。
+
+## 十一、记忆质量验收（2026-12-04，ADR-0049 D11）
+
+### 十一.1 常驻预算：摘要优先
 
 进系统提示的只放摘要（一条一句 + 指针），正文按需召回。单库常驻上限 12 条，
 超出按 `updated_at` 最旧的转冷存——不是删（见九.3）。
@@ -148,7 +185,7 @@ AIGC:
 `candidates` 子命令把它写进产出的 `resident_budget{max_per_bank,kept,dropped}`——
 超出条数必须报出来，不许静默丢弃。
 
-### 九.2 数据分治：写之前先问「这是什么」
+### 十一.2 数据分治：写之前先问「这是什么」
 
 | 内容 | 落哪 |
 |---|---|
@@ -162,17 +199,17 @@ AIGC:
 执行面：`dream.py` 的 `validate_item()` 对 `origin=handoff-conclusion` 默认判拒，
 只有人看过加 `write --allow-handoff` 才放行；`run` 子命令不透传该开关，批量路径永远关着。
 
-### 九.3 过期不删除，只标
+### 十一.3 过期不删除，只标
 
 被新事实取代的条目写 `superseded_by=<新条目>`，正文保留、不再主动召回。
 只有「忘掉这个」才真删（只留不可召回的审计记录）。默认不删——删了才发现要用，是这本账最常见的亏。
 
-### 九.4 分层用模型
+### 十一.4 分层用模型
 
 候选生成、去重、摘要压缩走 light 档；冲突判断、关系推理、跨库归位走 strong 档。
 理由：批量提取用强模型是浪费，冲突判断用弱模型必出错。
 
-### 九.5 验收口径
+### 十一.5 验收口径
 
 doctor 的 `memory-quality` 项只判可判定项（bank↔layer 双射、canon 的 bank_id 恒 null、
 本节的四小节在），不做语义评分——语义好坏脚本判不了，硬判只会逼出一堆白名单。

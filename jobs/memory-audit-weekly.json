@@ -1,5 +1,10 @@
 {
   "name": "memory-audit-weekly",
+  "status": "active",
+  "project": "guild",
+  "requested_by": "reinhardt",
+  "created_at": "2026-12-02",
+  "executor_type": "script",
   "title": "记忆账本周检（只报告）",
   "owner": "job（原：诺兹多姆职能，2026-12-02 后台化）",
   "schedule": {
@@ -9,11 +14,19 @@
     "timezone": "Asia/Shanghai",
     "missed_policy": "run-once"
   },
-  "command": ["python", "scripts/memory-audit.py", "--json"],
+  "command": [
+    "python",
+    "scripts/memory-audit.py",
+    "--json"
+  ],
   "timeout_sec": 1800,
   "retry": {
     "max_retries": 3,
-    "intervals_sec": [600, 1800, 3600]
+    "intervals_sec": [
+      600,
+      1800,
+      3600
+    ]
   },
   "enabled": true,
   "notes": "只报告不写库：域越界、无证据条目、悬空 evidence_ref。报告落 state/dream/audit-YYYY-MM-DD.json。"

@@ -1,73 +1,134 @@
 {
   "schema": "kai-person-role-ids/1",
-  "version": 1,
-  "note": "冒险公会人物卡 ID 映射层。本文件不锁席位数；新增成员按条目追加。旧 class_id/旧 role_id 只作兼容或职业模板引用，不作为现行人物身份键。",
+  "version": 2,
+  "note": "注册角色（人）正本：身份＋状态的唯一写点（ADR-0053 D3）。一人一行，键是 person_role_id。持身份、名字、标记（default_entry / top_router / project_lead）、宿主 agent id 与状态；不持职责正文、不持工具清单——那些在 roles/role-instructions/ 的角色指令层（v7 的 roles/canon/ 工服层已随 v8 退役）。状态五态见 policy.status_vocabulary，机械判据见下：active=有卡有 agent 有库；placeholder=有卡有 agent 无库；pending=有卡无 agent（或本机无 agent 目录）；draft=候选席位；retired=显式退役，库冻结保留。",
   "policy": {
     "seat_count_lock": false,
     "seat_numbers": "not-fixed",
+    "status_vocabulary": {
+      "active": "在岗：有卡、有宿主 agent、有 Hindsight 库",
+      "placeholder": "有卡有 agent，库尚未建或尚未建占位",
+      "pending": "有卡，宿主 agent 未部署或本机无目录",
+      "draft": "候选席位，尚未正式建卡",
+      "retired": "显式退役：人从在册名单移出、席位 vacant、人物库冻结保留不删"
+    },
+    "status_write_only_here": "本文件是 status 的唯一写点。roles/memory-bindings.json 是库绑定事实表（只留 bank_id 与 reason），不再自持 status。",
     "new_member_flow": [
       "role_card",
       "roster",
       "permission_matrix",
       "person_role_id_mapping"
-    ]
+    ],
+    "note_class_id": "class_id 是旧模型遗留的职业模板标注（ADR-0038），与工服层重复；保留仅为历史兼容读，不再承担语义。工服组合由工服层（canon）与各角色卡描述，不是人身上的锁死字段。"
   },
   "entries": [
-    {
-      "person_role_id": "kona",
-      "display_name": "康娜",
-      "class_id": "leader",
-      "compatibility_role_id": "coordinator",
-      "openbot_agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
-      "status": "approved"
-    },
-    {
-      "person_role_id": "reinhardt",
-      "display_name": "莱恩·逐星",
-      "class_id": "engineer",
-      "compatibility_role_id": null,
-      "openbot_agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
-      "status": "approved"
-    },
     {
       "person_role_id": "ellen_joe",
       "display_name": "艾莲·乔",
       "class_id": null,
       "compatibility_role_id": null,
       "openbot_agent_id": "agent-1232d150-e32b-40d1-8263-30f612424b99",
-      "status": "draft"
+      "default_entry": true,
+      "top_router": true,
+      "project_lead": null,
+      "status": "active",
+      "reason": "全局唯一默认入口兼顶层路由（ADR-0053 D2）：只做判断与收口，不承载具体施工流程。原 status=draft 已过期作废。"
     },
     {
-      "person_role_id": "snow",
-      "display_name": "琼恩·雪诺",
-      "class_id": "watchman",
-      "compatibility_role_id": null,
-      "openbot_agent_id": "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a",
-      "status": "approved"
+      "person_role_id": "kona",
+      "display_name": "康娜",
+      "class_id": "leader",
+      "compatibility_role_id": "coordinator",
+      "openbot_agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": "工程与主线项目",
+      "status": "active",
+      "reason": "团长：专属领域＝工程与主线项目，在 bot 内管理该单项目。团长身份是字段不是工服档位——他穿 coordinator 工服，也可按情况穿其他工服调用能力（ADR-0053 D2）。"
+    },
+    {
+      "person_role_id": "reinhardt",
+      "display_name": "莱恩·逐星",
+      "class_id": "engineer",
+      "compatibility_role_id": "coordinator",
+      "openbot_agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": "框架与单仓正本项目",
+      "status": "active",
+      "reason": "团长：专属领域＝框架与单仓正本（发布、本地部署与 OpenBot 本机管理），在 bot 内管理该单项目。通用 Skill/Workflow 与记忆治理归口人。穿 coordinator 工服。"
     },
     {
       "person_role_id": "koichi_araki",
       "display_name": "岸边露伴",
       "class_id": null,
-      "compatibility_role_id": null,
+      "compatibility_role_id": "coordinator",
       "openbot_agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
-      "status": "approved"
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": "创作域",
+      "status": "active",
+      "reason": "团长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 会长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归会长。"
+    },
+    {
+      "person_role_id": "snow",
+      "display_name": "琼恩·雪诺",
+      "class_id": "watchman",
+      "compatibility_role_id": "reviewer",
+      "openbot_agent_id": "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "retired",
+      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工穿 reviewer／工程类工服承接（临时工不入库、不占册）。"
     },
     {
       "person_role_id": "wrathion",
-      "display_name": "黑龙王子",
+      "display_name": "黑龙王子（拉希奥）",
       "class_id": "architect",
-      "compatibility_role_id": null,
+      "compatibility_role_id": "architect",
       "openbot_agent_id": "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23",
-      "status": "approved"
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "retired",
+      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工穿 architect 工服承接。"
     },
     {
       "person_role_id": "tirion",
       "display_name": "提里奥·弗丁",
       "class_id": "reviewer",
-      "compatibility_role_id": null,
+      "compatibility_role_id": "reviewer",
       "openbot_agent_id": null,
-      "status": "draft"
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "retired",
+      "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出、席位 vacant。人物卡原为 draft、宿主 agent 从未部署，无人物库。终审改由临时工穿 reviewer 工服承接（fresh context 只读）。"
+    },
+    {
+      "person_role_id": "nordrassil",
+      "display_name": "诺兹多姆",
+      "class_id": null,
+      "compatibility_role_id": "coordinator",
+      "openbot_agent_id": "agent-30bc9422-4107-4038-ba14-c68b7ffbee23",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "retired",
+      "reason": "已退役补登记（原正本查无此人，是真 bug）：记忆治理归口交莱恩·逐星；人物库 assistant:nordrassil 冻结保留不删，治理类记忆迁公会库／项目库。"
+    },
+    {
+      "person_role_id": "kuri",
+      "display_name": "可莉",
+      "class_id": null,
+      "compatibility_role_id": "engineer",
+      "openbot_agent_id": "agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "retired",
+      "reason": "已退役补登记（原正本查无此人，是真 bug）：原 engineer 席位，席位 vacant 沿用新名布莱恩·铜须，不沿用退役人物身份；相关记忆库冻结保留，删除属高危动作不自动执行。"
     }
   ]
 }

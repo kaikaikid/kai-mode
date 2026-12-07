@@ -1,5 +1,12 @@
 # 人格层（persona layer）
 
+> **v8 状态：本层已退役，正文保留为设计史。** `roles/persona/` 目录已移入隔离区
+> （`C:/tmp/kai-mode-v7-archive/2026-12-07/`），`scripts/persona.py` 不再产出绿；
+> 人格内核（是谁、什么脾气、什么能做什么不许做）并入角色指令
+> `roles/role-instructions/<person_id>.md` 的「身份」与「禁止事项」段，
+> 记忆接口声明由 `roles/memory-bindings.json` 承接，写入判据见 `roles/memory-bank-policy.md`。
+> 下面讲的 canon／skin／persona 三层是三者的 v7 形态，**不要再按本文新建目录**。
+
 > 三层分工：**canon**＝职责四块（宿主中立，逐字共用）· **skin**＝名字/身份/性格 · **persona**＝人格分层与记忆接口。
 > 正本住 `roles/persona/<role>.json`，校验器 `scripts/persona.py`，机器门 `doctor.py` 的 `persona-layer`。
 >

@@ -42,7 +42,7 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 
 ### 角色 → 上下文操作映射（OpenBot 专属）
 
-宿主中立的角色规则见 `roles/canon/*.md`；下表只写 OpenBot 上把这些规则落到哪个动作。常驻 agent 的旧上下文可能有复用价值，不要默认 clear；独立判断优先新话题或 routine。
+宿主中立的角色规则见 `roles/role-instructions/*.md`（v7 的 `roles/canon/*.md` 已随 v8 退役）；下表只写 OpenBot 上把这些规则落到哪个动作。常驻 agent 的旧上下文可能有复用价值，不要默认 clear；独立判断优先新话题或 routine。
 
 | 角色/任务 | 首选 | 何时 clear（会断旧上下文） | 备注 |
 |---|---|---|---|

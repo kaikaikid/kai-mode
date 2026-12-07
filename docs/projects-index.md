@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_9f9d71f8f05b11f1a20652540072b1e8
-    ReservedCode1: LNKSqKb7u0i3ugsXcoGX42m5Achs+I7fa9paFzuuxCRKrIng8nrGsX93B8McJDChBkMrZd8GbFfFIgWZePB49YvU+MrGjj64plTvjd3Kgw/oODxQNb9qbKW1zRNTQ51MVPAXlVNv5WcZz6Hg8ip2vRXJxbveTD7kk9Af2lYh5XUdbAGJkVBsKQA5llM=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_9f9d71f8f05b11f1a20652540072b1e8
-    ReservedCode2: LNKSqKb7u0i3ugsXcoGX42m5Achs+I7fa9paFzuuxCRKrIng8nrGsX93B8McJDChBkMrZd8GbFfFIgWZePB49YvU+MrGjj64plTvjd3Kgw/oODxQNb9qbKW1zRNTQ51MVPAXlVNv5WcZz6Hg8ip2vRXJxbveTD7kk9Af2lYh5XUdbAGJkVBsKQA5llM=
----
-
 # 项目索引（人读）
 
 > 本页只做导览与指针，不承载判据，也不复述任何项目事实的取值。某一层该归框架仓还是归项目仓，判定口径唯一家是 ADR-0016 的 D1，本页不复述它；本页只回答「本机有哪些真实项目、各自住哪、是不是版本仓」。
@@ -21,6 +10,7 @@ AIGC:
 - 票源：本页不复述票平台、平台仓标识、汇总票号等取值——它们是项目事实，唯一家是该项目的 .ai/kai-mode.project.json 的 issue 段。本列只记「已装并登记」或「未装」，据此知道该去哪儿查。
 - 状态取值：在用／参考镜像／空壳（仅初始化过版本仓，无工作树内容）／工具目录（无版本仓的本地脚本与服务）／工作区（多仓协作面）／数据目录（运行时数据根，不是项目）／派生副本（工作副本槽位，不是独立项目）。
 - 排除口径：虚拟环境、包缓存、归档、临时目录、会话产物（按日期命名的批处理目录）、空目录、以及根下散落的脚本与日志。排除项在文末逐条列出，便于复核。
+- 唯一正本：本页即本机项目地图的唯一正本，机器读一律走 `python scripts/list-projects.py`（它只解析本页两张主表，不另存清单）；旧 `map.json` 与 `map-check`／`map-write` 已按 ADR-0038 退役，不再新增登记，也不得另存第二份地图。
 
 ## tools/
 

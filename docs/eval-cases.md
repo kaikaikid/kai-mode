@@ -9,7 +9,8 @@
 它**只判机器可判维度**；清晰度与角色辨识度必须由独立人工盲评，执行者不自评。
 自测：`python -m pytest scripts/tests/test_eval_check.py -q`（7 passed，2026-11-10）。
 
-判据来源：`roles/canon/*.md` 的 output_contract ＋ `docs/schema.md` 信封契约。
+判据来源：`roles/role-instructions/<person_id>.md` 的「负责范围」「交付责任」段 ＋
+`core/protocol/agent-core-protocol.md` 的「输出契约」 ＋ `docs/schema.md` 信封契约。
 固定案例的输入统一用 `.coding` 任务图格式，输出统一按 Receipt/Envelope 信封评。
 
 ## 一、每角色 1 例固定案例

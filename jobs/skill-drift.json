@@ -1,5 +1,10 @@
 {
   "name": "skill-drift",
+  "status": "active",
+  "project": "kai-mode",
+  "requested_by": "reinhardt",
+  "created_at": "2026-12-02",
+  "executor_type": "script",
   "title": "技能漂移对账（每日，只报告）",
   "owner": "job（原：诺兹多姆 技能治理职能，2026-12-02 后台化）",
   "schedule": {
@@ -16,7 +21,11 @@
   "timeout_sec": 1800,
   "retry": {
     "max_retries": 3,
-    "intervals_sec": [600, 1800, 3600]
+    "intervals_sec": [
+      600,
+      1800,
+      3600
+    ]
   },
   "enabled": true,
   "ignore_exit_code": true,

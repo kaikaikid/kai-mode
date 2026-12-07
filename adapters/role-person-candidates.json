@@ -1,0 +1,105 @@
+{
+  "schema": "kai-person-role-candidates/3",
+  "version": 3,
+  "updated": "2026-12-07",
+  "note": "临时工池（on-call）：只登记「人物皮 + 借哪包技能」这一对，供有单时借用。v8 起 canon 与皮肤退役，借的不再是某份职业正本，而是 core/skills/ 里真实存在的技能包。人事在册正本仍是 adapters/role-person-ids.json，本池不是第二份名单，也不预测编制。共享技能本身可顶岗，无单时不必造人。借用后若要成为团队成员，走 policy.commission_requires 建编制，建完从本池移除。",
+  "policy": {
+    "engagement": "on_call",
+    "occupies_seat": false,
+    "skill_pack_can_substitute": true,
+    "commission_mode": "manual",
+    "commission_requires": [
+      "role_card",
+      "roster",
+      "permission_matrix",
+      "person_role_id_mapping",
+      "openbot_agent_id",
+      "assistant_bank",
+      "badge"
+    ],
+    "on_commission": "落 role-person-ids.json entries；分配宿主 agent id；建 assistant:<person_role_id> 库；渲染工牌；本池该条移除",
+    "on_call_means": [
+      "不派单",
+      "不建记忆银行",
+      "不渲染工牌",
+      "不占岗位",
+      "不计入在职人数与 doctor 统计"
+    ],
+    "status_vocabulary": {
+      "on_call": "池中待借，临时工态",
+      "commissioned": "已建编制，应已移出本池",
+      "dropped": "放弃选用，保留记录"
+    }
+  },
+  "candidates": [
+    {
+      "candidate_id": "tyrande",
+      "proposed_person_role_id": "tyrande",
+      "display_name": "泰兰德·语风",
+      "skill_pack": [
+        "card-output",
+        "sharpen"
+      ],
+      "one_line": "创作与视觉设计：插画、角色与图案设计、视觉风格研究、视觉语言提炼、界面与体验设计。",
+      "status": "on_call",
+      "commissioned": false,
+      "occupies_seat": false,
+      "host_identity": {
+        "openbot_agent_id": null,
+        "badge_file": null
+      },
+      "memory_bank": null,
+      "notes": [
+        "临时工态：不派单、不建记忆银行、不渲染工牌、不占岗位、不进 roster 统计",
+        "借皮即借技能包：card-output（卡片产出）、sharpen（成品打磨）；技能本身在仓里有正本，可单独顶岗而不必造人",
+        "v8 变更：原 canon_source=roles/canon/designer.md、persona_source=roles/persona/designer.json、skin_names 已随 canon／皮肤退役移除，归档于 C:/tmp/kai-mode-v7-archive/2026-12-07/"
+      ]
+    },
+    {
+      "candidate_id": "lorewalker_cho",
+      "proposed_person_role_id": "lorewalker_cho",
+      "display_name": "游学者周卓",
+      "skill_pack": [
+        "kai-handoff",
+        "why"
+      ],
+      "one_line": "知识整理与表达：文档、教程、报告、需求说明、操作手册、决策记录、会议结论、知识整理。",
+      "status": "on_call",
+      "commissioned": false,
+      "occupies_seat": false,
+      "host_identity": {
+        "openbot_agent_id": null,
+        "badge_file": null
+      },
+      "memory_bank": null,
+      "notes": [
+        "临时工态：不派单、不建记忆银行、不渲染工牌、不占岗位、不进 roster 统计",
+        "借皮即借技能包：kai-handoff（交接与决策记录）、why（判断理由成文）；技能本身在仓里有正本，可单独顶岗而不必造人",
+        "v8 变更：原 canon_source=roles/canon/writer.md、persona_source=roles/persona/writer.json、skin_names 已随 canon／皮肤退役移除，归档于 C:/tmp/kai-mode-v7-archive/2026-12-07/"
+      ]
+    },
+    {
+      "candidate_id": "cuixisi",
+      "proposed_person_role_id": "cuixisi",
+      "display_name": "崔希丝",
+      "skill_pack": [
+        "how",
+        "why"
+      ],
+      "one_line": "外部世界的情报探索：资料搜集、仓库与开源项目调查、参考案例、技术情报、艺术参考。",
+      "status": "on_call",
+      "commissioned": false,
+      "occupies_seat": false,
+      "host_identity": {
+        "openbot_agent_id": null,
+        "badge_file": null
+      },
+      "memory_bank": null,
+      "notes": [
+        "临时工态：不派单、不建记忆银行、不渲染工牌、不占岗位、不进 roster 统计",
+        "借皮即借技能包：how（怎么做）、why（为什么这样做）；技能本身在仓里有正本，可单独顶岗而不必造人",
+        "v8 变更：原 canon_source=roles/canon/researcher.md、persona_source=roles/persona/researcher.json、skin_names 已随 canon／皮肤退役移除，归档于 C:/tmp/kai-mode-v7-archive/2026-12-07/"
+      ]
+    }
+  ]
+}

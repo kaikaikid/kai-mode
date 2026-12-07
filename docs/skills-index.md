@@ -54,12 +54,12 @@
 | `astryx-ui` | 只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx… | 新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设… | `studio/skills/astryx-ui/SKILL.md` |
 | `design-critique` | 武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件 | `/critique`，或说「评审这个界面」「先改哪里」「设计评审」 | `studio/skills/design-critique/SKILL.md` |
 | `design-handoff` | 武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值 | `/handoff`，或说「交接规格」「开发照着建」「出交付规格」 | `studio/skills/design-handoff/SKILL.md` |
-| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 归 岸边露伴（造境艺术家）调用；用户点名时直接调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `studio/skills/director/SKILL.md` |
+| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 属创作工服；穿创作工服或用户点名时调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `studio/skills/director/SKILL.md` |
 | `final-review` | 武器｜交付终审：独立验收，逐条对委托与清单核证据，出 verdict=accept|return|defer。 由 fresh… | `/review`，或说「终审」「审片」「验收」「过一遍」 | `studio/skills/final-review/SKILL.md` |
-| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 归 岸边露伴（造境艺术家）调用；用户点名时直接调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `studio/skills/lead-artist/SKILL.md` |
-| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 归 岸边露伴（造境艺术家）在创作任务中调用；用户点名时直接调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `studio/skills/lead-writer/SKILL.md` |
+| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 属创作工服；穿创作工服或用户点名时调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `studio/skills/lead-artist/SKILL.md` |
+| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 属创作工服；创作任务中或用户点名时调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `studio/skills/lead-writer/SKILL.md` |
 | `marketing` | 武器｜物料投放：把作品包装成能到达受众的物料，排渠道与投放节奏，回收数据。 归 岸边露伴（造境艺术家）在创作任务中调用；用户点… | `/marketing`，或说「宣发」「投放」「物料」「渠道」「推一下」 | `studio/skills/marketing/SKILL.md` |
-| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 归 岸边露伴（造境艺术家）用于创作委托；康娜可转派。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `studio/skills/producer/SKILL.md` |
+| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 属创作工服；创作委托或顶层路由转派时调用。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `studio/skills/producer/SKILL.md` |
 | `prototype-demo` | 武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛 | `/proto`，或说「做个能点的原型」「点击演示」「先走一遍流程」 | `studio/skills/prototype-demo/SKILL.md` |
 | `security-review-desk` | 武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法 | `/security`，或说「安全审查」「安全审计」「威胁建模」 | `studio/skills/security-review-desk/SKILL.md` |
 

@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "be6382528eb965564b38d5d36d9cd42c2aa358d7ced1b574d33f662a7a9d9476",
+      "digest": "44e85d369dc4cc22f2763c8e4de7b1e84c113e415c2593917fa08d53e6623fd9",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -38,7 +38,7 @@
         "how": "0.1.0",
         "kai-handoff": "0.3.6",
         "kai-mode-sync": "1.0.0",
-        "kai-persona-deep": "0.2.0",
+        "kai-persona-deep": "0.3.0",
         "principles": "1.2.0",
         "role-entry": "0.2.0",
         "set-kai-mode": "7.0.0",
@@ -65,7 +65,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "cce606fce6e2d28bdb1a5e4280d60d64b20c568d953a30059d30bc2bdfb94203",
+      "digest": "2eb9ae9fcc103f96cb9cd4decf323ceb450b793d6a46512377fceddb6eed9ce4",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
@@ -100,7 +100,7 @@
     },
     "studio": {
       "version": "1.1.0",
-      "digest": "b1c176c1d3381bf7be81a2001630af6e10798684fe0c796cf979ae47214d4155",
+      "digest": "71192fc0649c0dd590068f02681270353ab255f77f54c79d5d1ef83178632c9d",
       "skills": {
         "accessibility-audit": "1.0.0",
         "alt-text": "1.0.0",

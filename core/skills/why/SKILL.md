@@ -14,8 +14,8 @@ version: 0.1.0
 updated: 2026-11-19
 allowed-tools: Read Grep Glob Bash
 metadata:
-  owner_role: researcher
-  allowed_roles: [coordinator]
+  owner_role: reinhardt
+  allowed_roles: [ellen_joe]
 ---
 
 # why —— 为什么这样

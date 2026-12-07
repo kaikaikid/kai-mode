@@ -16,8 +16,8 @@ version: 0.1.0
 updated: 2026-11-19
 allowed-tools: Read Grep Glob Bash
 metadata:
-  owner_role: architect
-  allowed_roles: [coordinator]
+  owner_role: kona
+  allowed_roles: [ellen_joe]
 ---
 
 # how —— 这段代码怎么运作

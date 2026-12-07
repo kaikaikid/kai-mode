@@ -1,8 +1,10 @@
 # 0036 角色层 4+4：primary / core / specialist 与 dispatch preset
 
+> **演变注（2026-12-07，[ADR-0053](0053-role-architecture-v7.md)）**：本文 D1 的 `primary` 档位与 D3 的三层投影被 ADR-0053 取代——`primary` 退场（默认入口＝鲨鱼妹，挂 `default_entry` 标记），kind 三档改「注册角色／工服／临时工」。D2 的 15k 度量面与「估算」口径、D4 的 preset 形状、D5–D8 仍按原文执行。历史决策文字不变。
+
 ## Status
 
-**accepted（2026-12-05 转正）** —— 2026-11-19 设计会话收敛，2026-12-05 依 [登记件：ADR-0036 落地现状对账](../adr-reconcile-0036-role-layer.md) 复核后接受。
+**accepted（2026-12-05 转正）** —— 2026-11-19 设计会话收敛，2026-12-05 依 [登记件：ADR-0036 落地现状对账](0036-role-layer-reconcile.md) 复核后接受。
 生效范围：D2（15k 度量面与「估算」口径）、D4（preset 形状校验）、D5–D8 继续按本文执行；
 D1 的 `core` 档与 D3 的三层投影按下方演变注由 ADR-0042 D1／D2 取代，D4 正文的 schema `/1` 由 ADR-0049 D4 升 `/2`，这三处不再按原文验收；
 `roles/classes/` 迁移属 ADR-0038 D10，不在本文收口范围。Verification 的「四周数据」仍属待观察项，不影响本状态。

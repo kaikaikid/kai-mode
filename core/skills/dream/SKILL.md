@@ -126,6 +126,6 @@ escalated_to_leader）与双方 `evidence_refs`，脚本不自动失效任何条
 ## 边界
 
 - 不合并、不推送、不关票；发货仍是主会话的事。
-- 不改 `roles/canon`、`roles/skins`、`registry.json` 等正本；要改先报告。
+- 不改 `roles/role-instructions/`、`roles/registry/profile-registry/`、`adapters/role-person-ids.json` 等正本；要改先报告。
 - 记忆写入归记忆治理归口人莱恩（莱恩·逐星）；账本自检用 `check`，发现问题按追加反向记录修正。
 - 不替 fresh reviewer 判任务交付：本技能只管记忆账本，任务验收判词归独立 reviewer。

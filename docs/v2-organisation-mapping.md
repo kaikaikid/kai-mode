@@ -41,7 +41,9 @@
 ## 3. 落点同步
 
 - 技能挂载：沿用团队共享目录的名单正本（teams/kai-mode.md）§技能面（2026-11-21 裁剪）与同目录备份 `trim-manifest.json`；本批不批量删技能、不改实例技能目录。
-- 角色正本：沿用 kai-mode 仓 `roles/canon/`（由 kai-role-prompt 渲染），本批不重写人格正本、不升 canon 版本。
+- 角色正本：v8 起正本为 `roles/role-instructions/<person_id>.md`（一人一份，`adapters/profiles.json` 组装）；
+  `roles/canon/` 与 kai-role-prompt 渲染链已随 v8 退役。本批不重写人格正本、不升版本。
+  （本文件是 2026-11 的映射记录，其余段落按当时口径保留。）
 - OpenBot  agent 设置由诺兹多姆（职业：记忆与框架维护者）负责，本批只改 Kai-mode 侧文档与清单，不触宿主设置。
 
 ## 4. 需会长拍板项（单列，均未执行）

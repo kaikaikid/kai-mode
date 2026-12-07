@@ -11,6 +11,8 @@ AIGC:
 
 # 0042 角色架构 v2.4：双轨产品形态与单人格裁剪
 
+> **演变注（2026-12-07，[ADR-0053](0053-role-architecture-v7.md)）**：本文整体被 ADR-0053 取代——职能正本由「`set-kai-mode/agents/` 七份」改为「工服（role key）」，bot/非 bot 双形态由「注册角色＝bot」承载。本文历史决策文字与 Status 保持原样，不再按原文验收架构口径。
+
 ## Status
 
 **Accepted** —— 2026-12-02，由会长拍板五条：①项目适配 bot／非 bot 两类；②鲨鱼妹私人记录由 `BOOK` 实现、主对话人格也归她；③职能命名以 `core/skills/set-kai-mode/agents/` 七份为唯一正本；④职位（职业层）只在 bot 类产品用；⑤装机由用户让 AI 自己装，框架只提供确定性入口。

@@ -27,5 +27,6 @@
 
 - `role_id` 是人物卡 ID，回答“是谁”。
 - 不再锁 `class_id`；角色可掌握多项能力，领域只作边界/准入。
-- 机器可读层已落地；`roles/canon`、`roles/persona`、`roles/skins`、`registry` 的主键迁移仍按实施票二阶段执行。
+- 机器可读层已落地；`roles/canon`、`roles/persona`、`roles/skins` 的主键随 v8 一并退役（目录已移入隔离区），
+  人物身份键唯一写点是 `adapters/role-person-ids.json`，`registry` 侧改为 `roles/registry/profile-registry/v1.json`。
 - 渲染口已支持 `person_role_id` 别名；`kona → coordinator` 显式兼容可用，其余新 `role_id` 仍需先补 `compatibility_role_id` 或完成主键迁移。

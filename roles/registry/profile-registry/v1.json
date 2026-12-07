@@ -1,0 +1,373 @@
+{
+  "adr": "0034",
+  "consumers": [
+    "kai-vass#2011 后端切源（registry 为 seed 唯一来源）",
+    "kai-vass#2012 只读桥 + 前端页签（按 registry 版本与 sha 对账）",
+    "kai-vass#2013 四门验收（版本漂移 / seed 哈希 / UI 角标 / 旧柜只读）"
+  ],
+  "contract_version": "1.1.0",
+  "core_protocol": {
+    "sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+    "source": "core/protocol/agent-core-protocol.md"
+  },
+  "generator": "export-role-registry",
+  "memory": {
+    "agents": {
+      "agent-1232d150-e32b-40d1-8263-30f612424b99": {
+        "bank_id": "assistant:ellen_joe",
+        "display_name": "艾莲·乔",
+        "reason": "2026-12-02 纠正身份键：艾莲·乔是 primary（skins/guild.json 的 primary 名），此前误记 designer（guild 皮肤下 designer 是泰兰德·语风）；generic 皮肤下 primary 名私人书记官，二者是同一角色共用一个库，皮肤不另开 bank。",
+        "role_id": "primary",
+        "role_skin": "guild"
+      },
+      "agent-30bc9422-4107-4038-ba14-c68b7ffbee23": {
+        "bank_id": null,
+        "display_name": "诺兹多姆",
+        "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Guild / 项目库。",
+        "role_id": "coordinator",
+        "role_skin": "guild"
+      },
+      "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23": {
+        "bank_id": null,
+        "display_name": "黑龙王子（拉希奥）",
+        "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出，人物库 assistant:wrathion 冻结保留不删，绑定置 null。架构分析改由临时工穿 architect 工服承接。",
+        "role_id": "architect",
+        "role_skin": "guild"
+      },
+      "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3": {
+        "bank_id": "assistant:koichi_araki",
+        "display_name": "岸边露伴",
+        "reason": "2026-12-07 会长裁定：主责工服为 coordinator——他是艺术创作域的管理者与统筹者（团长，专属领域＝创作域）。designer／writer／reviewer 是他按情况穿的其他工服，不是本表的固定属性。本库归岸边露伴独占；康娜已于 2026-12-02 改绑 assistant:kona（见 memory-bank-policy.md 第六节）。",
+        "role_id": "coordinator",
+        "role_skin": "guild"
+      },
+      "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4": {
+        "bank_id": "assistant:kona",
+        "display_name": "康娜",
+        "reason": "2026-12-02 会长裁定统一口径：依 adapters/role-person-ids.json 正本 person_role_id=kona，绑 assistant:kona；原 assistant:koichi_araki 系笔误，该库归岸边露伴独占。2026-12-07 团长身份定案：主责工服 coordinator，专属领域＝自己那条项目线（在 bot 内管理该单项目）。",
+        "role_id": "coordinator",
+        "role_skin": "guild"
+      },
+      "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef": {
+        "bank_id": "assistant:reinhardt",
+        "display_name": "莱恩·逐星",
+        "reason": "2026-12-07 团长身份定案：主责工服 coordinator，专属领域 Kai-mode 单仓正本与本机 OpenBot 管理。",
+        "role_id": "coordinator",
+        "role_skin": "generic"
+      },
+      "agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7": {
+        "bank_id": null,
+        "display_name": "可莉",
+        "reason": "已退役：不在 adapters/role-person-ids.json 正本条目内（正本仅 kona/reinhardt/ellen_joe/snow/nordrassil/koichi_araki/wrathion 七人）；engineer 席位暂标 vacant，库冻结保留不删。",
+        "role_id": "engineer",
+        "role_skin": "guild"
+      },
+      "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
+        "bank_id": null,
+        "display_name": "琼恩·雪诺",
+        "reason": "2026-12-07 会长裁定下线待岗：人从在册名单移出（状态见 role-person-ids.json），人物库 assistant:snow 冻结保留不删，绑定置 null。巡检与终审改由临时工穿对应工服承接。",
+        "role_id": "reviewer",
+        "role_skin": "guild"
+      }
+    },
+    "banks": {
+      "agent-30bc9422": "冒险公会 Bank（全员共享，7位团员与外部顾问都读）",
+      "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）",
+      "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
+      "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
+      "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
+      "assistant:reinhardt": "人物仓库：莱恩·逐星",
+      "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-07 下线待岗，库冻结保留不删）",
+      "assistant:wrathion": "人物仓库：黑龙王子（拉希奥；2026-12-07 下线待岗，库冻结保留不删）",
+      "kai-mode": "项目库：kai-mode 项目上下文",
+      "kai-studio": "项目库：kai-studio 项目上下文",
+      "personal": "用户库（会长本人偏好、口径、身份背景兜底）"
+    },
+    "bindings_ref": "roles/memory-bindings.json",
+    "pending": [
+      "提里奥·弗丁（tirion）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired），宿主 agent 从未部署、无人物库，无待回填项。",
+      "黑龙王子（wrathion）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired），agent-423534bc 本机目录仍在但不再在册；库 assistant:wrathion 冻结保留不删。",
+      "琼恩·雪诺（snow）：2026-12-07 会长裁定下线待岗，人物卡已登记进正本（status=retired）；库 assistant:snow 冻结保留不删。",
+      "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-studio（Hindsight 服务已于 2026-12-04 启动，库改名已随本批完成；assistant 库内的项目事实归位仍待逐库确认后执行）。",
+      "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是工服模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共工服模板上。",
+      "工服组合是事实快照不是契约：绑定表只记各人的主责工服（康娜／莱恩／露伴＝coordinator；鲨鱼妹＝primary），其余工服按需穿用；写进各自角色卡与工服层描述，不进本表。",
+      "可莉退役后的席位与资产清理：guild 皮肤 engineer 现名布莱恩·铜须，roster / permission_matrix 是否补位待会长定；可莉相关记忆库冻结保留，删除属高危动作不自动执行。",
+      "库侧改名已执行（2026-12-04）：旧项目库 199 条事实已克隆入 kai-studio（文本零丢失、事实数一致）；服务端现另存两个未登记库——改名前的旧项目库（保留未删，删除属高危动作待会长确认）与回滚副本（同为 199 条，名称见 manifests/project-aliases.json banks 段 note），备份确认后再定去留，不擅自删除。"
+    ],
+    "policy_ref": "roles/memory-bank-policy.md",
+    "schema": "memory-bindings/v1",
+    "shared_read": [
+      "agent-30bc9422",
+      "kai-mode",
+      "kai-studio",
+      "personal"
+    ],
+    "updated": "2026-12-07"
+  },
+  "profiles": [
+    {
+      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "entry": {
+        "kind": "project",
+        "note": "创作域入口。露伴当前没有活儿干，入口开着但不派活。",
+        "open": true
+      },
+      "memory": {
+        "bindings_ref": "roles/memory-bindings.json",
+        "policy_ref": "roles/memory-bank-policy.md",
+        "read": [
+          "agent-30bc9422",
+          "personal",
+          "assistant:koichi_araki"
+        ],
+        "write": [
+          "assistant:koichi_araki"
+        ]
+      },
+      "model": {
+        "effort": "high",
+        "tier": "strong"
+      },
+      "profile_id": "araki",
+      "role": "koichi_araki",
+      "role_instruction": "roles/role-instructions/koichi_araki.md",
+      "role_instruction_sha256": "d23e101b626a0ddff196d43dd8b3834c9fc6c6253eefc4bed25849c8c845ebd2",
+      "sandbox": {
+        "level": "project",
+        "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
+        "permissions": [
+          "read",
+          "write"
+        ],
+        "scope": "project:creation"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "kai-handoff",
+        "lead-artist",
+        "lead-writer",
+        "director",
+        "producer",
+        "marketing",
+        "design-critique",
+        "design-handoff",
+        "prototype-demo",
+        "alt-text",
+        "accessibility-audit",
+        "dna-flywheel"
+      ],
+      "state_dir": "state/profiles/araki",
+      "status": "active",
+      "tier": "T1"
+    },
+    {
+      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "entry": {
+        "kind": "project",
+        "note": "项目专属入口可开；不开时由鲨鱼妹按域归属转接。",
+        "open": true
+      },
+      "memory": {
+        "bindings_ref": "roles/memory-bindings.json",
+        "policy_ref": "roles/memory-bank-policy.md",
+        "read": [
+          "agent-30bc9422",
+          "project:mainline",
+          "assistant:kona"
+        ],
+        "write": [
+          "assistant:kona",
+          "project:mainline"
+        ]
+      },
+      "model": {
+        "effort": "high",
+        "tier": "strong"
+      },
+      "profile_id": "kona",
+      "role": "kona",
+      "role_instruction": "roles/role-instructions/kona.md",
+      "role_instruction_sha256": "5114558f5656342eb2f857492e3427fd7de1f52768530e6c6017fd24e041788c",
+      "sandbox": {
+        "level": "project",
+        "note": "项目内读写与执行；跨项目操作需明确授权。",
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
+        "scope": "project:mainline"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "kai-handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ],
+      "state_dir": "state/profiles/kona",
+      "status": "active",
+      "tier": "T1"
+    },
+    {
+      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "entry": {
+        "kind": "project",
+        "note": "框架单仓与本机管理入口。",
+        "open": true
+      },
+      "memory": {
+        "bindings_ref": "roles/memory-bindings.json",
+        "policy_ref": "roles/memory-bank-policy.md",
+        "read": [
+          "agent-30bc9422",
+          "project:*",
+          "assistant:*"
+        ],
+        "write": [
+          "agent-30bc9422",
+          "project:*",
+          "assistant:reinhardt"
+        ]
+      },
+      "model": {
+        "effort": "high",
+        "tier": "strong"
+      },
+      "profile_id": "reinhardt",
+      "role": "reinhardt",
+      "role_instruction": "roles/role-instructions/reinhardt.md",
+      "role_instruction_sha256": "a3b427415a16a70ecf7d43c2d8390b660ca65e65477418c5592ffa65c1ac39d8",
+      "sandbox": {
+        "level": "project",
+        "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
+        "scope": "project:framework"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "kai-handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "harness-audit",
+        "set-kai-mode",
+        "upgrade-kai-mode",
+        "kai-mode-sync",
+        "how",
+        "why",
+        "sharpen"
+      ],
+      "state_dir": "state/profiles/reinhardt",
+      "status": "active",
+      "tier": "T1"
+    },
+    {
+      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "entry": {
+        "kind": "primary",
+        "note": "全局唯一主入口。会长日常对话从这里进。",
+        "open": true
+      },
+      "memory": {
+        "bindings_ref": "roles/memory-bindings.json",
+        "policy_ref": "roles/memory-bank-policy.md",
+        "read": [
+          "agent-30bc9422",
+          "personal",
+          "project:*"
+        ],
+        "write": [
+          "assistant:ellen_joe",
+          "personal"
+        ]
+      },
+      "model": {
+        "effort": "high",
+        "tier": "strong"
+      },
+      "profile_id": "shark",
+      "role": "ellen_joe",
+      "role_instruction": "roles/role-instructions/ellen_joe.md",
+      "role_instruction_sha256": "c9a40199c651581675bb098228d7853973520d76697443d46c88eba739d0ec4d",
+      "sandbox": {
+        "level": "standard",
+        "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ]
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "kai-handoff",
+        "BOOK",
+        "kai-persona-deep",
+        "elite-team-intake",
+        "staff",
+        "gold",
+        "board",
+        "kai-boom-idea-log"
+      ],
+      "state_dir": "state/profiles/shark",
+      "status": "active",
+      "tier": "T0"
+    },
+    {
+      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "entry": {
+        "kind": "none",
+        "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。",
+        "open": false
+      },
+      "memory": {
+        "bindings_ref": "roles/memory-bindings.json",
+        "policy_ref": "roles/memory-bank-policy.md",
+        "read": [
+          "agent-30bc9422"
+        ],
+        "write": []
+      },
+      "model": {
+        "effort": "medium",
+        "tier": "strong"
+      },
+      "profile_id": "snow",
+      "role": "snow",
+      "role_instruction": "roles/role-instructions/snow.md",
+      "role_instruction_sha256": "454ef972f18fb958d8c044fe60e86a1549fa147894c6fba7335e760e20938f5b",
+      "sandbox": {
+        "level": "readonly",
+        "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。",
+        "permissions": [
+          "read"
+        ],
+        "scope": "scheduled-tasks"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "kai-handoff",
+        "runbook",
+        "incident-response"
+      ],
+      "state_dir": "state/profiles/snow",
+      "status": "retired",
+      "tier": "T1"
+    }
+  ],
+  "schema": "kai-profile-registry/1"
+}

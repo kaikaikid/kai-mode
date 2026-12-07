@@ -18,7 +18,16 @@
           "migrated_on": "2026-12-04",
           "migrated_facts": 199,
           "backup_bank": "kai-vass-backup-20261204",
-          "note": "2026-12-04 执行：Hindsight 服务在跑，kai-vass 199 条事实克隆至 kai-studio（同量、文本零丢失），目标库 name/mission 同步改为 Kai-studio；改名前先克隆出 kai-vass-backup-20261204 作回滚副本。旧库 kai-vass 保留未删，删除属高危动作待会长确认。"
+          "note": "2026-12-04 执行：Hindsight 服务在跑，kai-vass 199 条事实克隆至 kai-studio（同量、文本零丢失），目标库 name/mission 同步改为 Kai-studio；改名前先克隆出 kai-vass-backup-20261204 作回滚副本。旧库 kai-vass 保留未删，删除属高危动作待会长确认。",
+          "retirement": {
+            "status": "retired",
+            "retired_on": "2026-12-06",
+            "superseded_by": "kai-studio",
+            "basis": "会长 2026-12-06 指示：kai-vass 等着退役，由 kai-studio 彻底顶替",
+            "keep_legacy_alias": true,
+            "delete_bank": "pending_confirm",
+            "note": "库本体已 2026-12-04 全量迁入 kai-studio（199 条事实、回滚副本 kai-vass-backup-20261204）。退役只标状态，不删库；物理删除旧库属高危，另需会长单独确认。"
+          }
         }
       },
       "data_face": []

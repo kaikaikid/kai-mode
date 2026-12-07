@@ -23,6 +23,10 @@ stays short on purpose, it is read every session):
 4. One rule has one home — everywhere else, leave a pointer only
 5. `python scripts/doctor.py` green before you stop
 
+## Project map
+
+Every project on this machine has exactly one map: `docs/projects-index.md` (scope, exclusions and path rules live there — not repeated here). Machine read: `python scripts/list-projects.py`. Never keep a second map; `map.json` + `map-check` / `map-write` are retired (ADR-0038, see GLOSSARY history entry).
+
 ## Communication
 
 Explain professional problems in plain language — no jargon without explanation, use everyday analogies when possible. If a term is unavoidable, explain it first before using it.
@@ -62,10 +66,11 @@ scope + risk, and goes stale when scope changes.
 
 ## Entry fence
 
-One conversational surface and one default entry: the primary agent (康娜 / coordinator). `gold` is
-its method, not a separate role. Professional roles are instantiated on demand as subagents — they are
-not long-lived sessions and never wake each other. A session that is not explicitly pointed at another
-skill runs gold's method. Source of truth: `docs/adr/0033-guild-role-layer.md`
+One conversational surface and one default entry: 鲨鱼妹（艾莲·乔 / `ellen_joe`, `default_entry` + `top_router`).
+She routes work to project leads (康娜 = Kai-vass, 莱恩 = Kai-mode, 露伴 = creation) and picks up unowned work herself.
+`gold` is 康娜's method, not a separate role or the default entry. Work clothes (role keys) declare
+capabilities and tools; a person wears them on demand. Temporary subagents wear a role key for one turn
+and return only a summary. Source of truth: `docs/adr/0053-role-architecture-v7.md`
 (entry shape inherited from `docs/adr/0028-bridge-entry-and-airport-retirement.md`).
 
 ## Where each kind of rule lives (one kind, one home)

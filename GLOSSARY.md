@@ -22,27 +22,44 @@
 - **工作区**：`kai-mode-Control/` 根——开发者及其 AI 的开发面；除 `kai-mode/` 外全是开发期脚手架、治理与过渡产物。
 - **开发期数据**：不进仓库的运行/施工产物：会话转录、日志、DB、缓存、验证报告、agent 数据、工作区 handoff 实例。
 
-- **主 AI 人格**：默认对话激活的那个角色，`role_id=primary`——本仓是**艾莲·乔**（鲨鱼妹，
-  `guild` 皮肤）／通用皮肤下叫私人书记官；她的私人记录走 `BOOK` 技能。
-  唯一对话面：会话级 prompt，不进 agent 目录，不参与派发候选。
-  她不是可派发的子代理；`gold` 是她的**方法正文**（接单／清场／施工／发货），不是另一个角色。
-  旧的「康娜」口径已随 ADR-0042 退到 `bot` 类：在 `bot` 产品里康娜仍是 `coordinator` 这个职能角色，
-  不再独占主人格。
+- **主 AI 人格**：默认对话激活的那个角色——本仓是**艾莲·乔**（鲨鱼妹，`ellen_joe`），
+  全局唯一默认入口（`default_entry`＋`top_router`）；她的私人记录走 `BOOK` 技能。
+  顶层调度者：把工作按域归属递给团长（康娜＝Kai-vass、莱恩＝Kai-mode、露伴＝创作域），无归属的自己穿工服上手。
+  她不是可派发的子代理；`gold` 是康娜的**方法正文**（接单／清场／施工／发货），不是另一个角色。
+  旧的 `role_id=primary` 档位已随 ADR-0053 退役；「康娜＝默认入口」是过期口径。
 - **职业**：角色层的底座——做什么：职责四块（mission/boundaries/workflow/output_contract）逐字共用
-  ＋ 配哪些技能 ＋ 能力档位（access_need/model_tier/effort）。正本住 `roles/canon/`，改要升版；
+  ＋ 配哪些技能 ＋ 能力档位（access_need/model_tier/effort）。职责正文并入角色指令
+  `roles/role-instructions/<person_id>.md`（`roles/canon/` 已随 v8 退役），改要升版；
   全员同一份、只读。跟职业走，不跟人走。
-  现行 `roles/canon/` 只有 8 份 `role_id` 正本（`primary` ＋ 七个 `specialist`）；ADR-0038 的
+  现行正本是 `roles/role-instructions/` 下 5 份角色指令（`ellen_joe`／`kona`／`reinhardt`／
+  `koichi_araki`／`snow`），装配由 `adapters/profiles.json` 按 Profile 组合；ADR-0038 的
   `class_id` 职业模板目标落点是 `roles/classes/`，迁移未完成，那批模板文件尚未创建——
   下面那些职业模板词条写的是模板口径，不是已落地的正本文件。
-- **角色**：角色层的脸——是谁：叫什么、什么脾气、记得什么。正本住 `roles/skins/` 与 `roles/persona/`；
-  `identity_core` 是只读基线（改要团长批准 ＋ 追加版本 ＋ 保留旧版）。换皮肤不换底座。
+- **职能**：口语词，不是第二个概念——它就是「职业」的日常叫法，指 `roles/role-instructions/`
+  里那几份角色指令承载的职责正文：
+  一个能力域，无人物、无工牌、无记忆银行、不可派单。**混用两词的写法一律改为「职业」**；
+  「职能子代理」「职能角色」这两个旧说法指的是按职业装出来的派发件，正本仍是角色指令，不是 agents 目录。
+  `roles/functions/` 不存在，也不建——再开一层就与「职业」重复。
+- **岗位**：职业落到「有人坐」的那一格，行业称 position。三件事齐了才算岗位：有册上人物、
+  有工牌、有记忆银行。**没有这三样的就是空的职业模板，不是岗位**，不占编制、
+  不进在职人数、不进 doctor 统计；想让它变成岗位得走 `new_member_flow` 建编制。
+  「一个职业固定配一位常驻人物」那套设计已退役（旧职业名艾莲·乔／康娜／瑞兹／布莱恩·铜须／
+  泰兰德·语风／游学者周卓／提里奥·弗丁／崔希丝不再一一对应岗位）；现在职业归职业、人归人。
+- **临时工**：有单才来的外部件，行业称 on-call／acting——借一个人物皮上工，干完就散。
+  不入册、不占岗位、不建记忆银行、不渲染工牌、不计在职人数；池子正本是
+  `adapters/role-person-candidates.json`，登记的是「借哪套技能包上工」，不登记人皮与职业正本。
+  它干的是「角色干活的方法论／模板」，不是团队成员。三种状态：`on_call`（池中待借）、
+  `commissioned`（已被建编制，应已移出池）、`dropped`（弃用，留档）。
+- **角色**：角色层的脸——是谁：叫什么、什么脾气、记得什么、什么能做什么不许做。
+  正本是 `roles/role-instructions/<person_id>.md`，一人一份、按需加载；改要团长批准 ＋ 升版本号。
   按需调出的那批见「可派发角色」，一次会话见「角色实例」。
 - **团队**：一整套班子——成员组成 ＋ 协作规则 ＋ 共享记忆根。正本住 `~/Shared/kai-team/TEAM.md`
   （**待建**：团队注册表尚未建，该文件在本机不存在）。跟团队走；团队层共享记忆，治理日志按团队分账。
   团队分支、账号分人、`project_registry`、`share` 暂不开。
 - **角色模板**：稳定的身份、职责、专业方法、行为边界与输出契约；版本化唯一正本，
   不承载派活规则、不授予权限。按 ADR-0034 拆成两层：**职业**（底座）与**角色**（脸）；
-  底座正本住 `roles/canon/`，脸住 `roles/skins/` 与 `roles/persona/`。
+  v8 起两层合成一份：底座与脸的正文都住 `roles/role-instructions/<person_id>.md`
+  （`roles/canon/`、`roles/skins/`、`roles/persona/` 均已退役，目录已移入隔离区）。
 - **可派发角色**：按需调出的职能子代理，全部 `kind: specialist`，进宿主 agent 目录、可发现不求常驻。
   职能名以 `core/skills/set-kai-mode/agents/` 七份模板为唯一正本。装几份看产品形态：
   `bot` 类七份具名全装；`nonbot` 类只装有模板的四份（`researcher`／`architect`→`Plan`／
@@ -126,13 +143,18 @@
 
 ## 角色加载与记忆（2026-11-19）
 
-- **primary / specialist**：角色加载档位（ADR-0042）。`primary` 只有 `primary` 一份（主 AI 人格，会话级 prompt，不进 agent 目录，不参与派发）；`specialist` 是七个职能子代理（coordinator / researcher / architect / engineer / designer / writer / reviewer），按产品形态决定装哪几份；`core` 保留为历史档位，现役无角色使用。
+- **注册角色 / 工服 / 临时工**（ADR-0053，取代原 `primary / specialist` 档位）：**注册角色**＝稳定的人（鲨鱼妹／康娜／莱恩／露伴…），持名字、语气与一个 Hindsight 库；**工服**（role key，原职业/specialist）＝能力包（职责四块＋`tools[]`＋工作模板），谁穿都一样，不持名字／记忆／库；**临时工**＝穿工服的隔离 subagent，本回合即用即毁、只回摘要，不入库不占册。默认入口全局唯一＝鲨鱼妹（`default_entry`＋`top_router`）；`primary`／`core` 档位已退役，只在历史 ADR 中保留。原「七个 specialist 子代理」即现役七件工服（coordinator / researcher / architect / engineer / designer / writer / reviewer）。
+- **团长**（2026-12-07 会长裁定）：不是工服、不是档位，是**人身上的一个字段**（`project_lead`）——头衔只给康娜、莱恩、岸边露伴各一个**专属领域**，在 bot 里面管理单项目。三人主责工服都是 `coordinator`；**所有 coordinator 都能按情况穿其他工服调用能力**（穿调度工服就分诊派活，穿工程工服就直接施工），不是「只能派活」的固定人设。
+- **下线待岗**（`status=retired`）：人从在册名单移出、席位标 `vacant`、人物库**冻结保留不删**；其活由临时工穿对应工服承接。状态唯一写在 `adapters/role-person-ids.json`（五态：`active`／`placeholder`／`pending`／`draft`／`retired`），绑定表只记「绑哪个库」不记状态。
 - **常驻**：角色定义已安装 + 短描述可发现；不是常驻进程，也不是每会话注入完整契约。
 - **specialist profile**：一个职能子代理按需渲染出的契约（role 侧，一对一）；`profiles_dir` 只作历史兼容，装机不再写入。
 - **task card**：这一单的任务卡；preset 只写名字，任务卡写 brief／AC／touchset。
 - **记忆账本**：append-only 的真相层；memory_events + memory_current；证据、回滚、单写者。
 - **记忆引擎**：MemoryEngine 适配层；索引可重建，不是真相。
-- **冒险公会（L0）**：通用框架层；保存 `class_id` 职业模板、`role_id` 角色/人物卡、通用规范、宿主适配原则与记忆治理原则。不是某个 Agent 或频道。2026-11-21 由「冒险者公会」升格改名，旧名保留为历史引用。
+- **冒险公会（L0）**：通用框架层；保存 `class_id` 职业模板、`role_id` 角色/人物卡、通用规范、宿主适配原则与记忆治理原则。不是某个 Agent 或频道。
+  它既是 L0 组织层，也是物理上的 home 仓——落点就是本框架仓 `kai-mode`
+  （对应 Matt Pocock Home Repo Pattern 的 home repo：唯一启动入口 ＋ 跨项目资源唯一家）；
+  家即公会，不另设「家」这个新词条。2026-11-21 由「冒险者公会」升格改名，旧名保留为历史引用。
 - **项目冒险团（L1）**：一个长期项目对应一个团队实例；保存团长实例、固定/临时成员、项目资料、运行实例、工具权限与项目｜冒险团记忆边界。
 - **class_id**：职业模板 ID，回答“能做什么”：职责、边界、workflow、output_contract、工具与质量标准。`model_tier` 是宿主中立能力需求声明，不是模型选择；不预绑定厂商模型或模型组，未配置时复用主对话模型。人格正文不在这里。
 - **role_id**：角色/人物卡 ID，回答“是谁”：身份、背景、关系、稳定人格、语言习惯与行为底线；角色名与人物卡唯一。

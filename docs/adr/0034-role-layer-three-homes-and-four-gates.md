@@ -1,5 +1,7 @@
 # 0034 职业/角色/团队三层分家 + 派生电话簿 + 四门验收口径
 
+> **演变注（2026-12-07，[ADR-0053](0053-role-architecture-v7.md)）**：本文 D1/D2 被 ADR-0053 取代——「profession＝canon、role_id↔profession 一一对应」改为「工服（profession 降为能力包）＋注册角色（role_id 表示人）」，不再一一对应。其余条款与历史决策文字不变。
+
 ## Status
 
 **accepted** —— 2026-11-11 用户拍板。

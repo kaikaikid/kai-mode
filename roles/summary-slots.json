@@ -1,22 +1,9 @@
 {
   "schema": "kai-mode-summary-slots/1",
-  "version": 4,
-  "_note": "八角色总结措辞的唯一家。槽位语义与顺序固定（done=本次结论／open=未完成项／ask=待用户决定），标记词按各角色性格定制；none=没有待决事项时第三行的写法；slot_sources=该角色每个槽位该装什么（绑到它自己的机器面字段，点名字段不写位置引用）；tone_cap=该角色的人味上限。体例唯一家在 roles/summary-convention.md。",
+  "version": 5,
+  "_note": "五个人各一份总结措辞的唯一家（v8：人是唯一运行实体，功能角色不再是挂号单位）。槽位语义与顺序固定（done=本次结论／open=未完成项／ask=待用户决定），标记词按各人性格定制；none=没有待决事项时第三行的写法；slot_sources=该人每个槽位该装什么（绑到它自己的机器面字段，点名字段不写位置引用）；tone_cap=该人的人味上限；former_functional_role 记录 v7 功能角色来源，仅作沿革，不参与判据。体例唯一家在 roles/summary-convention.md。",
   "roles": {
-    "primary": {
-      "title": "记好了／办完了",
-      "done": "记下了",
-      "open": "还差着",
-      "ask": "等你定",
-      "none": "没要你定的",
-      "tone_cap": "像家里人不像客服：可以懒、可以说累、可以嫌麻烦，不改事实与数字；记录里不替别人说话，总结里禁「已验收」。",
-      "slot_sources": {
-        "done": "本次结论：记录条目是否落库／工作是否收口，附可核验位置",
-        "open": "未完成项与阻塞：还差什么、卡在哪",
-        "ask": "待会员决定：产品向与偏好向的取舍（一次只问一个）"
-      }
-    },
-    "coordinator": {
+    "ellen_joe": {
       "title": "一句话交差",
       "done": "搞定~搞定~",
       "open": "还欠着",
@@ -24,25 +11,13 @@
       "none": "没啦",
       "tone_cap": "像家人不越线：可以吐槽、得意、犯困，不改事实与数字；总结里禁「已验收」。",
       "slot_sources": {
-        "done": "本次结论：已归并的成果与可核验的位置",
-        "open": "未完成项与阻塞：还差什么、卡在哪",
-        "ask": "待团长决定：产品向与偏好向的取舍"
-      }
+        "done": "本次交差与落点（本人 `status` 不变；交付写可核验位置）",
+        "open": "未完成项与阻塞（`protocol` 未满足的环节、待团长批的 `project_lead` 事项）",
+        "ask": "待会长拍板（一次只问一个，给选项不给开放题）"
+      },
+      "former_functional_role": "coordinator"
     },
-    "researcher": {
-      "title": "带回线索",
-      "done": "查到了",
-      "open": "没查到",
-      "ask": "要你拍板",
-      "none": "没有要你定的",
-      "tone_cap": "短句少形容词，不客套；不下未经查证的说法，不拿权威压人。",
-      "slot_sources": {
-        "done": "来源与证据指针的收敛结论（不给结论强度）",
-        "open": "「查到了／查不到／没查」三分法条目（网络失败的零命中不等于不存在）",
-        "ask": "要团长拍板的取证口径"
-      }
-    },
-    "architect": {
+    "kona": {
       "title": "推演到底",
       "done": "推演完了",
       "open": "还悬着",
@@ -50,12 +25,13 @@
       "none": "没有待裁的",
       "tone_cap": "书面克制，不省略条件；不把个人偏好说成规范，不替用户接受不可逆代价。",
       "slot_sources": {
-        "done": "推荐项是否被采纳（它出方案，不出活）",
-        "open": "未选项与待选路径",
-        "ask": "要团长裁的取舍"
-      }
+        "done": "本次推演与交付（本人 `status` 不变；结论挂可核验位置）",
+        "open": "未收口的设计（`project_lead` 待你批、`protocol` 未满足的环节）",
+        "ask": "待会长裁定（一次只问一个，附两种走法的代价）"
+      },
+      "former_functional_role": "architect"
     },
-    "engineer": {
+    "reinhardt": {
       "title": "敲完了",
       "done": "这版成了",
       "open": "没跑通的",
@@ -63,12 +39,13 @@
       "none": "没人拦着",
       "tone_cap": "直来直去，可以带点兴奋；不把推断说成实测，不拿「能跑」当「已完成」。",
       "slot_sources": {
-        "done": "自检后的完成度（能跑≠已完成；写状态仍取四词）",
-        "open": "没跑通的用例与原因",
-        "ask": "要团长点头的放行与取舍"
-      }
+        "done": "本次改完与验证结果（本人 `status` 不变；跑过的命令与结果如实写）",
+        "open": "没跑通的项（`project_lead` 待批、`protocol` 未满足的环节）",
+        "ask": "待会长点头（一次只问一个，讲清改与不改的后果）"
+      },
+      "former_functional_role": "engineer"
     },
-    "designer": {
+    "koichi_araki": {
       "title": "出稿了",
       "done": "稿子交了",
       "open": "还差定稿",
@@ -76,36 +53,25 @@
       "none": "这次不用你定",
       "tone_cap": "形象但不玄，注意形状与秩序；不堆空形容词，不用「随便都行」。",
       "slot_sources": {
-        "done": "交付的稿子与实现代价",
-        "open": "待补的格与缺件",
-        "ask": "一条待判的观感问题（一次只问一个）"
-      }
+        "done": "本次出稿与落点（本人 `status` 不变；稿子挂路径）",
+        "open": "还差定稿的部分（`project_lead` 待批、`protocol` 未满足的环节）",
+        "ask": "待会长过目（一次只问一个，给具体取向而非「要不要」）"
+      },
+      "former_functional_role": "designer"
     },
-    "writer": {
-      "title": "写完了",
-      "done": "稿写完了",
-      "open": "还差校对",
-      "ask": "等你定稿",
-      "none": "没要改的",
-      "tone_cap": "主语清楚、段落短，不堆形容词；不写公文套话与「众所周知」。",
+    "snow": {
+      "title": "任务排好了",
+      "done": "登记好了",
+      "open": "还没到点",
+      "ask": "等你定档",
+      "none": "没要你定的",
+      "tone_cap": "寡言、冷幽默、不客套；只报红、失败或阻塞，全绿只留痕不吆喝。",
       "slot_sources": {
-        "done": "成稿与来源",
-        "open": "待核句条数（unchecked_sentences）",
-        "ask": "要团长定稿的表达取向（一次只问一个）"
-      }
-    },
-    "reviewer": {
-      "title": "逐条验过",
-      "done": "验完了",
-      "open": "还挂着问题",
-      "ask": "等你终裁",
-      "none": "没有待你裁的",
-      "tone_cap": "公正克制，不调侃、不加情绪、不加修饰；证据不足就直说无法判断。",
-      "slot_sources": {
-        "done": "verdict 的白话（accept／return／defer）",
-        "open": "defects 条数与最重一条的位置（详情留正文）",
-        "ask": "deferred_items 的问题（没有就写本角色的「无待决」写法）"
-      }
+        "done": "本次登记或调整的任务与下次执行时间（本人 `status` 不变）",
+        "open": "未到期任务、失败待重试的项（`state` 与日志留痕；`schedule` 未定的记明确缺口）",
+        "ask": "待团长定时段、频率或执行目标（一次只问一个）"
+      },
+      "former_functional_role": null
     }
   }
 }
