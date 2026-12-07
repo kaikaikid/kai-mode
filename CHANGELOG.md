@@ -2,6 +2,16 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.53.0 — 2026-12-08
+
+- **酒馆冒险团口径 v2（ADR-0054）**：L0＝酒馆冒险团（团部），L1＝副本攻坚队；人＝团长，AI 项目线负责人＝队长（`project_lead` 保留），默认入口＝侍从长（鲨鱼妹，`default_entry`＋`top_router`）。「会长」「项目团长」「指挥官」「主 AI 人格＝康娜」全部退役；主人只归鲨鱼妹，其他角色用各自称呼。副本翻面为长期项目，单次任务＝票／issue；施工动词刷副本／下副本／刷本；攻略语义保留，文件由 `.ai/GUIDE.md` 改为 `.ai/README.md`，`map-write.py --guide` 参数不变。
+- **记忆层**：公会层／公会库改团队层／团队库，机器键 `layers.guild`→`layers.team`（旧键只读兼容一版，`memory_bindings.py` 加别名）；Hindsight `agent-30bc9422` 显示名改为 `Team Bank｜团队公共记忆库`，bank id 不变。
+- **装备层**：清掉「康娜＝主 AI 人格／默认入口」旧文案（marketplace、两份 plugin.json、PLAYBOOK、set-kai-mode 验收段、六个宿主适配器、gold references、BOOK 协议等）；`primary` 档位与「4 核心 + 4 专家」描述退役；输出契约只定义渲染器接口（语言／组件白名单／静态降级），不绑 OpenUI，校验器新增通用 `--projection`，旧 `--shared-root/--agent-root/--library-root` 降为弃用别名；新增 `docs/output-renderers.md`。
+- **宿主私有化**：根 `registry.json` 的 `plugins[]` 成为唯一插件源；`.claude-plugin/marketplace.json` 与各插件 `plugin.json` 由 `scripts/gen-host-manifests.py` 生成；宿主路径表移入 `adapters/host-paths.json`；`.claude/worktrees` 合并进 `.worktrees/`；`role-entry`、`project-lead-capability` 移入 `core/skills/.retired/` 并退出安装档位；`.github/workflows/` 登记为宿主强制路径例外。
+- **门禁**：新增 `scripts/naming-audit.py`（旧词／AI 称团长／宿主私有化，JSON＋≤10 行）与 doctor 第 50 项 `naming-vocabulary`；`docs/canon.json` 的 `retired_terms` 增补会长、项目团长、公会、冒险公会、项目冒险团、指挥官、GUIDE.md、主 AI 人格等；`gen-host-manifests.py --check` 与 `plugin-check` 共用同一插件源。
+- **投影**：新增 `scripts/post-merge-sync.py` 与 `scripts/hooks/post-merge`（幂等同步清单／技能库／宿主副本／OpenBot AGENTS，失败只记 `logs/post-merge-sync.log`，不阻塞合并）；本机中央库、Codex／Cursor／WorkBuddy 副本与 OpenBot 四席 AGENTS 已重装；全局 `~/.qoder-cn/AGENTS.md`、`~/.stepcode/agent/AGENTS.md` 的「一律按康娜执行」改为侍从长。
+- 门禁读数：doctor 50 项｜绿 47｜红 0｜跳过 3｜rc=0；`scripts/tests` 534 passed；plugin-check 7 插件／36 技能／0 红；`naming-audit` 392 文件、退役词 53 个零命中；`gen-host-manifests --check` 与 `output-contract check`（repo＋library＋agent＋shared）全绿。
+
 ## 0.52.0 — 2026-12-05
 
 - **宿主根入口加守护判据（看板票 20261205-03）**：装机的入口是双轨——宿主根 `~/.claude/skills` 只放软链，技能正文不留副本；但此前没人看这个目录，一次手工 `cp -r` 或解压覆盖就能把某项变回实体目录：技能照跑，却从此与正本脱钩，下次 sync 又盖回去，中间那段无人报红。新增 doctor 第 48 项 `host-root-links`：只卡形态（实体 0／断链 0），不卡数量（技能增减是正常变化，形态漂移才是事故）；非开发机没装宿主判 skip。实测宿主根 158 项＝软链 158／实体 0／断链 0。

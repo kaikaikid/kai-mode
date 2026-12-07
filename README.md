@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.52.0（2026-12-05 宿主根入口加守护——此前 `~/.claude/skills` 的 158 项全靠人记得检查，一次手工 `cp -r` 或解压覆盖就能把某项变回实体目录，技能照跑却与正本脱钩；doctor 新增第 48 项 `host-root-links`，只卡形态（实体 0／断链 0）不卡数量，配 `scripts/tests/test_host_root_links.py` 8 例，实测 158 项＝软链 158／实体 0／断链 0。0.51.0 的结构页生成器入仓——`scripts/build_kai_mode_map.py` 此前只在会话 temp 里，现入仓：默认仓根由脚本位置推导（不再写死机器路径）、ADR 列表排除索引件 `README.md`，配 `scripts/tests/test_build_kai_mode_map.py` 6 例；页面本体是现场快照（含 HEAD／哈希／mtime）不入仓，随跑随生成。0.50.0 的长跑门禁拆段——doctor 新增 `--tests {none,all,skills,repo}`，`--with-tests` 等价 `all`，三段串跑约 11 分 30 秒超单次上限的老问题按段解决；新增 ADR 索引 `docs/adr/README.md`（由 `scripts/gen-adr-index.py` 生成，50 份：accepted 45／proposed 3／unknown 2）与 doctor 对账判据 `adr-index`，`package-layout` 的 ADR 文件名集合排除索引件。0.49.0 的方法指针式接入（`manifests/method-upstream.json`＋`docs/method-pointers.md`＋doctor `method-pointers`，ADR-0050 取代 ADR-0026）、打包分层清单 v3 repo_only 对账、snow／tirion／wrathion 三席输出结构覆盖层仍在；0.48.0 的 `elite-team-intake`、0.47.0 的 `kai-mode-sync`、0.46.0 的 OpenBot AGENTS 正本＋同步脚本仍在；7 插件 38 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。**
+> **状态：0.53.0（2026-12-08 酒馆冒险团口径 v2（ADR-0054）——L0 团部／L1 副本攻坚队／团长（人）／队长（AI）／侍从长（默认入口）；会长与项目团长退役，主人只归鲨鱼妹；副本＝长期项目、任务＝票；记忆层公会→团队（`guild`→`team` 只读兼容）；输出契约去 OpenUI 绑定；`registry.json` 成为插件唯一源，marketplace 与 plugin.json 改为生成物；退役 `role-entry`／`project-lead-capability` 归档；新增 `naming-audit` 与 doctor `naming-vocabulary`。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
@@ -98,6 +98,7 @@ CHANGELOG.md  版本变更记录
 3. 在项目 `CLAUDE.md` / `AGENTS.md` 写「默认人格＝鲨鱼妹，流程＝gold」，见 set-kai-mode 第 3 步。
 4. 用一件真事走通「侍从长 → 开票 → 开团或速推（工程别名 `/warp`、`/jump`）→ 发货」做自证。
 5. 项目专用路径、票号、job id 只进项目配置与本机文件，不进本仓技能正文。
+6. 合并后投影同步：把 `scripts/hooks/post-merge` 复制到 `.git/hooks/post-merge`（本地件，不随 clone 走）；失败只记 `logs/post-merge-sync.log`，不阻塞合并。
 
 ## 加一个技能（四步）
 

@@ -27,7 +27,7 @@ OLD_POINTER_RELS = (
     "core/skills/gold/references/output-contract.md",
 )
 BLOCK_RELS = (NEW_CONTRACT_REL, ENVELOPE_REL, SUMMARY_REL)
-SKIP_DIRS = {"archive", "backups", ".git", ".claude", ".coding", ".worktrees", "node_modules", "dist", "__pycache__"}
+SKIP_DIRS = {"archive", "backups", ".backups", ".git", ".claude", ".coding", ".worktrees", "node_modules", "dist", "__pycache__"}
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt", ".py"}
 BANNED = (
     re.compile(r"\bL[1-4]\b"),
