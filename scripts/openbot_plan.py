@@ -58,25 +58,25 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
     if not os.path.isfile(ids_file):
         return {"configured": False,
                 "reason": f"没有 {PERSON_IDS_REL}（OpenBot 投影未接入）",
-                "entries": [], "problems": [], "pending": []}
+                "entries": [], "problems": [], "pending": [], "retired": []}
     try:
         with open(ids_file, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 读不出来：{e}"], "pending": []}
+                "problems": [f"{PERSON_IDS_REL} 读不出来：{e}"], "pending": [], "retired": []}
     if not isinstance(data, dict):
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 顶层不是对象"], "pending": []}
+                "problems": [f"{PERSON_IDS_REL} 顶层不是对象"], "pending": [], "retired": []}
     if not os.path.isdir(src_dir):
         return {"configured": True, "reason": None, "entries": [],
                 "problems": [f"没有 {SOURCE_DIR_REL}/（映射已配置，源目录丢了）"],
-                "pending": []}
+                "pending": [], "retired": []}
     raw = data.get("entries")
     if not isinstance(raw, list):
         return {"configured": True, "reason": None, "entries": [],
-                "problems": [f"{PERSON_IDS_REL} 缺 entries 数组"], "pending": []}
-    entries, problems, pending = [], [], []
+                "problems": [f"{PERSON_IDS_REL} 缺 entries 数组"], "pending": [], "retired": []}
+    entries, problems, pending, retired = [], [], [], []
     for i, e in enumerate(raw, 1):
         where = f"第{i}条"
         if not isinstance(e, dict):
@@ -87,6 +87,11 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
         status = (e.get("status") or "").strip().lower()
         if not person:
             problems.append(f"{PERSON_IDS_REL} {where}缺 person_role_id")
+            continue
+        if status == "retired":
+            # 退役待岗：人已下线，不进投影、不建落点、不判红。
+            # 席位空置标 vacant（正本里记着），人回来了再转 active 重新投影。
+            retired.append(person)
             continue
         if not agent:
             # status=draft 是「候选席位」：人物卡已登记，OpenBot 侧还没建 agent
@@ -110,9 +115,10 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
                         "target": target})
     if not entries and not problems and not pending:
         return {"configured": False, "reason": "没有可投影的 agent（entries 为空）",
-                "entries": [], "problems": [], "pending": []}
+                "entries": [], "problems": [], "pending": [], "retired": retired}
     return {"configured": True, "reason": None,
-            "entries": entries, "problems": problems, "pending": pending}
+            "entries": entries, "problems": problems, "pending": pending,
+            "retired": retired}
 
 
 def sha256_file(path: str) -> str:

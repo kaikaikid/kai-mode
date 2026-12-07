@@ -242,17 +242,17 @@ def chk_registry_file(root, ms):
 
 
 def chk_skill_bindings(root, ms):
-    """技能归属绑定：how/why/sharpen 的 metadata.owner_role 与 allowed_roles 必须是七角色之一。"""
+    """技能归属绑定：how/why/sharpen 的 metadata.owner_role 与 allowed_roles 必须是 v8 在册角色之一。"""
     data, err = registry(root, ms)
     if data is None:
         return "skip", f"注册表不可用（01 已报）：{err}"
-    canon = os.path.join(root, "roles", "canon")
+    roles_dir = os.path.join(root, "roles", "role-instructions")
     role_ids = (
-        {f[:-3] for f in os.listdir(canon) if f.endswith(".md")}
-        if os.path.isdir(canon) else set()
+        {f[:-3] for f in os.listdir(roles_dir) if f.endswith(".md")}
+        if os.path.isdir(roles_dir) else set()
     )
     if not role_ids:
-        return "skip", "没有 roles/canon/"
+        return "skip", "没有 roles/role-instructions/"
     problems, checked = [], 0
     for entry in data.get("skills") or []:
         name = entry.get("name") if isinstance(entry, dict) else None
@@ -272,7 +272,7 @@ def chk_skill_bindings(root, ms):
         if owner is None:
             problems.append(f"{name}：缺 metadata.owner_role")
         elif owner.group(1) not in role_ids:
-            problems.append(f"{name}：owner_role={owner.group(1)} 不在七角色")
+            problems.append(f"{name}：owner_role={owner.group(1)} 不在 v8 在册角色")
         if allowed is None:
             problems.append(f"{name}：缺 metadata.allowed_roles")
         else:
@@ -284,7 +284,7 @@ def chk_skill_bindings(root, ms):
         return "fail", "；".join(problems[:6])
     if checked == 0:
         return "skip", "没有 how/why/sharpen 技能"
-    return "ok", f"{checked} 个方法技能的 owner/allowed 角色都在七角色内"
+    return "ok", f"{checked} 个方法技能的 owner/allowed 角色都在 v8 在册角色内"
 
 
 def chk_unregistered(root, ms):

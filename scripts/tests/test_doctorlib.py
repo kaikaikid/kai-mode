@@ -34,14 +34,14 @@ EXPECTED_IDS = [
     "machine-path", "broken-link", "pointer-targets", "tracked-cache",
     "gitattributes-bat", "install-set-match", "version-in-readme", "skill-tests",
     "install-sync", "install-profiles", "install-receipt", "package-layout",
-    "config-instance", "payload-refs", "decoupling-gate", "project-aliases", "host-neutral",
-    "role-canon", "role-projection", "dispatch-preset", "role-boundary",
-    "role-registry", "landing-compare", "openbot-projection", "persona-layer",
-    "spec-shared",
-    "output-contract", "depth-publish", "summary-derived", "slot-binding",
-    "emoji-derived", "memory-quality", "handoff-slots", "skill-spec", "command-surface",
+    "config-instance", "payload-refs", "decoupling-gate", "project-aliases",
+    "role-person-candidates", "profiles", "core-protocol", "role-instructions",
+    "workflows", "host-neutral", "dispatch-preset", "role-boundary",
+    "role-registry", "landing-compare", "openbot-projection", "spec-shared",
+    "output-contract", "summary-derived", "slot-binding", "emoji-derived",
+    "memory-quality", "handoff-slots", "skill-spec", "command-surface",
     "canon-dup", "payload-budget", "method-pointers", "adr-index",
-    "host-root-links",
+    "host-root-links"
 ]
 
 DOMAIN_FILES = sorted(p.name for p in PKG.glob("checks_*.py"))

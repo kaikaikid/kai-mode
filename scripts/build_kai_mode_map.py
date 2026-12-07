@@ -144,22 +144,39 @@ def collect(root: str, run_doctor: bool) -> dict:
                               for dp, _, fs in os.walk(rp) for f in fs)
     D["roles_src"] = track(root, os.path.join(rp, "README.md"), "角色层说明")
 
-    canon = []
-    for name in sorted(os.listdir(os.path.join(rp, "canon"))) if os.path.isdir(os.path.join(rp, "canon")) else []:
-        p = os.path.join(rp, "canon", name)
-        if not name.endswith(".md"):
-            continue
-        txt = read(p)
-        fm = {}
-        m = re.match(r"^---\n(.*?)\n---", txt, re.S)
-        if m:
-            for line in m.group(1).splitlines():
-                if ":" in line:
-                    k, v = line.split(":", 1)
-                    fm[k.strip()] = v.strip().strip('"')
-        canon.append({"role_id": fm.get("role_id", name[:-3]), **fm, "file": rel(p, root)})
-    D["canon"] = canon
-    track(root, os.path.join(rp, "canon"), "角色正本 ×%d" % len(canon))
+    # v8：职业正本与人格层的目录采集整段删除——唯一正本是 roles/role-instructions/
+    # 与 adapters/profiles.json（见下方 v8 三层）。旧目录哪怕被重建，也不许再被读活。
+    D["canon"] = []
+
+    # v8 三层：核心协议（L0）/ 角色指令（L1）/ Profile（人 × 运行空间）。
+    # canon × 皮肤矩阵已随 v8 退役（文件已移归档区）；页面按 D["v8"]["enabled"] 渲染三层，
+    # 读不到 Profile 正本时失败关闭，不回落到旧布局。
+    v8 = {"enabled": False, "core_protocol": None, "role_instructions": [],
+          "profiles": [], "retired": []}
+    core_p = os.path.join(root, "core", "protocol", "agent-core-protocol.md")
+    if os.path.isfile(core_p):
+        v8["core_protocol"] = {"file": rel(core_p, root), "chars": len(read(core_p)),
+                               "sha": sha8(core_p)}
+        track(root, core_p, "核心协议 L0")
+    ri_dir = os.path.join(rp, "role-instructions")
+    if os.path.isdir(ri_dir):
+        for f in sorted(os.listdir(ri_dir)):
+            if f.endswith(".md"):
+                fp = os.path.join(ri_dir, f)
+                v8["role_instructions"].append({"role": f[:-3], "file": rel(fp, root),
+                                                "chars": len(read(fp))})
+    prof_p = os.path.join(root, "adapters", "profiles.json")
+    for pf in ((load_json(prof_p) or {}).get("profiles") or []):
+        v8["profiles"].append({"profile_id": pf.get("profile_id"), "role": pf.get("role"),
+                               "status": pf.get("status"), "tier": pf.get("tier")})
+    if v8["profiles"]:
+        track(root, prof_p, "Profile ×%d" % len(v8["profiles"]))
+        v8["enabled"] = True
+        for gone, label in ((os.path.join(rp, "canon"), "canon"), (os.path.join(rp, "skins"), "skins"),
+                            (os.path.join(rp, "persona"), "persona")):
+            if not (os.path.isdir(gone) and [x for x in os.listdir(gone) if not x.startswith(".")]):
+                v8["retired"].append(label)
+    D["v8"] = v8
 
     def jsons(d):
         out = []
@@ -171,12 +188,12 @@ def collect(root: str, run_doctor: bool) -> dict:
                                 "file": rel(os.path.join(dd, f), root)})
         return out
 
-    D["skins"] = jsons("skins")
-    D["persona"] = jsons("persona")
+    # 退役层不再采集：读活等于续命。只留空键给下游渲染判空。
+    D["skins"] = []
+    D["persona"] = []
     D["presets"] = jsons("presets")
-    for n in ("skins", "persona", "presets"):
-        if D[n]:
-            track(root, os.path.join(rp, n), f"{n} ×{len(D[n])}")
+    if D["presets"]:
+        track(root, os.path.join(rp, "presets"), f"presets ×{len(D['presets'])}")
 
     ov = os.path.join(rp, "output-override")
     D["override"] = []
@@ -514,24 +531,42 @@ const SRC_LEDGER = {json.dumps([{"file": s["file"], "sha": s["sha"], "mtime": s[
 const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
 </script>""")
 
-    # ============ L0 公会层
-    canon_rows = []
-    for c in D["canon"]:
-        canon_rows.append([f'<code class="i">{esc(c.get("role_id"))}</code>',
-                           esc(c.get("kind", "—")), esc(c.get("access_need", "—")),
-                           esc(c.get("model_tier", "—")), esc(c.get("canon_version", "—"))])
-    skin_chips = "".join(f'<span class="chip">{esc(s["name"])}</span>' for s in D["skins"])
-    persona_chips = "".join(f'<span class="chip">{esc(s["name"])}</span>' for s in D["persona"])
-    p.append(f"""<h2>一、公会层 · 角色正本</h2>
-<p class="sub">唯一正本、宿主中立；职业模板 {len(D["canon"])} 份，皮肤 {len(D["skins"])} 套，人格层 {len(D["persona"])} 份。</p>
-<details class="layer" style="--c:var(--l0)" open><summary><b>角色正本</b><span class="cn">roles/</span>
-<span class="cnt">canon {len(D["canon"])} · skins {len(D["skins"])} · persona {len(D["persona"])}</span></summary>
+    # ============ 角色层：v8 三层（旧 canon × 皮肤布局回退渲染）
+    v8 = D["v8"]
+    if v8["enabled"]:
+        cp = v8["core_protocol"] or {}
+        ri_rows = [[f'<code class="i">{esc(r["role"])}</code>', esc(r["file"]), f'{r["chars"]} 字符']
+                   for r in v8["role_instructions"]]
+        pf_rows = [[f'<code class="i">{esc(x["profile_id"])}</code>', esc(x["role"]),
+                    f'<span class="state {"t" if x["status"] == "active" else "b"}">{esc(x["status"])}</span>',
+                    esc(x["tier"])] for x in v8["profiles"]]
+        retired = esc("、".join(v8["retired"]) or "无")
+        p.append(f"""<h2>一、角色层 · v8 三层</h2>
+<p class="sub">零同步、失败关闭：核心协议 {1 if cp else 0} 份 × 角色指令 {len(v8["role_instructions"])} 份 × Profile {len(v8["profiles"])} 条；canon × 皮肤矩阵已退役（{retired}）。</p>
+<details class="layer" style="--c:var(--l0)" open><summary><b>L0 核心协议</b><span class="cn">core/protocol/</span>
+<span class="cnt">{esc(cp.get("file", "未读取到"))} · {cp.get("chars", 0)} 字符 · sha1 {esc(cp.get("sha", "—"))}</span></summary>
 <div class="body">
-{T(canon_rows, ["role_id", "kind", "access_need", "model_tier", "canon_version"])}
-<div class="chips">{skin_chips}{persona_chips}</div>
-<div class="note">皮肤是「按套」的（{esc("、".join(s["name"].replace(".json", "") for s in D["skins"]))}），不是每角色一份；同一职业在两套皮肤下换身份与性格，职责四块不变。</div>
-{badge("roles/canon/", "×%d" % len(D["canon"]))} {badge("roles/skins/")} {badge("roles/persona/")}
+<div class="note">全员逐字共用，各 agent 入口只引用不复制；改一处即全局生效，没有副本要同步。</div>
+</div></details>
+<details class="layer" style="--c:var(--l0)" open><summary><b>L1 角色指令</b><span class="cn">roles/role-instructions/</span>
+<span class="cnt">×{len(v8["role_instructions"])}</span></summary>
+<div class="body">
+{T(ri_rows, ["role", "文件", "篇幅"])}
+<div class="note">角色身份的唯一家：职责、边界、工作流只写在这里；Profile 只叠加人 × 运行空间，不再派生第二份角色正文。</div>
+{badge("roles/role-instructions/", "×%d" % len(v8["role_instructions"]))}
+</div></details>
+<details class="layer" style="--c:var(--l0)" open><summary><b>Profile · 人 × 运行空间</b><span class="cn">adapters/profiles.json</span>
+<span class="cnt">×{len(v8["profiles"])}</span></summary>
+<div class="body">
+{T(pf_rows, ["profile_id", "role", "status", "tier"])}
+<div class="note">运行期由 <code class="i">render-roles.py prompt --profile &lt;id&gt;</code> 现读现拼，不写盘、不比对正本。</div>
+{badge("adapters/profiles.json", "×%d" % len(v8["profiles"]))}
 </div></details>""")
+    else:
+        # v7 及以前：canon × 皮肤。v8 已退役，回退分支整段删除，只留失败关闭说明。
+        p.append("""<h2>一、角色层 · v8 三层</h2>
+    <p class="sub">未读到 Profile 正本（adapters/profiles.json），角色层按失败关闭处理：
+    不回落到 v7 的 canon × 皮肤布局。</p>""")
 
     # 契约 + 人物
     ctr = "".join(f'<span class="chip">{esc(c["name"])}</span>' for c in D["contracts"])
@@ -681,15 +716,20 @@ const REPO_ROOT = {json.dumps(D["root"], ensure_ascii=False)};
 </div></details>""")
 
     # ============ 勘误
-    skin_names = "、".join(s["name"].replace(".json", "") for s in D["skins"])
-    n_skin, n_canon = len(D["skins"]), len(D["canon"])
+    if D["v8"]["enabled"]:
+        err_skin = ["角色层结构", "「8 角色齐全的 skins」",
+                    "v8 已退役 canon × 皮肤矩阵：现为核心协议 1 份 + 角色指令 %d 份 + Profile %d 条"
+                    % (len(D["v8"]["role_instructions"]), len(D["v8"]["profiles"])),
+                    badge("adapters/profiles.json")]
+    else:
+        err_skin = ["角色层结构", "「8 角色齐全的 skins」",
+                    "未读到 adapters/profiles.json，角色层失败关闭，不再按旧布局判结构",
+                    badge("adapters/profiles.json")]
     prof_core = len((D["profiles"].get("core") or {}).get("skills") or [])
     prof_full = len((D["profiles"].get("full") or {}).get("skills") or [])
     bank_total = len(D["persons"]) + 3
     errs = [
-        ["皮肤结构", "「8 角色齐全的 skins」",
-         "皮肤是按套的 %d 套（%s），职业 %d 份 × 皮肤 %d 套" % (n_skin, esc(skin_names), n_canon, n_skin),
-         badge("roles/skins/")],
+        err_skin,
         ["简版覆盖层", "「三席（snow/tirion/wrathion）」",
          "实际 %d 份（含 ellen_joe、reinhardt 与 ENABLED）；未提交的只是 3 份" % len(D["override"]),
          badge("roles/output-override/")],

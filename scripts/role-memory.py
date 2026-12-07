@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """【DEPRECATED 2026-12-01】旧账本写入工具，仅为历史数据兼容读保留，不再是记忆正路。
 
-记忆服务已迁到 Hindsight（`engine/memory/hindsight/start-memory.ps1`）。本文件不删，原因是
-`roles/persona/coordinator.json` 的 `memory.adapter=shaman` 仍按旧口径指向它；等角色身份层
-（`role_id` → Hindsight bank）正式落地后，本文件与 `scripts/tests/test_role_memory.py` 一并退役。
+记忆服务已迁到 Hindsight（`engine/memory/hindsight/start-memory.ps1`）。v8 起 persona 层与
+`roles/persona/` 已退役，`memory.adapter` 由 `roles/memory-bindings.json` 承接：旧
+"coordinator.json 仍指向本文件"的保留理由已失效，本文件只留历史数据兼容读，不再有新读写入口。
 迁移单：handoff/2026-12/plan-hindsight-into-kaimode.md §3.4。
 
 角色经验记忆：追加式日志，单写者，可回滚，留审计。

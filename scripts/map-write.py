@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """Write the untracked kai-mode map atomically.
 
+[RETIRED] ADR-0038 起 map.json 不再是组织层正本，项目地图唯一正本是 docs/projects-index.md；
+本脚本只作历史件保留，不得再用于新增登记。
+
 Only writes <KAI_AGENT_DATA_ROOT>/kai-mode/map.json (plus its lock, temporary
 file, backup and receipts). It never writes a project repository or its
 .ai/kai-mode.project.json.

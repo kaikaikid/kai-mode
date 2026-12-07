@@ -34,8 +34,8 @@ def _load(name: str, path: Path):
 
 
 PEOPLE = [
-    {"person_role_id": "kona", "openbot_agent_id": "agent-kona", "status": "approved"},
-    {"person_role_id": "bob", "openbot_agent_id": "agent-bob", "status": "approved"},
+    {"person_role_id": "kona", "openbot_agent_id": "agent-kona", "status": "active"},
+    {"person_role_id": "bob", "openbot_agent_id": "agent-bob", "status": "active"},
 ]
 
 
@@ -56,9 +56,9 @@ def _bindings(**over):
         },
         "agents": {
             "agent-kona": {"role_id": "coordinator", "role_skin": "guild",
-                           "bank_id": "assistant:kona", "status": "confirmed"},
+                           "bank_id": "assistant:kona"},
             "agent-bob": {"role_id": "reviewer", "role_skin": "generic",
-                          "bank_id": "assistant:bob", "status": "confirmed"},
+                          "bank_id": "assistant:bob"},
         },
         "pending": [],
     }
@@ -96,9 +96,9 @@ def test_minimal_valid_fixture(root_ok):
 
 
 def test_role_ids_mirror_rolelib():
+    """v8：人物集与 rolelib 同源（皮肤层已退役，不再比对 SKINS）。"""
     import rolelib as rl
     assert set(mb.ROLE_IDS) == set(rl.ROLE_IDS)
-    assert set(mb.SKINS) == set(rl.SKINS)
 
 
 # ── red ───────────────────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ def test_cross_layer_duplicate_bank_is_located(root_ok):
 def test_confirmed_agent_without_person_fails(root_ok):
     doc = _bindings()
     doc["agents"]["agent-stranger"] = {"role_id": "writer", "role_skin": "guild",
-                                      "bank_id": "assistant:stranger", "status": "confirmed"}
+                                      "bank_id": "assistant:stranger"}
     (root_ok / "roles" / "memory-bindings.json").write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     problems = mb.validate(root_ok)
@@ -159,7 +159,7 @@ def test_confirmed_agent_without_person_fails(root_ok):
 def test_duplicate_active_binding_for_one_person(root_ok, tmp_path):
     data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
     data["entries"].append({"person_role_id": "kona", "openbot_agent_id": "agent-kona-2",
-                            "status": "approved"})
+                            "status": "active"})
     (root_ok / "adapters" / "role-person-ids.json").write_text(
         json.dumps(data, ensure_ascii=False), encoding="utf-8")
     doc = _bindings()
@@ -167,8 +167,7 @@ def test_duplicate_active_binding_for_one_person(root_ok, tmp_path):
     doc["layers"]["person"]["bank_ids"].append("assistant:kona-2")
     doc["agents"]["agent-kona"]["bank_id"] = "assistant:kona"
     doc["agents"]["agent-kona-2"] = {"role_id": "writer", "role_skin": "guild",
-                                    "bank_id": "assistant:kona",
-                                    "status": "confirmed"}
+                                    "bank_id": "assistant:kona"}
     (root_ok / "roles" / "memory-bindings.json").write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     problems = mb.validate(root_ok)
@@ -176,19 +175,72 @@ def test_duplicate_active_binding_for_one_person(root_ok, tmp_path):
 
 
 def test_retired_with_bank_fails_but_retired_without_passes(root_ok):
+    """退役状态在正本（ADR-0053 D3），绑定表只管有没有挂库。"""
+    data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "old", "openbot_agent_id": "agent-old",
+                            "status": "retired"})
+    (root_ok / "adapters" / "role-person-ids.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8")
     doc = _bindings()
     doc["agents"]["agent-old"] = {"role_id": "writer", "role_skin": "guild",
-                                 "bank_id": "assistant:old", "status": "retired",
-                                 "reason": "退役"}
+                                 "bank_id": "assistant:old", "reason": "退役"}
     (root_ok / "roles" / "memory-bindings.json").write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     assert any("退役" in x for x in mb.validate(root_ok))
     doc["agents"]["agent-old"] = {"role_id": "writer", "role_skin": "guild",
-                                 "bank_id": None, "status": "retired",
-                                 "reason": "退役，库冻结"}
+                                 "bank_id": None, "reason": "退役，库冻结"}
     (root_ok / "roles" / "memory-bindings.json").write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     assert mb.validate(root_ok) == []
+
+
+def test_binding_table_must_not_carry_status(root_ok):
+    """状态唯一家在正本；绑定表再带一份 status 就是第二个可写家。"""
+    doc = _bindings()
+    doc["agents"]["agent-kona"]["status"] = "confirmed"
+    (root_ok / "roles" / "memory-bindings.json").write_text(
+        json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert any("不该有 status 字段" in x for x in problems)
+
+
+def test_active_person_without_binding_entry_fails(root_ok):
+    """正本说在岗，绑定表必须真有库——反向对账，防「人退了但库还挂着」的镜像。"""
+    data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "ghost", "openbot_agent_id": "agent-ghost",
+                            "status": "active"})
+    (root_ok / "adapters" / "role-person-ids.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert any("在岗人物" in x and "ghost" in x for x in problems)
+
+
+def test_non_active_person_must_not_keep_bank(root_ok):
+    """正本说无库/退役，绑定表不许留着库。"""
+    data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "idle", "openbot_agent_id": "agent-idle",
+                            "status": "pending"})
+    (root_ok / "adapters" / "role-person-ids.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    doc = _bindings()
+    doc["banks"]["assistant:idle"] = "人物"
+    doc["layers"]["person"]["bank_ids"].append("assistant:idle")
+    doc["agents"]["agent-idle"] = {"role_id": "writer", "role_skin": "guild",
+                                   "bank_id": "assistant:idle"}
+    (root_ok / "roles" / "memory-bindings.json").write_text(
+        json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert any("不该绑库" in x for x in problems)
+
+
+def test_person_status_vocabulary_is_enforced(root_ok):
+    """正本里的 status 必须在五态内——否则退役待岗这类口径会悄悄漂。"""
+    data = json.loads((root_ok / "adapters" / "role-person-ids.json").read_text(encoding="utf-8"))
+    data["entries"][0]["status"] = "approved"
+    (root_ok / "adapters" / "role-person-ids.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    problems = mb.validate(root_ok)
+    assert any("status 非法" in x for x in problems)
 
 
 def test_wrong_bank_name_for_person_fails(root_ok):

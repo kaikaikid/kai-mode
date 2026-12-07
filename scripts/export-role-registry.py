@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """角色层只读派生登记导出（ADR-0034 D4/D5 门①）。
 
-唯一导出入口：从 `roles/canon`、`roles/skins`、`roles/persona` 现读，产出两份只读 JSON：
+唯一导出入口（v8）：从 `core/protocol/agent-core-protocol.md`、`roles/role-instructions/`、
+`adapters/profiles.json` 现读，产出一份只读 JSON：
 
-  roles/registry/profession-registry/v1.json   职业表（8 条，通用职业名）
-  roles/registry/role-registry/v1.json         角色表（8 role × generic/guild 两张脸）
+  roles/registry/profile-registry/v1.json   Profile × 核心协议指纹 × 角色指令指纹
+
+旧 profession-registry / role-registry 随 canon × 皮肤矩阵一并退役
+（归档 C:/tmp/kai-mode-v7-archive/2026-12-07/）。
 
 纪律：
 - 不搬正文：只放名字、版本、指纹与团队归属占位；mission/boundaries/workflow/output_contract、
   personality 全文、identity_core 全文一律不导出。
-- 指纹口径与 #14 一致：canon 指纹走 `rolelib.load_canon` 的 LF 归一哈希；skin 指纹走
-  `rolelib.entry_sha256`；persona 指纹走 `persona.fingerprint`；memory 契约按稳定 JSON 哈希。
+- 指纹口径：核心协议与角色指令各取 LF 归一 sha256，与 `rolelib.render_v8_prompt` 页首指纹同源；
+  旧 canon／skin／persona 指纹口径已随 v8 退役（旧口径见 git 历史）。
 - 幂等：无时间戳、无路径、无随机量；连跑两次逐字节相等。
 - 下游只读消费：kai-vass#2011（后端切源）· #2012（只读桥 + 前端页签）· #2013（四门验收）。
 
@@ -26,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import memory_bindings as _mb  # noqa: E402 — R7: 绑定完整性唯一家
-import persona as persona_lib  # noqa: E402
+# v8：persona 模块已整模块退役（失败关闭桩），不再导入。
 import rolelib  # noqa: E402
 
 SCHEMA_PROFESSION = "profession-registry/v1"
@@ -73,70 +76,62 @@ def load_memory_bindings(root: Path) -> dict:
 
 
 def build_registries(root: Path) -> dict[str, dict]:
-    """返回 {相对输出路径: JSON 对象}；纯函数，供 doctor 对账复用。"""
-    root = Path(root)
-    canon = rolelib.load_canon(root)
-    skins = {name: rolelib.load_skin(root, name) for name in rolelib.SKINS}
-    personas = {rid: persona_lib.load(root, rid) for rid in rolelib.ROLE_IDS}
-    slots = json.loads(
-        (Path(root) / "roles" / "summary-slots.json").read_text(encoding="utf-8"))
-    slots_roles = slots.get("roles") or {}
+    """返回 {相对输出路径: JSON 对象}；纯函数，供 doctor 对账复用。
+
+    v8 只留一份 profile-registry（Profile × 核心协议 × 角色指令）。旧的两份
+    profession-registry / role-registry 随 canon × 皮肤矩阵一并退役。
+    """
     memory = load_memory_bindings(root)
+    return {"profile-registry/v1.json": build_profile_registry(root, memory)}
 
-    def common(rid: str, skin_name: str) -> dict:
-        skin = skins[skin_name]
-        entry = skin["roles"][rid]
-        p = personas[rid]
-        ov_text = rolelib.load_override(root, rid, "output")
-        return {
-            "profession_id": rid,
-            "profession_name": skins["generic"]["roles"][rid]["name"],
-            "canon_version": canon[rid]["meta"]["canon_version"],
-            "canon_sha256": canon[rid]["sha256"],
-            "skin_version": skin["skin_version"],
-            "skin_sha256": rolelib.entry_sha256(entry),
-            "persona_sha256": persona_lib.fingerprint(p),
-            "persona_memory_sha256": _sha_json(p["memory"]),
-            "persona_depth_sha256": _sha_json(p.get("depth")),
-            # 指纹二元组（2026-12-04）：正本槽位与角色覆盖层分开记。单一哈希会把
-            # 「正本被改」和「某角色覆盖层被改」混成同一个数，出问题查不出源头。
-            # override 为 null 表示该角色没有覆盖层。
-            "summary_slots_sha256": {
-                "base": _sha_json(slots_roles.get(rid)),
-                "override": (_sha_json(ov_text) if ov_text else None),
-            },
-            "team": dict(TEAM_PLACEHOLDER),
-            # bank_id 恒为 None：canon 的 role_id 是职业模板而非人物，把某人私库挂到公共
-            # 职业模板上会让 7 个职业互相污染。人物级绑定记在顶层 memory.agents 里。
+
+def build_profile_registry(root: Path, memory: dict) -> dict:
+    """v8 Profile registry：一条 Profile 一行（人 × 运行空间），取代 16 条工服×皮肤。
+
+    指纹改记「核心协议哈希 ＋ 角色指令哈希」——v8 没有 canon_sha256 / skin_sha256。
+    """
+    profiles = rolelib.load_profiles(Path(root))
+    core = rolelib.load_core_protocol(Path(root))
+    core_sha = rolelib._sha_text(core)
+
+    entries = []
+    for pid in sorted(profiles):
+        pf = profiles[pid]
+        role = str(pf.get("role") or "")
+        ri_rel = str(pf.get("role_instruction") or f"{rolelib.ROLE_INSTRUCTIONS_DIR_REL}/{role}.md")
+        ri_path = Path(root) / ri_rel
+        ri_sha = (rolelib._sha_text(ri_path.read_text(encoding="utf-8").strip())
+                  if ri_path.is_file() else None)
+        mem = pf.get("memory") or {}
+        sb = pf.get("sandbox") or {}
+        entries.append({
+            "profile_id": pid,
+            "role": role,
+            "role_instruction": ri_rel,
+            "role_instruction_sha256": ri_sha,
+            "core_protocol_sha256": core_sha,
+            "status": str(pf.get("status") or ""),
+            "tier": str(pf.get("tier") or ""),
+            "model": dict(pf.get("model") or {}),
+            "entry": dict(pf.get("entry") or {}),
+            "state_dir": str(pf.get("state_dir") or ""),
+            "sandbox": dict(sb),
+            "skills": list(pf.get("skills") or []),
             "memory": {
-                "bank_id": None,
-                "shared_read": list(memory.get("shared_read") or []),
-                "status": "unbound",
+                "read": list(mem.get("read") or []),
+                "write": list(mem.get("write") or []),
                 "bindings_ref": MEMORY_BINDINGS_FILE,
+                "policy_ref": memory.get("policy_ref") or "roles/memory-bank-policy.md",
             },
-        }
+        })
 
-    professions = []
-    for rid in sorted(canon):
-        item = common(rid, "generic")
-        professions.append(item)
-
-    roles = []
-    for rid in sorted(canon):
-        for skin_name in rolelib.SKINS:
-            item = common(rid, skin_name)
-            item.update({
-                "role_id": rid,
-                "name": skins[skin_name]["roles"][rid]["name"],
-                "skin": skin_name,
-            })
-            roles.append(item)
-
-    profession_doc = _header(SCHEMA_PROFESSION)
-    profession_doc["professions"] = professions
-    role_doc = _header(SCHEMA_ROLE)
-    role_doc["roles"] = roles
-    role_doc["memory"] = {
+    doc = _header("kai-profile-registry/1")
+    doc["profiles"] = entries
+    doc["core_protocol"] = {
+        "source": rolelib.CORE_PROTOCOL_REL,
+        "sha256": core_sha,
+    }
+    doc["memory"] = {
         "schema": memory.get("schema"),
         "updated": memory.get("updated"),
         "shared_read": list(memory.get("shared_read") or []),
@@ -144,13 +139,9 @@ def build_registries(root: Path) -> dict[str, dict]:
         "agents": dict(memory.get("agents") or {}),
         "pending": list(memory.get("pending") or []),
         "bindings_ref": MEMORY_BINDINGS_FILE,
-        # 写入判据与四层划分的唯一家；绑定表只记「谁绑哪个库」。
         "policy_ref": memory.get("policy_ref") or "roles/memory-bank-policy.md",
     }
-    return {
-        "profession-registry/v1.json": profession_doc,
-        "role-registry/v1.json": role_doc,
-    }
+    return doc
 
 
 def render_bytes(doc: dict) -> bytes:

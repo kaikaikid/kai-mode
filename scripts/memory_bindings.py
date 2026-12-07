@@ -11,16 +11,21 @@ keying by person+agent removes.
 Invariants (exporter fails closed on any of these; doctor reuses them):
 - file present, JSON, ``schema == memory-bindings/v1`` (missing file ⇒
   fail, not "empty bindings");
-- every confirmed binding's agent exists in the person map (unknown
-  person/agent ⇒ fail; retired bindings for people no longer on the
-  roster are exempt but must be ``status=retired`` + ``bank_id=null`` +
-  a reason);
-- bank naming: a confirmed person's bank is ``assistant:<person_role_id>``;
+- every binding's agent exists in the person map (unknown person/agent ⇒
+  fail; retired bindings for people no longer on the roster are exempt but must
+  have ``bank_id=null`` + a reason);
+- bank naming: an active person's bank is ``assistant:<person_role_id>``;
 - bank layering: every referenced bank lives in ``banks`` and in exactly
   one layer (cross-layer duplicates ⇒ fail);
-- retirement: ``retired`` ⇒ ``bank_id is null``; ``confirmed`` ⇒ bank set;
-- unique active binding: one confirmed bank per person, one confirmed
-  person per agent (dict keys already force the latter; we check the former).
+- retirement: retired people (per ``role-person-ids.json``) ⇒ ``bank_id is
+  null``; active people ⇒ bank set;
+- unique active binding: one bank per active person, one person per agent
+  (dict keys already force the latter; we check the former).
+
+Status lives in exactly one place: ``adapters/role-person-ids.json``
+(ADR-0053 D3).  This module reads it and never asks the binding table
+whether somebody is active — two copies of status is how the two tables
+started disagreeing in the first place.
 
 Deletion test: bypass this module (validate → ``[]``) and the exporter
 goes back to silently publishing dangling banks — the red gates in
@@ -38,6 +43,11 @@ SCHEMA_MEMORY_BINDINGS = "memory-bindings/v1"
 SCHEMA_PERSON_ROLE_IDS = "kai-person-role-ids/1"
 POLICY_REF = "roles/memory-bank-policy.md"
 
+# 状态五态（唯一家在 adapters/role-person-ids.json，ADR-0053 D3）。
+# active=在岗有库；placeholder=有卡有 agent 无库；pending=有卡无 agent；
+# draft=候选席位；retired=退役待岗，库冻结保留不删。
+PERSON_STATUSES = ("active", "placeholder", "pending", "draft", "retired")
+
 # Canon profession ids (mirror of rolelib.ROLE_IDS — kept local so this
 # module stays importable without rolelib; validated against rolelib by
 # test_memory_bindings).
@@ -45,8 +55,8 @@ ROLE_IDS = (
     "primary", "coordinator", "researcher", "architect", "engineer",
     "designer", "writer", "reviewer",
 )
-SKINS = ("generic", "guild")
 STATUSES = ("confirmed", "retired", "pending")
+
 
 
 def _load_json(path: Path):
@@ -78,9 +88,13 @@ def load_person_map(root: Path) -> tuple[dict, dict, list]:
             continue
         person = str((e or {}).get("person_role_id") or "").strip()
         agent = str((e or {}).get("openbot_agent_id") or "").strip()
+        status = str((e or {}).get("status") or "").strip()
         if not person:
             problems.append(f"{PERSON_ROLE_IDS_FILE} 第{i}条缺 person_role_id")
             continue
+        if status not in PERSON_STATUSES:
+            problems.append(f"{PERSON_ROLE_IDS_FILE} 第{i}条（{person}）status 非法 "
+                            f"{status!r}（应为 {PERSON_STATUSES}）")
         if person in by_person:
             problems.append(f"{PERSON_ROLE_IDS_FILE}: person_role_id 重复 {person!r}")
         by_person[person] = e
@@ -169,35 +183,34 @@ def validate(root) -> list[str]:
         if not isinstance(b, dict):
             problems.append(f"{where}: 不是对象")
             continue
-        status = b.get("status")
-        if status not in STATUSES:
-            problems.append(f"{where}: status 非法 {status!r}（应为 {STATUSES}）")
-            continue
+        # 状态只有一份，在正本（ADR-0053 D3）。绑定表若还自带 status，
+        # 就是第二个可写家——两表各说各话的老毛病就是这么来的。
+        if "status" in b:
+            problems.append(f"{where}: 不该有 status 字段（状态唯一家在 "
+                            f"{PERSON_ROLE_IDS_FILE}）")
         bank_id = b.get("bank_id")
         role_id = b.get("role_id")
         if role_id is not None and role_id not in ROLE_IDS:
             problems.append(f"{where}: role_id {role_id!r} 不是 canon 职业（人物身份以 person_role_id 为键）")
-        skin = b.get("role_skin")
-        if skin is not None and skin not in SKINS:
-            problems.append(f"{where}: role_skin 非法 {skin!r}")
         person = by_agent.get(agent_id)
+        if person is None:
+            problems.append(f"{where}: 未知人物（openbot_agent_id 不在 {PERSON_ROLE_IDS_FILE} 里）")
+            continue
+        status = str((by_person.get(person) or {}).get("status") or "")
         if status == "retired":
             if bank_id is not None:
                 problems.append(f"{where}: 已退役 bank_id 应为 null，实为 {bank_id!r}")
             if not str(b.get("reason") or "").strip():
                 problems.append(f"{where}: 已退役缺 reason（冻结保留原因须登记）")
             continue
-        # confirmed / pending below: person must exist on the roster.
-        if person is None:
-            problems.append(f"{where}: 未知人物（openbot_agent_id 不在 {PERSON_ROLE_IDS_FILE} 里）")
-            continue
-        if status == "pending":
+        if status in ("pending", "draft", "placeholder"):
+            # 未到「在岗有库」这一步：库不绑，绑了就是臆造。
             if bank_id is not None:
-                problems.append(f"{where}: 待确认 bank_id 应为 null，实为 {bank_id!r}")
+                problems.append(f"{where}: 状态 {status!r} 下 bank_id 应为 null，实为 {bank_id!r}")
             continue
-        # confirmed: bank set, correctly named, person-layered, unique.
+        # active: bank set, correctly named, person-layered, unique.
         if not isinstance(bank_id, str) or not bank_id:
-            problems.append(f"{where}: 已确认缺 bank_id")
+            problems.append(f"{where}: 在岗（active）缺 bank_id")
             continue
         want = f"assistant:{person}"
         if bank_id != want:
@@ -210,6 +223,27 @@ def validate(root) -> list[str]:
             problems.append(f"{where}: 人物 {person!r} 已有活跃绑定 {active_by_person[person]!r}（一人一库）")
         else:
             active_by_person[person] = agent_id
+
+    # 反向对账：正本说「在岗」的人，绑定表必须真有库；正本说「无库/退役」
+    # 的人，绑定表不许留着库。只查一个方向会漏掉「人退了但库还挂着」。
+    for person, entry in sorted(by_person.items()):
+        status = str((entry or {}).get("status") or "")
+        agent = str((entry or {}).get("openbot_agent_id") or "").strip()
+        has_binding = agent and agent in agents
+        bound_bank = (agents.get(agent) or {}).get("bank_id") if has_binding else None
+        if status == "active":
+            if not agent:
+                problems.append(f"{PERSON_ROLE_IDS_FILE}（{person}）：在岗却没有 openbot_agent_id")
+            elif not has_binding:
+                problems.append(f"{MEMORY_BINDINGS_FILE}: 在岗人物 {person!r} 没有绑定条目"
+                                f"（agent {agent}）")
+            elif not bound_bank:
+                problems.append(f"{MEMORY_BINDINGS_FILE}.agents[{agent}]：在岗人物 {person!r} "
+                                f"没有 bank_id")
+        else:
+            if has_binding and bound_bank:
+                problems.append(f"{MEMORY_BINDINGS_FILE}.agents[{agent}]：人物 {person!r} "
+                                f"状态为 {status!r}，不该绑库 {bound_bank!r}")
     return problems
 
 

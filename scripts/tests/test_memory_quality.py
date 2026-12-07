@@ -50,12 +50,23 @@ POLICY = """# 记忆库策略
 | 重要时刻判定 | 系统认为重要 | 先候选 |
 | 未完成话题 | 系统认为没完 | 先候选 |
 | 重复模式 | 系统统计出来 | 先候选 |
+
+## 九、创作域写入判据
+
+创作域不新增第五层——复用四层。占位期规则：不建替代库、不往公会层凑合。
+
+## 十、写权门禁
+
+只写自己的库。临时工不写库。单一执笔人保留。判不了归属留 null，禁止臆造 bank_id。
 """
 
 BINDINGS = {
     "schema": "kai-memory-bindings/1",
-    "banks": {"agent-30bc9422": {"kind": "guild"}},
-    "layers": {"guild": {"bank_ids": ["agent-30bc9422"]}},
+    "banks": {"agent-30bc9422": {"kind": "guild"},
+              "assistant:kona": {"kind": "person"}},
+    "layers": {"guild": {"bank_ids": ["agent-30bc9422"]},
+               "person": {"bank_ids": ["assistant:kona"]}},
+    "agents": {"agent-kona": {"bank_id": "assistant:kona"}},
 }
 
 
@@ -135,3 +146,50 @@ def test_missing_tier_function_is_red(tmp_path):
     status, detail = run(root)
     assert status == "fail"
     assert "tier_for_conflict" in detail
+
+
+# ── 写权门禁（ADR-0053 D2 红线）──────────────────────────────────────────
+def test_missing_write_gate_section_is_red(tmp_path):
+    """反例：§十 整段被删——写权口径没了，跨库写没人拦。"""
+    root = make_repo(tmp_path)
+    pol = root / "roles" / "memory-bank-policy.md"
+    txt = pol.read_text(encoding="utf-8")
+    head, _, _ = txt.partition("## 十、写权门禁")
+    pol.write_text(head, encoding="utf-8")
+    status, detail = run(root)
+    assert status == "fail"
+    assert "§十" in detail
+
+
+def test_write_gate_constraint_removed_is_red(tmp_path):
+    """反例：§十 里「只写自己的库」被删——口子被改宽，必须报红。"""
+    root = make_repo(tmp_path)
+    pol = root / "roles" / "memory-bank-policy.md"
+    pol.write_text(pol.read_text(encoding="utf-8").replace("只写自己的库", "XX"),
+                   encoding="utf-8")
+    status, detail = run(root)
+    assert status == "fail"
+    assert "只写自己的库" in detail
+
+
+def test_creation_domain_fifth_layer_not_denied_is_red(tmp_path):
+    """反例：§九 不再说「不新增第五层」——有人加层就没人拦。"""
+    root = make_repo(tmp_path)
+    pol = root / "roles" / "memory-bank-policy.md"
+    pol.write_text(pol.read_text(encoding="utf-8").replace("不新增第五层", "XX"),
+                   encoding="utf-8")
+    status, detail = run(root)
+    assert status == "fail"
+    assert "第五层" in detail
+
+
+def test_one_person_two_banks_is_red(tmp_path):
+    """反例：一个人物库被绑给两个人——一人一库破了，串库从这里开始。"""
+    root = make_repo(tmp_path)
+    mb = root / "roles" / "memory-bindings.json"
+    doc = json.loads(mb.read_text(encoding="utf-8"))
+    doc["agents"]["agent-ellen"] = {"bank_id": "assistant:kona"}
+    mb.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    status, detail = run(root)
+    assert status == "fail"
+    assert "一人一库" in detail

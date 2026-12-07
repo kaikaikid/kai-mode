@@ -30,12 +30,12 @@ def _fake_scripts(root: Path) -> None:
 
 def _make_repo(tmp: Path, face: list[dict], banks: dict | None = None) -> Path:
     root = tmp
-    (root / "roles" / "registry" / "role-registry").mkdir(parents=True, exist_ok=True)
+    (root / "roles" / "registry" / "profile-registry").mkdir(parents=True, exist_ok=True)
     (root / "manifests").mkdir(parents=True, exist_ok=True)
     (root / "roles" / "memory-bindings.json").write_text(
         json.dumps({"banks": {"kai-vass": "项目库"}, "shared_read": ["kai-mode", "kai-vass"]},
                    ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (root / "roles" / "registry" / "role-registry" / "v1.json").write_text(
+    (root / "roles" / "registry" / "profile-registry" / "v1.json").write_text(
         json.dumps({"roles": [{"memory": {"shared_read": ["kai-mode", "kai-vass"]}}]},
                    ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (root / "roles" / "memory-bank-policy.md").write_text(
@@ -70,7 +70,7 @@ def _run(root: Path, *args: str) -> tuple[int, dict]:
 
 FULL_FACE = [
     {"file": "roles/memory-bindings.json", "count": 1, "class": "bank-binding"},
-    {"file": "roles/registry/role-registry/v1.json", "count": 1,
+    {"file": "roles/registry/profile-registry/v1.json", "count": 1,
      "class": "ticket-prefix+bank-binding-projection"},
     {"file": "roles/memory-bank-policy.md", "count": 1, "class": "doc-example"},
 ]
@@ -78,7 +78,7 @@ FULL_FACE = [
 
 HOLD_ONLY_FACE = [
     {"file": "roles/memory-bindings.json", "count": 1, "class": "bank-binding"},
-    {"file": "roles/registry/role-registry/v1.json", "count": 1,
+    {"file": "roles/registry/profile-registry/v1.json", "count": 1,
      "class": "ticket-prefix+bank-binding-projection"},
 ]
 
@@ -97,7 +97,7 @@ def test_derived_bank_projection_is_held_not_regenerated(tmp_path):
     root = _make_repo(tmp_path, FULL_FACE)
     rc, rep = _run(root)
     reg = next(f for f in rep["files"]
-               if f["file"] == "roles/registry/role-registry/v1.json")
+               if f["file"] == "roles/registry/profile-registry/v1.json")
     assert rc == 0
     assert reg["derived"] is True
     # 关键：不能落到「重生成就好」的 skip 上——正本不改，重生成也消不掉

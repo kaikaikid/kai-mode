@@ -127,26 +127,6 @@ def chk_config_instance(root: str, ms):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def chk_depth_publish(root: str, ms):
-    """深度人格层 → 安装面技能资源：投影必须与 persona 正本逐字一致。
-
-    `roles/` 属 repo_only，装机面到不了；深度材料要随技能发布，就得有投影。
-    投影是生成物（正文由 render_depth 现拼），手改即红——权威源永远是 persona 的 depth 块。
-    """
-    script = os.path.join(root, "scripts", "depth-publish.py")
-    if not os.path.isfile(script):
-        return "skip", "没有 scripts/depth-publish.py（旧仓不适用）"
-    try:
-        p = subprocess.run([sys.executable, script, "--root", root, "--check"], cwd=root,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-    except (OSError, ValueError) as exc:
-        return "fail", f"跑不动 depth-publish：{exc}"
-    out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
-    if p.returncode != 0:
-        return "fail", f"深度层投影漂移：{out[:400]}"
-    return "ok", out[:300]
-
-
 def chk_package_layout(root: str, ms):
     """24 三层打包边界（ADR-0011）：本仓开发件不进宿主库，也不进项目骨架。
     静态查清单与安装面；有 scripts/init-project.py 就实跑一次，生成文件集合必须与清单逐件相等。"""

@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """校验冒险者地图（map.json）。
 
+[RETIRED] ADR-0038 起 map.json 不再是组织层正本，项目地图唯一正本是 docs/projects-index.md；
+本脚本只作历史件保留，不得再用于新增登记。
+
 地图住数据根（<KAI_AGENT_DATA_ROOT>/kai-mode/map.json，untracked）；schema 与模板住框架仓。
 本脚本只校**盘上既有**的地图：schema 形状、地区路径与入口落点、region-id 唯一。
 

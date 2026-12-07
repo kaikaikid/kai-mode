@@ -988,12 +988,18 @@ def test_list_retired_green_when_only_exempt_lines_remain(tmp_path):
     assert "命中 0 处" in p.stdout, p.stdout
 
 
+V8_ROLES = ("ellen_joe", "koichi_araki", "kona", "reinhardt", "snow")
+
+
 def _add_role_canon(root):
-    canon = root / "roles" / "canon"
-    canon.mkdir(parents=True, exist_ok=True)
-    for rid in ("architect", "coordinator", "designer",
-                "engineer", "researcher", "reviewer", "writer"):
-        (canon / f"{rid}.md").write_text(f"# {rid}\n", encoding="utf-8")
+    """造 v8 L1 角色指令层：roles/role-instructions/ 下按人一份。
+
+    技能归属门禁（skill-bindings）取的在册角色就是这层文件名，v7 的 roles/canon 已退役。
+    """
+    ri = root / "roles" / "role-instructions"
+    ri.mkdir(parents=True, exist_ok=True)
+    for rid in V8_ROLES:
+        (ri / f"{rid}.md").write_text(f"# {rid}\n\n正文。\n", encoding="utf-8")
 
 
 def _skill_with_binding(root, name, owner, allowed):
@@ -1006,7 +1012,7 @@ def _skill_with_binding(root, name, owner, allowed):
 def test_skill_bindings_unknown_role_is_red(tmp_path):
     root = make_repo(tmp_path, skills=("how",))
     _add_role_canon(root)
-    _skill_with_binding(root, "how", owner="ghost", allowed="coordinator")
+    _skill_with_binding(root, "how", owner="ghost", allowed="kona")
     _rc, data = run_doctor(root)
     assert status_of(data, "skill-bindings") == "fail"
     assert "ghost" in detail_of(data, "skill-bindings")
@@ -1015,9 +1021,50 @@ def test_skill_bindings_unknown_role_is_red(tmp_path):
 def test_skill_bindings_known_roles_are_green(tmp_path):
     root = make_repo(tmp_path, skills=("how",))
     _add_role_canon(root)
-    _skill_with_binding(root, "how", owner="architect", allowed="coordinator")
+    _skill_with_binding(root, "how", owner="reinhardt", allowed="kona")
     _rc, data = run_doctor(root)
     assert status_of(data, "skill-bindings") == "ok"
+
+
+def _v8_layer_repo(tmp_path):
+    """只把 v8 角色层接进来（roles/role-instructions/），不造 profiles 与 workflows。"""
+    root = make_repo(tmp_path)
+    (root / "roles" / "role-instructions").mkdir(parents=True)
+    (root / "roles" / "role-instructions" / "kona.md").write_text("# kona\n", encoding="utf-8")
+    return root
+
+
+def test_profiles_missing_is_red_when_v8_layer_present(tmp_path):
+    """v8 已接入却缺 adapters/profiles.json ⇒ 授权面没有声明家，判红不是跳过。"""
+    root = _v8_layer_repo(tmp_path)
+    _rc, data = run_doctor(root)
+    assert status_of(data, "profiles") == "fail"
+    assert "adapters/profiles.json" in detail_of(data, "profiles")
+
+
+def test_workflows_missing_is_red_when_v8_layer_present(tmp_path):
+    """v8 已接入却缺 workflows/ ⇒ L4 工作流层残缺，判红不是跳过。"""
+    root = _v8_layer_repo(tmp_path)
+    _rc, data = run_doctor(root)
+    assert status_of(data, "workflows") == "fail"
+    assert "workflows/" in detail_of(data, "workflows")
+
+
+def test_workflows_empty_dir_is_red(tmp_path):
+    """目录建了但一个流程都没有 ⇒ 空壳，判红。"""
+    root = make_repo(tmp_path)
+    (root / "workflows").mkdir()
+    _rc, data = run_doctor(root)
+    assert status_of(data, "workflows") == "fail"
+
+
+def test_legacy_repo_without_v8_layer_still_skips(tmp_path):
+    """旧仓（无 roles/、无 core/protocol）不在 v8 口径内，两层仍按不适用跳过，假仓保持全绿。"""
+    root = make_repo(tmp_path)
+    _rc, data = run_doctor(root)
+    assert status_of(data, "profiles") == "skip"
+    assert status_of(data, "workflows") == "skip"
+    assert data["ok"] is True
 
 
 # ── pointer-targets 引用分类：runtime 目录不该按源文件存在性判红 ──────────────

@@ -78,12 +78,17 @@ def _compare_file(base: str, name: str, path: str, checked: int, skipped: int, b
     return checked
 
 
-def _coordinator_diff_hits(node, in_coord: bool = False) -> list[str]:
-    """在一个 JSON 子树里找「coordinator 产出的 diff／代码改动」的结构性证据。"""
+def _coordinator_diff_hits(node, in_coord: bool = False, faces=("ellen_joe",)) -> list[str]:
+    """在一个 JSON 子树里找「对话面产出的 diff／代码改动」的结构性证据。
+
+    v8 口径：不施工的是顶层路由人（adapters/role-person-ids.json 里 top_router 为真的），
+    默认就是 ellen_joe；``coordinator`` 一并算进来是给 v7 旧记录留的残迹拦截。
+    """
     hits: list[str] = []
     if isinstance(node, dict):
         role = node.get("role_id") or node.get("created_by") or node.get("role")
-        coord = in_coord or (isinstance(role, str) and role == "coordinator")
+        coord = in_coord or (isinstance(role, str)
+                             and (role in set(faces) or role == "coordinator"))
         if coord:
             for key in ("diff", "patch", "code_changes"):
                 if node.get(key):
@@ -103,7 +108,7 @@ def _coordinator_diff_hits(node, in_coord: bool = False) -> list[str]:
                     if str(art.get("uri") or "").lower().endswith((".diff", ".patch")):
                         hits.append("artifact uri=.diff/.patch")
         for value in node.values():
-            hits.extend(_coordinator_diff_hits(value, coord))
+            hits.extend(_coordinator_diff_hits(value, coord, faces))
     elif isinstance(node, list):
         for value in node:
             hits.extend(_coordinator_diff_hits(value, in_coord))
@@ -129,7 +134,7 @@ def _first_registry_diff(want, got, path="root"):
     if isinstance(want, list):
         if len(want) != len(got):
             return f"{path} 条数 {len(got)} ≠ 期望 {len(want)}"
-        key = next((k for k in ("role_id", "profession_id")
+        key = next((k for k in ("profile_id", "role_id", "profession_id")
                     if all(isinstance(x, dict) and k in x for x in want + got)), None)
         if key:
             def _key(x):
@@ -259,11 +264,16 @@ def chk_dispatch_preset(root: str, ms):
 
 
 def chk_landing_compare(root: str, ms):
-    """落点对照：已装配到宿主目录的角色提示词，其指纹必须与现渲一致。
+    """落点对照（v8 口径）：落点里的 v8 指纹必须与现拼一致。
 
-    治的病：正本／渲染器改了，但装到宿主目录的那份提示词没跟着重渲——指纹
-    落在 ``<!-- kai-role ... -->`` 注释里，比对只看它，不重渲、不写盘。
+    治的病与 v7 一样——正本改了、落点没跟上。变的是比对物：v8 不再有 canon×皮肤，
+    指纹换成 ``<!-- kai-v8 profile=… role=… core_protocol_sha256=… role_instruction_sha256=… -->``。
+    判据：
+    - 落点里带 kai-v8 指纹的，四项逐字比对现拼结果（profile／role／两个 hash），且 source 指向真实文件；
+    - 落点里还留 v7 的 ``<!-- kai-role … -->`` 指纹，算旧链残留（旧链已退役，落点不该再声称自己是它）；
+    - 没有任何指纹的宿主文件按宿主自维护处理，只计数不判红（v8 的提示词是现拼现用，不落盘）。
     """
+    import re as _re
     from pathlib import Path as _P
     rl = _load_rolelib(root)
     if rl is None:
@@ -272,144 +282,90 @@ def chk_landing_compare(root: str, ms):
     if not dirs:
         return "skip", "未配置落点目录（KAI_LANDING_DIRS 或 ~/OpenBot/Agents），跳过"
     try:
-        canon = rl.load_canon(_P(root))
+        profiles = rl.load_profiles(_P(root))
     except Exception as e:
-        return "fail", f"正本读不出来：{e}"
-    skins = {}
-    for skin in rl.SKINS:
-        try:
-            skins[skin] = rl.load_skin(_P(root), skin)
-        except Exception:
-            continue
+        return "fail", f"profiles.json 读不出来：{e}"
+    if not profiles:
+        return "fail", "adapters/profiles.json 没有可用 Profile：落点无从对照"
 
+    # 现拼一份索引：profile → 应为的指纹字段
+    expect = {}
+    for pid in sorted(profiles):
+        try:
+            text = rl.render_v8_prompt(_P(root), pid)
+        except Exception as e:
+            return "fail", f"Profile {pid} 拼不出来：{e}"
+        head = text.splitlines()[0]
+        fields = dict((kv.split("=", 1)[0].strip(), kv.split("=", 1)[1].strip())
+                      for kv in head.strip("<!-> ").split() if "=" in kv)
+        expect[pid] = fields
+
+    fp_v8 = _re.compile(r"<!--\s*kai-v8\s+(.*?)-->", _re.S)
+    fp_v7 = _re.compile(r"<!--\s*kai-role\s+")
     checked = 0
     skipped = 0
     bad = []
-    # 形态计数（detail 分开报数，不合并成糊数）
-    opened = 0
-    opened_skipped = 0
-    flat_checked = 0
-    flat_skipped = 0
     for base in dirs:
         if not os.path.isdir(base):
             continue
         for name in sorted(os.listdir(base)):
             sub = os.path.join(base, name)
-            agents_md = os.path.join(sub, "AGENTS.md")
-            if os.path.isfile(agents_md):
-                opened += 1
-                _compare_file(base, name, agents_md, checked, skipped, bad, opened_skipped, canon, skins, rl)
+            path = os.path.join(sub, "AGENTS.md")
+            if not os.path.isfile(path):
+                path = sub if name.endswith(".md") and os.path.isfile(sub) else None
+            if not path:
                 continue
-            md_flat = os.path.join(base, name)
-            if name.endswith(".md") and os.path.isfile(md_flat):
-                flat_checked += 1
-                _compare_file(base, name, md_flat, checked, skipped, bad, flat_skipped, canon, skins, rl)
+            try:
+                text = open(path, encoding="utf-8").read()
+            except OSError as e:
+                bad.append(f"{name} 读不出来：{e}")
+                continue
+            if fp_v7.search(text) and not fp_v8.search(text):
+                bad.append(f"{name}：仍是 v7 的 kai-role 指纹，旧渲染链已退役，落点不该再声称 v7")
+                continue
+            m = fp_v8.search(text)
+            if not m:
+                skipped += 1
+                continue
+            got = dict((kv.split("=", 1)[0].strip(), kv.split("=", 1)[1].strip())
+                       for kv in m.group(1).split() if "=" in kv)
+            pid = got.get("profile", "")
+            want = expect.get(pid)
+            if want is None:
+                bad.append(f"{name}：指纹里的 profile={pid!r} 不在 adapters/profiles.json")
+                continue
+            checked += 1
+            for key in ("role", "core_protocol_sha256", "role_instruction_sha256"):
+                if got.get(key, "") != want.get(key, ""):
+                    bad.append(f"{name}：{pid} 的 {key} 落点值 {str(got.get(key))[:12]} "
+                               f"≠ 现拼值 {str(want.get(key))[:12]}")
+            src = got.get("source", "")
+            if src and not os.path.isfile(os.path.join(root, *src.split("/"))):
+                bad.append(f"{name}：指纹里的 source={src} 在仓里找不到")
     if bad:
         tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
-        return "fail", "落点与现渲不一致：" + "；".join(bad[:6]) + tail
-    detail = (
-        f"{opened} 份 OpenBot 落点（子目录 AGENTS.md，无指纹跳过 {opened_skipped} 份）＋ "
-        f"{flat_checked} 份宿主平铺落点一致（无指纹跳过 {flat_skipped} 份），"
-        + ("（含自发现项目落点）" if _auto_landing_dirs(root) else "")
-    )
-    return "ok", detail
-
-
-def chk_persona(root: str, ms):
-    """人格层契约：七份 persona；原初内核只读、ego 只放引用、记忆只走 hindsight。"""
-    from pathlib import Path as _P
-    pdir = os.path.join(root, "roles", "persona")
-    if not os.path.isdir(pdir):
-        return "skip", "没有 roles/persona/（人格层未接入）"
-    sys.path.insert(0, os.path.join(root, "scripts"))
-    try:
-        import persona as _p
-    except Exception as e:
-        return "fail", f"scripts/persona.py 不可导入：{e}"
-    errs = _p.validate(_P(root))
-    if errs:
-        return "fail", "人格层不合契约： " + "；".join(errs[:6])
-    # 原初内核是身份正文的只读基线：identity_core.identity 必须与 guild 皮肤逐字一致。
-    # 两份家只许一起动（团长批准＋版本递增），静默只改一边即红。
-    try:
-        import rolelib as _rl0
-        guild = _rl0.load_skin(_P(root), "guild")
-        kern_errs = []
-        for rid in _p.ROLE_IDS:
-            core = (_p.load(_P(root), rid) or {}).get("identity_core") or {}
-            face = str(((guild.get("roles") or {}).get(rid) or {}).get("identity", ""))
-            if str(core.get("identity", "")) != face:
-                kern_errs.append(rid)
-        if kern_errs:
-            return "fail", ("原初内核与 guild 皮肤身份分叉（" + "、".join(kern_errs)
-                             + "）：identity_core.identity 是该身份的只读基线，"
-                               "两边必须逐字一致；改要团长批准＋版本递增，一起动")
-    except Exception as e:
-        return "fail", f"内核-皮肤一致性门跑不起来： {e}"
-    # 深度人格层是按需层：默认渲染（render_prompt / render_primary）不得内联 depth 正文。
-    # 这条门拦的是「有人改渲染器把 depth 又塞回 system prompt」——那样常驻层会重新膨胀。
-    try:
-        import rolelib as _rl
-        depth_roles = []
-        probes = []
-        for rid in _p.ROLE_IDS:
-            depth = (_p.load(_P(root), rid) or {}).get("depth")
-            if not depth:
-                continue
-            depth_roles.append(rid)
-            for k in _p.DEPTH_SECTIONS:
-                blob = str(depth.get(k) or "")
-                for tok in _rl.HOST_TOKENS:
-                    if tok in blob:
-                        errs.append(f"{rid}.depth.{k} 含宿主专有词「{tok}」（该住 adapters/）")
-                body = blob.strip()
-                if not body:
-                    continue
-                # 探针要能扛住改写与折行：段首 40 字符 + 每行前 16 字符。
-                ps = {body[:40].strip()}
-                for line in body.splitlines()[:3]:
-                    s = line.strip()
-                    if len(s) >= 8:
-                        ps.add(s[:16])
-                probes.append((rid, k, ps))
-        # 渲染泄漏门：render_prompt（七角色 × 两皮）＋ render_primary（两皮）两条腿都要查。
-        for rid, k, ps in probes:
-            for sk in _rl.SKINS:
-                rendered = _rl.render_prompt(_P(root), rid, sk)
-                if any(p and p in rendered for p in ps):
-                    errs.append(f"{rid}.depth.{k} 混进了 {sk} 皮肤的默认渲染"
-                                f"（深度层按需，不许内联进 system prompt）")
-        for sk in _rl.SKINS:
-            primary = _rl.render_primary(_P(root), sk)
-            for rid, k, ps in probes:
-                if any(p and p in primary for p in ps):
-                    errs.append(f"{rid}.depth.{k} 混进了 {sk} 皮肤的主 AI 人格渲染"
-                                f"（深度层按需，不许内联进 system prompt）")
-        if errs:
-            return "fail", "深度层门不过： " + "；".join(errs[:6])
-    except Exception as e:
-        return "fail", f"深度层渲染门跑不起来：{e}"
-    n = len(depth_roles)
-    tail = f"；深度层按需 {n}/{len(_p.ROLE_IDS)} 份已接入" if n else "；深度层未接入"
-    return "ok", (f"{len(_p.ROLE_IDS)} 份人格层：原初内核只读、ego 只放引用、"
-                  f"记忆走 hindsight（外部存储）{tail}")
+        return "fail", "落点与现拼不一致：" + "；".join(bad[:6]) + tail
+    return "ok", (f"{checked} 份落点带 v8 指纹且与现拼一致；"
+                  f"{skipped} 份宿主自维护文件无指纹（v8 提示词现拼不落盘，不计红）")
 
 
 def chk_role_boundary(root: str, ms):
-    """角色边界对账（ADR-0036 D6）：coordinator 只调度；产物含 diff / 代码改动即红。"""
+    """角色边界对账（ADR-0036 D6，v8 口径）：对话面 ellen_joe 只调度；产物含 diff / 代码改动即红。"""
     from pathlib import Path as _P
     rl = _load_rolelib(root)
     if rl is None or not os.path.isdir(os.path.join(root, "roles")):
         return "skip", "没有 roles/ 或 scripts/rolelib.py（角色层未接入）"
     bad: list[str] = []
-    coord = os.path.join(root, "roles", "canon", "coordinator.md")
+    # v8：对话面是 ellen_joe（总调度），边界对账挂到这个人的角色指令上
+    coord = os.path.join(root, "roles", "role-instructions", "ellen_joe.md")
     if not os.path.isfile(coord):
-        bad.append("缺 roles/canon/coordinator.md")
+        bad.append("缺 roles/role-instructions/ellen_joe.md（对话面角色指令）")
     else:
         text = open(coord, encoding="utf-8").read()
         for phrase in ("小修补", "小调查", "自办硬门槛"):
             if phrase in text:
-                bad.append(f"coordinator 正本仍写「{phrase}」：再小的修也派 worker，主 AI 只验收")
+                bad.append(f"ellen_joe 角色指令仍写「{phrase}」：旧口径把「不干」焊在调度上"
+                           f"（v8 口径：干不干看角色指令给的职责，对话面只调度）")
     gold = os.path.join(root, "core", "skills", "gold", "SKILL.md")
     if os.path.isfile(gold):
         text = open(gold, encoding="utf-8").read()
@@ -421,6 +377,19 @@ def chk_role_boundary(root: str, ms):
         text = open(adr20, encoding="utf-8").read()
         if "ADR-0036" not in text:
             bad.append("ADR-0020 D5 未登记退役（应由 ADR-0036 D6 取代）")
+
+    # 谁是对话面（只调度、不施工）：顶层路由人，默认 ellen_joe（ADR-0053 D2）
+    faces = {"ellen_joe"}
+    try:
+        _rlm = _load_rolelib(root)
+        if _rlm is not None:
+            for _pid, _rec in (_rlm.load_person_role_ids(root) or {}).items():
+                _tr = str((_rec or {}).get("top_router") or "").strip().lower()
+                if _tr in ("true", "1", "yes"):
+                    faces.add(_pid)
+    except Exception:
+        pass
+    faces_t = tuple(sorted(faces))
 
     runs = os.path.join(root, ".coding", "runs")
     scanned = 0
@@ -437,50 +406,16 @@ def chk_role_boundary(root: str, ms):
                     continue
                 scanned += 1
                 rel = os.path.relpath(p, root).replace("\\", "/")
-                for hit in _coordinator_diff_hits(data):
-                    bad.append(f"{rel}：coordinator 产物含 {hit}（主 AI 不施工）")
+                for hit in _coordinator_diff_hits(data, False, faces_t):
+                    bad.append(f"{rel}：对话面（{'、'.join(faces_t)}）产物含 {hit}（主 AI 不施工）")
                     if len(bad) >= 6:
                         break
     if bad:
         tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
         return "fail", "角色边界对账失败： " + "；".join(bad[:6]) + tail
-    run_note = f"运行记录 {scanned} 份，无 coordinator 代码产物" if runs else "无 .coding/runs（运行面未接入）"
-    return "ok", f"coordinator 只调度、gold 无热修例外、ADR-0020 D5 已退役；{run_note}"
-
-
-def chk_role_canon(root: str, ms):
-    """角色正本契约：八份正本 × 两套皮肤 × 六家宿主；换皮肤只换 identity/personality。"""
-    from pathlib import Path as _P
-    rl = _load_rolelib(root)
-    if rl is None or not os.path.isdir(os.path.join(root, "roles")):
-        return "skip", "没有 roles/ 或 scripts/rolelib.py（角色层未接入）"
-    bad = rl.validate(_P(root))
-    if bad:
-        tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
-        return "fail", "角色正本不合契约： " + "；".join(bad[:6]) + tail
-    canon = rl.load_canon(_P(root))
-    hosts = rl.load_hosts(_P(root))["hosts"]
-    return "ok", (f"{len(canon)} 份正本 × {len(rl.SKINS)} 套皮肤 × {len(hosts)} 家宿主："
-                  f"四块职责逐字共用，指纹可复算")
-
-
-def chk_role_projection(root: str, ms):
-    """投影双轨（ADR-0042 D2）：主 AI 会话 prompt 进 .ai/roles/_primary.md，职能子代理进宿主 agent 目录。"""
-    from pathlib import Path as _P
-    rl = _load_rolelib(root)
-    if rl is None or not os.path.isdir(os.path.join(root, "roles")):
-        return "skip", "没有 roles/ 或 scripts/rolelib.py（角色层未接入）"
-    bad = rl.projection_problems(_P(root))
-    if bad:
-        tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
-        return "fail", "投影分层不合契约： " + "；".join(bad[:6]) + tail
-    est = rl.discoverable_estimate(_P(root))
-    if est["over"]:
-        return "fail", (f"可发现预算超限：估算 {est['tokens_est']} token > {est['limit']}"
-                        f"（字符数/4；先裁描述，不裁契约）")
-    return "ok", (f"职能子代理 → 宿主 agent 目录（{'、'.join(rl.dispatchable_for_target('bot'))}）；"
-                  f"主 AI 走会话 prompt 不进 agent 目录；"
-                  f"可发现预算估算 {est['tokens_est']}/{est['limit']} token（估算）")
+    run_note = f"运行记录 {scanned} 份，无对话面代码产物" if runs else "无 .coding/runs（运行面未接入）"
+    return "ok", (f"对话面（{'、'.join(faces_t)}）只调度、gold 无热修例外、"
+                  f"ADR-0020 D5 已退役；{run_note}")
 
 
 def chk_role_registry(root: str, ms):
@@ -519,15 +454,16 @@ def chk_role_registry(root: str, ms):
         if got != want:
             return "fail", (f"registry 与正本不一致：{rel} → "
                             f"{_first_registry_diff(want, got)}；手改或未重导出")
-    return "ok", "2 份 registry 与 7 份正本/皮肤/persona 一致"
+    return "ok", "1 份 profile registry 与各 Profile 的核心协议＋角色指令指纹一致"
 
 
 def chk_slot_binding(root: str, ms):
-    """槽位绑定：slot_sources 里点名的机器面字段，必须还活着在该角色 canon 正本里。
+    """槽位绑定：slot_sources 里点名的机器面字段，必须还活着在该人的角色指令里。
 
     「绑定」光查得出「没写」不够——还要查得出「写的那个字段已经不存在了」。
-    提取 slot_sources 里的 ASCII 标识符（字段名／枚举值），逐个在该角色的
-    canon 正文与皮肤条目里找。找不到即红。
+    提取 slot_sources 里的 ASCII 标识符（字段名／枚举值），逐个在该人的
+    roles/role-instructions/<person>.md 里找。找不到即红。
+    v8 起正本是角色指令（人是唯一运行实体；canon 层已退役）。
     """
     import json as _json
     import re as _re
@@ -547,9 +483,9 @@ def chk_slot_binding(root: str, ms):
     checked = 0
     for rid, entry in sorted(roles.items()):
         src = (entry or {}).get("slot_sources") or {}
-        canon_p = os.path.join(root, "roles", "canon", f"{rid}.md")
+        canon_p = os.path.join(root, "roles", "role-instructions", f"{rid}.md")
         if not os.path.isfile(canon_p):
-            bad.append(f"{rid}：缺 canon 正本 {roles/canon}/{rid}.md")
+            bad.append(f"{rid}：缺角色指令正本 roles/role-instructions/{rid}.md")
             continue
         with open(canon_p, encoding="utf-8") as fh:
             canon_text = fh.read()
@@ -561,11 +497,11 @@ def chk_slot_binding(root: str, ms):
                     continue
                 checked += 1
                 if tok not in haystack:
-                    bad.append(f"{rid}.slot_sources.{k}：点名的「{tok}」在该角色 canon 正本里"
+                    bad.append(f"{rid}.slot_sources.{k}：点名的「{tok}」在该人的角色指令里"
                                f"找不到（字段被删或改名了？）")
     if bad:
         return "fail", "槽位绑定失效： " + "；".join(bad[:6])
-    return "ok", f"槽位绑定有效：{len(roles)} 个角色的 {checked} 个字段名都能在各自 canon 正本里找到"
+    return "ok", f"槽位绑定有效：{len(roles)} 个人的 {checked} 个字段名都能在各自角色指令里找到"
 
 
 def chk_openbot_projection(root: str, ms):
@@ -664,15 +600,16 @@ def chk_memory_quality(root: str, ms):
     for b in sorted(declared - set(banks)):
         bad.append(f"层里声明的 bank {b} 在 banks 里没说明")
 
-    canon_dir = _os.path.join(root, "roles", "canon")
-    if _os.path.isdir(canon_dir):
-        for name in sorted(_os.listdir(canon_dir)):
+    # v8：职业模板层（roles/canon）已退役，bank_id 恒 null 的口径改由角色指令承接。
+    roles_dir = _os.path.join(root, "roles", "role-instructions")
+    if _os.path.isdir(roles_dir):
+        for name in sorted(_os.listdir(roles_dir)):
             if not name.endswith(".md"):
                 continue
-            with open(_os.path.join(canon_dir, name), encoding="utf-8") as fh:
+            with open(_os.path.join(roles_dir, name), encoding="utf-8") as fh:
                 for no, line in enumerate(fh, 1):
                     if _re.match(r"^\s*bank_id\s*:\s*(?!null\s*$|~\s*$|$)\S", line):
-                        bad.append(f"roles/canon/{name}:{no} 的 bank_id 非 null（职业模板恒 null）")
+                        bad.append(f"roles/role-instructions/{name}:{no} 的 bank_id 非 null（角色指令恒 null）")
 
     with open(pol_path, encoding="utf-8") as fh:
         pol_txt = fh.read()
@@ -694,6 +631,43 @@ def chk_memory_quality(root: str, ms):
             bad.append("§七 没有任何「立即写入」类，即时窄口被关死")
         if "先候选" not in body7:
             bad.append("§七 没有「先候选」类，推断项会绕过候选直写")
+
+    # §十 写权门禁（ADR-0053 D2 红线）：先于工服复用上线。
+    # 判的都是能机械判的——判不了的语义留给人和 §二 判据。
+    sec10 = pol_txt.split("## 十、", 1)
+    if len(sec10) < 2:
+        bad.append("memory-bank-policy.md 缺 §十（写权门禁）")
+    else:
+        body10 = sec10[1].split("## 十一", 1)[0]
+        for label in ("只写自己的库", "临时工不写库", "单一执笔人", "禁止臆造 bank_id"):
+            if label not in body10:
+                bad.append(f"§十 缺「{label}」这条写权约束，口子被改宽了")
+    # §九 创作域四层判据：不新增第五层，复用四层。
+    sec9 = pol_txt.split("## 九、", 1)
+    if len(sec9) < 2:
+        bad.append("memory-bank-policy.md 缺 §九（创作域写入判据）")
+    else:
+        body9 = sec9[1].split("## 十、", 1)[0]
+        if "不新增第五层" not in body9:
+            bad.append("§九 没说清「创作域不新增第五层」——有人加层就没人拦")
+        if "不建替代库" not in body9:
+            bad.append("§九 缺占位期规则「不建替代库」（会出现一人两库）")
+
+    # 写权门禁的机械面：绑定表里每人只有一个可写人物库，工服模板恒 null。
+    # 「一人两库」是串库的起点，这条能机械判——判得了就必须判。
+    agents_map = mb.get("agents") if isinstance(mb.get("agents"), dict) else {}
+    person_bank_count = {}
+    for aid, spec in agents_map.items():
+        if not isinstance(spec, dict):
+            continue
+        bid = spec.get("bank_id")
+        if not isinstance(bid, str) or not bid.startswith("assistant:"):
+            continue
+        person_bank_count.setdefault(bid, []).append(aid)
+    for bid, aids in sorted(person_bank_count.items()):
+        if len(aids) > 1:
+            bad.append(f"人物库 {bid} 被绑给多个人（{'、'.join(sorted(aids))}）"
+                       f"——一人一库破了，串库从这里开始")
 
     # dream.py 阈值：档位只认 light/strong 两个抽象值，写死模型名即违反 D11.4；
     # 分歧阈值必须在 (0,1) 开区间，否则「交 strong 判」永远不会触发。

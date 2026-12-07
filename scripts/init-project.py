@@ -4,7 +4,7 @@
 ==================================
 一串问答 → 生成 `<目标仓>/.ai/kai-mode.project.json`（schema 5 实例）＋ 铺组件
 （`handoff/` 交接与角色沟通面、`docs/` 长期正本面；人格层角色件不在这里渲染，只调
-`render-roles.py bootstrap` 那条唯一渲染口，本脚本不写第二份渲染逻辑）。
+`render-roles.py` 那条唯一渲染口，本脚本不写第二份渲染逻辑）。
 
 用法：
   python scripts/init-project.py --repo <目标仓>              # 逐题问（每題有默认，回车即默认）
@@ -125,11 +125,8 @@ def build_answers(repo: str, a, yes: bool) -> dict:
         "boom_summary_ticket": ask("10/12 想法池汇总票号（可留空）", "", yes),
         "push_policy": ask("11/12 推送边界（默认：工作区留本地；发布/项目仓才推送，且由用户推）",
                            "workspace-local", yes),
-        # 第 12 问＝人格层皮肤。回车一律「待定」＝不装：皮肤是团长的取舍，没拍板就不替她选，
-        # 选错了会让每个新会话都带着错的脾气说话。答案不进配置实例，记录的家是角色件头部。
-        # 推荐只写在提示里（guild 在前，理由：酒馆具名脸，默认入口康娜的正装），不作默认值。
-        "persona_skin": ask("12/12 主 AI 人格皮肤（推荐 guild 酒馆康娜；generic 通用调度）回车＝待定＝本次不装角色件",
-                             TBD, yes),
+        # 第 12 问（皮肤）随 v8 退役：v8 是「核心协议＋角色指令＋Profile」三层，
+        # 皮肤层已删，没有「装哪套脸」这回事，故不再提问、也不落这个键。
         # 双仓库开发规范的五题。规范明写「用户没拍板的一律记待定，不许替用户选默认值」，
         # 所以回车一律落「待定」，推荐值只写在提示里给用户参考。
         "q1_topology": ask("Q1/5 双仓还是单仓（推荐双仓；纯内部工具可单仓）回车＝待定",
@@ -427,41 +424,33 @@ def gen_docs(repo: str, ans: dict, layout: dict) -> list:
 
 
 def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
-    """装人格层腿一：调 `render-roles.py bootstrap` 产出角色件＋宿主映射表＋说明卡。
+    """人格层腿一（v8）：校验「核心协议＋角色指令＋Profile」三层，报 Profile 清单。
 
-    渲染与枚举的正本一律住在 render-roles.py：这里**不复制一份合法值表**（那是第二个家，
-    扩档必漂），只负责两件事——没拍板就不装并点名，拍了板就把渲染器自己的读数原样透传。
-    皮肤不进配置实例：它的记录家是角色件头部那行 `skin=…`（doctor 的 config-instance
-    只认模板那 32 个叶子键，加键即红）。
+    v8 的提示词是**现拼不落盘**（`rolelib.render_v8_prompt`），没有「装角色件」这一步；
+    渲染与枚举的正本一律住在 render-roles.py，这里只转发它的读数，不复制任何合法值表。
     """
-    verb = "将跳过" if dry_run else "未装"
-    skin = str(ans.get("persona_skin") or "").strip()
+    verb = "将跳过" if dry_run else "未通过"
     host = str(ans.get("host") or "").strip()
-    if skin in ("", TBD):
-        print(f"人格层腿一{verb}：皮肤未拍板（本次＝空或「待定」）。"
-              "不替你选一套冒充拍板——拍板后重跑本步即可产出角色件。")
-        return []
     if host in ("", TBD):
         print(f"人格层腿一{verb}：宿主未记牢（第 8 问留空＝「本机当前宿主」，"
               "这句话脚本读不出来，不猜）。补法：填实际宿主后重跑本步。")
         return []
-    # 产品形态由皮肤推：guild＝bot 类（具名角色＋职业层），generic＝nonbot 类（单人格）
-    target = {"guild": "bot", "generic": "nonbot"}.get(skin, skin)
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "render-roles.py"),
-           "bootstrap", "--project", repo, "--host", host, "--target", target]
-    if dry_run:
-        cmd.append("--dry-run")
+           "--root", repo, "validate"]
     p = subprocess.run(cmd, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     out = (p.stdout or "").strip()
     if p.returncode != 0:
-        # 合法取值由 argparse 自己报，这里不另写一份清单
-        print(f"人格层腿一{verb}：bootstrap rc={p.returncode}；"
-              f"{(p.stderr.strip() or out or '无输出')[:240]}")
+        print(f"人格层腿一{verb}：validate rc={p.returncode}；"
+              f"{(p.stderr.strip() or out or '无输出')[:400]}")
         return []
-    if out:
-        print(out)  # 件数与落点只由渲染器的 stdout 生成，手抄一份就会漂
-    return [f"人格层角色件（{host}／{skin}）"]
+    q = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "render-roles.py"),
+                        "--root", repo, "profiles"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    listing = (q.stdout or "").strip()
+    if listing:
+        print(listing)  # 件数与落点只由渲染器的 stdout 生成，手抄一份就会漂
+    return [f"v8 三层校验通过（{host}）"]
 
 
 def main() -> int:
@@ -579,7 +568,7 @@ def main() -> int:
     print("  3) 跑 python <kai-mode 仓>/scripts/doctor.py 确认本仓绿；在目标仓跑一次康娜自证")
     print("  4) 在项目 CLAUDE.md / AGENTS.md 写上「默认入口＝康娜」，见 set-kai-mode 第 3 步")
     print("  5) 人格层：上面若打过「皮肤未拍板」或「宿主未记牢」，腿一就没装。拍板后可单独补跑")
-    print("     python <kai-mode 仓>/scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot")
+    print("     python <kai-mode 仓>/scripts/render-roles.py --root <项目根> validate")
     print("     两条腿都取不到时新会话按普通会话处理并登记 persona-source-unreachable（不报错、不编人格）")
     return 0
 

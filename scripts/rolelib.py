@@ -74,7 +74,9 @@ DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
 #            不面向用户说话 → 用通用职业名皮肤，职业层不装，子代理默认不穿人格皮。
 TARGETS = ("bot", "nonbot")
 TARGET_SKIN = {"bot": "guild", "nonbot": "generic"}
-# 非 bot 类：可派发角色默认走 `render_contract_only`（无人格契约投影）。
+# 非 bot 类：可派发角色只出契约内的事，prompt 走 `render_v8_prompt`（角色指令正文，无人格副本）。
+# 注：v8 已删旧 `render_contract_prompt` / `render_contracts_pack` / `render_bootstrap` 三函数，
+# 上方 TARGET_SKIN / TARGET_CONTRACT_ONLY 仅作装机口径记录，渲染不再读取皮肤。
 TARGET_CONTRACT_ONLY = {"bot": False, "nonbot": True}
 # 职能 id → 装机侧子代理模板名（唯一正本：skills/set-kai-mode/agents/）。
 # 非 bot 类只装这张表里有映射的职能；None = 该职能不进非 bot 类产品（缺模板，不硬凑）。
@@ -200,30 +202,28 @@ def split_blocks(body: str) -> tuple[list[str], str]:
 
 
 def load_canon(root: Path) -> dict[str, dict]:
-    out: dict[str, dict] = {}
-    d = canon_dir(root)
-    if not d.is_dir():
-        raise RoleError(f"缺角色正本目录：roles/canon")
-    for p in sorted(d.glob("*.md")):
-        raw = p.read_bytes()
-        text = raw.decode("utf-8")
-        meta, order, body = parse_frontmatter(text)
-        blocks, body = split_blocks(body)
-        out[p.stem] = {
-            "path": p, "raw": raw, "text": text, "meta": meta, "order": order,
-            "body": body, "blocks": blocks, "sha256": sha256_normalized(raw),
-        }
-    return out
+    """v8 已移除 canon 层（roles/canon/ 无正本）。
+
+    保留函数只为让旧调用点**明确失败**——绝不静默返回空 dict，否则下游门禁会
+    拿到空数据却判绿。v8 的等价入口是 ``render_v8_prompt(root, profile_id)``。
+    """
+    raise RoleError(
+        "v8 已移除 canon 层（roles/canon/ 无正本）：旧渲染链已退役，"
+        "请改用 render_v8_prompt(root, profile_id)。"
+        "归档见 C:/tmp/kai-mode-v7-archive/2026-12-07/canon/"
+    )
 
 
 def load_skin(root: Path, skin: str) -> dict:
-    p = skin_path(root, skin)
-    if not p.is_file():
-        raise RoleError(f"缺皮肤：roles/skins/{skin}.json")
-    data = json.loads(p.read_text(encoding="utf-8"))
-    if data.get("skin") != skin:
-        raise RoleError(f"皮肤内 skin 字段与文件名不符：{data.get('skin')!r} != {skin!r}")
-    return data
+    """v8 已移除双皮（roles/skins/ 无皮肤）。
+
+    同 ``load_canon``：失败关闭，不返回空数据。身份与表情已并入
+    ``roles/role-instructions/*.md``（L1 唯一家）。
+    """
+    raise RoleError(
+        f"v8 已移除皮肤层（roles/skins/{skin}.json 不存在）：身份与表情的唯一家已改为 "
+        f"roles/role-instructions/。归档见 C:/tmp/kai-mode-v7-archive/2026-12-07/skins/"
+    )
 
 
 def load_hosts(root: Path) -> dict:
@@ -704,33 +704,6 @@ def projection_problems(root: Path) -> list[str]:
     return bad
 
 
-def discoverable_estimate(root: Path, skin: str = "guild") -> dict:
-    """可发现预算：主 AI 角色表 + 职能子代理描述与触发词（无数据时用描述代估）。
-
-    没有 tokenizer，按字符数 / 4 估算并标 estimate=True；超限裁描述，不裁契约。
-    """
-    root = Path(root)
-    canon = load_canon(root)
-    sk = load_skin(root, skin)
-    entries = sk.get("roles") or {}
-    parts: dict[str, int] = {}
-    primary = render_primary(root, skin)
-    table = primary.split("## 可调出的角色", 1)[-1] if "## 可调出的角色" in primary else ""
-    parts["primary_table"] = len(table)
-    # v2.4 起核心档取消，七份职能全走 specialist_triggers；键名保留给读端
-    parts["core_descriptions"] = 0
-    parts["specialist_triggers"] = sum(
-        len(description_for((entries.get(r) or {}).get("name", ""), canon[r]["body"]))
-        for r in SPECIALIST_IDS
-    )
-    chars = sum(parts.values())
-    return {
-        "skill": skin, "chars": chars, "tokens_est": (chars + 3) // 4,
-        "limit": DISCOVERABLE_TOKEN_LIMIT, "estimate": True, "parts": parts,
-        "over": (chars + 3) // 4 > DISCOVERABLE_TOKEN_LIMIT,
-    }
-
-
 def entry_sha256(entry: dict) -> str:
     """皮肤条目的指纹：只取三个契约键，按固定顺序序列化，空白与键序不影响结果。"""
     payload = {k: entry.get(k, "") for k in SKIN_KEYS}
@@ -901,10 +874,15 @@ def load_summary_slots(root: Path) -> dict:
     except ValueError as e:
         raise RoleError(f"总结措辞表不是合法 JSON：{e}")
     roles = data.get("roles") or {}
-    if set(roles) != set(ROLE_IDS):
-        raise RoleError(f"总结措辞表角色集不符：多 {sorted(set(roles) - set(ROLE_IDS))}，"
-                        f"缺 {sorted(set(ROLE_IDS) - set(roles))}")
-    for rid in ROLE_IDS:
+    # v8 口径：总结措辞绑「人」，不绑 v7 功能角色。谁的措辞该在这里——
+    # 以 roles/role-instructions/ 下有指令的人为准（一个岗一份 Profile，一人一份措辞）。
+    ri_dir = Path(root) / ROLE_INSTRUCTIONS_DIR_REL
+    have = sorted(p.stem for p in ri_dir.glob("*.md")) if ri_dir.is_dir() else []
+    if set(roles) != set(have):
+        raise RoleError(f"总结措辞表角色集不符：多 {sorted(set(roles) - set(have))}，"
+                        f"缺 {sorted(set(have) - set(roles))}"
+                        f"（口径：roles/role-instructions/ 下有指令的人）")
+    for rid in sorted(roles):
         e = roles.get(rid) or {}
         vals = []
         for k in SUMMARY_SLOT_KEYS:
@@ -919,10 +897,10 @@ def load_summary_slots(root: Path) -> dict:
             if not str(src.get(k) or "").strip():
                 raise RoleError(f"{SUMMARY_SLOTS_REL}: {rid} 缺 slot_sources.{k}"
                                 f"（每个槽位该装什么要绑到本角色自己的机器面字段）")
-    titles = [str((roles.get(rid) or {}).get("title") or "").strip() for rid in ROLE_IDS]
+    titles = [str((roles.get(rid) or {}).get("title") or "").strip() for rid in sorted(roles)]
     if len(set(titles)) != len(titles):
-        raise RoleError(f"{SUMMARY_SLOTS_REL}: 八角色的 title 有重复"
-                        f"（标记词按 personality 定制，须能认出是八个人）")
+        raise RoleError(f"{SUMMARY_SLOTS_REL}: 各人 title 有重复"
+                        f"（标记词按 personality 定制，须能认出是不同的人）")
     return data
 
 
@@ -1025,606 +1003,71 @@ def summary_slot_block(root: Path, role_id: str, emoji: str = "",
     return "\n".join(lines)
 
 
-def render_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> str:
-    """角色正文（无 frontmatter）：指纹 ＋ identity ＋ personality ＋ 四块共享契约 ＋ 正本四块逐字。
+def render_depth(root: Path, role_id: str) -> str:
+    """【v8 已退役】深度人格层：原文从 roles/persona/<role_id>.json 的 depth 块现读现拼。
 
-    「派发时现读」这条路用它：每次现算，永远跟正本同步，不需要重渲染任何文件。
-    共享块只走这里前置，不在各 canon 里复述八遍。
-    人格（identity/personality）排在契约条文前——先让模型代入「我是谁、我什么脾气」，
-    再读规则；顺序对自述式人格的代入感有实测影响。
+    v8 删掉了 persona 层，本函数保留签名只为失败关闭：调用即报错，不再静默拼旧口径。
+    角色的深度描述改由 `roles/role-instructions/<person_role_id>.md` 承载，
+    prompt 统一走 `render_v8_prompt(root, profile_id)`。
     """
-    meta = canon["meta"]
-    root = canon["path"].parents[2]
-    rid = meta["role_id"]
-    # 失败关闭：契约四块都是常驻层必件，缺了就抛，不静默降级成
-    # 「没有输入契约／没有信封规格」的提示词。缺失由 validate() 兜住。
-    # 走 effective_block：该角色有覆盖层且开关开着就用覆盖层，否则与正本逐字相同。
-    input_block = effective_block(root, rid, "input")
-    envelope_block = effective_block(root, rid, "envelope")
-    output_contract_block = effective_block(root, rid, "output")
-    # 失败关闭：体例与措辞表缺了就抛，不静默产出「没有总结体例」的提示词——
-    # 体例恒在常驻层是设计，不是可选装饰。
-    conv = effective_block(root, rid, "summary")
-    parts = [
-        fingerprint(meta, canon["sha256"], skin_name,
-                    skin_meta.get("skin_version", ""), entry_sha256(entry)),
-        "",
-        "## identity",
-        entry["identity"].strip(),
-        "",
-        "## personality",
-        entry["personality"].strip(),
-        "",
-    ]
-    # 口味属角色（人物皮），不属职业模板：generic 皮不带 output_taste 就不渲。
-    taste = str(entry.get("output_taste") or "").strip()
-    if taste:
-        parts += [
-            "## 输出口味",
-            taste,
-            "",
-        ]
-    parts += [
-        input_block,
-        "",
-        envelope_block,
-        "",
-        output_contract_block,
-        "",
-        conv,
-        "",
-        summary_slot_block(root, meta["role_id"], entry.get("summary_emoji", ""),
-                           entry.get("summary_emoji_situational")),
-        "",
-        canon["body"].lstrip("\n").rstrip("\n"),
-    ]
-    return "\n".join(parts) + "\n"
-
-
-def render_prompt(root: Path, role_id: str, skin: str) -> str:
-    """派发时现读：从正本与皮肤现组装一份角色提示词。改正本立刻生效，零同步成本。
-
-    `role_id` 可以是旧渲染键（如 `coordinator`），也可以是映射层里的
-    `person_role_id`（如 `kona`）；后者先经 `resolve_role_id()` 解析。
-    """
-    rid = resolve_role_id(root, role_id)
-    canon = load_canon(root)
-    if rid not in canon:
-        raise RoleError(f"缺正本：roles/canon/{rid}.md")
-    sk = load_skin(root, skin)
-    entry = (sk.get("roles") or {}).get(rid)
-    if entry is None:
-        raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
-    return render_body(canon[rid], sk, entry, skin)
-
-
-def render_specialist_profile(root: Path, role_id: str, skin: str) -> str:
-    """专家 profile：历史渲染缓存（`.ai/roles/profiles/<role_id>.md`），标 generated；装机已不再写入。
-
-    专家不进宿主 agent 目录（防止宿主自动派活），所以不加宿主 frontmatter；正文仍走
-    同一个组装点 `render_prompt`，与现读结果逐字相同，只在前面加一行生成物标记。
-    """
-    if KIND_BY_ROLE.get(role_id) != "specialist":
-        raise RoleError(f"{role_id!r} 不是 specialist，不能出 specialist profile")
-    body = render_prompt(root, role_id, skin)
-    marker = (f"<!-- generated: kai-role-profile; role_id={role_id}; "
-              f"source=roles/canon/{role_id}.md; skin={skin}; render=render-roles.py --kind specialist -->")
-    return marker + "\n\n" + body
-
-
-def render_pack(root: Path, skin: str, with_primary: bool = False) -> str:
-    """把可派发角色拼成一份包（默认七个，不含主 AI 人格）。同样是现读。"""
-    ids = ROLE_IDS if with_primary else DISPATCHABLE_IDS
-    parts = [f"# 角色包（skin={skin}，{len(ids)} 个）\n"]
-    for rid in ids:
-        parts.append(f"\n---\n\n<!-- role={rid} -->\n")
-        parts.append(render_prompt(root, rid, skin))
-    return "".join(parts)
-
-
-def render_contract_body(canon: dict, skin_meta: dict, entry: dict, skin_name: str) -> str:
-    """无人格契约投影正文：指纹 ＋ 一句身份 ＋ 输入契约 ＋ 信封规格 ＋ 正本四块逐字。
-
-    与 `render_body` 的区别是**故意少三样**：没有 `## personality`（人格不进这条投影）、
-    没有总结体例与措辞（那是面向用户说话的层）、没有载体路由（那是成品呈现的层）。
-    留下的是「一个只做契约内的事、不面向用户的执行子代理」必须知道的最小集：
-    输入契约、机器面信封、以及本角色的四块职责。四块一律逐字，不重排不摘要。
-    """
-    meta = canon["meta"]
-    root = canon["path"].parents[2]
-    # 失败关闭：与 render_body 同口径，缺了就抛，不静默产出没有契约的提示词。
-    input_block = load_input_contract(root)
-    envelope_block = load_envelope_spec(root)
-    parts = [
-        fingerprint(meta, canon["sha256"], skin_name,
-                    skin_meta.get("skin_version", ""), entry_sha256(entry)),
-        "",
-        f"你是{entry['name']}执行子代理，只做契约内的事，不面向用户。",
-        "",
-        input_block,
-        "",
-        envelope_block,
-        "",
-        canon["body"].lstrip("\n").rstrip("\n"),
-    ]
-    return "\n".join(parts) + "\n"
-
-
-def render_contract_prompt(root: Path, role_id: str, skin: str) -> str:
-    """无人格契约投影：给「只做契约内的事」的执行子代理现拼一份。
-
-    `role_id` 可以是旧渲染键，也可以是映射层里的 person_role_id；
-    后者先经 `resolve_role_id()` 解析。主 AI 人格仍不是子代理。
-    """
-    rid = resolve_role_id(root, role_id)
-    if rid == PRIMARY_ID:
-        raise RoleError("主 AI 人格不是子代理：无人格契约投影只覆盖可派发角色")
-    canon = load_canon(root)
-    if rid not in canon:
-        raise RoleError(f"缺正本：roles/canon/{rid}.md")
-    sk = load_skin(root, skin)
-    entry = (sk.get("roles") or {}).get(rid)
-    if entry is None:
-        raise RoleError(f"皮肤 {skin} 缺角色 {rid}")
-    return render_contract_body(canon[rid], sk, entry, skin)
-
-
-def render_contracts_pack(root: Path, skin: str) -> str:
-    """七份无人格契约拼成一份包（现读，不落盘）。"""
-    ids = DISPATCHABLE_IDS
-    parts = [f"# 契约包（skin={skin}，{len(ids)} 个可派发角色，无人格）\n"]
-    for rid in ids:
-        parts.append(f"\n---\n\n<!-- role={rid} -->\n")
-        parts.append(render_contract_prompt(root, rid, skin))
-    return "".join(parts)
-
-
-def render_primary(root: Path, skin: str) -> str:
-    """主 AI 人格的会话提示词：本角色正文 ＋ 调度指针。
-
-    常驻名单随宿主与项目编制变化，不在框架正本里复制旧职业表；
-    需要能力时按当前 roster 派活，或用 Skill／工具／fresh subagent。
-    """
-    head = render_prompt(root, PRIMARY_ID, skin)
-    return head + (
-        "\n## 调度指针\n\n"
-        "当前常驻名单与 agent id 以项目／宿主 roster 为准；不要按已退役的旧职业名点人。"
-        "需要研究、架构、工程、设计、写作或审查能力时，优先用对应 Skill／工具；"
-        "必须独立上下文时再起 fresh subagent，深度固定 1 层。\n"
+    raise RoleError(
+        "深度人格层（depth）随 v8 退役：roles/persona 已移除，"
+        "改为读 roles/role-instructions/<person_role_id>.md，渲染入口是 render_v8_prompt()"
     )
 
 
-def render_depth(root: Path, role_id: str) -> str:
-    """深度人格层（按需层）：从 roles/persona/<role_id>.json 的 depth 块现读现拼。
-
-    这一层**默认不进 system prompt**——只有显式调用本函数才产出。
-    `role_id` 可以是旧渲染键，也可以是映射层里的 person_role_id；后者先解析。
-    """
-    rid = resolve_role_id(root, role_id)
-    import sys as _sys
-    _sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import persona as persona_lib
-    data = persona_lib.load(Path(root), rid)
-    depth = data.get("depth")
-    if not depth:
-        raise RoleError(f"{rid} 没有 depth 块（深度人格层未接入）")
-    lines = [
-        f"# 深度人格层 · {rid}",
-        "",
-        f"> depth_version={depth.get('depth_version', '')}｜{depth.get('layer', '')}",
-        f"> 取用口：scripts/render-roles.py depth --role {rid}",
-        "> 按需载入，不进 system prompt；人格本体仍在常驻层。",
-        "",
-    ]
-    for key in persona_lib.DEPTH_SECTIONS:
-        val = str(depth.get(key) or "").strip()
-        if val:
-            lines += [f"## {key}", val, ""]
-    scope = str(depth.get("scope") or "").strip()
-    if scope:
-        lines += ["> scope：" + scope, ""]
-    return "\n".join(lines)
-
-
-def resolve_target(target: str) -> tuple[str, bool]:
-    """产品形态 → (皮肤, 是否走无人格契约投影)。
-
-    bot    ：多个 agent 各有独立记忆库，彼此要认得出对话对象 → 具名皮肤 + 保留完整人格。
-    非 bot ：只装一个主对话人格，职能子代理只做契约内的事、不面向用户 → 通用职业名 + 契约投影。
-    """
-    if target not in TARGETS:
-        raise RoleError(f"未知产品形态 {target!r}：可选 {TARGETS}")
-    return TARGET_SKIN[target], TARGET_CONTRACT_ONLY[target]
-
-
-def dispatchable_for_target(target: str) -> tuple[str, ...]:
-    """该形态实际要装的职能子代理。非 bot 类只装有装机模板的职能（缺模板不硬凑）。"""
-    if target not in TARGETS:
-        raise RoleError(f"未知产品形态 {target!r}：可选 {TARGETS}")
-    if target == "bot":
-        return DISPATCHABLE_IDS
-    return tuple(r for r in DISPATCHABLE_IDS if HOST_AGENT_BY_ROLE.get(r))
-
-
-def render_all(root: Path, host: str, skin: str, with_primary: bool = False,
-               contract_only: bool = False, kind: str | None = None,
-               target: str | None = None) -> dict[str, str]:
-    """返回 {文件名: 文本}。默认渲染七个可派发角色；`kind` 可分层过滤。
-
-    R5: 本函数只做参数兼容外壳——形态先经 `resolve_render_spec` 解析成唯一
-    `RenderSpec`，渲染只消费规格（`render_with_spec`），不再重新推导。把规格
-    解析删掉，flag 优先级与角色集合会重新散回各调用点；若不会，resolver
-    没有 depth（见 scripts/tests/test_render_spec.py）。
-    """
-    spec = resolve_render_spec(host, skin,
-                               contract_only=contract_only, kind=kind,
-                               target=target, with_primary=with_primary)
-    return render_with_spec(root, spec)
-
-
-class RenderSpec:
-    """已解析的渲染规格：调用方只定产品形态，渲染只消费规格。
-
-    不可变值对象（不用 dataclass：rolelib 会被 doctor/测试/CLI 以多个模块名
-    重复加载，dataclass 的字符串注解解析依赖 sys.modules 注册，重复加载即崩；
-    普通类无此耦合）。
-
-    - `target` 与 `kind` 互斥：前者是产品形态（bot/nonbot），后者是分层
-      遗留旋钮；同时给定即硬失败，不静默取胜者。
-    - `kind="core"` 已退役（ADR-0042）：构造即抛错，不再静默产出空集——
-      空集曾经让 `--target nonbot --kind specialist` 这类错误组合“成功”地
-      产出错误产物。
-    - `role_ids` 是该形态实际要装的职能（target=nonbot 只装有装机模板的，
-      见 `dispatchable_for_target`）；渲染按此集合出文件，不再按 target
-      二次推导。
-    """
-
-    __slots__ = ("host", "skin", "contract_only", "role_ids",
-                 "with_primary", "kind", "target", "_frozen")
-
-    def __init__(self, host: str, skin: str, contract_only: bool,
-                 role_ids: tuple, with_primary: bool = False,
-                 kind=None, target=None) -> None:
-        object.__setattr__(self, "host", host)
-        object.__setattr__(self, "skin", skin)
-        object.__setattr__(self, "contract_only", bool(contract_only))
-        object.__setattr__(self, "role_ids", tuple(role_ids))
-        object.__setattr__(self, "with_primary", with_primary)
-        object.__setattr__(self, "kind", kind)
-        object.__setattr__(self, "target", target)
-        object.__setattr__(self, "_frozen", True)
-
-    def __setattr__(self, name, value) -> None:
-        if getattr(self, "_frozen", False):
-            raise AttributeError(f"{type(self).__name__} 不可变：{name!r}")
-        object.__setattr__(self, name, value)
-
-    def __eq__(self, other) -> bool:
-        if not isinstance(other, RenderSpec):
-            return NotImplemented
-        return all(getattr(self, k) == getattr(other, k)
-                   for k in self.__slots__ if k != "_frozen")
-
-    def __hash__(self) -> int:
-        return hash((self.host, self.skin, self.contract_only, self.role_ids,
-                     self.with_primary, self.kind, self.target))
-
-    def __repr__(self) -> str:
-        return (f"{type(self).__name__}(host={self.host!r}, skin={self.skin!r}, "
-                f"contract_only={self.contract_only!r}, role_ids={self.role_ids!r}, "
-                f"with_primary={self.with_primary!r}, kind={self.kind!r}, "
-                f"target={self.target!r})")
-
-
-def resolve_render_spec(host: str, skin: str | None = None,
-                        contract_only: bool = False,
-                        kind: str | None = None,
-                        target: str | None = None,
-                        with_primary: bool = False) -> RenderSpec:
-    """把调用方 flag 解析成唯一 RenderSpec；非法组合硬失败。"""
-    if target is not None and kind is not None:
-        raise RoleError(
-            f"target 与 kind 互斥：target={target!r} kind={kind!r}"
-            "（产品形态与分层旋钮一次只定一种；nonbot 形态已自带契约投影）")
-    if kind == "core":
-        raise RoleError(
-            "kind=core 已退役（ADR-0042）：核心档取消，不再产出空集；"
-            "要全量形态用 target=bot/nonbot，要专家 profile 用 kind=specialist")
-    if kind is not None and kind != "specialist":
-        raise RoleError(f"kind 只能是 specialist：{kind!r}")
-    if target is not None:
-        skin_r, co = resolve_target(target)
-        ids = dispatchable_for_target(target)
-        if with_primary:
-            ids = (PRIMARY_ID,) + tuple(ids)
-        return RenderSpec(host=host, skin=skin_r, contract_only=co,
-                          role_ids=tuple(ids), with_primary=with_primary,
-                          kind=None, target=target)
-    sk = skin or "guild"
-    if sk not in SKINS:
-        raise RoleError(f"未知皮肤 {sk!r}：可选 {SKINS}")
-    if kind == "specialist":
-        return RenderSpec(host=host, skin=sk, contract_only=False,
-                          role_ids=tuple(SPECIALIST_IDS),
-                          with_primary=with_primary,
-                          kind=kind, target=None)
-    ids = ROLE_IDS if with_primary else DISPATCHABLE_IDS
-    return RenderSpec(host=host, skin=sk, contract_only=bool(contract_only),
-                      role_ids=tuple(ids), with_primary=with_primary,
-                      kind=None, target=None)
-
-
-def render_with_spec(root: Path, spec: RenderSpec) -> dict[str, str]:
-    """按已解析规格渲染 `{文件名: 文本}`；只消费 `spec`，不再推导形态。"""
-    hosts = load_hosts(root)
-    if spec.host not in (hosts.get("hosts") or {}):
-        raise RoleError(f"投影表里没有宿主 {spec.host!r}")
-    cfg = hosts["hosts"][spec.host]
-    canon = load_canon(root)
-    sk = load_skin(root, spec.skin)
-    entries = sk.get("roles") or {}
-    suffix = cfg.get("suffix", ".md")
-    out: dict[str, str] = {}
-    for rid in spec.role_ids:
-        if rid not in canon:
-            raise RoleError(f"缺正本：roles/canon/{rid}.md")
-        if rid not in entries:
-            raise RoleError(f"皮肤 {spec.skin} 缺角色 {rid}")
-        if rid == PRIMARY_ID:
-            body = render_primary(root, spec.skin)
-            # 主 AI 人格是会话级文件，不是宿主 agent 定义：文件名不跟宿主 suffix 变
-            name = "_primary.md"
-            out[name] = role_frontmatter(cfg, canon[rid], entries[rid]) + body
-            continue
-        if spec.kind == "specialist":
-            name = f"{rid}.md"
-            out[name] = render_specialist_profile(root, rid, spec.skin)
-            continue
-        body = (render_contract_prompt(root, rid, spec.skin) if spec.contract_only
-                else render_prompt(root, rid, spec.skin))
-        name = f"{rid}{suffix}"
-        out[name] = role_frontmatter(cfg, canon[rid], entries[rid]) + body
-    return out
-
-
 def validate(root: Path) -> list[str]:
-    """结构校验：doctor 的 role-canon 门与 CLI 共用。返回问题列表，空＝通过。"""
+    """v8 结构校验：核心协议（L0）＋ 角色指令（L1）＋ Profile 三层。返回问题列表，空＝通过。
+
+    canon × 皮肤矩阵的判据已随 v8 退役（``load_canon`` / ``load_skin`` 现在失败关闭），
+    这里不再校验它们；对应判据改由 ``core-protocol`` / ``role-instructions`` /
+    ``profiles`` 三个门禁承担。
+    """
     root = Path(root)
     bad: list[str] = []
+
     try:
-        canon = load_canon(root)
+        load_core_protocol(root)
+    except (RoleError, OSError, UnicodeDecodeError) as e:
+        bad.append(str(e))
+
+    profiles: dict[str, dict] = {}
+    try:
+        profiles = load_profiles(root)
     except (RoleError, OSError, UnicodeDecodeError, ValueError) as e:
-        return [f"正本读不出来：{e}"]
+        bad.append(str(e))
+    if not profiles:
+        bad.append("adapters/profiles.json 没有可用 Profile（v8 要求一岗一 Profile）")
 
-    extra = sorted(set(canon) - set(ROLE_IDS))
-    missing = sorted(set(ROLE_IDS) - set(canon))
-    if extra:
-        bad.append(f"多出正本：{', '.join(extra)}")
-    if missing:
-        bad.append(f"缺正本：{', '.join(missing)}")
-
-    for rid, c in sorted(canon.items()):
-        meta, order = c["meta"], c["order"]
-        rel = f"roles/canon/{rid}.md"
-        if tuple(order) != META_KEYS:
-            bad.append(f"{rel} frontmatter 键序不符：{order} != {list(META_KEYS)}")
-        if meta.get("role_id") != rid:
-            bad.append(f"{rel} role_id 与文件名不符：{meta.get('role_id')!r}")
-        if not re.fullmatch(r"\d+\.\d+\.\d+", meta.get("canon_version", "")):
-            bad.append(f"{rel} canon_version 不是 x.y.z：{meta.get('canon_version')!r}")
-        if meta.get("access_need") not in ACCESS:
-            bad.append(f"{rel} access_need 非法：{meta.get('access_need')!r}")
-        kind = meta.get("kind")
-        want_kind = KIND_BY_ROLE.get(rid)
-        if kind not in KINDS:
-            bad.append(f"{rel} kind 非法：{kind!r}（primary / core / specialist）")
-        elif kind != want_kind:
-            if kind == "primary":
-                bad.append(f"{rel} 声明 primary，但主 AI 人格只能是 {PRIMARY_ID}")
-            elif want_kind == "primary":
-                bad.append(f"{rel} 是主 AI 人格，kind 只能是 primary（不能声明 {kind}）")
-            else:
-                bad.append(f"{rel} kind 与角色映射不符：{rid} 应为 {want_kind}，实际 {kind}")
-        if meta.get("model_tier") not in TIERS:
-            bad.append(f"{rel} model_tier 非法：{meta.get('model_tier')!r}")
-        if meta.get("effort") not in EFFORTS:
-            bad.append(f"{rel} effort 非法：{meta.get('effort')!r}")
-        if tuple(c["blocks"]) != CANON_BLOCKS:
-            bad.append(f"{rel} 正文块不符：{c['blocks']} != {list(CANON_BLOCKS)}")
-        # 顶级块标题逐字校验：BLOCK_RE 只认小写英文，中文/变体标题会绕过 blocks 比对，
-        # 所以单独扫正文行；子标题（###）放行，不靠改 BLOCK_RE（那会影响渲染路径）。
-        allowed_headings = {f"## {name}" for name in CANON_BLOCKS}
-        for i, line in enumerate(c["body"].splitlines(), 1):
-            if line.startswith("## ") and line not in allowed_headings:
-                bad.append(
-                    f"{rel} 正文第 {i} 行顶级标题「{line}」越界："
-                    f"块标题只许 {sorted(allowed_headings)} 四块（逐字），子标题请用 ###"
-                )
-        for i, line in enumerate(c["body"].splitlines(), 1):
-            if "canon:allow-host" in line:
-                continue
-            for tok in HOST_TOKENS:
-                if tok in line:
-                    bad.append(f"{rel} 正文块第 {i} 行有宿主专有词「{tok}」（该住 adapters/）")
-
-    for skin in SKINS:
-        try:
-            sk = load_skin(root, skin)
-        except (RoleError, OSError, ValueError) as e:
-            bad.append(str(e))
+    for pid, pf in sorted(profiles.items()):
+        role = str((pf or {}).get("role") or "").strip()
+        if not role:
+            bad.append(f"Profile {pid!r} 缺 role")
             continue
-        rel = f"roles/skins/{skin}.json"
-        if not re.fullmatch(r"\d+\.\d+\.\d+", str(sk.get("skin_version", ""))):
-            bad.append(f"{rel} skin_version 不是 x.y.z")
-        entries = sk.get("roles") or {}
-        if set(entries) != set(ROLE_IDS):
-            bad.append(f"{rel} 角色集不符：多 {sorted(set(entries) - set(ROLE_IDS))}，"
-                       f"缺 {sorted(set(ROLE_IDS) - set(entries))}")
-        for rid, e in sorted(entries.items()):
-            for k in SKIN_KEYS:
-                if not str(e.get(k, "")).strip():
-                    bad.append(f"{rel} {rid} 缺 {k}")
-            if not str(e.get("summary_emoji", "")).strip():
-                bad.append(f"{rel} {rid} 缺 summary_emoji"
-                           f"（标题要渲本角色自己的表情，不能留占位符）")
-            if str(e.get("name", "")) and str(e.get("name")) not in str(e.get("identity", "")):
-                bad.append(f"{rel} {rid} identity 里没写出名字「{e['name']}」"
-                           f"（子代理看不到自己的类型名，必须写进正文）")
+        ri_rel = str((pf or {}).get("role_instruction") or f"{ROLE_INSTRUCTIONS_DIR_REL}/{role}.md")
+        target = root / ri_rel
+        if not target.is_file():
+            bad.append(f"Profile {pid!r} 的 role_instruction 不存在：{ri_rel}")
+        elif not target.read_text(encoding="utf-8").strip():
+            bad.append(f"角色指令是空的：{ri_rel}")
 
     for contract_rel in (INPUT_CONTRACT_REL, OUTPUT_CONTRACT_REL, ENVELOPE_HEADER_REL,
                          SUMMARY_CONVENTION_REL):
-        p = Path(root) / contract_rel
-        if not p.is_file():
+        cp = Path(root) / contract_rel
+        if not cp.is_file():
             bad.append(f"缺唯一家文件：{contract_rel}")
-        elif not p.read_text(encoding="utf-8").strip():
+        elif not cp.read_text(encoding="utf-8").strip():
             bad.append(f"唯一家文件是空的：{contract_rel}")
+
     try:
         load_summary_slots(root)
     except RoleError as e:
         bad.append(str(e))
     try:
-        _guild = load_skin(root, "guild")
-        _emojis = [str((_guild.get("roles") or {}).get(r, {}).get("summary_emoji", "")) for r in ROLE_IDS]
-        if any(not x.strip() for x in _emojis):
-            bad.append("roles/skins/guild.json summary_emoji 缺项（八角色须齐全）")
-        elif len(set(_emojis)) != len(_emojis):
-            bad.append("roles/skins/guild.json summary_emoji 不唯一（八角色须各不相同）")
-    except (RoleError, OSError, ValueError) as e:
-        bad.append(str(e))
-
-    try:
-        hosts = load_hosts(root)
-    except (RoleError, OSError, ValueError) as e:
-        return bad + [str(e)]
-    hd = hosts.get("hosts") or {}
-    if set(hd) != set(HOSTS):
-        bad.append(f"adapters/role-hosts.json 宿主集不符：多 {sorted(set(hd) - set(HOSTS))}，"
-                   f"缺 {sorted(set(HOSTS) - set(hd))}")
-    for h, cfg in sorted(hd.items()):
-        rel = f"adapters/role-hosts.json:{h}"
-        if not str(cfg.get("verified", "")).strip():
-            bad.append(f"{rel} 缺 verified（证据状态必须如实标）")
-        if cfg.get("readonly_hard") not in ("yes", "no", "unverified"):
-            bad.append(f"{rel} readonly_hard 必须是 yes/no/unverified"
-                       f"（只读到底硬不硬要如实标，别默认当硬）")
-        if not cfg.get("dest_dir") or "suffix" not in cfg:
-            bad.append(f"{rel} 缺 dest_dir/suffix")
-        if cfg.get("agent_file"):
-            tiers = cfg.get("model_tiers") or {}
-            if set(tiers) != set(TIERS):
-                bad.append(f"{rel} model_tiers 没覆盖四档：{sorted(tiers)}")
-            if not (cfg.get("fields") or {}).get("name"):
-                bad.append(f"{rel} 有定义文件层却没映射 name")
-        else:
-            if not cfg.get("own_cli"):
-                bad.append(f"{rel} 无定义文件层必须给出本宿主自己的 CLI（ADR-0033 D3）")
-    try:
         load_person_role_ids(root)
     except RoleError as e:
         bad.append(str(e))
-    bad.extend(projection_problems(root))
-    bad.extend(preset_problems(root))
     return bad
-
-
-def render_bootstrap(root: Path, host: str, skin: str) -> str:
-    """给「别的 AI」看的初始化卡片：它开局带谁、能调谁、怎么派、不许做什么。
-
-    纯 markdown，不依赖任何宿主专有机制——换哪家 AI 都能照着做。
-    """
-    hosts = load_hosts(root)
-    cfg = (hosts.get("hosts") or {}).get(host)
-    if not cfg:
-        raise RoleError(f"投影表里没有宿主 {host!r}")
-    canon = load_canon(root)
-    sk = load_skin(root, skin)
-    entries = sk.get("roles") or {}
-    prim = entries.get(PRIMARY_ID) or {}
-    dest = _rel_norm(cfg.get("dest_dir")) or "?"
-    prof = _rel_norm(cfg.get("profiles_dir")) or ".ai/roles/profiles"
-    prim_cfg = cfg.get("primary") or {}
-    prim_path = f"{_rel_norm(prim_cfg.get('dir'))}/{prim_cfg.get('file')}"
-    suffix = cfg.get("suffix", ".md")
-    lines = [
-        f"# 这套东西怎么用（宿主 {host}｜皮肤 {skin}）",
-        "",
-        "> 本文件由 `scripts/render-roles.py bootstrap` 生成，别手改；正本改了就重跑。",
-        "",
-        "## 0. 你开局带哪份人格",
-        "",
-        f"主 AI 人格是 **{prim.get('name', '')}**（`{PRIMARY_ID}`）：`{prim_path}`。",
-        "会话启动时把那一份整段读入（当 system prompt 或开场指令）。默认对话面就是它，",
-        "**它自己不是可派发的角色**；按名派它等于「派自己」，会绕成一圈。",
-        "主 AI 不进宿主 agent 目录：交互宿主用项目指令指针，headless 启动时现拼。",
-        "",
-        "## 1. 你能调出谁",
-        "",
-        "| role_id | 类型 | 名字 | 管什么 | 读写 | 文件 |",
-        "|---|---|---|---|---|---|",
-    ]
-    for rid in DISPATCHABLE_IDS:
-        e = entries.get(rid) or {}
-        need = canon[rid]["meta"].get("access_need", "")
-        desc = description_for(e.get("name", ""), canon[rid]["body"])
-        desc = desc.split("：", 1)[1] if "：" in desc else desc
-        role_kind = KIND_BY_ROLE.get(rid, "")
-        path = f"{dest}/{rid}{suffix}" if cfg.get("agent_file") else f"{prof}/{rid}.md"
-        lines.append(f"| {rid} | {role_kind} | {e.get('name', '')} | {desc} | "
-                     f"{'只读' if need == 'read_only' else '可写'} | `{path}` |")
-    lines += ["", "## 2. 派活怎么派（本宿主）", ""]
-    if cfg.get("agent_file"):
-        lines += [
-            f"- 把职能子代理放到 `{dest}/`，宿主会把它们当可派发的定义"
-            f"（选择键：{cfg.get('select_key')}）：bot 类七份、nonbot 类四份。",
-            f"- 主 AI 人格**不进 `{dest}/`**：写进会话级 `{cfg['primary']['dir']}/_primary.md`，由会话激活。",
-        ]
-    else:
-        lines += [
-            f"- 本宿主**没有 agent 定义文件层**：把 `{dest}/<role_id>{suffix}` 整段拼进派发提示词即可，",
-            "  格式与定义文件的正文完全一样（同一个组装点）。",
-            f"- 主 AI 人格**不进 agent 目录**：写进会话级 `{cfg['primary']['dir']}/_primary.md`。",
-        ]
-    lines.append(
-        "- dispatch preset：项目覆盖放 `.ai/presets/*.json`，任务图只写 `\"preset\": \"<名字>\"`；"
-        "解析顺序项目 → 框架默认 → 缺件，不猜默认。")
-    if cfg.get("kernel_cmd_keys"):
-        keys = " / ".join(f"`{k}`" for k in cfg["kernel_cmd_keys"])
-        cli = cfg.get("own_cli") or "（本宿主自己的 CLI）"
-        lines.append(f"- 无人值守：在 `<项目>/.coding/config.json` 里配 {keys}，"
-                     f"值用**本宿主自己的**入口 `{cli}`。")
-    if cfg.get("readonly_flag"):
-        lines.append(f"- 只读档位：`{cfg['readonly_flag']}`。")
-    lines += [
-        "",
-        "## 3. 不许做的事（跟宿主无关，换哪家都生效）",
-        "",
-        "1. **只读角色的改动一律不收**：树上改了东西，报告入口直接判 returned。"
-        "别指望宿主工具白名单——实测多数不执行。",
-        "2. **不跨宿主借兵**：角色实例的入口必须属于当前宿主；别在 A 里拉 B 的 CLI。",
-        "3. **发货单点**：只有主会话能合并／推送／关票，角色实例一律不发货。",
-        "4. **记忆只有一个写者**：长期记忆由 `shaman` 读写改，别的角色只能提候选。",
-        "5. 角色名与职业必须写进正文：子代理看不到自己的类型名，`identity` 块里逐字写。",
-        "6. **主 AI 不自己做施工**：再小的修也派 worker；主 AI 只分诊、调度与验收。",
-        "",
-        "## 4. 项目侧另两份边界件",
-        "",
-        "- `.ai/dual-repo.md`：双仓库开发规范（五题结论，标「待定」的不许自行填默认值）。",
-        "- `.ai/push-policy.md`：推送边界（默认工作区留本地，远端推送由用户执行）。",
-        "",
-        "## 5. 指纹",
-        "",
-        "| role_id | canon_version | canon_sha256（前 12） | 皮肤条目 sha256（前 12） |",
-        "|---|---|---|---|",
-    ]
-    for rid in ROLE_IDS:
-        meta = canon[rid]["meta"]
-        lines.append(f"| {rid} | {meta.get('canon_version', '')} | "
-                     f"{canon[rid]['sha256'][:12]} | {entry_sha256(entries.get(rid) or {})[:12]} |")
-    lines += ["",
-              f"皮肤：`{skin}` v{sk.get('skin_version', '')}。"
-              "对不上指纹＝有人手改过派生物或正本升了版，重跑 bootstrap 覆盖回正本。",
-              ""]
-    return "\n".join(lines)
 
 
 def host_programs(root: Path) -> dict[str, list[str]]:
@@ -1642,3 +1085,108 @@ def host_programs(root: Path) -> dict[str, list[str]]:
         progs = [p.strip().lower() for p in str(cfg.get("own_cli_aliases") or "").split(",") if p.strip()]
         out[host] = sorted({cli.lower(), *progs})
     return out
+
+
+# ── v8 渲染口：Profile × L0 核心协议 × L1 角色指令 ──────────────────────────
+# v8 取消 canon 作为独立架构层（docs/design/2026-12-07-v8-canon-removal.md）。
+# 角色提示词改由三样拼成：核心协议（常驻，全员一份）＋ 角色指令（常驻，按人一份）
+# ＋ Profile 元信息。专业能力走 Skill 按需加载，不再进常驻。
+# 与旧 render_prompt 并存：P4 第四刀删 canon 后，旧口一并退场。
+
+CORE_PROTOCOL_REL = "core/protocol/agent-core-protocol.md"
+PROFILES_REL = "adapters/profiles.json"
+ROLE_INSTRUCTIONS_DIR_REL = "roles/role-instructions"
+
+
+def load_core_protocol(root: Path) -> str:
+    """L0 核心协议：全员一份，缺失即抛（失败关闭，不静默降级成「没有工作契约」）。"""
+    p = Path(root) / CORE_PROTOCOL_REL
+    if not p.is_file():
+        raise RoleError(f"缺核心协议：{CORE_PROTOCOL_REL}")
+    body = p.read_text(encoding="utf-8").strip()
+    if not body:
+        raise RoleError(f"核心协议是空的：{CORE_PROTOCOL_REL}")
+    return body
+
+
+def load_profiles(root: Path) -> dict:
+    """Profile 正本：{profile_id: profile}。文件不在返回空 dict（未接入）。"""
+    p = Path(root) / PROFILES_REL
+    if not p.is_file():
+        return {}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise RoleError(f"profiles.json 不是合法 JSON：{e}") from e
+    if not isinstance(data, dict) or data.get("schema") != "kai-profiles/1":
+        raise RoleError(f"profiles.json schema 不符：{data.get('schema')!r}（应为 'kai-profiles/1'）")
+    out = {}
+    for e in data.get("profiles") or []:
+        if isinstance(e, dict) and e.get("profile_id"):
+            out[str(e["profile_id"])] = e
+    return out
+
+
+def load_role_instruction(root: Path, role: str) -> str:
+    """L1 角色指令：按人一份。缺失即抛——角色没有职责正文等于没有边界。"""
+    p = Path(root) / ROLE_INSTRUCTIONS_DIR_REL / f"{role}.md"
+    if not p.is_file():
+        raise RoleError(f"缺角色指令：{ROLE_INSTRUCTIONS_DIR_REL}/{role}.md")
+    body = p.read_text(encoding="utf-8").strip()
+    if not body:
+        raise RoleError(f"角色指令是空的：{p.as_posix()}")
+    return body
+
+
+def render_v8_prompt(root: Path, profile_id: str) -> str:
+    """v8 角色提示词：指纹 ＋ L0 核心协议 ＋ L1 角色指令 ＋ Profile 授权面。
+
+    与旧口的差别：不再拼 canon 四块与皮肤人格——那些内容已分别归入
+    L0（工作契约）、L1（角色职责与语气）、L3（专业能力，按需加载）。
+    """
+    root = Path(root)
+    profiles = load_profiles(root)
+    pf = profiles.get(profile_id)
+    if pf is None:
+        raise RoleError(f"没有这个 Profile：{profile_id!r}"
+                        f"（现有：{'、'.join(sorted(profiles)) or '无'}）")
+    role = str(pf.get("role") or "")
+    if not role:
+        raise RoleError(f"Profile {profile_id!r} 缺 role")
+    ri_rel = str(pf.get("role_instruction") or f"{ROLE_INSTRUCTIONS_DIR_REL}/{role}.md")
+    ri_path = root / ri_rel
+    if not ri_path.is_file():
+        raise RoleError(f"Profile {profile_id!r} 的 role_instruction 不存在：{ri_rel}")
+    ri_body = ri_path.read_text(encoding="utf-8").strip()
+    core = load_core_protocol(root)
+
+    # 指纹：v8 不再有 canon_sha256 / skin_sha256，改为协议与角色指令的稳定哈希。
+    fp = (f"<!-- kai-v8 profile={profile_id} role={role} "
+          f"core_protocol_sha256={_sha_text(core)} "
+          f"role_instruction_sha256={_sha_text(ri_body)} "
+          f"source={ri_rel} -->")
+
+    # Profile 授权面：让模型知道能调什么、能读写哪些库——这是权限声明，不是身份。
+    skills = pf.get("skills") or []
+    mem = pf.get("memory") or {}
+    sb = pf.get("sandbox") or {}
+    auth = [
+        "## 本 Profile 的授权面（权限声明，不改变角色身份）",
+        "",
+        f"- 可加载技能（按需）：{'、'.join(f'`{x}`' for x in skills) if skills else '无'}",
+        f"- 可读记忆库：{'、'.join(f'`{x}`' for x in (mem.get('read') or [])) or '无'}",
+        f"- 可写记忆库：{'、'.join(f'`{x}`' for x in (mem.get('write') or [])) or '无'}",
+        f"- 权限档位：`{sb.get('level', '?')}`"
+        + (f"（范围 {sb.get('scope')}）" if sb.get("scope") else ""),
+        "",
+        "> 技能按需加载：匹配到才读完整指令；没匹配到就走核心协议的无 Skill 回退，"
+        "不得假装拥有未加载的专业能力。",
+        "",
+    ]
+
+    parts = [fp, "", core, "", "---", "", ri_body, "", "---", ""] + auth
+    return "\n".join(parts) + "\n"
+
+
+def _sha_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
