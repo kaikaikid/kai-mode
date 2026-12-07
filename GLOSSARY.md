@@ -24,7 +24,7 @@
 
 - **主 AI 人格**：默认对话激活的那个角色——本仓是**艾莲·乔**（鲨鱼妹，`ellen_joe`），
   全局唯一默认入口（`default_entry`＋`top_router`）；她的私人记录走 `BOOK` 技能。
-  顶层调度者：把工作按域归属递给团长（康娜＝Kai-vass、莱恩＝Kai-mode、露伴＝创作域），无归属的自己穿工服上手。
+  顶层调度者：把工作按域归属递给团长（康娜＝Kai-vass、莱恩＝Kai-mode、露伴＝创作域），无归属的自己上手。
   她不是可派发的子代理；`gold` 是康娜的**方法正文**（接单／清场／施工／发货），不是另一个角色。
   旧的 `role_id=primary` 档位已随 ADR-0053 退役；「康娜＝默认入口」是过期口径。
 - **职业**：角色层的底座——做什么：职责四块（mission/boundaries/workflow/output_contract）逐字共用
@@ -38,7 +38,7 @@
 - **职能**：口语词，不是第二个概念——它就是「职业」的日常叫法，指 `roles/role-instructions/`
   里那几份角色指令承载的职责正文：
   一个能力域，无人物、无工牌、无记忆银行、不可派单。**混用两词的写法一律改为「职业」**；
-  「职能子代理」「职能角色」这两个旧说法指的是按职业装出来的派发件，正本仍是角色指令，不是 agents 目录。
+  「职能子代理」「职能角色」这两个旧说法指的是按角色指令装出来的派发件，正本仍是角色指令，不是 agents 目录。
   `roles/functions/` 不存在，也不建——再开一层就与「职业」重复。
 - **岗位**：职业落到「有人坐」的那一格，行业称 position。三件事齐了才算岗位：有册上人物、
   有工牌、有记忆银行。**没有这三样的就是空的职业模板，不是岗位**，不占编制、
@@ -143,9 +143,9 @@
 
 ## 角色加载与记忆（2026-11-19）
 
-- **注册角色 / 工服 / 临时工**（ADR-0053，取代原 `primary / specialist` 档位）：**注册角色**＝稳定的人（鲨鱼妹／康娜／莱恩／露伴…），持名字、语气与一个 Hindsight 库；**工服**（role key，原职业/specialist）＝能力包（职责四块＋`tools[]`＋工作模板），谁穿都一样，不持名字／记忆／库；**临时工**＝穿工服的隔离 subagent，本回合即用即毁、只回摘要，不入库不占册。默认入口全局唯一＝鲨鱼妹（`default_entry`＋`top_router`）；`primary`／`core` 档位已退役，只在历史 ADR 中保留。原「七个 specialist 子代理」即现役七件工服（coordinator / researcher / architect / engineer / designer / writer / reviewer）。
-- **团长**（2026-12-07 会长裁定）：不是工服、不是档位，是**人身上的一个字段**（`project_lead`）——头衔只给康娜、莱恩、岸边露伴各一个**专属领域**，在 bot 里面管理单项目。三人主责工服都是 `coordinator`；**所有 coordinator 都能按情况穿其他工服调用能力**（穿调度工服就分诊派活，穿工程工服就直接施工），不是「只能派活」的固定人设。
-- **下线待岗**（`status=retired`）：人从在册名单移出、席位标 `vacant`、人物库**冻结保留不删**；其活由临时工穿对应工服承接。状态唯一写在 `adapters/role-person-ids.json`（五态：`active`／`placeholder`／`pending`／`draft`／`retired`），绑定表只记「绑哪个库」不记状态。
+- **注册角色 / 能力包 / 临时工**（ADR-0053 起，v8 收口）：**注册角色**＝稳定的人（鲨鱼妹／康娜／莱恩／露伴…），持名字、语气与一个 Hindsight 库；**能力包**＝职责正文＋技能＋`tools[]`＋工作模板，v8 起随 `adapters/profiles.json` 的 Profile 一起装配（一岗一 Profile），不再单独成层，也不持名字／记忆／库；**临时工**＝按 Profile 上工的隔离 subagent，本回合即用即毁、只回摘要，不入库不占册。默认入口全局唯一＝鲨鱼妹（`default_entry`＋`top_router`）；`primary`／`core` 档位与原「工服（canon×skin）」两层已退役，只在历史 ADR 中保留。原「七个 specialist 子代理」即七个能力域（coordinator / researcher / architect / engineer / designer / writer / reviewer）。
+- **团长**（2026-12-07 会长裁定）：不是角色、不是档位，是**人身上的一个字段**（`project_lead`）——头衔只给康娜、莱恩、岸边露伴各一个**专属领域**，在 bot 里面管理单项目。三人主责都是调度域（`coordinator`）；**所有调度域角色都能按情况切到其他域的能力**（做调度就分诊派活，做工程就直接施工），不是「只能派活」的固定人设。
+- **下线待岗**（`status=retired`）：人从在册名单移出、席位标 `vacant`、人物库**冻结保留不删**；其活由临时工按需承接。状态唯一写在 `adapters/role-person-ids.json`（五态：`active`／`placeholder`／`pending`／`draft`／`retired`），绑定表只记「绑哪个库」不记状态。
 - **常驻**：角色定义已安装 + 短描述可发现；不是常驻进程，也不是每会话注入完整契约。
 - **specialist profile**：一个职能子代理按需渲染出的契约（role 侧，一对一）；`profiles_dir` 只作历史兼容，装机不再写入。
 - **task card**：这一单的任务卡；preset 只写名字，任务卡写 brief／AC／touchset。

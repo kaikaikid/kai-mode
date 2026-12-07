@@ -178,7 +178,7 @@
   "invariants": [
     "一个在岗角色一个 Profile；Profile 的 role 必须能在 adapters/role-person-ids.json 找到。",
     "state_dir 互不相同——两个 Profile 共用目录即串状态。",
-    "memory.write 不能超出 memory-bank-policy §十 写权门禁授予的范围；工服／Skill 不持写权。",
+    "memory.write 不能超出 memory-bank-policy §十 写权门禁授予的范围；角色指令／Skill 不持写权。",
     "status=retired 的 Profile 不开放 entry、不派活、不投影。",
     "sandbox.level 只声明权限档位，实际校验由工具层执行——不许靠提示词限制文件访问。",
     "skills[] 是授权集合不是身份：加载哪个不改变角色是谁。"

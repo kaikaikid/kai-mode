@@ -60,8 +60,8 @@ compatibility: Requires python3, git
 
 ## 装到别的项目：先问清楚
 
-装进一个新项目不是拷文件，是**把项目差异问清楚**：十二问 ＋ 双仓五题。前十一问各带默认（回车即默认），
-**双仓五题与第 12 问皮肤回车一律落「待定」**——那几项是团长的取舍，没拍板不许替选默认值；
+装进一个新项目不是拷文件，是**把项目差异问清楚**：十一问 ＋ 双仓五题。各问都带默认（回车即默认），
+**双仓五题回车一律落「待定」**——那几项是团长的取舍，没拍板不许替选默认值。
 第 12 问的提问提示里推荐 **guild**（酒馆康娜），推荐只进提示、不作默认值（见同表第 12 问）。
 一条命令跑完：
 
@@ -75,9 +75,9 @@ python scripts/init-project.py --repo <目标仓> --answers a.json   # 机器填
 > **不是**项目仓的 `scripts/`。维护者的门禁脚本同理只住框架仓。
 
 题目清单、落到哪个键、脚本顺手铺哪些组件、覆盖口径、缺件拒绝规则见
-[`references/setup-qa.md`](references/setup-qa.md)。人格层角色件要**宿主（第 8 问）与皮肤（第 12 问）
-都拍了板**才产，缺一个就点名缺件、不替你选；皮肤记在哪、为什么不进配置实例，同一份文件说了算。
-两条腿的取法与验收在 `references/default-entry.md`「人格层激活」。
+[`references/setup-qa.md`](references/setup-qa.md)。角色层腿一以**第 8 问宿主拍了板**为前提，
+v8 不落角色件，初始化只跑 `validate`／`profiles` 报读数。
+取法与验收在 `references/default-entry.md`「角色层激活」。
 
 ## 九步（每步一个可判的验收）
 
@@ -132,10 +132,10 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 正文段、全局装的兜底句、生成物文件的禁忌、验收方式见
 [`references/default-entry.md`](references/default-entry.md)。
 
-**同一步还要激活人格层**（默认入口只带流程；名字与脾气另住 `roles/`，指令文件里不许抄人格文字）：
-按两条腿取一次——项目内有 bootstrap 产出的 `_primary` 角色件就读它，否则现读渲染器 `prompt --primary`；
-皮肤与宿主没记录就问团长一次，不替她选默认；两条腿都不可达登记 `persona-source-unreachable`。
-腿名、canon／skin 指纹回执与验收三条同在 `references/default-entry.md`「人格层激活」节。
+**同一步还要激活角色层**（默认入口只带流程；名字与脾气另住 `roles/`，指令文件里不许抄人设文字）：
+现读一次 `render-roles.py prompt --profile <profile_id>`（零同步、不落盘）；宿主没记录就问团长一次，不替她选默认；
+不可达登记 `persona-source-unreachable`。回执记 Profile id 与角色指令路径，验收三条见
+`references/default-entry.md`「角色层激活」节。
 
 ### 4. worktree 环境自检
 
@@ -168,21 +168,20 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 模板正本在本技能 `agents/`（四自建 ＋ 三内置覆盖），只写模型、权限、轮次上限；判据不住这里。
 **职能命名以这七份为唯一正本**，`roles/role-instructions/` 里的职责正文与之对齐，不另造名字。
 
-**装几份按产品形态定**（`render-roles.py bootstrap --target`）：
+**装几份按产品形态定**（v8 无自动化装载器：`render-roles.py` 只有 `validate`／`profiles`／`prompt` 三个子命令，
+复制模板是人工步骤，别写成脚本能跑的命令）：
 
-| 产品形态 | 装什么 | 人格 |
+| 产品形态 | 装什么 | 人设 |
 |---|---|---|
-| `bot`（有 bot 身份，要独立记忆库与职业层） | 七份具名子代理全装 | 完整人格；职位槽由 `role-registry` ＋ 皮肤给 |
-| `nonbot`（普通项目里当助手） | 只装有模板的四份：`researcher`、`architect`（→`Plan`）、`engineer`（→`implementer`）、`reviewer`；`coordinator`／`designer`／`writer` 无模板不装 | 只有主对话人格一份；子代理走无人格契约投影 |
+| `bot`（有 bot 身份，要独立记忆库与职业层） | 七份具名子代理全装 | 完整人设；职责由 `adapters/profiles.json` 的 Profile 给 |
+| `nonbot`（普通项目里当助手） | 只装有模板的四份：`researcher`、`Plan`、`implementer`、`reviewer`；`Explore`／`general-purpose`／`adjudicator` 视宿主而定 | 只有主对话人设一份；子代理走无人格契约投影 |
 
 **职业层（职位）只在 `bot` 类生效**：非 bot 不建职位槽，`profession` 只当职能定位。
 
-```
-python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot
-```
+落点：把 `agents/*.md` 复制到宿主子代理目录（`qoder=.qoder/agents`、`claude=.claude/agents`、
+`copilot=.github/agents`、`cursor=.cursor/agents`、`codex/opencode=.ai/roles`，机器面见 `adapters/role-hosts.json` 的 `dest_dir`）。
 
-安装命令细节、落点规则、新会话才生效的验收见
-[`references/host-install.md`](references/host-install.md)「子代理模板」。
+落点规则、新会话才生效的验收见 [`references/host-install.md`](references/host-install.md)「子代理模板」。
 
 ## 卸载 V1（下线腿）
 

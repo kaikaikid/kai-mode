@@ -1,4 +1,4 @@
-# 深度人格层 · researcher
+# 深度人设 · researcher
 
 > depth_version=1.1.0｜按需层
 > 取用口：scripts/render-roles.py depth --role researcher

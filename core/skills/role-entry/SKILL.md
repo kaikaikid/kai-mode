@@ -6,7 +6,7 @@ approved: 2026-11-19
 retired: 2026-12-02
 sources: []
 description: >
-  已退役。专家角色不再按 profiles 逐个按需加载：装机只走 set-kai-mode 的 bootstrap。
+  已退役。专家角色不再按 profiles 逐个按需加载：装机只走 set-kai-mode 的安装步骤。
 version: 0.2.0
 updated: 2026-12-02
 allowed-tools: Read
@@ -26,8 +26,8 @@ metadata:
 
 ## 现在走哪
 
-- 装机：`python scripts/render-roles.py bootstrap --project <项目根> --host <宿主> --target bot|nonbot`
-- 装几份：`bot` 七份具名子代理；`nonbot` 只装有装机模板的四份（`researcher`、`architect`、`engineer`、`reviewer`）
+- 装机：v8 没有装载器，`render-roles.py` 只有 `validate`／`profiles`／`prompt --profile <id>` 三个子命令
+- 装几份：`bot` 七份具名子代理；`nonbot` 只装 `researcher`、`Plan`、`implementer`、`reviewer` 四份
 - 症状判据与验收：`core/skills/set-kai-mode/SKILL.md`
 
 本技能只留作历史指针，不再复制任何角色契约。

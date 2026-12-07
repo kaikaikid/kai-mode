@@ -57,14 +57,15 @@ opencode run --model <free-model> \
 - 不替康娜施工；只把 `gold` 技能跑起来。
 - 与按需子会话一样，目标在岗不重复起。
 
-## 初始化一个项目（一条命令）
+## 初始化一个项目
 
 ```bash
-python <框架仓>/scripts/render-roles.py bootstrap --project <项目根> --host opencode --target bot
+python <框架仓>/scripts/init-project.py --repo <项目根>
 ```
 
-落点三处：`<宿主 dest_dir>/`（职能子代理：`bot` 类七份具名、`nonbot` 类四份契约投影）、`<项目>/.ai/roles/_primary.md`（主 AI 人格，会话级）、`.coding/host-programs.json`、
-`<项目>/.ai/BOOTSTRAP.md`（给本项目里任何一个 AI 看的说明卡）。装完让那个 AI 先读说明卡。
+v8 装配口径：装「核心协议 ＋ 角色指令 ＋ Profile」三层。装载器已退役——`render-roles.py` 只剩
+`validate`／`profiles`／`prompt --profile <id>`（现读现拼，不落角色件）；`<项目>/.ai/roles/_primary.md`
+与 `<项目>/.ai/BOOTSTRAP.md` 两个旧落点不再生成，别照旧卡片找文件。
 
 ## 原生子代理（没有这一层，走宿主命令腿）
 

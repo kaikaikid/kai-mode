@@ -3,7 +3,7 @@
 """kai-mode 装到别的项目：QA 初始化
 ==================================
 一串问答 → 生成 `<目标仓>/.ai/kai-mode.project.json`（schema 5 实例）＋ 铺组件
-（`handoff/` 交接与角色沟通面、`docs/` 长期正本面；人格层角色件不在这里渲染，只调
+（`handoff/` 交接与角色沟通面、`docs/` 长期正本面；角色层提示词不在这里渲染，只调
 `render-roles.py` 那条唯一渲染口，本脚本不写第二份渲染逻辑）。
 
 用法：
@@ -14,9 +14,9 @@
 
 十二问 ＋ 双仓五题（顺序固定，缺一不可）：
   1 项目名 2 票源 3 仓库 slug 4 交接目录 5 想法目录 6 ADR 目录
-  7 规则目录 8 宿主 9 收尾门命令 10 想法池汇总票号 11 推送边界 12 皮肤
+  7 规则目录 8 宿主 9 收尾门命令 10 想法池汇总票号 11 推送边界
   其后 Q1–Q5 双仓五题 ＋ 发布库 slug（回车一律落「待定」，不替用户选默认值）
-  第 12 问留「待定」⇒ 不装人格层角色件，只点名缺件：皮肤没拍板就不替你选一套冒充拍板。
+  「宿主」留空 ⇒ 角色层腿一不跑，只点名缺件：不自选一个宿主冒充拍板。
 """
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def build_answers(repo: str, a, yes: bool) -> dict:
         "ideas_dir": ask("5/12 想法目录", "ideas", yes),
         "adr_dir": ask("6/12 ADR 目录", "docs/adr", yes),
         "rules_dir": ask("7/12 规则目录", ".ai/rules", yes),
-        "host": ask("8/12 宿主（qoder / codex / opencode / claude / copilot / cursor）— 脚本不探测本机宿主，请填你实际在用的那一个；留空＝不写该键，人格层角色件本次不装", "", yes),
+        "host": ask("8/12 宿主（qoder / codex / opencode / claude / copilot / cursor）— 脚本不探测本机宿主，请填你实际在用的那一个；留空＝不写该键，角色层腿一本次不跑", "", yes),
         "finish_gate": ask("9/12 收尾门命令（本项目没有就回车留 null，别抄别仓的门名）",
                            "", yes),
         "boom_summary_ticket": ask("10/12 想法池汇总票号（可留空）", "", yes),
@@ -424,7 +424,7 @@ def gen_docs(repo: str, ans: dict, layout: dict) -> list:
 
 
 def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
-    """人格层腿一（v8）：校验「核心协议＋角色指令＋Profile」三层，报 Profile 清单。
+    """角色层腿一（v8）：校验「核心协议＋角色指令＋Profile」三层，报 Profile 清单。
 
     v8 的提示词是**现拼不落盘**（`rolelib.render_v8_prompt`），没有「装角色件」这一步；
     渲染与枚举的正本一律住在 render-roles.py，这里只转发它的读数，不复制任何合法值表。
@@ -432,7 +432,7 @@ def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
     verb = "将跳过" if dry_run else "未通过"
     host = str(ans.get("host") or "").strip()
     if host in ("", TBD):
-        print(f"人格层腿一{verb}：宿主未记牢（第 8 问留空＝「本机当前宿主」，"
+        print(f"角色层腿一{verb}：宿主未记牢（第 8 问留空＝「本机当前宿主」，"
               "这句话脚本读不出来，不猜）。补法：填实际宿主后重跑本步。")
         return []
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "render-roles.py"),
@@ -441,7 +441,7 @@ def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
                        encoding="utf-8", errors="replace")
     out = (p.stdout or "").strip()
     if p.returncode != 0:
-        print(f"人格层腿一{verb}：validate rc={p.returncode}；"
+        print(f"角色层腿一{verb}：validate rc={p.returncode}；"
               f"{(p.stderr.strip() or out or '无输出')[:400]}")
         return []
     q = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "render-roles.py"),
@@ -567,7 +567,7 @@ def main() -> int:
     print("  2) 补记录面：paths.audit_dir / module_cards / dashboard 填本仓实有落点，没有的留 null（读取端如实报缺件，不猜路径）")
     print("  3) 跑 python <kai-mode 仓>/scripts/doctor.py 确认本仓绿；在目标仓跑一次康娜自证")
     print("  4) 在项目 CLAUDE.md / AGENTS.md 写上「默认入口＝康娜」，见 set-kai-mode 第 3 步")
-    print("  5) 人格层：上面若打过「皮肤未拍板」或「宿主未记牢」，腿一就没装。拍板后可单独补跑")
+    print("  5) 角色层：上面若打过「宿主未记牢」，腿一就没装。拍板后可单独补跑")
     print("     python <kai-mode 仓>/scripts/render-roles.py --root <项目根> validate")
     print("     两条腿都取不到时新会话按普通会话处理并登记 persona-source-unreachable（不报错、不编人格）")
     return 0

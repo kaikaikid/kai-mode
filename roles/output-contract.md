@@ -1,6 +1,6 @@
 ## 输出契约（人读唯一家，渲染器逐字前置）
 
-> 唯一家：本文件。人读结构、详略、载体、交付形态按本文件；机读信封见 `roles/envelope-header.md`，总结体例与措辞见 `roles/summary-convention.md`＋`summary-slots.json`。渲染器逐字前置本块，canon、技能、团队文件只引用不复述。
+> 唯一家：本文件。人读结构、详略、载体、交付形态按本文件；机读信封见 `roles/envelope-header.md`，总结体例与措辞见 `roles/summary-convention.md`＋`summary-slots.json`。渲染器逐字前置本块，角色指令、技能、团队文件只引用不复述。
 
 **首行**：`结论：<一句话>`。
 

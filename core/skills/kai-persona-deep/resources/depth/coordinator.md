@@ -1,4 +1,4 @@
-# 深度人格层 · coordinator
+# 深度人设 · coordinator
 
 > depth_version=1.0.0｜按需层
 > 取用口：scripts/render-roles.py depth --role coordinator

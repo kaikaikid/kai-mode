@@ -93,7 +93,7 @@
 | `sharpen` | 开工前锐化，同上 |
 | `harness-audit` | 语义审计，量的是本仓门禁与剧本一致性 |
 | `kai-handoff` | 交接件的槽位 / 命名 / frontmatter 契约，本仓独有 |
-| `kai-persona-deep` | 深度人格层，绑本仓人格与皮肤分层 |
+| `kai-persona-deep` | 深度人设，绑本仓角色与指令分层 |
 | `principles` | 沟通与决策原则，是本仓的行为口径 |
 | `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |
 | `staff` | 参谋部编排，绑本仓角色席次 |

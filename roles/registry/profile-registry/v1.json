@@ -7,7 +7,7 @@
   ],
   "contract_version": "1.1.0",
   "core_protocol": {
-    "sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+    "sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
     "source": "core/protocol/agent-core-protocol.md"
   },
   "generator": "export-role-registry",
@@ -72,7 +72,7 @@
     },
     "banks": {
       "agent-30bc9422": "冒险公会 Bank（全员共享，7位团员与外部顾问都读）",
-      "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库双皮肤；generic 皮肤下名私人书记官）",
+      "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）",
       "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
       "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
       "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
@@ -106,7 +106,7 @@
   },
   "profiles": [
     {
-      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
       "entry": {
         "kind": "project",
         "note": "创作域入口。露伴当前没有活儿干，入口开着但不派活。",
@@ -162,7 +162,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
       "entry": {
         "kind": "project",
         "note": "项目专属入口可开；不开时由鲨鱼妹按域归属转接。",
@@ -216,7 +216,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
       "entry": {
         "kind": "project",
         "note": "框架单仓与本机管理入口。",
@@ -274,7 +274,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
       "entry": {
         "kind": "primary",
         "note": "全局唯一主入口。会长日常对话从这里进。",
@@ -327,7 +327,7 @@
       "tier": "T0"
     },
     {
-      "core_protocol_sha256": "236f2eac3b47773cf3d298c1c2804aca2481b6276dd3849eb7df19bbaaf8fcec",
+      "core_protocol_sha256": "7f79db2f4fdf86f677d7d4f732768661ed94c10e73dd8cf481ab8d042aeb4448",
       "entry": {
         "kind": "none",
         "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。",

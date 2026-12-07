@@ -17,7 +17,7 @@
 | `how` | 只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。 不写代码、不改设计、不开票、不自动写记忆 | /how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」 | `core/skills/how/SKILL.md` |
 | `kai-handoff` | 把当前会话压缩成一份交接文档落 `handoff/`，供下一个 agent 续接；跨 agent 派活走项目自己的派活面（有 … | 「写交接」「handoff」「交接文档」「下一棒」。（「派活」是 loop 的子代理语义、「认… | `core/skills/kai-handoff/SKILL.md` |
 | `kai-mode-sync` | 全面同步（kai-mode／OpenBot 专属，手动件）：门禁全绿→提交推送→实装拉起→技能库与宿主副本→OpenBot 投影与技能副本→文档→回执 | 全面同步、全量同步、全局同步、把 kai-mode 与 OpenBot 一起对齐 | `core/skills/kai-mode-sync/SKILL.md` |
-| `kai-persona-deep` | 取深度人格层：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻… | 「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境 | `core/skills/kai-persona-deep/SKILL.md` |
+| `kai-persona-deep` | 取深度人设：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻… | 「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境 | `core/skills/kai-persona-deep/SKILL.md` |
 | `principles` | 沟通与决策原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件如实登记、 仪式随规模塌缩、输出按理解成本挑载体… | 要向用户提问、决定某事该不该问、能跑一下量出答案、写或改判据、发现缺件、 给小改动配流程、决定… | `core/skills/principles/SKILL.md` |
 | `role-entry` | 按需加载专家角色 profile：只做触发与指针，不复制契约 | 点名专家角色，或要调研、架构、设计、写作 | `core/skills/role-entry/SKILL.md` |
 | `set-kai-mode` | kai-mode 的初始化安装入口（不是日常施工）：先看缺什么、列出推荐清单跟用户确认，再只装缺的。 覆盖：装酒馆冒险团与执行… | 新 agent 接手装配、换宿主、修技能落点、迁旧配置实例、 问「这套东西都住在哪」。不做日常… | `core/skills/set-kai-mode/SKILL.md` |
@@ -54,12 +54,12 @@
 | `astryx-ui` | 只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx… | 新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设… | `studio/skills/astryx-ui/SKILL.md` |
 | `design-critique` | 武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件 | `/critique`，或说「评审这个界面」「先改哪里」「设计评审」 | `studio/skills/design-critique/SKILL.md` |
 | `design-handoff` | 武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值 | `/handoff`，或说「交接规格」「开发照着建」「出交付规格」 | `studio/skills/design-handoff/SKILL.md` |
-| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 属创作工服；穿创作工服或用户点名时调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `studio/skills/director/SKILL.md` |
+| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 属创作域；切到创作域或用户点名时调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `studio/skills/director/SKILL.md` |
 | `final-review` | 武器｜交付终审：独立验收，逐条对委托与清单核证据，出 verdict=accept|return|defer。 由 fresh… | `/review`，或说「终审」「审片」「验收」「过一遍」 | `studio/skills/final-review/SKILL.md` |
-| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 属创作工服；穿创作工服或用户点名时调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `studio/skills/lead-artist/SKILL.md` |
-| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 属创作工服；创作任务中或用户点名时调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `studio/skills/lead-writer/SKILL.md` |
+| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 属创作域；切到创作域或用户点名时调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `studio/skills/lead-artist/SKILL.md` |
+| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 属创作域；创作任务中或用户点名时调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `studio/skills/lead-writer/SKILL.md` |
 | `marketing` | 武器｜物料投放：把作品包装成能到达受众的物料，排渠道与投放节奏，回收数据。 归 岸边露伴（造境艺术家）在创作任务中调用；用户点… | `/marketing`，或说「宣发」「投放」「物料」「渠道」「推一下」 | `studio/skills/marketing/SKILL.md` |
-| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 属创作工服；创作委托或顶层路由转派时调用。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `studio/skills/producer/SKILL.md` |
+| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 属创作域；创作委托或顶层路由转派时调用。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `studio/skills/producer/SKILL.md` |
 | `prototype-demo` | 武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛 | `/proto`，或说「做个能点的原型」「点击演示」「先走一遍流程」 | `studio/skills/prototype-demo/SKILL.md` |
 | `security-review-desk` | 武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法 | `/security`，或说「安全审查」「安全审计」「威胁建模」 | `studio/skills/security-review-desk/SKILL.md` |
 

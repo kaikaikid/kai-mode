@@ -42,7 +42,7 @@ AIGC:
 | `docs/method-pointers.md` | 公共 | ADR-0016 D1 | 上游方法只存指针，不存副本 |
 | `docs/agent-data-layout.md` | 公共 | ADR-0016 D1 | agent 数据目录布局 |
 | `docs/prompt-spec.md` | 公共 | ADR-0016 D1 | prompt 结构规范 |
-| `docs/persona-layer.md` | 公共 | ADR-0016 D1 | 人格层设计 |
+| `docs/persona-layer.md` | 公共 | ADR-0016 D1 | 人格层设计（已随 v8 退役，仅历史） |
 | `docs/persona-pilot-acceptance.md` | 公共 | ADR-0016 D1 | 人格试点验收判据 |
 | `docs/eval-cases.md` | 公共 | ADR-0016 D1 | 评测用例 |
 | `docs/jobs.md` | 公共 | ADR-0016 D1 | 定时任务口径 |

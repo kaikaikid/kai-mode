@@ -1,4 +1,4 @@
-# 深度人格层 · designer
+# 深度人设 · designer
 
 > depth_version=1.1.0｜按需层
 > 取用口：scripts/render-roles.py depth --role designer
