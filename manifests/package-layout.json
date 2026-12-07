@@ -28,6 +28,7 @@
     "schemas/",
     "templates/",
     "jobs/",
+    "workflows/",
     "manual/",
     "registry.json",
     "conftest.py",
