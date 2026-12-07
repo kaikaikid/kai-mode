@@ -235,12 +235,14 @@ def test_role_boundary_gate_allows_engineer_diff_artifact(repo_copy):
     assert status == "ok", msg
 
 
-def test_role_entry_skill_is_retired_and_points_at_bootstrap():
-    """ADR-0042：profiles 不再是装机落点，入口技能退役成指针，别回去复制契约。"""
+def test_role_entry_skill_is_retired_and_points_at_v8_commands():
+    """ADR-0042：profiles 不再是装机落点，入口技能退役成指针；指针须指现役子命令。"""
     text = (REPO / "core" / "skills" / "role-entry" / "SKILL.md").read_text(encoding="utf-8")
     assert text.startswith("---\nname: role-entry\n")
     assert "status: retired" in text
-    assert "bootstrap" in text and "--target" in text
+    assert "render-roles.py" in text, "接线要指到现役脚本"
+    assert "prompt --profile" in text, "v8 只有 validate／profiles／prompt 三个子命令"
+    assert "bootstrap" not in text, "v8 已删装载器，别再指向死命令"
     assert "## mission" not in text, "退役技能不该复制专家契约"
 
 
