@@ -54,7 +54,7 @@ handoff/<槽>/<YYYY-MM>/YYYY-MM-DD-<票号|slug>-<类型>.md
 | `owner_role` | **负责角色**，取八个 role_id 之一：`coordinator`（康娜）／`researcher`／`architect`／`engineer`／`designer`／`writer`／`archivist`／`reviewer` |
 | `persona` | **角色模板 id**：这次的会话按哪份模板跑（如 `engineer`／`reviewer`）。字段名是既有契约，不改名 |
 
-三个词别混：**主 AI 人格**＝康娜，唯一对话面，不填进这两个字段；**角色模板**＝稳定的身份、职责与方法
+三个词别混：**默认入口**＝侍从长（鲨鱼妹），唯一对话面，不填进这两个字段；**角色模板**＝稳定的身份、职责与方法
 （版本化正本，住 `roles/canon/`）；**角色实例**＝按某份模板起的一次任务会话，同模板可多实例、各自上下文隔离。
 `owner_role` 记「这张活归谁」，`persona` 记「按哪份模板跑」。取值域同一套 role_id，不再有岗位／人格两套说法。
 

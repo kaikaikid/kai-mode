@@ -5,7 +5,7 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "BOOK",
-    "oneLine": "BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理会长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互卡片呈现，可把同一条记录推送到 GitHub、飞书、Notion。",
+    "oneLine": "BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理团长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互卡片呈现，可把同一条记录推送到 GitHub、飞书、Notion。",
     "trigger": "BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 GitHub/飞书/Notion",
     "command": "",
     "version": "1.0.1"
@@ -35,10 +35,10 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "elite-team-intake",
-    "oneLine": "精英团自动接单（团队级自动接单协议）：用户只说需求时，常驻助理在本人职权内自行理解、分诊、选工具、执行与回执， 不逐项反问；",
-    "trigger": "需求、要做、开工、帮我弄、自己判断、不要问我、",
+    "oneLine": "精英团自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；",
+    "trigger": "需求、要做、开工、帮我弄、自己判断、自动接单",
     "command": "",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -85,7 +85,7 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "kai-mode-sync",
-    "oneLine": "全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主副本同步→OpenBot 指令投影与技能副本同步→手册与 wiki…",
+    "oneLine": "全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主拷贝同步→OpenBot 指令投影与技能拷贝同步→手册与 wiki…",
     "trigger": "全面同步、全局同步、全量同步、把 kai-mode 与 OpenBot 一起对齐",
     "command": "",
     "version": "1.0.0"
@@ -95,10 +95,10 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "kai-persona-deep",
-    "oneLine": "取深度人设：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻层那一小段性格硬撑。",
+    "oneLine": "深度扮演时把人物的语气与来历讲圆：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时， 回到角色自己的正本里取材再接话，别只靠常驻的那一小段性格摘要现编。",
     "trigger": "「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境",
     "command": "",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -109,16 +109,6 @@ window.KAI_SKILLS = [
     "trigger": "自动带入",
     "command": "",
     "version": "1.2.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "role-entry",
-    "oneLine": "已退役。",
-    "trigger": "—",
-    "command": "",
-    "version": "0.2.0"
   },
   {
     "group": "酒馆冒险团与安装",

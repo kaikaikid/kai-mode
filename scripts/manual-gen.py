@@ -203,7 +203,7 @@ def main() -> int:
             print("  -", name)
     print(
         f"写入 {OUT.relative_to(ROOT)}：{len(rows)} 个技能"
-        f"（插件 {len(marketplace['plugins'])} 个）。"
+        f"（插件 {len(plugins)} 个）。"
     )
     return 0
 

@@ -27,6 +27,27 @@ def chk_canon(root, ms):
                   f"判据键 {len(cfg.get('canon_keys') or [])} 条单点住家")
 
 
+def chk_naming(root, ms):
+    """52 命名审计：旧词／AI 称团长／宿主私有化（调用 naming-audit.py）。"""
+    script = os.path.join(root, "scripts", "naming-audit.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/naming-audit.py（旧仓不适用）"
+    p = subprocess.run([sys.executable, script, "--root", root, "--json"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        data = json.loads(p.stdout)
+    except ValueError:
+        return "fail", f"naming-audit 输出不是 JSON：{(p.stderr or p.stdout or '').strip()[:160]}"
+    if data.get("ok"):
+        return "ok", (f"命名审计通过：{data.get('scanned')} 文件、"
+                      f"退役词 {data.get('retired_terms')} 个零命中")
+    bad = data.get("violations") or []
+    tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
+    return "fail", "；".join(
+        f"{v.get('class')} {v.get('file')}:{v.get('line')} {v.get('term')}"
+        for v in bad[:6]) + tail
+
+
 def chk_emoji_derivation(root: str, ms):
     """表情派生门（v8 口径：表情归角色指令，不归共享层）。
 

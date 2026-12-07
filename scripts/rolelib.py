@@ -45,7 +45,7 @@ SUMMARY_SLOT_SOURCE_KEYS = ("done", "open", "ask")
 ACCESS = ("read_only", "writable")
 KINDS = ("primary", "core", "specialist")
 # 角色 → kind 的固定映射（ADR-0036 D1）：kind 只扩枚举，不新增 frontmatter 键。
-# 主 AI 人格有且只有 primary 一份——人格不再借用任何职能 id；
+# 默认入口有且只有 primary 一份——人格不再借用任何职能 id；
 # 七个职能一律 specialist，走按需 profile／无人格契约投影，可按产品形态增减。
 KIND_BY_ROLE = {
     "primary": "primary",
@@ -57,12 +57,12 @@ KIND_BY_ROLE = {
     "designer": "specialist",
     "writer": "specialist",
 }
-# 主 AI 人格：默认对话激活的就是它，不渲染成可派发的子代理定义。
+# 默认入口：默认对话激活的就是它，不渲染成可派发的子代理定义。
 # 人格与职能解耦——主对话人格的身份写在 roles/role-instructions/（L1 唯一家），正本不带人物名。
 PRIMARY_ID = "primary"
 CORE_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "core")
 SPECIALIST_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "specialist")
-# 兼容别名：可派发 = 核心 + 专家（不含主 AI 人格）；旧调用点仍可用。
+# 兼容别名：可派发 = 核心 + 专家（不含默认入口）；旧调用点仍可用。
 DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
 
 # ── 产品形态分轨（bot / 非 bot）────────────────────────────────────────────
@@ -649,7 +649,7 @@ def projection_problems(root: Path) -> list[str]:
             bad.append(f"{rel} 缺 profiles_dir（历史兼容落点，双轨后装机不再写入）")
         prim = cfg.get("primary")
         if not isinstance(prim, dict):
-            bad.append(f"{rel} 缺 primary（主 AI 人格的会话级落点）")
+            bad.append(f"{rel} 缺 primary（默认入口的会话级落点）")
             continue
         pdir = _rel_norm(prim.get("dir"))
         pfile = str(prim.get("file") or "").strip()

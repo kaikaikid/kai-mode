@@ -38,7 +38,21 @@
     "星际穿越",
     "监工",
     "文娱集团",
-    "文娱"
+    "文娱",
+    "会长",
+    "项目团长",
+    "冒险公会",
+    "公会",
+    "公会库",
+    "公会层",
+    "酒馆冒险公会",
+    "项目冒险团",
+    "指挥官",
+    "GUIDE.md",
+    "主 AI 人格",
+    "康娜（主 AI 人格）",
+    "默认入口＝康娜",
+    "4 核心 + 4 专家"
   ],
   "scan_roots": [
     "core",
@@ -77,7 +91,10 @@
     "handoff/60-board/done",
     "handoff/60-board/open",
     "manual/assets/full-map.html",
-    "adapters/openbot/agents"
+    "adapters/openbot/agents",
+    "core/skills/.retired",
+    "scripts/naming-audit.py",
+    "scripts/tests/test_naming_audit.py"
   ],
   "canon_text_ext": [
     ".md",
