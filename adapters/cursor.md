@@ -66,7 +66,7 @@ agent -p "只回答你的名字与职业，不要执行工具" --mode=ask
 |---|---|---|
 | 没有 `agent` 入口 | `no-launcher` | 换宿主或人工 |
 | 起不了独立上下文 | `no-new-context` | 另起新会话；再不行停审查腿 |
-| 只读字段不生效 | `soft-permission-only` | 用独立工作区／只读副本兜 |
+| 只读字段不生效 | `soft-permission-only` | 用独立工作区／只读拷贝兜 |
 | 付费档未授权 | `paid-not-authorized` | 不偷偷跑 |
 
 - `--sandbox enabled|disabled` **不是只读档**（sandbox run 为工作区读写）。

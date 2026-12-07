@@ -47,7 +47,7 @@
 
 ### 2.3 skill-drift 做的事
 
-每天跑一次既有 `kai-mode-skill-governance.py weekly`，输出到 `D:\kaikaikid\data\kai-mode\skill-governance\weekly-<时间戳>.md` 与同秒的 `.json`，`status=green/red` 表示有无漂移。只报告，不改技能。仓内无该脚本副本，magpie 若搬迁需同步改 `jobs/skill-drift.json` 的 command。
+每天跑一次既有 `kai-mode-skill-governance.py weekly`，输出到 `D:\kaikaikid\data\kai-mode\skill-governance\weekly-<时间戳>.md` 与同秒的 `.json`，`status=green/red` 表示有无漂移。只报告，不改技能。仓内无该脚本拷贝，magpie 若搬迁需同步改 `jobs/skill-drift.json` 的 command。
 
 该脚本在检测到漂移时返回非零，故 job 声明 `ignore_exit_code: true`：成败看「跑没跑完」，漂移结论看报告里的 status。
 

@@ -39,14 +39,14 @@ AIGC:
 | `docs/schema.md` | 公共 | ADR-0016 D1 | 字段与映射正本 |
 | `docs/package-layout.md` | 公共 | ADR-0016 D1 | 三层打包边界的说明件；机械正本是 `manifests/package-layout.json` |
 | `docs/skill-layout.md` | 公共 | ADR-0016 D1 | 技能目录布局与命令别名 |
-| `docs/method-pointers.md` | 公共 | ADR-0016 D1 | 上游方法只存指针，不存副本 |
+| `docs/method-pointers.md` | 公共 | ADR-0016 D1 | 上游方法只存指针，不存拷贝 |
 | `docs/agent-data-layout.md` | 公共 | ADR-0016 D1 | agent 数据目录布局 |
 | `docs/prompt-spec.md` | 公共 | ADR-0016 D1 | prompt 结构规范 |
 | `docs/persona-layer.md` | 公共 | ADR-0016 D1 | 人格层设计（已随 v8 退役，仅历史） |
 | `docs/persona-pilot-acceptance.md` | 公共 | ADR-0016 D1 | 人格试点验收判据 |
 | `docs/eval-cases.md` | 公共 | ADR-0016 D1 | 评测用例 |
 | `docs/jobs.md` | 公共 | ADR-0016 D1 | 定时任务口径 |
-| `docs/guide-landing.md` | 公共 | ADR-0016 D1 | GUIDE 落地说明 |
+| `docs/guide-landing.md` | 公共 | ADR-0016 D1 | 攻略落地说明 |
 | `docs/skills-index.md` | 公共 | ADR-0016 D1 | 技能索引，派生件 |
 | `docs/skill-demand-radar.md` | 公共 | ADR-0016 D1 | 技能需求雷达口径 |
 | `docs/role-id-framework-placeholder.md` | 公共 | ADR-0016 D1 | role_id 占位约定 |
@@ -78,7 +78,7 @@ AIGC:
 | `templates/GLOSSARY.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/GLOSSARY.md` |
 | `templates/dual-repo.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/.ai/dual-repo.md` |
 | `templates/push-policy.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/.ai/push-policy.md` |
-| `templates/GUIDE-template.md` | 公共 | ADR-0016 D1 | 源；项目 GUIDE 起草模板 |
+| `templates/README-template.md` | 公共 | ADR-0016 D1 | 源；项目攻略 README 起草模板 |
 | `templates/skill/` | 公共 | ADR-0016 D1 | 源；技能骨架模板 |
 | `handoff/README.md`、`handoff/60-board/README.md`、`handoff/templates/HANDOFF-template.md`、`handoff/templates/COMMS-template.md` | 公共 | ADR-0016 D1 | 源；同址复制进项目骨架（`handoff.files` 四件） |
 
@@ -90,7 +90,7 @@ AIGC:
 | `<项目>/.ai/dual-repo.md` | 项目内 | ADR-0016 D1 | 项目侧双仓边界 |
 | `<项目>/.ai/push-policy.md` | 项目内 | ADR-0016 D1 | 项目侧推送边界 |
 | `<项目>/.ai/rules/` | 项目内 | ADR-0016 D1 | 项目专用规则，不进本仓 |
-| `<项目>/.ai/GUIDE.md` | 项目内 | ADR-0016 D1 | 项目人读说明 |
+| `<项目>/.ai/README.md` | 项目内 | ADR-0016 D1 | 项目人读说明 |
 | `<项目>/GLOSSARY.md` | 项目内 | ADR-0016 D1 | 项目词表，从模板复制后随项目走 |
 | `<项目>/docs/adr/` | 项目内 | ADR-0016 D1 | 项目自己的决策正本 |
 | `<项目>/handoff/` | 项目内 | ADR-0016 D1 | 交接记录槽与看板工单 |

@@ -3,7 +3,7 @@
 """派活侧 preset 读取面（scripts/dispatch_preset.py）的测例。
 
 尺子要能抓两件事：不合契约的 preset 派不出去、过期的 preset 派不出去。
-每条断言都配一条反向：把病灶种回 tmp 副本，判据必须红（真仓绝不被改）。
+每条断言都配一条反向：把病灶种回 tmp 拷贝，判据必须红（真仓绝不被改）。
 """
 
 from __future__ import annotations

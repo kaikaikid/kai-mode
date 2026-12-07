@@ -203,4 +203,4 @@ push 目标按项目自身的默认分支（各项目仓的配置说了算，本
 - 创作与设计交付：武器集十二把（`producer`／`lead-writer`／`lead-artist`／`director`／`design-critique`／`design-handoff`／`prototype-demo`／`alt-text`／`accessibility-audit`／`security-review-desk`／`final-review`／`marketing`），按角色认领
 - 施工方法：直接按名用宿主中央库的上游原版——`tdd`（先红后绿）、`code-review`（双轴审 diff）、
   `diagnosing-bugs`（连续失败找根因）、`domain-modeling`（术语／ADR）、`writing-for-agents`（写技能／AGENTS）；
-  本仓不复述正文，也不用 `kai-` 副本。
+  本仓不复述正文，也不用 `kai-` 拷贝。

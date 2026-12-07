@@ -73,7 +73,7 @@ DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
 #            不面向用户说话 → 用通用职业名皮肤，职业层不装，子代理默认不穿人格皮。
 TARGETS = ("bot", "nonbot")
 TARGET_SKIN = {"bot": "guild", "nonbot": "generic"}
-# 非 bot 类：可派发角色只出契约内的事，prompt 走 `render_v8_prompt`（角色指令正文，无人格副本）。
+# 非 bot 类：可派发角色只出契约内的事，prompt 走 `render_v8_prompt`（角色指令正文，无人格拷贝）。
 # 注：v8 已删旧 `render_contract_prompt` / `render_contracts_pack` / `render_bootstrap` 三函数，
 # 上方 TARGET_SKIN / TARGET_CONTRACT_ONLY 仅作装机口径记录，渲染不再读取皮肤。
 TARGET_CONTRACT_ONLY = {"bot": False, "nonbot": True}

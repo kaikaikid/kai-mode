@@ -166,7 +166,7 @@
       "writable_flag": "",
       "kernel_cmd_keys": ["worker_cmd", "reviewer_cmd"],
       "paid": false,
-      "verified": "adapters/opencode.md 既有探测（本机 opencode 2.1.4）。无 agent 定义文件层 ⇒ 渲染成提示词文件。只读无沙箱档位 ⇒ 靠独立工作区／只读副本＋内核范围校验，标软约束并登记 soft-permission-only。本轮未重新实测。"
+      "verified": "adapters/opencode.md 既有探测（本机 opencode 2.1.4）。无 agent 定义文件层 ⇒ 渲染成提示词文件。只读无沙箱档位 ⇒ 靠独立工作区／只读拷贝＋内核范围校验，标软约束并登记 soft-permission-only。本轮未重新实测。"
     }
   }
 }

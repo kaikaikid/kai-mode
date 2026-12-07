@@ -12,9 +12,9 @@
   python scripts/source-check.py --id <id>  # 只看某一个
 
 判定：
-  · 本地副本指纹 != 索引里的 sha256  → 「源件已更新，需对账」
+  · 本地拷贝指纹 != 索引里的 sha256  → 「源件已更新，需对账」
   · 今天 >= next_diff_due            → 「到对账日」
-  · 本地副本读不到（未安装/已卸载）  → 「副本缺失」
+  · 本地拷贝读不到（未安装/已卸载）  → 「拷贝缺失」
 
 退出码：全部 ok ⇒ rc=0；有任何需处理项 ⇒ rc=1（自动化可据此中断）。
 """
@@ -67,7 +67,7 @@ def judge(item, today: dt.date):
     """返回 (状态, 说明)。"""
     path = expand(item.get("local_copy", ""))
     if not path or "<" in path or not os.path.isfile(path):
-        return "副本缺失", f"读不到 {item.get('local_copy', '-')}"
+        return "拷贝缺失", f"读不到 {item.get('local_copy', '-')}"
     cur = sha256(path)
     tags = []
     if cur and item.get("sha256") and cur != item["sha256"]:

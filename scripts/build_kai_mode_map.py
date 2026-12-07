@@ -774,7 +774,7 @@ NAV_JS = r"""
         return;
       }
       R.mEl.textContent = '无文件权限';
-      bodyMsg('当前视图拿不到文件权限（共享副本、或未在 magpie 中授权文件夹），因此读不到 ' + path + '。\n\n'
+      bodyMsg('当前视图拿不到文件权限（共享拷贝、或未在 magpie 中授权文件夹），因此读不到 ' + path + '。\n\n'
         + (REPO ? '完整路径（可复制到资源管理器地址栏）：\n' + absOf(path) + '\n' : '')
         + '在本机 magpie 中打开本页即可预览，或右键该文件名「在资源管理器中打开」。');
       return;
@@ -920,7 +920,7 @@ NAV_JS = r"""
     const alias = (key && !/[\\/]/.test(key) && !EXT.test(key)) ? ROLEMAP[key.toLowerCase()] : '';
     if (alias && has(LM, alias) && LM[alias]) return { path: LM[alias], a: sl.a, b: sl.b };
     if (has(LM, sl.p)) return LM[sl.p] ? { path: LM[sl.p], a: sl.a, b: sl.b } : null;
-    if (!LMKEYS && isPathLike(key)) return { path: key, a: sl.a, b: sl.b };  /* 共享副本兜底 */
+    if (!LMKEYS && isPathLike(key)) return { path: key, a: sl.a, b: sl.b };  /* 共享拷贝兜底 */
     return null;
   };
   const serve = (el, raw) => {
@@ -1168,7 +1168,7 @@ window.__LINKMAP = {{}};
 <details class="layer" style="--c:var(--l0)" open><summary><b>L0 核心协议</b><span class="cn">core/protocol/</span>
 <span class="cnt">{esc(cp.get("file", "未读取到"))} · {cp.get("chars", 0)} 字符 · sha1 {esc(cp.get("sha", "—"))}</span></summary>
 <div class="body">
-<div class="note">全员逐字共用，各 agent 入口只引用不复制；改一处即全局生效，没有副本要同步。</div>
+<div class="note">全员逐字共用，各 agent 入口只引用不复制；改一处即全局生效，没有拷贝要同步。</div>
 </div></details>
 <details class="layer" style="--c:var(--l0)" open><summary><b>L1 角色指令</b><span class="cn">roles/role-instructions/</span>
 <span class="cnt">×{len(v8["role_instructions"])}</span></summary>
@@ -1243,7 +1243,7 @@ window.__LINKMAP = {{}};
 {T([[f'<code class="i">{esc(m["from"])}</code>', f'→ <code class="i">{esc(m.get("target"))}</code>',
      esc(m.get("state")), f'{esc(m.get("migrated_facts"))} 条 · {esc(m.get("migrated_on", "—"))}',
      f'<code class="i">{esc(m.get("backup_bank", "—"))}</code>'] for m in D["bank_moves"]],
-   ["旧库名", "新库名", "状态", "迁移", "回滚副本"])}
+   ["旧库名", "新库名", "状态", "迁移", "回滚备份"])}
 <div class="note">正本名 <code class="i">{esc(D["canonical"])}</code>，旧名 {esc("、".join(D["legacy_names"]) or "无")}，改名日 {esc(D["renamed_on"])}；data_face 登记的空位 {D["data_face"]} 份（旧名在文档里合法留存的处数，多一处或少一处都判红）。</div>
 </div></details>""")
 
@@ -1414,7 +1414,7 @@ window.__LINKMAP = {{}};
     let files = null;
     try {{ files = (typeof claude !== 'undefined' && claude.use) ? await claude.use('files') : null; }} catch (e) {{ files = null; }}
     if (!files) {{
-      hint.textContent = '当前视图拿不到文件权限（共享副本或未授权）：本页显示的是生成时的快照，需要最新数据请重跑生成器。';
+      hint.textContent = '当前视图拿不到文件权限（共享拷贝或未授权）：本页显示的是生成时的快照，需要最新数据请重跑生成器。';
       if (fresh) {{ fresh.textContent = '数据新鲜度：快照模式'; }}
       btn.disabled = false;
       return;

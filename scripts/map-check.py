@@ -184,9 +184,9 @@ def check(doc, map_schema, guide_sections) -> Report:
             missing = [s["title"] for s in guide_sections
                        if s.get("required", True) and f"## {s['title']}" not in text]
             if missing:
-                rep.add("注", f"④ {rid}：GUIDE 缺章节（只提示，不判红）：" + "、".join(missing))
+                rep.add("注", f"④ {rid}：攻略 README 缺章节（只提示，不判红）：" + "、".join(missing))
             else:
-                rep.add("绿", f"④ {rid}：GUIDE 章节齐全（{len(guide_sections)} 节）")
+                rep.add("绿", f"④ {rid}：攻略 README 章节齐全（{len(guide_sections)} 节）")
 
         if os.path.isdir(os.path.join(repo, ".git")):
             remote = region.get("remote")

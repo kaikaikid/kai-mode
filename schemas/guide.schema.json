@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://kai-mode.local/schemas/guide.schema.json",
-  "title": "kai-mode 攻略章节契约（GUIDE.md）",
-  "description": "GUIDE.md 是人读文档，不是机器字段的第二份。本 schema 定义章节清单（x-guide-sections）与一份可选的章节 manifest 形状；scripts/map-check.py 消费 x-guide-sections 核对项目里的 .ai/GUIDE.md。机器字段（命令、路径、票平台、发布形态）仍只住 .ai/kai-mode.project.json。",
+  "title": "kai-mode 攻略章节契约（README.md）",
+  "description": "README.md 是人读文档，不是机器字段的第二份。本 schema 定义章节清单（x-guide-sections）与一份可选的章节 manifest 形状；scripts/map-check.py 消费 x-guide-sections 核对项目里的 .ai/README.md。机器字段（命令、路径、票平台、发布形态）仍只住 .ai/kai-mode.project.json。",
   "type": "object",
   "required": ["schema", "sections"],
   "additionalProperties": false,
@@ -30,7 +30,7 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "description": "GUIDE.md 里的二级标题文字；匹配时按 `## <title>` 找。"
+          "description": "README.md 里的二级标题文字；匹配时按 `## <title>` 找。"
         },
         "required": {
           "type": "boolean",

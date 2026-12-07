@@ -1,8 +1,8 @@
-# {{PROJECT_NAME}} 攻略（GUIDE）
+# {{PROJECT_NAME}} 攻略（README）
 
 > 人读文档：项目在哪、怎么跑、谁负责、哪里会踩坑。
 > 机器字段只住 `.ai/kai-mode.project.json`；本文件重复一条机器事实即视为漂移。
-> 模板正本住框架仓 `templates/GUIDE-template.md`；落点 `<项目仓>/.ai/GUIDE.md`（tracked）。
+> 模板正本住框架仓 `templates/README-template.md`；落点 `<项目仓>/.ai/README.md`（tracked）。
 > 章节契约见 `schemas/guide.schema.json` 的 `x-guide-sections`；`scripts/map-check.py` 按它核对。
 
 ## 目标与边界
@@ -19,7 +19,7 @@
 | `src/` | |
 | `scripts/` | |
 | `.ai/kai-mode.project.json` | 机器契约（tracked），技能运行时从这里读路径/宿主/平台 |
-| `<项目仓>/.ai/GUIDE.md` | 本攻略（人读） |
+| `<项目仓>/.ai/README.md` | 本攻略（人读） |
 | `.ai/skills/project-skills/` | 项目专属技能正本（tracked） |
 
 路径按仓根相对写，不写盘符。
@@ -32,12 +32,12 @@
 | 构建 | |
 | 部署 | 无 |
 
-没有的命令写「无」，不编；命令的机读副本仍住机器契约，不在这里另立一套。
+没有的命令写「无」，不编；命令的机读拷贝仍住机器契约，不在这里另立一套。
 
 ## 角色与技能
 
 - 主 AI 入口：
-- 项目技能正本：`.ai/skills/project-skills/`；宿主 skills 目录优先用 junction 指向这里，失败才 copy，并在副本标 `generated cache`。
+- 项目技能正本：`.ai/skills/project-skills/`；宿主 skills 目录优先用 junction 指向这里，失败才 copy，并在拷贝标 `generated cache`。
 - 专家 profile：`.ai/roles/profiles/*.md` 是 `render-roles.py` 的渲染缓存，标 `generated cache`、由 `.gitignore` 排除、升级后重渲染——不手改、不当正本。
 - 本项目的角色特化：只引用框架角色契约，不复制正文。
 

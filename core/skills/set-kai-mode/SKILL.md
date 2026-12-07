@@ -215,7 +215,7 @@ schema 5 删掉了 V1 的任务表、工作树槽位、定时器与三键门禁�
 | 用户入口、清场、发货 | `../gold/SKILL.md` |
 | 参谋部（规划与拷问方法） | `../staff/SKILL.md` |
 | 施工与发货命令 | `../../../engine/skills/fleet/SKILL.md` |
-| 方法库 | 宿主中央库原版（按名调用，本仓不存副本） |
+| 方法库 | 宿主中央库原版（按名调用，本仓不存拷贝） |
 | 想法池 | `../../../intake/skills/kai-boom-idea-log/SKILL.md` |
 | 看板（可选） | `../../../board/skills/board/SKILL.md` |
 | 改了技能正本怎么让各家吃到 | 本技能「2. 装技能到宿主」 |

@@ -432,7 +432,7 @@ def dumps(payload: dict, indent: int | None = None) -> bytes:
 
 
 def _cap_text(row: dict, key: str, cap: int) -> dict:
-    """正文截断：超长只留首句 + 省略号。副本进出，不改原行。"""
+    """正文截断：超长只留首句 + 省略号。拷贝进出，不改原行。"""
     out = dict(row)
     text = out.get(key) or ""
     if len(text) > cap:
@@ -441,7 +441,7 @@ def _cap_text(row: dict, key: str, cap: int) -> dict:
 
 
 def _ai_face_urgent(urgent: dict, note_cap: int, why_cap: int) -> dict:
-    """加急段的 AI 面副本：行备注与票面判据都截断（原文留给人面）。"""
+    """加急段的 AI 面拷贝：行备注与票面判据都截断（原文留给人面）。"""
     out = dict(urgent)
     out["rows"] = [_cap_text(r, "note", note_cap) for r in (urgent.get("rows") or [])]
     out["tickets"] = [_cap_text(t, "why", why_cap) for t in (urgent.get("tickets") or [])]
@@ -475,7 +475,7 @@ def trim_to_bytes(payload: dict, max_bytes: int,
 # 无构建链）。同款思路见 Go 的 //go:embed、Rust 的 include_str!：源码分文件，
 # 交付物单件。
 #
-# 缺文件即硬失败：不回退到任何内置副本，避免"两份真相"跑出不一致的板。
+# 缺文件即硬失败：不回退到任何内置拷贝，避免"两份真相"跑出不一致的板。
 
 _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 

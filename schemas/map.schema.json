@@ -81,7 +81,7 @@
         },
         "guide": {
           "allOf": [{ "$ref": "#/$defs/rel_path" }],
-          "description": "攻略相对仓根的落点，常规为 .ai/GUIDE.md。"
+          "description": "攻略相对仓根的落点，常规为 .ai/README.md。"
         },
         "runtime": {
           "type": "object",

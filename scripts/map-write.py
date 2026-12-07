@@ -13,7 +13,7 @@ Usage:
   python scripts/map-write.py register --id kai-vass-control --name Kai-vass \
     --path D:\\workspaces\\Kai-vass-Control --default-branch dev --dry-run --json
   python scripts/map-write.py unregister --id kai-vass-control --dry-run --json
-  python scripts/map-write.py update --id kai-vass-control --guide .ai/GUIDE.md --dry-run --json
+  python scripts/map-write.py update --id kai-vass-control --guide .ai/README.md --dry-run --json
 """
 from __future__ import annotations
 

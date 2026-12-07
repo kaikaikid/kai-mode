@@ -1,7 +1,7 @@
 """角色正本／皮肤／渲染／现读的测例（Issue #7 AC-02、AC-08）。
 
 判据实现住 scripts/rolelib.py，CLI 住 scripts/render-roles.py，doctor 的 role-canon 门共用同一份。
-变异一律在 tmp_path 的副本上做，绝不改真仓、绝不用 git checkout 还原。
+变异一律在 tmp_path 的拷贝上做，绝不改真仓、绝不用 git checkout 还原。
 每个「尺子抓得到」的断言都配一条反向：把病灶种回去，尺子必须红。
 """
 
@@ -35,7 +35,7 @@ rl = _load_rolelib()
 
 @pytest.fixture()
 def repo_copy(tmp_path):
-    """把角色面拷进假仓：变异只动副本。
+    """把角色面拷进假仓：变异只动拷贝。
 
     渲染路径要的唯一家文件也得拷进来——渲染器是失败关闭的（体例或措辞表缺了
     就抛，不静默产出「没有总结体例」的提示词），假仓少文件就不是真仓了。
@@ -246,7 +246,7 @@ def test_role_entry_skill_is_retired_and_points_at_v8_commands():
     assert "## mission" not in text, "退役技能不该复制专家契约"
 
 
-# ── 反向：把病灶种回副本，尺子必须红 ──────────────────────────────────────────
+# ── 反向：把病灶种回拷贝，尺子必须红 ──────────────────────────────────────────
 def test_summary_derived_gate_is_green_on_real_repo():
     assert _summary_derived_status(REPO) == "ok"
 

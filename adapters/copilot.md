@@ -68,7 +68,7 @@ copilot -p "只回答你的名字与职业，不要执行工具" --agent <role_i
 |---|---|---|
 | 没有 `copilot` 入口 | `no-launcher` | 换宿主或人工 |
 | 起不了独立上下文 | `no-new-context` | 另起新会话；再不行停审查腿 |
-| 只读只能靠工具别名、无法确证硬拦 | `soft-permission-only` | 用独立工作区／只读副本兜 |
+| 只读只能靠工具别名、无法确证硬拦 | `soft-permission-only` | 用独立工作区／只读拷贝兜 |
 | 付费档未授权 | `paid-not-authorized` | 不偷偷跑 |
 
 - `--sandbox` **不是只读档**：官方明写它只开 OS 级 shell 沙箱，工作区仍可写，

@@ -4,7 +4,7 @@
 
 
 > **v8 状态：本层已退役，正文保留为设计史。** `roles/persona/` 目录已移入隔离区
-> （`C:/tmp/kai-mode-v7-archive/2026-12-07/`），原 persona 校验器已随层删除（归档区留副本），不再产出绿；
+> （`C:/tmp/kai-mode-v7-archive/2026-12-07/`），原 persona 校验器已随层删除（归档区留拷贝），不再产出绿；
 > 人格内核（是谁、什么脾气、什么能做什么不许做）并入角色指令
 > `roles/role-instructions/<person_id>.md` 的「身份」与「禁止事项」段，
 > 记忆接口声明由 `roles/memory-bindings.json` 承接，写入判据见 `roles/memory-bank-policy.md`。

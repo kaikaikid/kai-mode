@@ -31,7 +31,7 @@
       "kind": "personal",
       "scope": "owner",
       "install": "manual",
-      "summary": "全面同步（kai-mode／OpenBot 专属）：门禁→提交推送→实装拉起→技能库与宿主副本→OpenBot 投影与技能副本→文档→回执；只由正本负责人自用。",
+      "summary": "全面同步（kai-mode／OpenBot 专属）：门禁→提交推送→实装拉起→技能库与宿主拷贝→OpenBot 投影与技能拷贝→文档→回执；只由正本负责人自用。",
       "plugin": "core",
       "version": "1.0.0",
       "since": "0.47.0"

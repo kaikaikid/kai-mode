@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "scripts" / "map-check.py"
 GUIDE_SCHEMA = ROOT / "schemas" / "guide.schema.json"
 MAP_SCHEMA = ROOT / "schemas" / "map.schema.json"
-GUIDE_TEMPLATE = ROOT / "templates" / "GUIDE-template.md"
+GUIDE_TEMPLATE = ROOT / "templates" / "README-template.md"
 
 
 def _mod():
@@ -39,7 +39,7 @@ def _region(repo: Path, **over):
         "remote": "https://example.com/demo.git",
         "default_branch": "main",
         "instance": ".ai/kai-mode.project.json",
-        "guide": ".ai/GUIDE.md",
+        "guide": ".ai/README.md",
         "runtime": {"backend_python": None, "node": None, "deps": None},
         "channels": ["claude"],
         "trust": "trusted",
@@ -54,7 +54,7 @@ def _make_region(root: Path, name: str = "demo", guide: bool = True, **over):
     (repo / ".ai" / "kai-mode.project.json").write_text("{}", encoding="utf-8")
     if guide:
         headings = "\n".join(f"## {s['title']}" for s in _sections())
-        (repo / ".ai" / "GUIDE.md").write_text(headings + "\n", encoding="utf-8")
+        (repo / ".ai" / "README.md").write_text(headings + "\n", encoding="utf-8")
     return _region(repo, id=name, name=name, **over)
 
 

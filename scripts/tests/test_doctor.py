@@ -369,7 +369,7 @@ def test_install_set_must_match_registry(tmp_path):
     assert status_of(out, "install-set-match") == "fail"
 
 
-# ── 13 install-sync：装机同步（库副本 vs 本仓 ＋ 装机来源标记）────────────────────
+# ── 13 install-sync：装机同步（库拷贝 vs 本仓 ＋ 装机来源标记）────────────────────
 
 
 def test_install_sync_green_when_library_matches(tmp_path):

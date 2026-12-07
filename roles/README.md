@@ -1,7 +1,7 @@
 # roles —— 角色层正本（v8）
 
 v8 是**三层 + 零同步**：核心协议 核心协议一份全员逐字共用，角色指令 角色指令一人一份，
-Profile 声明「人 × 运行空间」。层与层之间没有副本、没有派生比对——改一处即全局生效。
+Profile 声明「人 × 运行空间」。层与层之间没有拷贝、没有派生比对——改一处即全局生效。
 
 本文只写**目录契约与渲染口径**。宿主字段与落点的唯一家是 [`adapters/`](../adapters/README.md)；
 派活规则的唯一家是 `engine/skills/fleet/SKILL.md`，本目录一句都不复述。
@@ -15,7 +15,7 @@ v8 之前的分层（canon × 皮肤 × persona depth）与其对账登记见
 |---|---|---|---|
 | **核心协议** | 输入／信封／输出／总结／真实性／权限／失败处理／无 Skill 回退，八段全 | `core/protocol/agent-core-protocol.md` | 渲染时逐字前置，全员同一份字节 |
 | **角色指令** | 这个人的职责四块、边界、工作流、总结措辞 | `roles/role-instructions/<person_role_id>.md` | 按 Profile 的 `role` 取对应一份，逐字前置 |
-| **Profile** | 人 × 运行空间：入口、状态目录、沙箱档位、技能授权、记忆读写范围 | `adapters/profiles.json` | 运行期现读，不落副本 |
+| **Profile** | 人 × 运行空间：入口、状态目录、沙箱档位、技能授权、记忆读写范围 | `adapters/profiles.json` | 运行期现读，不落拷贝 |
 
 三条硬纪律：
 

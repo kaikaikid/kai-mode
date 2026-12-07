@@ -73,7 +73,7 @@ AIGC:
 | 记录配置路径、检查项、失败项、决定、启动/回滚命令 | 字段：`config`、`checks[]`、`failed`（计数）、`decision`、`deploy{start_cmd, healthcheck, rollback_cmd, note}` | 一致（失败项为计数 + `checks` 内逐项 `ok`，非独立数组） |
 | 只写项目仓，不上传、不写共享数据库 | 默认只写仓内；无网络、无数据库调用 | 一致 |
 | —（ADR 未提） | 额外写 `gate_version`、`checked_at`、`repo`、`target` | 实现更全，无冲突 |
-| —（ADR 未提） | `--json <path>` 可另写一份到任意路径（可出仓）；`verify_cmd` 的 `stdout_tail`/`stderr_tail` 各保留末 4000 字进回执，未脱敏 | **两个未登记面**：出仓副本、回执可能含命令输出里的敏感串 |
+| —（ADR 未提） | `--json <path>` 可另写一份到任意路径（可出仓）；`verify_cmd` 的 `stdout_tail`/`stderr_tail` 各保留末 4000 字进回执，未脱敏 | **两个未登记面**：出仓拷贝、回执可能含命令输出里的敏感串 |
 
 ## 三、差异汇总
 

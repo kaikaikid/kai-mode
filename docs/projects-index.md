@@ -8,7 +8,7 @@
 - 相对路径：相对 kaikaikid 根，用正斜杠书写，不带盘符。表中路径列刻意不加代码标记，避免被当成仓内文件指针。
 - 是否 git 仓：该目录下 .git 存在（目录或文件）即为是；worktree 与手工拷贝的槽位也按此判。
 - 票源：本页不复述票平台、平台仓标识、汇总票号等取值——它们是项目事实，唯一家是该项目的 .ai/kai-mode.project.json 的 issue 段。本列只记「已装并登记」或「未装」，据此知道该去哪儿查。
-- 状态取值：在用／参考镜像／空壳（仅初始化过版本仓，无工作树内容）／工具目录（无版本仓的本地脚本与服务）／工作区（多仓协作面）／数据目录（运行时数据根，不是项目）／派生副本（工作副本槽位，不是独立项目）。
+- 状态取值：在用／参考镜像／空壳（仅初始化过版本仓，无工作树内容）／工具目录（无版本仓的本地脚本与服务）／工作区（多仓协作面）／数据目录（运行时数据根，不是项目）／派生拷贝（工作拷贝槽位，不是独立项目）。
 - 排除口径：虚拟环境、包缓存、归档、临时目录、会话产物（按日期命名的批处理目录）、空目录、以及根下散落的脚本与日志。排除项在文末逐条列出，便于复核。
 - 唯一正本：本页即本机项目地图的唯一正本，机器读一律走 `python scripts/list-projects.py`（它只解析本页两张主表，不另存清单）；旧 `map.json` 与 `map-check`／`map-write` 已按 ADR-0038 退役，不再新增登记，也不得另存第二份地图。
 
@@ -41,7 +41,7 @@
 | agent-data | workspaces/agent-data | 否 | 各宿主与框架的全局数据根，按宿主分目录 | 未装 | 数据目录 |
 | ai-governance-skillset | workspaces/ai-governance-skillset | 是 | AI 治理技能集：角色说明与技能正文 | 未装 | 在用 |
 | kai-mode-Control | workspaces/kai-mode-Control | 是 | 项目差异层实例工作区，旧实例已归档在其子目录 | 已装并登记 | 在用 |
-| wt-s11-dock | workspaces/wt-s11-dock | 否 | 某项目的工作副本槽位，随主仓走动，不是独立项目 | 未装 | 派生副本 |
+| wt-s11-dock | workspaces/wt-s11-dock | 否 | 某项目的工作拷贝槽位，随主仓走动，不是独立项目 | 未装 | 派生拷贝 |
 
 ## 已排除（不入表）
 
@@ -53,8 +53,8 @@
 | pip-cache | tools/pip-cache | 包缓存（http、wheels、自检） |
 | tools 根散件 | tools/ | 顶层散落的日志、一次性脚本与一份说明页，不构成目录级项目 |
 | .attic-20260908 | workspaces/.attic-20260908 | 归档（git 管理、主树、槽位、抢救件） |
-| attic | workspaces/attic | 归档，内容为某项目仓的历史副本 |
-| .codex | workspaces/.codex | 工作副本容器，只有槽位目录 |
+| attic | workspaces/attic | 归档，内容为某项目仓的历史拷贝 |
+| .codex | workspaces/.codex | 工作拷贝容器，只有槽位目录 |
 | .hermes agent | workspaces/.hermes agent | 空目录 |
 | .qoder-tmp | workspaces/.qoder-tmp | 临时目录，内容为一次合并产物 |
 | CC | workspaces/CC | 空目录 |

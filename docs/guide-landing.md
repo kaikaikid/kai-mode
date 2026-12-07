@@ -11,7 +11,7 @@
 | 地图 schema | `schemas/map.schema.json` | tracked | 框架维护 |
 | 地区 | 一个项目仓（region-id 是它的身份） | — | — |
 | 地区机器契约 | `<repo>/.ai/kai-mode.project.json` | tracked；机器字段唯一家 | `scripts/init-project.py` |
-| 攻略 | `<repo>/.ai/GUIDE.md` | tracked；人读 | 项目开工时按模板填 |
+| 攻略 | `<repo>/.ai/README.md` | tracked；人读 | 项目开工时按模板填 |
 | 攻略章节契约 | `schemas/guide.schema.json` | tracked | 框架维护 |
 | 地区技能 | `<repo>/.ai/skills/project-skills/` | tracked；项目专属技能正本 | 项目自己 |
 | 地图校验 | `python scripts/map-check.py` | tracked | 框架维护 |
@@ -34,7 +34,7 @@ tracked 仓里不许出现盘符路径。
       "remote": "<git origin 或 null>",
       "default_branch": "main",
       "instance": ".ai/kai-mode.project.json",
-      "guide": ".ai/GUIDE.md",
+      "guide": ".ai/README.md",
       "runtime": { "backend_python": null, "node": null, "deps": null },
       "channels": ["claude"],
       "trust": "trusted"
@@ -56,9 +56,9 @@ tracked 仓里不许出现盘符路径。
   所以只增别名、不改 id。
 - 唯一性由 `map-check` 判红（含 id 与 aliases 的跨列冲突）。
 
-## 3. 攻略（GUIDE.md）
+## 3. 攻略（README.md）
 
-- 落点 `<repo>/.ai/GUIDE.md`，tracked、人读；模板 `templates/GUIDE-template.md`。
+- 落点 `<repo>/.ai/README.md`，tracked、人读；模板 `templates/README-template.md`。
 - 章节：目标与边界、目录地图、命令、角色与技能、红线、交付、坑、链接。
 - **只链接，不复制**：命令、路径、票平台、发布形态等机器字段仍只住 `.ai/kai-mode.project.json`；
   攻略重复一条机器事实即视为漂移。
@@ -69,7 +69,7 @@ tracked 仓里不许出现盘符路径。
 
 | 东西 | 怎么投 | 关键约束 |
 |---|---|---|
-| 项目技能 `.ai/skills/project-skills/*` | 宿主 skills 目录优先 **junction** 指向正本；失败才 **copy** | junction 只对项目 skills；copy 的副本必须标 `generated cache` |
+| 项目技能 `.ai/skills/project-skills/*` | 宿主 skills 目录优先 **junction** 指向正本；失败才 **copy** | junction 只对项目 skills；copy 出来的拷贝必须标 `generated cache` |
 | 专家 profile `.ai/roles/profiles/*.md` | `render-roles.py` 渲染 | 是**渲染缓存**，不是链接；标 `generated cache`，项目 `.gitignore` 排除，升级重渲染 |
 | 框架内容 | 不投进项目仓 | 不许把框架 skill/角色 junction 进项目；按名从宿主中央库调用 |
 | 主树 `node_modules` | 不软链、不 junction | 依赖在各自 worktree 离线装 |
@@ -97,5 +97,5 @@ python scripts/map-check.py --map <map.json> --json  # 机器读
 |---|---|---|
 | 机器路径、命令、票平台、发布形态 | 项目 `.ai/kai-mode.project.json` | 攻略只链接；地图只存定位所需 |
 | 地区身份 | map.json 的 `id` | 记忆命名空间引用它，不复述规则 |
-| 人读说明 | 项目 `<repo>/.ai/GUIDE.md` | 框架只留模板与章节契约 |
+| 人读说明 | 项目 `<repo>/.ai/README.md` | 框架只留模板与章节契约 |
 | 数据根布局 | `docs/agent-data-layout.md` | 本文件只指向 |

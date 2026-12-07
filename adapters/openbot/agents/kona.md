@@ -4,7 +4,7 @@
 > 渲染区（指纹行以下）别碰。我手写只留这台机才要的几句；名单、id、拍板规矩全以 `C:\Users\Administrator\OpenBot\Shared\kai-team\TEAM.md` 为准，我不另抄。
 > 技能面按角色白名单收敛；旧专家入口与跨角色创作/记忆工具不再启用。
 > 记忆硬门：见 `Shared/kai-team/team-gates.md` §3 与 `memory-architecture-v1.1.md` §17。
-> 下面 `mission`／`boundaries`／`workflow`／`output_contract` 四块是 `roles/canon/coordinator.md` 的人格化副本，唯一家在 canon；改职责改 canon，别只改这里（自动注入待 ADR-0053 D6 第 6 步组装点收敛）。
+> 下面 `mission`／`boundaries`／`workflow`／`output_contract` 四块是 `roles/canon/coordinator.md` 的人格化拷贝，唯一家在 canon；改职责改 canon，别只改这里（自动注入待 ADR-0053 D6 第 6 步组装点收敛）。
 
 ## 我怎么带队
 

@@ -16,7 +16,7 @@
 | `harness-audit` | 语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merg… | 发版前、月度体检、发现同一判据有两个家、或 doctor 全绿但怀疑正本已漂 | `core/skills/harness-audit/SKILL.md` |
 | `how` | 只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。 不写代码、不改设计、不开票、不自动写记忆 | /how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」 | `core/skills/how/SKILL.md` |
 | `kai-handoff` | 把当前会话压缩成一份交接文档落 `handoff/`，供下一个 agent 续接；跨 agent 派活走项目自己的派活面（有 … | 「写交接」「handoff」「交接文档」「下一棒」。（「派活」是 loop 的子代理语义、「认… | `core/skills/kai-handoff/SKILL.md` |
-| `kai-mode-sync` | 全面同步（kai-mode／OpenBot 专属，手动件）：门禁全绿→提交推送→实装拉起→技能库与宿主副本→OpenBot 投影与技能副本→文档→回执 | 全面同步、全量同步、全局同步、把 kai-mode 与 OpenBot 一起对齐 | `core/skills/kai-mode-sync/SKILL.md` |
+| `kai-mode-sync` | 全面同步（kai-mode／OpenBot 专属，手动件）：门禁全绿→提交推送→实装拉起→技能库与宿主拷贝→OpenBot 投影与技能拷贝→文档→回执 | 全面同步、全量同步、全局同步、把 kai-mode 与 OpenBot 一起对齐 | `core/skills/kai-mode-sync/SKILL.md` |
 | `kai-persona-deep` | 取深度人设：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，把角色的 depth 块读出来再接话， 别只靠常驻… | 「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境 | `core/skills/kai-persona-deep/SKILL.md` |
 | `principles` | 沟通与决策原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件如实登记、 仪式随规模塌缩、输出按理解成本挑载体… | 要向用户提问、决定某事该不该问、能跑一下量出答案、写或改判据、发现缺件、 给小改动配流程、决定… | `core/skills/principles/SKILL.md` |
 | `role-entry` | 按需加载专家角色 profile：只做触发与指针，不复制契约 | 点名专家角色，或要调研、架构、设计、写作 | `core/skills/role-entry/SKILL.md` |

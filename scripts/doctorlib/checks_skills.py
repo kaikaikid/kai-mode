@@ -212,7 +212,7 @@ def chk_frontmatter_yaml(root: str, ms):
 
 
 def chk_install_sync(root, ms):
-    """13 装机同步：中央库里的技能副本还等于本仓吗？库记住的装机来源是不是本仓？（只读，不写盘）
+    """13 装机同步：中央库里的技能拷贝还等于本仓吗？库记住的装机来源是不是本仓？（只读，不写盘）
     这是「本仓为准」从口头约定变成可发现的关键闸：项目仓那份旧脚本若被再跑会把库刷回旧版，
     这项检查当场点名并给修法。库定位不到 ⇒ 跳过（本仓可以脱离宿主单跑）。"""
     if ms is None:
@@ -234,7 +234,7 @@ def chk_install_sync(root, ms):
     problems = []
     blocked = []
     rules = ms.payload_rules(root)
-    # ① 库副本 vs 本仓正本：逐文件 SHA-256（payload_files 跳过 tests/ 与缓存产物，
+    # ① 库拷贝 vs 本仓正本：逐文件 SHA-256（payload_files 跳过 tests/ 与缓存产物，
     #    技能自带测试是本仓开发件，不进安装面，也不该出现在库里）
     for name in plan:
         src = ms.family_src(root, name, plan)
@@ -316,7 +316,7 @@ def chk_install_sync(root, ms):
         tail = f"其余 {len(plan) - len(blocked)} 个逐字相同"
         return "skip", (f"{len(blocked)} 个技能源件被环境拦读、核对不了（{'、'.join(blocked)}）；{tail}。"
                         f"安全层放行后复跑本项")
-    return "ok", (f"{len(plan)} 个技能副本与本仓逐字相同；档位={profile or 'full'}；"
+    return "ok", (f"{len(plan)} 个技能拷贝与本仓逐字相同；档位={profile or 'full'}；"
                   f"装机来源＝本仓（{root}）")
 
 
@@ -487,7 +487,7 @@ def chk_version_readme(root, ms):
 
 
 def chk_method_pointers(root, ms):
-    """45 方法指针：上游清单可校验、主表覆盖、无死指针、本仓零副本（ADR-0050）。"""
+    """45 方法指针：上游清单可校验、主表覆盖、无死指针、本仓零拷贝（ADR-0050）。"""
     man = os.path.join(root, "manifests", "method-upstream.json")
     doc = os.path.join(root, "docs", "method-pointers.md")
     # 清单不在 ⇒ 旧仓/不适用仓 skip（与 package-layout 同例）；清单在而指针表缺 ⇒ 契约破损必红。
@@ -534,7 +534,7 @@ def chk_method_pointers(root, ms):
             for name in re.findall(r"`([^`]+)`", cols[1]):
                 if name not in allnames:
                     bad.append(f"死指针 `{name}`：不在上游清单里（改指本仓件或按缺件登记）")
-    # 4 零副本：本仓技能目录名不得与上游清单相交
+    # 4 零拷贝：本仓技能目录名不得与上游清单相交
     on_disk = set()
     for base in [root] + [os.path.join(root, d) for d in os.listdir(root)
                           if os.path.isdir(os.path.join(root, d))]:
@@ -546,19 +546,19 @@ def chk_method_pointers(root, ms):
                 on_disk.add(name)
     dup = sorted(on_disk & allnames)
     if dup:
-        bad.append(f"上游同名件落进本仓（零副本违规）：{', '.join(dup[:5])}")
+        bad.append(f"上游同名件落进本仓（零拷贝违规）：{', '.join(dup[:5])}")
 
     if bad:
         return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
     n_c = sum(len(cats.get(c) or []) for c in (cfg.get("constraint_required") or []))
     n_n = sum(len(cats.get(c) or []) for c in (cfg.get("name_only") or []))
     return "ok", (f"上游 {len(allnames)} 项：{n_c} 项逐条给约束、{n_n} 项只登记名字、"
-                  f"{len(cfg.get('not_adopted') or {})} 项登记不引入；无死指针；本仓 {len(on_disk)} 件零副本")
+                  f"{len(cfg.get('not_adopted') or {})} 项登记不引入；无死指针；本仓 {len(on_disk)} 件零拷贝")
 
 def chk_host_root_links(root: str, ms):
-    """宿主根入口形态：~/.claude/skills 必须全是软链，防漂移回实体副本。
+    """宿主根入口形态：~/.claude/skills 必须全是软链，防漂移回实体拷贝。
 
-    装机的入口是双轨：宿主根只放指向中央库／本仓的软链，技能正文不留副本
+    装机的入口是双轨：宿主根只放指向中央库／本仓的软链，技能正文不留拷贝
     （见 docs/method-pointers.md 第七节）。手工 `cp -r`、解压覆盖或某个工具自己
     落一份，会把某一项变成实体目录——技能照跑，但它从此与正本脱钩，下次 sync
     又盖回去，中间这段没人报红。判据只卡形态（实体 0／断链 0），不卡数量：

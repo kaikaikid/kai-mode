@@ -5,7 +5,7 @@
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
 > 本仓是宿主装机正本（`magpie-sync apply --root <本仓>`，按市场清单的插件目录装齐，当前 26 个技能），
-> 项目仓那份技能副本只作镜像。旧五角色、租约、班次、按铃那套早已退役；2026-10-31 机场体系（地勤/塔台/机长/副机长/二副/王牌）整体下线，git 历史可捞。<!-- canon:allow-retired -->
+> 项目仓那份技能拷贝只作镜像。旧五角色、租约、班次、按铃那套早已退役；2026-10-31 机场体系（地勤/塔台/机长/副机长/二副/王牌）整体下线，git 历史可捞。<!-- canon:allow-retired -->
 >
 > 现行口径只有一套：酒馆冒险团（团队与角色）＋ 一套通用规范；词义正本见 [`GLOSSARY.md`](GLOSSARY.md)。
 
@@ -20,7 +20,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 
 - 技能清单：**以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为准**（单一事实源；安装器从插件目录现场派生）。
 - 执行内核：`engine/`；控制面命令 `fleet <子命令>`（launcher `engine/bin/fleet`；`travel`、`coding` 是兼容别名）。
-- 通用方法：直接用宿主中央库里的上游原版（`mattpocock/skills` 等），本仓不维护副本、不做 30 天对账；只保留与本仓流程挂钩的特化指针（见 [`docs/method-pointers.md`](docs/method-pointers.md)）。
+- 通用方法：直接用宿主中央库里的上游原版（`mattpocock/skills` 等），本仓不维护拷贝、不做 30 天对账；只保留与本仓流程挂钩的特化指针（见 [`docs/method-pointers.md`](docs/method-pointers.md)）。
 - 项目配置模板：`templates/kai-mode.project.json`（schema 5）。
 
 ## 角色（单责）
@@ -118,7 +118,7 @@ python scripts/doctor.py --tests skills   # 只跑各技能自带测试
 
 覆盖：市场清单与插件清单、技能目录与 frontmatter、三处 name 一致、断链与正文指针、机器绝对路径、
 `VERSION` 与本文件版本串一致、解耦门、交接文档分类、Agent Skills 1.2 对齐、判据归属、
-中央库副本与本仓是否逐字相同（`install-sync`），以及各技能自己的 pytest。
+中央库拷贝与本仓是否逐字相同（`install-sync`），以及各技能自己的 pytest。
 
 清单与版本另有一道独立体检：
 

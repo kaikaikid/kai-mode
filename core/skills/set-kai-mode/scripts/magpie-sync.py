@@ -19,12 +19,12 @@
     python magpie-sync.py --selftest         # 临时假库假落点跑一遍（不动真库）
 
 三面判据（全部现算，不靠印象；每条都要自报覆盖面）：
-  · 内容面 正本目录逐文件 SHA-256 == 库副本逐文件（缺件/多件都算漂移）。
+  · 内容面 正本目录逐文件 SHA-256 == 库拷贝逐文件（缺件/多件都算漂移）。
     档位（install:auto）之外还量注册表里 install:manual 的手动件——它们在名册外、apply 不覆盖，
     库里装着、各家在读，正本一改就悄悄落后（#18 实测落后两天而门全绿）。手动件漂移只报不自动修，
     修法＝`apply --include-manual`。
   · 落点面 本库的消费端家目录（认两种形态：① 任一直接子项是指向本库的链接；② 本机库指针档指本库
-    且任一副本的 SKILL.md 带 zh 生成器标记）必须每条都在；实体副本还逐文件比正文
+    且任一拷贝的 SKILL.md 带 zh 生成器标记）必须每条都在；实体拷贝还逐文件比正文
     （SKILL.md 剥生成注释与 `name:` 行后等值，其余字节等值）。一家消费端都认不出时判 warn 并写明
     「未校验」，不许用它凑「三面全绿」。
   · 注册面 `library.json` 的 `skills[]` 有条目，且每个铺了 anchor 的 `applied[*].skills` 含该名；
@@ -61,7 +61,7 @@ ANCHOR = "gold"  # 库位与落点面都沿这条既有条目反查（康娜的�
 LIBRARY_ENV = "KAI_MAGPIE_LIBRARY"
 # 无符号链接的宿主（Windows 复制安装）靠这个指针文件反查中央库；apply 成功时写入 ~。
 LIBRARY_POINTER = ".kai-mode-library"
-# zh 生成器（build-skills-zh.py）写在宿主副本 SKILL.md 里的「改它没用」注释；落点面靠它认出实体副本家。
+# zh 生成器（build-skills-zh.py）写在宿主拷贝 SKILL.md 里的「改它没用」注释；落点面靠它认出实体拷贝家。
 # 唯一家：scripts/install_equivalence.py（R4）；这里只留别名，判据不写第二份。
 ZH_MARKER = _ie.ZH_MARKER
 # 项目技能落点缺省（registry.skills 的模板缺省值）：只在项目配置实例
@@ -735,7 +735,7 @@ def _backup_root(library: str) -> str:
 
 
 def backup_library(library: str) -> str | None:
-    """写库前整包快照：技能副本 ＋ library.json ＋ 来源标记 ＋ 哈希基线。
+    """写库前整包快照：技能拷贝 ＋ library.json ＋ 来源标记 ＋ 哈希基线。
     返回备份目录；库不存在则返回 None。"""
     if not os.path.isdir(library):
         return None
@@ -1004,14 +1004,14 @@ def find_kai_faces(library: str, home: str | None = None) -> list:
 
 
 def strip_generated(text: str) -> str:
-    """宿主副本与库正文比之前的归一：去掉 zh 生成注释行与 frontmatter 的 `name:` 行
+    """宿主拷贝与库正文比之前的归一：去掉 zh 生成注释行与 frontmatter 的 `name:` 行
     （中文名本地化只改这两处，正文一字不改——见 build-skills-zh.py 的产物说明）。"""
     return _ie.strip_generated_copy(text, ZH_MARKER)
 
 
 def face_entry_state(entry: str, src_dir: str, rules: dict | None = None) -> tuple:
     """一条落点（`<家>/skills/<名>`）对库的样子：link／copy-ok／copy-drift／absent／foreign。
-    detail 只在不一致时给。链接指向库内＝天然等值；实体副本逐文件比，SKILL.md 走归一后等值。"""
+    detail 只在不一致时给。链接指向库内＝天然等值；实体拷贝逐文件比，SKILL.md 走归一后等值。"""
     if not os.path.lexists(entry):
         return "absent", ""
     if os.path.islink(entry):
@@ -1130,7 +1130,7 @@ def check(root: str, library: str, home: str | None = None, plan: dict | None = 
                          ";".join(absent), "red"))
         if off:
             drifted = True
-            rows.append((name, tag + "落点内容漂", f"{len(off)}/{len(kai_faces)} 家实体副本与库不符",
+            rows.append((name, tag + "落点内容漂", f"{len(off)}/{len(kai_faces)} 家实体拷贝与库不符",
                          ";".join(off), "red"))
     if faces:
         rows.append(("落点面", "覆盖面", f"{len(faces)} 家指回本库，其中 {len(kai_faces)} 家装了 anchor "
@@ -1156,7 +1156,7 @@ def check(root: str, library: str, home: str | None = None, plan: dict | None = 
 
 
 def conflict_rows(rows: list, plan: dict) -> list:
-    """同名不同内容（库/宿主已有副本与正本不符）＝需要用户抉择去留的那几条。"""
+    """同名不同内容（库/宿主已有拷贝与正本不符）＝需要用户抉择去留的那几条。"""
     return [{"name": r[0], "status": r[1], "detail": r[2]}
             for r in rows if r[0] in plan and r[1] == "漂移"]
 
@@ -1285,7 +1285,7 @@ def link_faces(library: str, names, home: str | None = None, dry: bool = False,
             if os.path.islink(link):
                 continue
             if os.path.lexists(link):
-                # 实体副本是 zh 生成器／Windows 复制安装的正常形态：内容与库等值就算已就位，
+                # 实体拷贝是 zh 生成器／Windows 复制安装的正常形态：内容与库等值就算已就位，
                 # 不该被报成「已存在实体目录，不覆盖」的落点失败（11-09 实测：那样会把 26 条全报红）。
                 state, detail = face_entry_state(link, target, rules)
                 if state in ("copy-ok", "link"):
@@ -1400,7 +1400,7 @@ def apply(root: str, library: str, dry: bool, home: str | None = None,
     _rows, _drift_all, post_faces = check(root, library, home,
                                           {n: roster[n] for n in targets}, with_manual=include_manual)
     reds = [r for r in _rows if r[4] == "red"]
-    # 分层判绿：库层（内容面＋注册面）与落点链归本脚本；宿主实体副本落后归 zh 生成器
+    # 分层判绿：库层（内容面＋注册面）与落点链归本脚本；宿主实体拷贝落后归 zh 生成器
     # （build-skills-zh.py）。拿后者拖回滚＝写库这件事被别的工具的执行档期卡死（#18 实测撞过）。
     stale_copies = [r for r in reds if "落点内容漂" in str(r[1])]
     blocking = [r for r in reds if r not in stale_copies]
@@ -1413,7 +1413,7 @@ def apply(root: str, library: str, dry: bool, home: str | None = None,
             print(f"  拦项 {r[0]} | {r[1]} | {r[2]}")
         return 1
     if stale_copies:
-        print(f"  落点有 {len(stale_copies)} 条实体副本落后于库：那层归 zh 生成器，跑 "
+        print(f"  落点有 {len(stale_copies)} 条实体拷贝落后于库：那层归 zh 生成器，跑 "
               f"`python <magpie>/scripts/build-skills-zh.py --apply` 重铺（不阻塞本次回写）")
     print(f"回写后复量：内容面 {len(targets)} 枚全绿"
           + (f"；落点面 {post_faces} 家" + ("全绿" if not stale_copies else "见上")
@@ -1634,7 +1634,7 @@ def selftest() -> int:
             a = os.path.join(family_src(root, name, plan), "SKILL.md")
             b = os.path.join(library, name, "SKILL.md")
             if sha256(a) != sha256(b):
-                fails.append(f"{name} 正本/库副本哈希不等")
+                fails.append(f"{name} 正本/库拷贝哈希不等")
             if os.path.realpath(os.path.join(face, name)) != os.path.realpath(os.path.join(library, name)):
                 fails.append(f"{name} 落点链接没指回库")
         with open(registry_path(library), encoding="utf-8") as f:
@@ -1737,7 +1737,7 @@ def selftest() -> int:
             fails.append("手动件漂移没把判据翻成红（尺响了但不拦）")
         rows_plain, drift_plain, _np = check(reg_root, reg_library, home, with_manual=False)
         if any(str(r[1]).startswith("手动件·") for r in rows_plain):
-            fails.append("with_manual=False 仍报手动件（apply 的复量会被名册外的旧副本拖去回滚）")
+            fails.append("with_manual=False 仍报手动件（apply 的复量会被名册外的旧拷贝拖去回滚）")
         if drift_plain:
             fails.append("with_manual=False 时该家不该有红：" +
                          "、".join(r[0] for r in rows_plain if r[4] == "red"))
@@ -1749,9 +1749,9 @@ def selftest() -> int:
             fails.append("apply --include-manual 后库内手动件仍不等于正本")
         if not os.path.lexists(os.path.join(reg_face, "manual-x")):
             fails.append("apply --include-manual 后没给手动件建落点链接")
-        # —— #18 判据失明二：zh 生成器的实体副本家——
+        # —— #18 判据失明二：zh 生成器的实体拷贝家——
         # 老判据要求 `<家>/skills/gold` 必须是指向库的链接；跑过 build-skills-zh 的机器上它是实体目录
-        # ⇒ 落点面恒 0 家，那一面等于没量。现在两种形态都认，副本还逐文件比正文。
+        # ⇒ 落点面恒 0 家，那一面等于没量。现在两种形态都认，拷贝还逐文件比正文。
         home2 = os.path.join(tmp, "home2")
         face2 = os.path.join(home2, ".copyagent", "skills")
         os.makedirs(os.path.join(face2, ANCHOR))
@@ -1762,20 +1762,20 @@ def selftest() -> int:
             os.makedirs(d, exist_ok=True)
             body = read_text(os.path.join(reg_library, nm, "SKILL.md")).split("---", 2)[-1]
             with open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8") as f:
-                f.write(f"---\nname: {nm}（副本名）\n---\n"
+                f.write(f"---\nname: {nm}（拷贝名）\n---\n"
                         f"<!-- 本文件由 {ZH_MARKER} 生成，改它没用 -->{body}")
         copy_md = os.path.join(face2, ANCHOR, "SKILL.md")
         if len(find_faces(reg_library, home2)) != 1:
-            fails.append("zh 实体副本家没被认成消费端（落点面在这台仍会恒 0 家）")
+            fails.append("zh 实体拷贝家没被认成消费端（落点面在这台仍会恒 0 家）")
         _r2, d2, n2 = check(reg_root, reg_library, home2)
         if n2 != 1 or d2:
-            fails.append(f"副本与库等值时应 1 家全绿，读到 {n2} 家 drifted={d2}")
+            fails.append(f"拷贝与库等值时应 1 家全绿，读到 {n2} 家 drifted={d2}")
         with open(copy_md, "w", encoding="utf-8") as f:
-            f.write(f"---\nname: {ANCHOR}（副本名）\n---\n"
+            f.write(f"---\nname: {ANCHOR}（拷贝名）\n---\n"
                     f"<!-- 本文件由 {ZH_MARKER} 生成，改它没用 -->\n# 落后的旧正文\n")
         rows_copy, dcopy, _nc = check(reg_root, reg_library, home2)
         if not any(r[1] == "落点内容漂" for r in rows_copy) or not dcopy:
-            fails.append("宿主实体副本落后于库却没报「落点内容漂」（这面量了但抓不住）")
+            fails.append("宿主实体拷贝落后于库却没报「落点内容漂」（这面量了但抓不住）")
         # 一家消费端都没有 ⇒ 不许拿「绿」盖过去，要如实写「未覆盖」
         home3 = os.path.join(tmp, "home3", ".noagent", "skills")
         os.makedirs(home3)

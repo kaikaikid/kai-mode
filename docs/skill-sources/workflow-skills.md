@@ -1,6 +1,6 @@
 # workflow-skills —— 已退役（方法不再 fork）
 
-> 2026-11-04 裁决：通用方法不 fork、不存副本、不做 30 天对账。
+> 2026-11-04 裁决：通用方法不 fork、不存拷贝、不做 30 天对账。
 > 当前口径以 [`../method-pointers.md`](../method-pointers.md) 为准；本文件只保留历史结论。
 > `sources.json` 仍可作历史索引，但 `deltas` / `next_diff_due` 已退役，`source-check.py` 不再进 doctor 门。
 
@@ -16,7 +16,7 @@
 | 写 SKILL／AGENTS 文档 | `writing-for-agents` | `docs/skill-layout.md` |
 | 安全专项 | `security-review`（中央库缺件时登记） | 只读审查与报告契约 |
 
-本仓不再携带这些方法的正文，也不再随装 `kai-*` 副本；宿主中央库没有就按缺件登记。
+本仓不再携带这些方法的正文，也不再随装 `kai-*` 拷贝；宿主中央库没有就按缺件登记。
 
 ## 历史
 

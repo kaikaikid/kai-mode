@@ -2,7 +2,7 @@
 
 > 只写「模型 + 权限 + 轮次上限」，**一句判据都不写**。判据的家是 `roles/role-instructions/`、`core/protocol/agent-core-protocol.md` 与 `engine/skills/fleet/SKILL.md`——
 > 这里写判据就等于把角色层换个马甲复活。
-> 本目录是**装机来源**，住 `set-kai-mode` 技能内；`studio` 协议按名引用，不自带副本。
+> 本目录是**装机来源**，住 `set-kai-mode` 技能内；`studio` 协议按名引用，不自带拷贝。
 
 | 文件 | 干什么 | model | effort | maxTurns | 工具 |
 |---|---|---|---|---|---|

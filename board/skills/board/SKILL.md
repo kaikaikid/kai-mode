@@ -114,7 +114,7 @@ metadata:
 
 皮肤＝**KWP 看板皮肤**（`anthropics/knowledge-work-plugins`：`data/skills/build-dashboard` 的
 KPI 卡／图表／页脚时间戳方法论 ＋ `productivity/skills/dashboard.html` 的暖白陶橙配色与看板列）。
-参考副本在框架仓外 `tools/kwp-reference/`（只作比对，不入库）。
+参考拷贝在框架仓外 `tools/kwp-reference/`（只作比对，不入库）。
 2026-10-28 换骨：壳层＋左侧纯导航＋Bento 读数＋**看板列（列＝阶段、卡＝票）**＋列表视图。
 改皮肤只改 `boarddata/render.py` 顶部的 `CSS` 常量（`:root` 与暗档块），不动逻辑。
 
