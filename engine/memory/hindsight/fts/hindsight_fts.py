@@ -21,7 +21,7 @@ import _bootstrap  # noqa: E402,F401  # 向上找到 engine/memory 并挂进 sys
 from memory_paths import fts_index as _fts_index  # noqa: E402
 
 API = os.environ.get("HINDSIGHT_API", "http://127.0.0.1:8888")
-# spec indexes assistant:* banks; the Guild bank (opening recall #2) is added
+# spec indexes assistant:* banks; the Team bank (opening recall #2) is added
 # as an extra table so the 开场三查 FTS path covers it too. Override via env.
 EXTRA_BANKS = [b for b in os.environ.get(
     "HINDSIGHT_FTS_EXTRA_BANKS", "agent-30bc9422").split(",") if b.strip()]
@@ -62,7 +62,7 @@ def table_name(bank_id):
 
 
 def target_banks():
-    """assistant:* banks (spec) plus extra shared banks (Guild) for the opening gate."""
+    """assistant:* banks (spec) plus extra shared banks (Team) for the opening gate."""
     d = http_json("/v1/default/banks")
     banks = d.get("banks") or d.get("data") or d
     ids = [b["bank_id"] if isinstance(b, dict) else b for b in banks]

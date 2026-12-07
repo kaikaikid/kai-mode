@@ -53,7 +53,7 @@ POLICY = """# 记忆库策略
 
 ## 九、创作域写入判据
 
-创作域不新增第五层——复用四层。占位期规则：不建替代库、不往公会层凑合。
+创作域不新增第五层——复用四层。占位期规则：不建替代库、不往团队层凑合。
 
 ## 十、写权门禁
 
@@ -62,9 +62,9 @@ POLICY = """# 记忆库策略
 
 BINDINGS = {
     "schema": "kai-memory-bindings/1",
-    "banks": {"agent-30bc9422": {"kind": "guild"},
+    "banks": {"agent-30bc9422": {"kind": "team"},
               "assistant:kona": {"kind": "person"}},
-    "layers": {"guild": {"bank_ids": ["agent-30bc9422"]},
+    "layers": {"team": {"bank_ids": ["agent-30bc9422"]},
                "person": {"bank_ids": ["assistant:kona"]}},
     "agents": {"agent-kona": {"bank_id": "assistant:kona"}},
 }

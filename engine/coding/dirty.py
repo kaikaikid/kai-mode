@@ -1,6 +1,6 @@
 """Main-tree dirty-file triage and safe parking.
 
-The fleet kernel refuses to ship while the root tree has tracked changes.  Guild
+The fleet kernel refuses to ship while the root tree has tracked changes.  Team
 needs a deterministic, reversible way to clear that block: classify what is
 dirty, then park unrelated *product* changes in a named stash.  Nothing here
 ever deletes or restores uncommitted work -- parking is a stash with a receipt,

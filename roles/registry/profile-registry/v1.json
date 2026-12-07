@@ -7,7 +7,7 @@
   ],
   "contract_version": "1.1.0",
   "core_protocol": {
-    "sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+    "sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
     "source": "core/protocol/agent-core-protocol.md"
   },
   "generator": "export-role-registry",
@@ -23,7 +23,7 @@
       "agent-30bc9422-4107-4038-ba14-c68b7ffbee23": {
         "bank_id": null,
         "display_name": "诺兹多姆",
-        "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Guild / 项目库。",
+        "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Team / 项目库。",
         "role_id": "coordinator",
         "role_skin": "guild"
       },
@@ -71,7 +71,7 @@
       }
     },
     "banks": {
-      "agent-30bc9422": "冒险公会 Bank（全员共享，7位团员与外部顾问都读）",
+      "agent-30bc9422": "团队 Bank（全员共享，7位团员与外部顾问都读）",
       "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）",
       "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
       "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
@@ -106,7 +106,7 @@
   },
   "profiles": [
     {
-      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+      "core_protocol_sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
       "entry": {
         "kind": "project",
         "note": "创作域入口。露伴当前没有活儿干，入口开着但不派活。",
@@ -131,7 +131,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "f3805b83224de5c69a90dc98071e0849b1f58d777b3f55131ff6079880fa5b09",
+      "role_instruction_sha256": "359c382d03875b55d655270475dbcb742764f99d473e70b40258971a37c7f657",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -162,7 +162,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+      "core_protocol_sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
       "entry": {
         "kind": "project",
         "note": "项目专属入口可开；不开时由鲨鱼妹按域归属转接。",
@@ -216,7 +216,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+      "core_protocol_sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
       "entry": {
         "kind": "project",
         "note": "框架单仓与本机管理入口。",
@@ -243,7 +243,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "f572d53b47dc98e10704216dea059f77d9c078579fe8ce5928dabf32d1e6b38d",
+      "role_instruction_sha256": "8db721525c746368324d84026088f0cc91474e9918c77004a672965742523658",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -274,7 +274,7 @@
       "tier": "T1"
     },
     {
-      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+      "core_protocol_sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
       "entry": {
         "kind": "primary",
         "note": "全局唯一主入口。团长日常对话从这里进。",
@@ -300,7 +300,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "49cee94ae18a320dd5723578ff5359ceb1bd3e1660079376a72cd72a4e5abd7a",
+      "role_instruction_sha256": "9bb284e110441508be349fd9e27f313644aed890d9cd1d16332d955c5e290f72",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
@@ -327,7 +327,7 @@
       "tier": "T0"
     },
     {
-      "core_protocol_sha256": "da4f95fb9ed3e279f47c3442152457b5fe592425a64cfe9b030c943809c05097",
+      "core_protocol_sha256": "954a1973e5225e52cc0fda61cdbf907abf8320faafbb298c9f6f39fbe4a09710",
       "entry": {
         "kind": "none",
         "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。",

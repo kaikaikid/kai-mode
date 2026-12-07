@@ -1,7 +1,7 @@
 {
   "name": "dream-nightly",
   "status": "active",
-  "project": "guild",
+  "project": "team",
   "requested_by": "reinhardt",
   "created_at": "2026-12-02",
   "executor_type": "script",
@@ -33,5 +33,5 @@
     ]
   },
   "enabled": true,
-  "notes": "09:00 定点触发；关机错过则由登录触发的 catch-up 当日补跑一次。失败后按 10/30/60 分钟退避，最多重试 3 次（最坏共 4 次尝试）。写入目标 Guild bank agent-30bc9422；assistant:nordrassil 随角色下线不再写入。"
+  "notes": "09:00 定点触发；关机错过则由登录触发的 catch-up 当日补跑一次。失败后按 10/30/60 分钟退避，最多重试 3 次（最坏共 4 次尝试）。写入目标 Team bank agent-30bc9422；assistant:nordrassil 随角色下线不再写入。"
 }

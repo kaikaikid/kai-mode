@@ -759,7 +759,7 @@ def chk_profiles(root: str, ms):
             bad.append(f"{pid} 与 {state_dirs[sd]} 共用 state_dir {sd!r}——共用即串运行状态")
         else:
             state_dirs[sd] = pid
-        # 写权不得越界（memory-bank-policy §十）：只有记忆治理归口能写公会库/项目库。
+        # 写权不得越界（memory-bank-policy §十）：只有记忆治理归口能写团队库/项目库。
         mem = pf.get("memory") if isinstance(pf.get("memory"), dict) else {}
         writes = mem.get("write") if isinstance(mem.get("write"), list) else []
         if status == "retired" and writes:
@@ -774,9 +774,9 @@ def chk_profiles(root: str, ms):
                     bad.append(f"{pid}：写 {w!r} 不是自己的库——写权门禁只允许写本人库"
                                f"（跨库写是记忆治理归口的专项职责）")
             elif w == "agent-30bc9422":
-                # 公会库（跨项目共享）只有记忆治理归口可写——队长写它就是越界。
+                # 团队库（跨项目共享）只有记忆治理归口可写——队长写它就是越界。
                 if role != "reinhardt":
-                    bad.append(f"{pid}：写 {w!r} 超出授权——公会库只有记忆治理归口可写")
+                    bad.append(f"{pid}：写 {w!r} 超出授权——团队库只有记忆治理归口可写")
             elif w.startswith("project:"):
                 # 项目库：团长可写**自己的**项目；写别的项目是越界。
                 # 记忆治理归口例外——跨项目写是它的专项职责（v1.1 §5.3），
@@ -846,7 +846,7 @@ def chk_core_protocol(root: str, ms):
     # 常驻层不许长胖：核心协议是每次任务都付的代价。
     n = len(txt)
     if n > 40000:
-        bad.append(f"核心协议 {n} 字符超上限 40000——常驻层每多一句，全公会每次任务都付代价")
+        bad.append(f"核心协议 {n} 字符超上限 40000——常驻层每多一句，全团每次任务都付代价")
     if bad:
         return "fail", "核心协议不合规： " + "；".join(bad[:5])
     return "ok", (f"核心协议在位（{n} 字符）：输入/信封/输出/总结/真实性/权限/失败处理/"

@@ -1198,7 +1198,7 @@ window.__LINKMAP = {{}};
                     f'<span class="state {"t" if x.get("status") == "approved" else "b"}">{esc(x.get("status"))}</span>']
                    for x in D["persons"]]
     ov_rows = [[f'<code class="i">{esc(o["name"])}</code>', f'{o["size"]}B', esc(o["git"])] for o in D["override"]]
-    p.append(f"""<h2>公会层 · 契约与人</h2>
+    p.append(f"""<h2>团队层 · 契约与人</h2>
 <details class="layer" style="--c:var(--l0)"><summary><b>共享契约 · 人物席位 · 覆盖层</b>
 <span class="cnt">契约 {len(D["contracts"])} 份 · 人物 {len(D["persons"])} 席 · 覆盖层 {len(D["override"])} 份</span></summary>
 <div class="body">
@@ -1365,7 +1365,7 @@ window.__LINKMAP = {{}};
         ["解耦门模式", "「DECOUPLE_PATTERNS 含 legacy 名」",
          "实际模式 %s；旧项目名走别名桥 data_face 登记" % esc("、".join(D["decouple_patterns"])),
          badge(D["decouple_src"])],
-        ["记忆库数", "「四层四个库」", "四层 %d 层、库 %d 个（公会 1 + 项目 2 + 人物 %d + 用户 1）"
+        ["记忆库数", "「四层四个库」", "四层 %d 层、库 %d 个（团队 1 + 项目 2 + 人物 %d + 用户 1）"
          % (len(D["memory_layers"]), bank_total, len(D["persons"])), badge(D["memory_src"])],
         ["推送状态", "「HEAD 未推」表述含糊", "实际领先上游 %s 个提交；remote 指向 %s" % (esc(D["ahead"]), esc(D["remote"])),
          '<span class="mono">git rev-list</span>'],

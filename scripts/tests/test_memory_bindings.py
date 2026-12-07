@@ -42,15 +42,15 @@ PEOPLE = [
 def _bindings(**over):
     doc = {
         "schema": "memory-bindings/v1",
-        "shared_read": ["guild", "personal"],
+        "shared_read": ["team", "personal"],
         "banks": {
-            "guild": "公会",
+            "team": "团队",
             "personal": "用户",
             "assistant:kona": "人物",
             "assistant:bob": "人物",
         },
         "layers": {
-            "guild": {"bank_ids": ["guild"]},
+            "team": {"bank_ids": ["team"]},
             "user": {"bank_ids": ["personal"]},
             "person": {"bank_ids": ["assistant:kona", "assistant:bob"]},
         },
@@ -95,6 +95,15 @@ def test_minimal_valid_fixture(root_ok):
     assert mb.validate(root_ok) == []
 
 
+def test_legacy_guild_layer_key_still_reads(root_ok):
+    """旧键 layers.guild 只读兼容一版（ADR-0054 D2）：新正本写 team，旧表仍能过校验。"""
+    p = root_ok / "roles" / "memory-bindings.json"
+    doc = _bindings()
+    doc["layers"]["guild"] = doc["layers"].pop("team")
+    p.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    assert mb.validate(root_ok) == []
+
+
 def test_role_ids_mirror_rolelib():
     """v8：人物集与 rolelib 同源（皮肤层已退役，不再比对 SKINS）。"""
     import rolelib as rl
@@ -120,7 +129,7 @@ def test_unknown_bank_is_located(root_ok):
 @pytest.mark.parametrize("bad", [[], {}])
 def test_bank_ids_rejects_unhashable_values_as_problems(root_ok, bad):
     doc = _bindings()
-    doc["layers"]["guild"]["bank_ids"].append(bad)
+    doc["layers"]["team"]["bank_ids"].append(bad)
     (root_ok / "roles" / "memory-bindings.json").write_text(
         json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     problems = mb.validate(root_ok)

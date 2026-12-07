@@ -13,7 +13,7 @@
 
 边界（硬约束）：
 - 本模块只建自己的 sqlite，不读也不写 Hindsight 数据库；
-- 一条溯源只挂 bank_id（项目库或公会库），不允许挂 assistant:* 人物仓库
+- 一条溯源只挂 bank_id（项目库或团队库），不允许挂 assistant:* 人物仓库
   （人物仓库收"关于这个人"的事实，不收资源出处）；
 - 路径类资源的 asset_key 一律 normcase(abspath)，跨大小写与相对路径可比。
 """
@@ -110,7 +110,7 @@ def register(registry):
         description=(
             "登记一条资源溯源：资源（文件路径/素材 id/链接）出自哪个项目、依据哪几条记忆。"
             "用于素材复用前追出处、跨项目引用前查冲突。"
-            "bank_id 用项目库或公会库（kai-mode / kai-vass / agent-30bc9422），"
+            "bank_id 用项目库或团队库（kai-mode / kai-vass / agent-30bc9422），"
             "不要用 assistant:* 人物仓库。重复登记同一资源+同一 bank 时更新原条目而非新增。"
         ),
         input_schema={
@@ -122,7 +122,7 @@ def register(registry):
                     "description": "资源类型：file / image / url / other，默认 file",
                     "default": "file",
                 },
-                "bank_id": {"type": "string", "description": "归属 bank：项目库或公会库，如 kai-vass"},
+                "bank_id": {"type": "string", "description": "归属 bank：项目库或团队库，如 kai-vass"},
                 "project_id": {"type": "string", "description": "项目 id（跨项目溯源用），可空"},
                 "memory_ids": {
                     "type": "array",
@@ -150,7 +150,7 @@ def register(registry):
                 return ("%s: bank_id 不能为空" % TOOL_LINK, True)
             if bank_id.startswith(PERSON_BANK_PREFIX):
                 return (
-                    "%s: %s 是人物仓库，不收资源出处；请用项目库（如 kai-vass）或公会库"
+                    "%s: %s 是人物仓库，不收资源出处；请用项目库（如 kai-vass）或团队库"
                     % (TOOL_LINK, bank_id),
                     True,
                 )

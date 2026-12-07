@@ -2,9 +2,9 @@
   "schema": "memory-bindings/v1",
   "contract_version": "1.2.0",
   "updated": "2026-12-07",
-  "note": "Hindsight bank 绑定正本，唯一可编辑源；v7 由 scripts/export-role-registry.py 生成 roles/registry/role-registry/v1.json 的链路已随 v8 退役，registry 侧现为 roles/registry/profile-registry/v1.json，手改 registry 会被重新导出覆盖且 doctor 会红。agents 段是**库绑定事实表**：只说「这个人绑哪个库、为什么」，**不再自持 status**——状态唯一家在 adapters/role-person-ids.json（ADR-0053 D3）。未确认的一律留 null + reason，禁止臆造 bank_id。bank 划分与写入判据唯一家：roles/memory-bank-policy.md（四层：冒险公会/项目/人物仓库/用户）。",
+  "note": "Hindsight bank 绑定正本，唯一可编辑源；v7 由 scripts/export-role-registry.py 生成 roles/registry/role-registry/v1.json 的链路已随 v8 退役，registry 侧现为 roles/registry/profile-registry/v1.json，手改 registry 会被重新导出覆盖且 doctor 会红。agents 段是**库绑定事实表**：只说「这个人绑哪个库、为什么」，**不再自持 status**——状态唯一家在 adapters/role-person-ids.json（ADR-0053 D3）。未确认的一律留 null + reason，禁止臆造 bank_id。bank 划分与写入判据唯一家：roles/memory-bank-policy.md（四层：冒险团/项目/人物仓库/用户）。",
   "source_refs": [
-    "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Guild + 当前项目库）",
+    "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Team + 当前项目库）",
     "handoff/2026-12/kai-mode-role-id-mapping-draft.md",
     "handoff/2026-12/plan-hindsight-into-kaimode.md §3.4-3"
   ],
@@ -15,7 +15,7 @@
     "personal"
   ],
   "banks": {
-    "agent-30bc9422": "冒险公会 Bank（全员共享，7位团员与外部顾问都读）",
+    "agent-30bc9422": "团队 Bank（全员共享，7位团员与外部顾问都读）",
     "personal": "用户库（团长本人偏好、口径、身份背景兜底）",
     "kai-mode": "项目库：kai-mode 项目上下文",
     "kai-studio": "项目库：kai-studio 项目上下文",
@@ -75,7 +75,7 @@
       "role_id": "coordinator",
       "role_skin": "guild",
       "bank_id": null,
-      "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Guild / 项目库。"
+      "reason": "已退役：记忆治理归口交 莱恩·逐星（kai-mode/OpenBot 正本负责人）；人物仓库 assistant:nordrassil 冻结保留不删，治理类记忆迁 Team / 项目库。"
     },
     "agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7": {
       "display_name": "可莉",
@@ -97,11 +97,11 @@
   ],
   "policy_ref": "roles/memory-bank-policy.md",
   "layers": {
-    "guild": {
+    "team": {
       "bank_ids": [
         "agent-30bc9422"
       ],
-      "name": "冒险公会",
+      "name": "团队",
       "accepts": "跨项目全员共享：宪章、流程规范、协作约定、通用技术口径",
       "rejects": "单项目施工细节、个人私事"
     },
@@ -141,7 +141,7 @@
   },
   "write_rules": [
     "1. 有明确项目归属 -> 写该项目库（默认目标）",
-    "2. 跨项目仍成立且与具体活无关 -> 写 各层 冒险公会 agent-30bc9422",
+    "2. 跨项目仍成立且与具体活无关 -> 写 各层 冒险团 agent-30bc9422",
     "3. 内容主体是某人物本人（关系/性格/约定） -> 写该人物仓库 assistant:<person_role_id>",
     "4. 主体是团长本人 -> 写 personal",
     "5. 无法判定 -> 不写，留 bank_id=null + reason，禁止臆造 bank_id",

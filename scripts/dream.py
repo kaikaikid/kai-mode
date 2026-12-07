@@ -28,7 +28,7 @@
 
 环境变量：
   HINDSIGHT_API   默认 http://127.0.0.1:8888
-  DREAM_BANK      默认 agent-30bc9422（冒险公会 Guild bank）。
+  DREAM_BANK      默认 agent-30bc9422（冒险团 Team bank）。
                   诺兹多姆 bank（assistant:nordrassil）随角色下线，不再作默认写入目标。
 """
 from __future__ import annotations

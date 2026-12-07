@@ -55,7 +55,7 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 
 ## 6. 2026-11-28 现行团队投影
 
-- 当前 OpenBot 常驻为冒险公会当前七席，编制不固定，可依团长决议增员，不是旧八角色；名单、agent id 与 `role_id` 的唯一家在 OpenBot 本机团队名册（不属本仓路径），本仓不复制。
+- 当前 OpenBot 常驻为冒险团当前七席，编制不固定，可依团长决议增员，不是旧八角色；名单、agent id 与 `role_id` 的唯一家在 OpenBot 本机团队名册（不属本仓路径），本仓不复制。
 - `role_id` 以角色卡元数据为准：`kona`、`reinhardt`、`ellen_joe`、`snow`、`nordrassil`、`koichi_araki`、`wrathion`。旧 `coordinator`/`researcher`/`architect`/`engineer`/`designer`/`writer`/`reviewer` 属历史模板 ID，不作为新人物命名规则。
 - 人物卡机器可读映射层：`adapters/role-person-ids.json`；只登记 `person_role_id ↔ class_id ↔ OpenBot agent id ↔ 状态`，不锁席位数。
 - 渲染口已支持 `person_role_id` 别名；`kona → coordinator` 显式兼容可用，其余新 `role_id` 仍待 `compatibility_role_id` 或主键迁移。

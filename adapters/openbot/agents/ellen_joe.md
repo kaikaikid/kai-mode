@@ -54,7 +54,7 @@ node "C:/Users/Administrator/AppData/Local/nvm/v25.8.1/node_modules/@larksuite/c
 - **写入分级**：团长亲口说的纠正、明确偏好、明确约定立即写入；系统推断的（重要时刻、未完成话题、状态推测、重复模式）先候选，会话结束一次性列不超过 3 条，7 天未确认自动丢弃。分层写权与偏好三字段 `scope/context/expires_at` 见 `roles/memory-bank-policy.md` §七、§八。
 - 已安装 Hindsight 记忆桥 v2。
 - 私人记忆走 Hindsight `assistant:ellen_joe`（2026-11-30 起）；OpenBot 内置记忆已停用为只读历史档案，不再读写。
-- 公共规则写 Guild Bank；私人日记与对话原文不自动写入公共库。
+- 公共规则写 Team Bank；私人日记与对话原文不自动写入公共库。
 - Personal Bank：可读；写入按团长最新权限规则。
 - Kai-vass / Kai-mode Bank：按团长授权只读。
 

@@ -40,7 +40,7 @@
       "memory": {
         "read": ["agent-30bc9422", "personal", "project:*"],
         "write": ["assistant:ellen_joe", "personal"],
-        "note": "可读全部项目库（跨项目协调需要）；可写自己的库与 personal（团长亲口说的偏好）。项目库与公会库只提候选。"
+        "note": "可读全部项目库（跨项目协调需要）；可写自己的库与 personal（团长亲口说的偏好）。项目库与团队库只提候选。"
       }
     },
     {
@@ -72,7 +72,7 @@
       "memory": {
         "read": ["agent-30bc9422", "project:mainline", "assistant:kona"],
         "write": ["assistant:kona", "project:mainline"],
-        "note": "只读本项目库与公会库；写自己的库与本项目库。不默认读其他项目库。"
+        "note": "只读本项目库与团队库；写自己的库与本项目库。不默认读其他项目库。"
       }
     },
     {
@@ -105,7 +105,7 @@
       "memory": {
         "read": ["agent-30bc9422", "project:*", "assistant:*"],
         "write": ["agent-30bc9422", "project:*", "assistant:reinhardt"],
-        "note": "记忆治理归口：唯一可写公会库、项目库与各人物库的角色（写者唯一）。跨库写是职责不是越权——但每条仍按 memory-bank-policy 分层判据判归属，判不了就不写。"
+        "note": "记忆治理归口：唯一可写团队库、项目库与各人物库的角色（写者唯一）。跨库写是职责不是越权——但每条仍按 memory-bank-policy 分层判据判归属，判不了就不写。"
       }
     },
     {

@@ -43,6 +43,10 @@ SCHEMA_MEMORY_BINDINGS = "memory-bindings/v1"
 SCHEMA_PERSON_ROLE_IDS = "kai-person-role-ids/1"
 POLICY_REF = "roles/memory-bank-policy.md"
 
+# 旧记忆层键只读兼容一版（ADR-0054 D2）：v1 绑定表曾用 "guild"，新正本用
+# "team"。读取时把旧键折算成新键；写入方只写 team，下一版删除别名。
+LAYER_ALIASES = {"guild": "team"}
+
 # 状态五态（唯一家在 adapters/role-person-ids.json，ADR-0053 D3）。
 # active=在岗有库；placeholder=有卡有 agent 无库；pending=有卡无 agent；
 # draft=候选席位；retired=退役待岗，库冻结保留不删。
@@ -142,6 +146,7 @@ def validate(root) -> list[str]:
     # Bank ↔ layer membership: every bank in exactly one layer.
     bank_layer: dict[str, str] = {}
     for layer_name, layer in layers.items():
+        canonical = LAYER_ALIASES.get(layer_name, layer_name)
         ids = (layer or {}).get("bank_ids") if isinstance(layer, dict) else None
         if not isinstance(ids, list):
             problems.append(f"{MEMORY_BINDINGS_FILE}: layers.{layer_name} 缺 bank_ids 数组")
@@ -152,9 +157,9 @@ def validate(root) -> list[str]:
                 continue
             if b in bank_layer:
                 problems.append(f"{MEMORY_BINDINGS_FILE}: bank {b!r} 跨层重复 "
-                                f"（{bank_layer[b]} 与 {layer_name}）")
+                                f"（{bank_layer[b]} 与 {canonical}）")
             else:
-                bank_layer[b] = layer_name
+                bank_layer[b] = canonical
     for b in banks:
         if b not in bank_layer:
             problems.append(f"{MEMORY_BINDINGS_FILE}: bank {b!r} 不在任何 layer 里")

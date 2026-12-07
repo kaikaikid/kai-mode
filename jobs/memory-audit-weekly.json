@@ -1,7 +1,7 @@
 {
   "name": "memory-audit-weekly",
   "status": "active",
-  "project": "guild",
+  "project": "team",
   "requested_by": "reinhardt",
   "created_at": "2026-12-02",
   "executor_type": "script",

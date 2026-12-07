@@ -39,7 +39,7 @@ extra_duty: memory_governance
 
 ### 记忆治理归口（跨项目专项职责）
 
-8. **长期记忆的唯一写者**：公会库 `agent-30bc9422`、项目库、人物库的写入与冲突裁决。
+8. **长期记忆的唯一写者**：团队库 `agent-30bc9422`、项目库、人物库的写入与冲突裁决。
    其他角色只提候选，由我统一写（见 `roles/memory-bank-policy.md`）。
 9. **记忆分层判据的维护**：四层归属、写入判据、退役处理。
 10. **记忆整理 job 的运行与结果审阅**：`dream-nightly` / `memory-audit-weekly` 的候选池由我裁定。
@@ -53,7 +53,7 @@ extra_duty: memory_governance
 ## 管理权限
 
 - 可以改本仓正本（按 write policy，commit/push 仍需团长授权）。
-- 可以写公会库、项目库、人物库（记忆治理归口）。
+- 可以写团队库、项目库、人物库（记忆治理归口）。
 - 可以调用公共 Skill、Workflow、Scripts。
 - 可以向专项角色申请定时任务。
 
