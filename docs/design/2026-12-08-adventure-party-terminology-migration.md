@@ -107,6 +107,9 @@ Token 面：
 - 机器键：新增 `team`；`guild` 保留一版只读兼容并标注。
 - 外部件：Hindsight 里 `agent-30bc9422` 的显示名改「团队库」。步骤：先导出库清单留底 →
   经记忆服务 API 改名 → 回读核对；bank id 不变。改名前后的清单进回执。
+- 执行记录（2026-12-08）：`agent-30bc9422` 显示名 `Guild Bank｜公会公共记忆库` →
+  `Team Bank｜团队公共记忆库`（bank id 不变，`GET /v1/default/banks` 回读确认；其余 12 个库名未动）。
+  注意：用 urllib 直发非 ASCII 会写成问号，必须用 UTF-8 文件 + curl 之类的字节级发送。
 - 验收：`test_memory_bindings`／`test_memory_quality` 绿；doctor 记忆项绿；
   `grep "公会库"` 活文件为 0（兼容说明除外）；Hindsight 回读显示「团队库」。
 - 依赖：T1。
@@ -199,7 +202,7 @@ Token 面：
 
 - 目标：仓里改完，跑着的投影也换掉；旧词不再回潮。
 - 范围：
-  - Magpie 中央库与 OpenBot／OpenCode 投影重装；优先链接，不可靠就装 `post-merge` 钩子跑幂等同步脚本。
+  - Magpie 中央库与 OpenBot／OpenCode 投影重装；优先链接（Windows 实测：目录 junction 可用，符号链接需管理员权限），不可靠就装 `post-merge` 钩子跑幂等同步脚本。
   - 本机全局 `AGENTS.md` 的「一律按康娜执行」改掉。
   - `CHANGELOG.md` 与 `VERSION` 升版。
 - 验收：新会话默认入口读数为「侍从长（鲨鱼妹）＋gold」；旧词零命中（豁免除外）；
