@@ -62,6 +62,13 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 - 前台岗由艾莲·乔（鲨鱼妹，`ellen_joe`）接替原艾莲·乔（鲨鱼妹）；BOOK 与飞书进线随岗，不锁职能。
 - 自动接单与派活只走 OpenBot 本机权限矩阵与 `TEAM.md`（不属本仓路径）；本文件只描述 OpenBot 宿主机制，不授权。
 
+## 7. 输出渲染器（生成模式）
+
+- 契约与接口：`roles/output-contract.md`（唯一家）＋ `docs/output-renderers.md`（渲染器接口）。
+- OpenBot 本机示例：OpenUI 本地渲染器住仓外 ../openui/，MCP `openui-local` 注册在 Magpie；
+  OpenBot 经 `magpie-hub` 调用 `openui-local.render_program` 渲染看板页。OpenUI 只是示例，不是契约依赖。
+- 渲染器不可用或能力不满足时按 `docs/output-renderers.md` 的降级顺序回退，不阻断回复。
+
 ## 5. 边界与缺件
 
 - 脚本侧**不能**建并行话题（`/v1/agents/{id}/threads` 返回 404）；并行话题只能从界面建。

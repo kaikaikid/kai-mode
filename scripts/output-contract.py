@@ -110,6 +110,10 @@ def check_contract(args) -> int:
     shared = Path(args.shared_root).resolve() if args.shared_root else None
     agent = Path(args.agent_root).resolve() if args.agent_root else None
     library = Path(args.library_root).resolve() if args.library_root else None
+    # Generic projection roots (ADR-0054 T7): any host-neutral path may be
+    # checked without naming the host. The three legacy flags stay as
+    # deprecated aliases for one version.
+    projections = [Path(p).resolve() for p in (getattr(args, "projection", None) or [])]
     violations: list[str] = []
     missing: list[str] = []
     diffs: list[str] = []
@@ -147,6 +151,7 @@ def check_contract(args) -> int:
         scopes.append((installed, "installed"))
     if agent:
         scopes.append((agent, "agent"))
+    scopes.extend((p, "projection") for p in projections if p not in (shared, agent, installed))
 
     for scope_root, label in scopes:
         for p, rel0 in iter_text_files(scope_root):
@@ -229,14 +234,18 @@ def check_contract(args) -> int:
     # Agent landings are generated AGENTS files too. Check them independently
     # from the repo copy: exactly one block each, envelope -> contract -> summary,
     # and no next-step rule after summary.
-    if agent and len(blocks) == len(BLOCK_RELS):
-        for p, rel0 in iter_text_files(agent, skip_tests=True):
+    landing_roots = [(agent, "agent")] if agent else []
+    landing_roots.extend((p, "projection") for p in projections if p != agent)
+    for landing_root, landing_label in landing_roots:
+        if len(blocks) != len(BLOCK_RELS):
+            break
+        for p, rel0 in iter_text_files(landing_root, skip_tests=True):
             if rel0.name != "AGENTS.md":
                 continue
             text = read_text(p)
             if not is_generated(text):
                 continue
-            label = "agent/" + rel0.as_posix()
+            label = landing_label + "/" + rel0.as_posix()
             counts = {r: text.count(block) for r, block in blocks.items()}
             for r in BLOCK_RELS:
                 if counts[r] != 1:
@@ -254,7 +263,7 @@ def check_contract(args) -> int:
         missing.append("core/skills/principles/SKILL.md")
     else:
         want = norm_hash(read_text(source_principles))
-        for root in (library, agent, shared):
+        for root in (library, agent, shared, *projections):
             if not root:
                 continue
             copies = [
@@ -466,10 +475,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--repo", default=str(Path(__file__).resolve().parents[1]))
+    c.add_argument("--projection", action="append", default=[],
+                   help="通用投影根（可重复）；不点名宿主，检查该根下的 AGENTS.md 与 principles 拷贝")
     c.add_argument("--installed-copy")
-    c.add_argument("--shared-root")
-    c.add_argument("--agent-root")
-    c.add_argument("--library-root")
+    c.add_argument("--shared-root", help="已弃用：改用 --projection（保留一版兼容）")
+    c.add_argument("--agent-root", help="已弃用：改用 --projection（保留一版兼容）")
+    c.add_argument("--library-root", help="已弃用：改用 --projection（保留一版兼容；缺库检查仍认它）")
     c.add_argument("--json", action="store_true")
     c.set_defaults(func=check_contract)
     r = sub.add_parser("route")

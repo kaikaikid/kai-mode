@@ -58,7 +58,7 @@ task:
 - `D2`：多字段／多方案比较，可用表／图。
 - `D3`：完整证据／长报告，落文件＋链接。
 
-**UI 形态**（默认轻量，按需生成）：`轻量`用原生选择卡片、预制图表、图片选择、参数表单，不写复杂 UI 描述；`生成`仅在动态布局、多组件组合、复杂数据仪表盘、流式增量渲染时启用，用 OpenUI Lang 与组件白名单。生成模式仍按 `card-output` 选型，证据槽与红线不变。
+**UI 形态**：见 `roles/output-contract.md`（唯一家），本层不复述。
 
 **载体**只用：`text` / `table` / `diagram` / `chart` / `static-html` / `interactive-html` / `data` / `video`。一条回复最多两种；第三种另拆。
 
