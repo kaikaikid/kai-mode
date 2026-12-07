@@ -2,11 +2,11 @@
 
 ## Status
 
-**proposed** —— 2026-12-08 团长给出词汇表与修正，由莱恩·逐星整理成本条。
+**accepted** —— 2026-12-08。团长给出词汇表与修正，莱恩·逐星整理；同日团长拍定并转 accepted。
 
-2026-12-08 团长拍定：**队长保留，「指挥官」不再使用**（避免污染词表）；**Hindsight 库显示名一起改**；
-**Kai-vass→Kai-studio 由他人接手**，不在本迁移内。整理时另有一处选择：D1 的 L1 正名取「副本攻坚队」。
-待团长确认修订稿后转 accepted。
+已拍定：**队长保留，「指挥官」不再使用**（避免污染词表）；**Hindsight 库显示名一起改**；
+**Kai-vass→Kai-studio 由他人接手**，不在本迁移内；**输出规范 `roles/output-contract.md` 作为 kai-mode
+全局通用默认规范**。整理时另有一处选择：D1 的 L1 正名取「副本攻坚队」。
 
 ## Context
 
@@ -104,6 +104,10 @@ Hindsight 里 `agent-30bc9422` 的库显示名一并改为**团队库**；bank i
 9. 投影重装；清理完成后把旧词加进 `docs/canon.json` 的 `retired_terms`（历史 ADR／design 豁免）。
 
 每阶段跑三件：`python scripts/doctor.py`、全量 pytest、`python scripts/plugin-check.py`。
+
+### D9 输出规范是全局默认
+
+`roles/output-contract.md` 是 kai-mode 的全局通用默认输出规范：所有角色指令、技能与宿主投影只引用，不复述；宿主只能追加差异，不得另立正本。UI 生成模式只定义渲染器接口（语言／组件白名单／静态降级由渲染器声明），不绑定 OpenUI；OpenUI／OpenBot 看板细节归适配层。
 
 ## Consequences
 

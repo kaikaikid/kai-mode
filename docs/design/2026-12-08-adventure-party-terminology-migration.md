@@ -158,6 +158,7 @@ Token 面：
     投影专用参数，通用校验器带宿主私有路径。
   - OpenUI 渲染器本体在 `../openui/`（仓外、非 git），MCP `openui-local` 注册在 Magpie，OpenBot 经 `magpie-hub` 取用。
 - 目标：契约只定义「轻量／生成两模式＋能力声明＋降级」，不点名渲染器；宿主投影与 MCP 细节留适配层。
+- 定位：`roles/output-contract.md` 是 kai-mode 全局通用默认输出规范；宿主投影只许追加差异，不许另立正本。
 - 范围：
   - 改 `roles/output-contract.md`：生成模式＝渲染器插件；渲染器须声明语言／组件白名单／静态降级；证据槽与红线不变。
   - 删 `core/protocol/agent-core-protocol.md:61` 的重复段，改指针。
@@ -230,6 +231,7 @@ Token 面：
 1. 队长保留，「指挥官」不保留。
 2. Hindsight 的 `agent-30bc9422` 显示名随「团队库」一起改。
 3. Kai-vass→Kai-studio 由他人接手。
+4. `roles/output-contract.md` 作为 kai-mode 全局通用默认输出规范；宿主只追加差异，不另立正本。
 
 ## 六、回执格式
 
