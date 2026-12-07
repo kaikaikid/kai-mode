@@ -113,18 +113,6 @@ def test_v8_prompt_has_no_skin_or_canon_vocabulary(repo_copy):
         assert banned not in out, f"提示词里出现已退役的层级词 {banned}"
 
 
-def test_canon_loader_raises_after_v8_removal():
-    with pytest.raises(rl.RoleError) as ei:
-        rl.load_canon(REPO)
-    assert "render_v8_prompt" in str(ei.value)
-
-
-def test_skin_loader_raises_after_v8_removal():
-    with pytest.raises(rl.RoleError) as ei:
-        rl.load_skin(REPO, "guild")
-    assert "role-instructions" in str(ei.value)
-
-
 def test_cli_prompt_prints_v8_prompt():
     import subprocess
     import sys

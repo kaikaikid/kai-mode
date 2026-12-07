@@ -22,7 +22,6 @@ ROLE_IDS = (
 CANON_BLOCKS = ("mission", "boundaries", "workflow", "output_contract")
 META_KEYS = ("role_id", "canon_version", "kind", "access_need", "model_tier", "effort")
 SKIN_KEYS = ("name", "identity", "personality")
-SKINS = ("generic", "guild")
 INPUT_CONTRACT_REL = "roles/input-contract.md"
 OUTPUT_CONTRACT_REL = "roles/output-contract.md"
 ENVELOPE_HEADER_REL = "roles/envelope-header.md"
@@ -59,7 +58,7 @@ KIND_BY_ROLE = {
     "writer": "specialist",
 }
 # 主 AI 人格：默认对话激活的就是它，不渲染成可派发的子代理定义。
-# 人格与职能解耦——主对话人格是谁由皮肤层（skins 的 primary 段）决定，正本不带人物名。
+# 人格与职能解耦——主对话人格的身份写在 roles/role-instructions/（L1 唯一家），正本不带人物名。
 PRIMARY_ID = "primary"
 CORE_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "core")
 SPECIALIST_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "specialist")
@@ -162,14 +161,6 @@ def sha256_normalized(data: bytes) -> str:
     return sha256_bytes(data.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
 
 
-def canon_dir(root: Path) -> Path:
-    return Path(root) / "roles" / "canon"
-
-
-def skin_path(root: Path, skin: str) -> Path:
-    return Path(root) / "roles" / "skins" / f"{skin}.json"
-
-
 def hosts_path(root: Path) -> Path:
     return Path(root) / "adapters" / "role-hosts.json"
 
@@ -199,31 +190,6 @@ def split_blocks(body: str) -> tuple[list[str], str]:
     """返回 (块名顺序, 去掉首个块标题前的空白后的正文)。块正文逐字保留。"""
     names = BLOCK_RE.findall(body)
     return names, body
-
-
-def load_canon(root: Path) -> dict[str, dict]:
-    """v8 已移除 canon 层（roles/canon/ 无正本）。
-
-    保留函数只为让旧调用点**明确失败**——绝不静默返回空 dict，否则下游门禁会
-    拿到空数据却判绿。v8 的等价入口是 ``render_v8_prompt(root, profile_id)``。
-    """
-    raise RoleError(
-        "v8 已移除 canon 层（roles/canon/ 无正本）：旧渲染链已退役，"
-        "请改用 render_v8_prompt(root, profile_id)。"
-        "归档见 C:/tmp/kai-mode-v7-archive/2026-12-07/canon/"
-    )
-
-
-def load_skin(root: Path, skin: str) -> dict:
-    """v8 已移除双皮（roles/skins/ 无皮肤）。
-
-    同 ``load_canon``：失败关闭，不返回空数据。身份与表情已并入
-    ``roles/role-instructions/*.md``（L1 唯一家）。
-    """
-    raise RoleError(
-        f"v8 已移除皮肤层（roles/skins/{skin}.json 不存在）：身份与表情的唯一家已改为 "
-        f"roles/role-instructions/。归档见 C:/tmp/kai-mode-v7-archive/2026-12-07/skins/"
-    )
 
 
 def load_hosts(root: Path) -> dict:
@@ -763,63 +729,6 @@ def description_for(name: str, body: str) -> str:
     return desc[: cut + 1] if cut >= 40 else desc[:116] + "…"
 
 
-def fingerprint(meta: dict, canon_sha: str, skin: str, skin_version: str,
-                skin_sha: str) -> str:
-    return ("<!-- kai-role "
-            f"role_id={meta['role_id']} canon_version={meta['canon_version']} "
-            f"canon_sha256={canon_sha} skin={skin} skin_version={skin_version} "
-            f"skin_sha256={skin_sha} -->")
-
-
-def role_frontmatter(host_cfg: dict, canon: dict, entry: dict) -> str:
-    """只生成宿主 frontmatter；正文一律由 render_prompt 现拼——两条路同一个组装点。
-
-    没有定义文件层的宿主返回空串，正文单独当提示词文件用。
-    """
-    meta = canon["meta"]
-    body = canon["body"].lstrip("\n")
-    name = entry["name"]
-    access = meta["access_need"]
-    lines: list[str] = []
-
-    if not host_cfg.get("agent_file"):
-        return ""
-    fields = host_cfg.get("fields") or {}
-    fm: list[str] = ["---"]
-    if "name" in fields:
-        fm.append(f"{fields['name']}: {yaml_scalar(name)}")
-    if "description" in fields:
-        fm.append(f"{fields['description']}: {yaml_scalar(description_for(name, body))}")
-    tools_key = "readonly_tools" if access == "read_only" else "writable_tools"
-    tools = host_cfg.get(tools_key) or []
-    if "tools" in fields and tools:
-        fm.append(f"{fields['tools']}: {yaml_list(tools, host_cfg.get('tools_style', 'array'))}")
-    dis_key = "readonly_disallowed" if access == "read_only" else "writable_disallowed"
-    # 主 AI 人格是派活的那一方：不许把 Agent 从它手里拿走，否则「由康娜自己调出来」就废了。
-    dis = [] if meta.get("kind") == "primary" else (host_cfg.get(dis_key) or [])
-    if "disallowed_tools" in fields and dis:
-        fm.append(f"{fields['disallowed_tools']}: {yaml_list(dis, host_cfg.get('tools_style', 'array'))}")
-    if "model" in fields:
-        tiers = host_cfg.get("model_tiers") or {}
-        model = tiers.get(meta["model_tier"], "inherit")
-        # 宿主没确证认 inherit 就不写该字段，让它用自己的默认（不发明值）。
-        if model != "inherit" or host_cfg.get("model_inherit"):
-            fm.append(f"{fields['model']}: {yaml_scalar(model)}")
-    if "effort" in fields:
-        emap = host_cfg.get("effort_map") or {}
-        eff = emap.get(meta["effort"], meta["effort"])
-        if eff in (host_cfg.get("effort_values") or []):
-            fm.append(f"{fields['effort']}: {eff}")
-    turns = (host_cfg.get("max_turns") or {}).get(access)
-    if "max_turns" in fields and turns:
-        fm.append(f"{fields['max_turns']}: {turns}")
-    for key, val in ((host_cfg.get("extra_by_access") or {}).get(access) or {}).items():
-        fm.append(f"{key}: {json.dumps(val, ensure_ascii=False)}")
-    fm.append("---")
-    lines.extend(fm)
-    return "\n".join(lines) + "\n"
-
-
 def load_input_contract(root: Path) -> str:
     """输入契约唯一家：roles/input-contract.md。渲染器逐字前置，不复述第二遍。"""
     p = Path(root) / INPUT_CONTRACT_REL
@@ -1001,19 +910,6 @@ def summary_slot_block(root: Path, role_id: str, emoji: str = "",
     lines.append(f"- 人味上限：{e.get('tone_cap', '')}")
     lines.append("")
     return "\n".join(lines)
-
-
-def render_depth(root: Path, role_id: str) -> str:
-    """【v8 已退役】深度人格层：原文从 roles/persona/<role_id>.json 的 depth 块现读现拼。
-
-    v8 删掉了 persona 层，本函数保留签名只为失败关闭：调用即报错，不再静默拼旧口径。
-    角色的深度描述改由 `roles/role-instructions/<person_role_id>.md` 承载，
-    prompt 统一走 `render_v8_prompt(root, profile_id)`。
-    """
-    raise RoleError(
-        "深度人格层（depth）随 v8 退役：roles/persona 已移除，"
-        "改为读 roles/role-instructions/<person_role_id>.md，渲染入口是 render_v8_prompt()"
-    )
 
 
 def validate(root: Path) -> list[str]:
