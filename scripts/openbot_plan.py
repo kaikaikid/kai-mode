@@ -37,6 +37,7 @@ FP_PREFIX = "<!-- kai-openbot"
 OVERRIDE_DIR_REL = os.path.join("roles", "output-override")
 OVERRIDE_ENABLE_REL = os.path.join("roles", "output-override", "ENABLED")
 OVERRIDE_MARK = "<!-- kai-output-override"
+OVERRIDE_KIND_PREFIX = "<!-- kai-output-override kind="
 
 
 def build_plan(root: str, agents_root: str | None = None) -> dict:
@@ -153,16 +154,33 @@ def read_override(person: str, root: str) -> str:
 
 
 def _override_block(person: str, override: str) -> str:
-    """把覆盖层正文拼成投影里的一段，标题降一级，并留可追溯标记。"""
+    """把覆盖层正文拼成投影里的一段，标题降一级，并留可追溯标记。
+
+    文件头可声明 ``kind=voice``：只补语气的轻覆盖层，结构仍按全局人读轨，
+    注入标题改为「输出口味」且不声明优先于全局；缺省 kind=structure 保持原行为。
+    """
+    kind = "structure"
     lines = []
     for ln in override.splitlines():
+        s = ln.strip()
+        if s.startswith(OVERRIDE_KIND_PREFIX) and s.endswith("-->"):
+            kind = s[len(OVERRIDE_KIND_PREFIX):-3].strip() or "structure"
+            continue
         if ln.startswith("# "):
             continue                      # 覆盖层的一级标题不进投影，用下面这行代替
         lines.append("#" + ln if ln.startswith("## ") else ln)
-    return ("## 输出结构（角色覆盖层）\n\n"
-            f"{OVERRIDE_MARK} person={person} source="
+    if kind == "voice":
+        title = "输出口味（角色覆盖层）"
+        lead = "> 本节只补语气；结构与体例按全局人读轨，冲突时以全局为准。"
+        kind_attr = f" kind={kind}"
+    else:
+        title = "输出结构（角色覆盖层）"
+        lead = "> 本节优先于末尾的全员统一口径；与那行全局指引冲突时按本节执行。"
+        kind_attr = ""
+    return (f"## {title}\n\n"
+            f"{OVERRIDE_MARK} person={person}{kind_attr} source="
             f"{os.path.join(OVERRIDE_DIR_REL, person + '.output.md').replace(os.sep, '/')} -->\n\n"
-            "> 本节优先于末尾的全员统一口径；与那行全局指引冲突时按本节执行。\n\n"
+            f"{lead}\n\n"
             + "\n".join(lines).strip() + "\n\n")
 
 
