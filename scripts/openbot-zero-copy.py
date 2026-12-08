@@ -23,6 +23,30 @@ ACTIVE = ("agent-1232d150-e32b-40d1-8263-30f612424b99",
 FACES = (".agents/skills", ".claude/skills")
 RETIRE_SENTINEL = "LOCAL_SKILLS_RETIRE_TICKETS"
 
+# Windows 目录 junction 的 reparse tag（IO_REPARSE_TAG_MOUNT_POINT = 0xA0000003）；
+# 目录符号链接是 IO_REPARSE_TAG_SYMLINK = 0xA000000C，两者都视为零拷贝。
+_JUNCTION_TAG = 0xA0000003
+_SYMLINK_TAG = 0xA000000C
+
+
+def is_junction(path):
+    """判定目录是否为 junction。
+
+    os.path.isjunction 自 CPython 3.12 才有；本仓对解释器版本无下限要求，
+    低版本走 lstat 的 st_reparse_tag 兜底，保证同一门禁在 3.9–3.12 上行为一致。
+    """
+    fn = getattr(os.path, "isjunction", None)
+    if fn is not None:
+        try:
+            return bool(fn(path))
+        except OSError:
+            return False
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    return getattr(st, "st_reparse_tag", 0) in (_JUNCTION_TAG, _SYMLINK_TAG)
+
 
 def audit(repo, agents_home, agents=None):
     agents = ACTIVE if agents is None else agents
@@ -49,7 +73,7 @@ def audit(repo, agents_home, agents=None):
                 if name not in lib:
                     foreign.append(f"{aid[:8]}/{face}/{name}")
                     continue
-                if not (os.path.isjunction(d) or os.path.islink(d)):
+                if not (is_junction(d) or os.path.islink(d)):
                     violations.append(f"{aid[:8]}/{face}/{name}: library skill is a real copy, not a junction")
     registered = load_retired(repo)
     local = sorted(set(foreign))
