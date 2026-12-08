@@ -120,6 +120,8 @@ def collect(root: str, run_doctor: bool) -> dict:
     D["remote"] = (git("remote", "-v").splitlines() or ["—"])[0]
     st = [l for l in git("status", "--porcelain=v1", "-uall").splitlines() if l.strip()]
     D["dirty"] = [l.strip() for l in st]
+    D["dirty_mod"] = [l for l in D["dirty"] if not l.startswith("??")]
+    D["dirty_untracked"] = [l for l in D["dirty"] if l.startswith("??")]
     D["worktrees"] = [l.strip() for l in git("worktree", "list").splitlines() if l.strip()]
 
     # --- 插件与技能
@@ -461,6 +463,24 @@ border-radius:6px;padding:6px 12px;cursor:pointer}
 .okrow{color:var(--ok)}
 .chgrow{color:var(--warn);font-weight:600}
 .missrow{color:var(--dim)}
+/* ---- loading 动画 ---- */
+#pg{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;
+background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2));box-shadow:0 0 12px rgba(122,162,247,.65);
+transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .32s ease}
+#pg.on{opacity:1}
+#pg.indet{animation:pgsweep 1.15s ease-in-out infinite}
+@keyframes pgsweep{0%{transform:scaleX(.04)}55%{transform:scaleX(.72)}100%{transform:scaleX(.97)}}
+.spin{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;border-radius:50%;
+border:2px solid rgba(122,162,247,.25);border-top-color:var(--l0);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel{height:12px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,#16233a 25%,#1e3350 37%,#16233a 63%);
+background-size:400% 100%;animation:skel 1.25s ease-in-out infinite}
+@keyframes skel{0%{background-position:100% 0}100%{background-position:0 0}}
+.skelwait{display:flex;align-items:center;color:var(--dim);font-size:12.5px;padding:6px 0 2px}
+.skelrow{display:grid;grid-template-columns:1.9fr .7fr 1fr 1fr .9fr;gap:10px;margin:10px 0}
+.skelrow .skel{margin:0}
+button[disabled]{opacity:.62;cursor:progress}
+.livehint.busy{color:var(--l2)}
 """
 
 
@@ -544,6 +564,65 @@ opacity:0;transform:translate(-50%,10px);transition:.18s;pointer-events:none}
 # ===== 交互层脚本：目录导航 / 文件名悬停 / 阅读器 / 右键菜单 =====
 NAV_JS = r"""
 (() => {
+  const LD = (() => {
+    let bar = null, busy = 0, hideT = null, cur = .05, target = .05, raf = 0;
+    function el() {
+      if (!bar) { bar = document.createElement('div'); bar.id = 'pg'; document.body.appendChild(bar); }
+      return bar;
+    }
+    function loop(b) {
+      raf = 0;
+      if (cur < target) { cur += Math.max((target - cur) * .12, .0015); }
+      else { cur += .0007; }
+      if (cur > .96) { cur = .96; }
+      if (!busy) { return; }
+      b.style.transform = 'scaleX(' + cur + ')';
+      raf = requestAnimationFrame(() => loop(b));
+    }
+    function kick(b) {
+      if (!raf && busy) { raf = requestAnimationFrame(() => loop(b)); }
+    }
+    return {
+      start(frac) {
+        busy++; clearTimeout(hideT);
+        const b = el(); b.classList.add('on'); b.classList.remove('indet');
+        cur = target = (frac || .12);
+        b.style.transform = 'scaleX(' + cur + ')';
+        kick(b);
+      },
+      tick(frac) {
+        const b = el(); b.classList.add('on'); b.classList.remove('indet');
+        target = Math.max(.05, Math.min(.95, frac));
+        kick(b);
+      },
+      indet() {
+        const b = el(); b.classList.add('on', 'indet');
+      },
+      done() {
+        busy = Math.max(0, busy - 1);
+        if (busy) return;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        const b = el(); b.classList.remove('indet');
+        cur = target = 1; b.style.transform = 'scaleX(1)';
+        hideT = setTimeout(() => {
+          b.classList.remove('on');
+          setTimeout(() => {
+            if (bar && !busy) {
+              try { bar.remove(); } catch (e) {}
+              bar = null; cur = target = .05;
+            }
+          }, 200);
+        }, 180);
+      },
+      skeleton(text) {
+        let out = '<div class="skelwait"><span class="spin"></span>' + (text || '正在读取…') + '</div>';
+        for (let r = 0; r < 4; r++) out += '<div class="skelrow">' + '<div class="skel"></div>'.repeat(5) + '</div>';
+        return out;
+      }
+    };
+  })();
+  window.LD = LD;
+
   const wrap = document.querySelector('.wrap');
   if (!wrap) return;
   const REPO = (typeof REPO_ROOT !== 'undefined' && REPO_ROOT) ? String(REPO_ROOT) : '';
@@ -676,7 +755,7 @@ NAV_JS = r"""
       else if (act === 'copy') { R.text ? copy(R.text) : toast('没有可复制的文本'); }
       else if (act === 'dl') {
         if (!R.api) return toast('当前视图拿不到文件权限，无法下载');
-        R.api.download(R.path).catch((err) => toast('下载失败：' + ((err && (err.code || err.message)) || '未知原因')));
+        LD.start(); R.api.download(R.path).catch((err) => toast('下载失败：' + ((err && (err.code || err.message)) || '未知原因'))).finally(() => LD.done());
       }
     });
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeReader(); });
@@ -687,9 +766,11 @@ NAV_JS = r"""
     R.el.classList.remove('open'); R.el.classList.remove('big');
     document.body.style.overflow = '';
   }
-  function bodyMsg(text) {
+  function bodyMsg(text, spinning) {
     R.body.innerHTML = '';
-    const d = document.createElement('div'); d.className = 'ld'; d.textContent = text; R.body.appendChild(d);
+    const d = document.createElement('div'); d.className = 'ld';
+    if (spinning) { const sp = document.createElement('span'); sp.className = 'spin'; d.appendChild(sp); }
+    d.appendChild(document.createTextNode(text)); R.body.appendChild(d);
   }
   function absBar() {
     const b = document.createElement('div'); b.className = 'note2';
@@ -765,7 +846,8 @@ NAV_JS = r"""
     document.body.style.overflow = 'hidden';
     R.path = path; R.text = ''; R.pEl.textContent = path + (line ? (":" + line + (end && end > line ? "-" + end : "")) : ""); R.pEl.title = REPO ? absOf(path) : path;
     R.mEl.textContent = apiAsked ? '读取中…' : '正在申请文件授权…';
-    bodyMsg('正在读取 ' + path + ' …（首次点击需向 magpie 申请文件授权，最多等 3 秒）');
+    LD.start(.25);
+    bodyMsg('正在读取 ' + path + ' …（首次点击需向 magpie 申请文件授权，最多等 3 秒）', true);
     const api = await fileApi();
     R.api = api;
     if (!api) {
@@ -874,8 +956,9 @@ NAV_JS = r"""
     mk('复制完整路径', 'abs', () => copy(absOf(path)));
     mk('在资源管理器中打开', 'reveal', () => reveal(path), true);
     mk('下载到本地', 'download', () => {
+      LD.start();
       fileApi().then((api) => api ? api.download(path).catch((e) => toast('下载失败：' + ((e && (e.code || e.message)) || '?')))
-        : toast('当前视图拿不到文件权限'));
+        : toast('当前视图拿不到文件权限')).finally(() => LD.done());
     });
     ctxEl.classList.add('open');
     const w = ctxEl.offsetWidth, h = ctxEl.offsetHeight;
@@ -980,6 +1063,7 @@ NAV_JS = r"""
     ev.preventDefault();
     showCtx(ev.clientX, ev.clientY, c.dataset.path);
   });
+  try { LD.indet(); setTimeout(() => LD.done(), 520); } catch (e) {}
 })();
 """
 
@@ -1097,6 +1181,16 @@ def build_linkmap(page_text: str, root: str) -> dict:
 def render(D: dict) -> str:
     p = []
 
+    # 未提交项派生口径：同时给出笔数与「已修改 / 未跟踪」份数，避免旧写死描述与现场数字打架
+    dirty_mod = D.get("dirty_mod") or []
+    dirty_untracked = D.get("dirty_untracked") or []
+    dirty_n = len(D["dirty"])
+    dirty_breakdown = (f"{dirty_n}&nbsp;项（{len(dirty_mod)}&nbsp;份已修改"
+                       f" + {len(dirty_untracked)}&nbsp;份未跟踪）")
+    pl_in_dirty = any("manifests/package-layout.json" in (d[2:].strip() if len(d) > 2 else d)
+                      for d in D["dirty"])
+    pl_note = "正在修改中，因此" if pl_in_dirty else "当前无未提交修改，因此"
+
     # header
     doc_badge = ""
     if D["doctor"]:
@@ -1110,7 +1204,7 @@ def render(D: dict) -> str:
 <span class="tag">VERSION&nbsp;{esc(D["version"])}</span>
 <span class="tag">HEAD&nbsp;{esc(D["head"])}</span>
 <span class="tag {"hi" if D["ahead"] not in ("0", "—") else ""}">未推&nbsp;{esc(D["ahead"])}&nbsp;提交</span>
-<span class="tag {"hi" if D["dirty"] else "ok"}">工作区未提交&nbsp;{len(D["dirty"])}&nbsp;项</span>
+<span class="tag {"hi" if D["dirty"] else "ok"}">工作区未提交&nbsp;{dirty_breakdown}</span>
 {doc_badge}
 <span class="tag">生成于&nbsp;{esc(D["generated"])}</span>
 <span class="tag" id="freshTag">数据新鲜度：待校验</span>
@@ -1126,11 +1220,11 @@ def render(D: dict) -> str:
     wt_rows0 = [[f'<code class="i">{esc(w.split()[0])}</code>', esc(" ".join(w.split()[1:]))] for w in D["worktrees"]]
     p.append(f"""<h2>零、读取时的真实快照</h2>
 <p class="sub">这一页说明「读的是什么状态」。未提交项意味着源码与最后一次提交不一致，任何据此得出的结论都必须带这个前提。</p>
-<details class="layer" style="--c:var(--l2)" open><summary><b>工作区未提交 {len(D["dirty"])} 项</b>
+<details class="layer" style="--c:var(--l2)" open><summary><b>工作区未提交 {dirty_breakdown}</b>
 <span class="cn">git status -uall</span><span class="cnt">领先上游 {esc(D["ahead"])} 提交 · worktree {len(D["worktrees"])} 个</span></summary>
 <div class="body">
 <div class="two"><div>{T(dirty_rows, ["状态", "文件"])}</div><div>{T(wt_rows0, ["worktree", "HEAD / 分支"])}</div></div>
-<div class="note">remote 指向 <span class="mono">{esc(D["remote"])}</span>。负责打包的 <code class="i">manifests/package-layout.json</code> 正在修改中，因此本页 repo_only / scaffold 数目是<b>工作区现值</b>，不等于已发布版本。</div>
+<div class="note">remote 指向 <span class="mono">{esc(D["remote"])}</span>。负责打包的 <code class="i">manifests/package-layout.json</code> {pl_note}本页 repo_only / scaffold 数目是<b>工作区现值</b>，不等于已发布版本。</div>
 </div></details>""")
 
     # 数据源面板
@@ -1347,14 +1441,17 @@ window.__LINKMAP = {{}};
     bank_total = len(D["persons"]) + 3
     errs = [
         ["简版覆盖层", "「三席（snow/tirion/wrathion）」",
-         "实际 %d 份（含 ellen_joe、reinhardt 与 ENABLED）；未提交的只是 3 份" % len(D["override"]),
+         "实际 %d 份（含 ellen_joe、reinhardt 与 ENABLED）；其中当前未提交 %d 份"
+         % (len(D["override"]), len([o for o in D["override"] if o["git"] == "未跟踪"])),
          badge("roles/output-override/")],
         ["run 阶段", "「含 queued / planning / design / blocked」",
          "进行态仅 %s；源码无 queued" % esc(active), badge("engine/coding/state.py:23")],
         ["并发口径", "「普通槽 2 + 加急槽 1，全局 3」",
          "源码无此常量；实际 PER_RUN_SESSIONS / FLEET_MAX_SHIPS / FLEET_MAX_CREW 三条",
          badge("engine/coding/scheduler.py:10-15")],
-        ["repo_only", "「12 项」", "实际 %d 项（且 package-layout.json 正被未提交修改）" % len(D["repo_only"]),
+        ["repo_only", "「12 项」", "实际 %d 项；该文件当前%s未提交修改"
+         % (len(D["repo_only"]),
+            "有" if any("manifests/package-layout.json" in x for x in D["dirty"]) else "无"),
          badge(D["layout_src"])],
         ["handoff 槽位", "「九槽位 00-inbox…90-archive」",
          "实际 %d 槽：%s；月档 %d 槽" % (len(D["handoff_slots"]), esc("、".join(D["handoff_slots"])), len(D["handoff_monthly"])),
@@ -1373,12 +1470,15 @@ window.__LINKMAP = {{}};
          '<span class="mono">git rev-list</span>'],
         ["脚本数", "「scripts 共 34 个」", "scripts/*.py 实际 %d 个" % D["script_count"], badge("scripts/")],
         ["未提交项", "「2 个已修改 + 3 个未跟踪」",
-         "实际 %d 项：4 份已修改（另含 docs/package-layout.md、roles/output-contract.md）+ 3 份未跟踪" % len(D["dirty"]),
+         "实际 %d 项：%d 份已修改（%s）+ %d 份未跟踪"
+         % (len(D["dirty"]), len(D["dirty_mod"]),
+            esc("、".join(x.split()[-1] for x in D["dirty_mod"][:3]) or "无"),
+            len(D["dirty_untracked"])),
          '<span class="mono">git status -uall</span>'],
         ["子命令数", "「30 个子命令」", "cli.py 现场解析 %d 个" % len(D["subcommands"]), badge("engine/coding/cli.py")],
         ["worktree", "「仅主工作树」",
          '实际 %d 个，另有 <code class="i">%s</code>' % (len(D["worktrees"]),
-                                                    esc(D["worktrees"][1].split()[-1] if len(D["worktrees"]) > 1 else "—")),
+                                                    esc(" ".join(D["worktrees"][1].split()[1:]) if len(D["worktrees"]) > 1 else "—")),
          '<span class="mono">git worktree list</span>'],
         ["版本锁", "「未提及」",
          "plugins.lock.json 是 JSONL：%d 个插件版本 + %d 项外挂审查登记" % (len(D["lock_plugins"]), len(D["lock_external"])),
@@ -1408,22 +1508,39 @@ window.__LINKMAP = {{}};
   const hint = document.getElementById('chkHint');
   const fresh = document.getElementById('freshTag');
   if (!btn) return;
+  let chkRunning = false;
+  function resetBtn() {{
+    chkRunning = false;
+    btn.disabled = false;
+    btn.textContent = btn.dataset.label || '对照源文件实时校验';
+    hint.classList.remove('busy');
+    if (window.LD) LD.done();
+  }}
   async function runCheck(auto) {{
+    if (chkRunning) return;
+    chkRunning = true;
     btn.disabled = true;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.innerHTML = '<span class="spin"></span>校验中…';
+    hint.classList.add('busy');
+    if (window.LD) LD.start(.1);
     if (fresh) {{ fresh.textContent = '数据新鲜度：校验中…'; fresh.className = 'tag'; }}
-    hint.textContent = '正在读取源文件…';
-    out.innerHTML = '';
+    hint.textContent = '正在读取 ' + SRC_LEDGER.length + ' 份源文件…';
+    if (window.LD) LD.indet();
+    out.innerHTML = window.LD ? LD.skeleton('正在准备校验…') : '';
     let files = null;
     try {{ files = (typeof claude !== 'undefined' && claude.use) ? await claude.use('files') : null; }} catch (e) {{ files = null; }}
     if (!files) {{
       hint.textContent = '当前视图拿不到文件权限（共享拷贝或未授权）：本页显示的是生成时的快照，需要最新数据请重跑生成器。';
       if (fresh) {{ fresh.textContent = '数据新鲜度：快照模式'; }}
-      btn.disabled = false;
+      resetBtn();
       return;
     }}
     const rows = [];
     let changed = 0, missing = 0, limited = 0;
-    for (const s of SRC_LEDGER) {{
+    for (const [i, s] of SRC_LEDGER.entries()) {{
+      if (window.LD) LD.tick((i + 1) / SRC_LEDGER.length);
+      hint.textContent = '校验中 ' + (i + 1) + '/' + SRC_LEDGER.length + '：' + s.file;
       if (!s.sha || s.sha === '—') continue;
       let cls = 'missrow', mark = '读不到', cur = '—';
       let bytes = null, err = null;
@@ -1459,7 +1576,7 @@ window.__LINKMAP = {{}};
       fresh.className = 'tag ' + ((changed === 0 && missing === 0 && limited === 0) ? 'ok' : 'hi');
     }}
     hint.textContent = '校验完成（' + rows.length + ' 份带哈希的源文件）';
-    btn.disabled = false;
+    resetBtn();
   }}
   btn.addEventListener('click', () => runCheck(false));
   // 打开页面不自动全量校验：artifact 的文件读取有速率限制，20 份一次性读会把配额耗掉，
@@ -1490,7 +1607,9 @@ def main() -> int:
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(html_text)
     print(f"已生成 {a.out}（{len(html_text)} 字符，{len(SOURCES)-1} 份源文件，{time.time()-t0:.1f}s）")
-    print(f"VERSION {D['version']} · HEAD {D['head']} · 未推 {D['ahead']} · 工作区 {len(D['dirty'])} 项 · doctor {D['doctor']}")
+    print(f"VERSION {D['version']} · HEAD {D['head']} · 未推 {D['ahead']} · "
+          f"工作区 {len(D['dirty'])} 项（{len(D.get('dirty_mod') or [])} 份已修改"
+          f" + {len(D.get('dirty_untracked') or [])} 份未跟踪） · doctor {D['doctor']}")
     return 0
 
 
