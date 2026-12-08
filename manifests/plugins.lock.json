@@ -5,12 +5,12 @@
     "ocr": {
       "kind": "review-tool",
       "status": "installed",
-      "surface": "审查装备：委托预览（ocr delegate preview）与结构化证据输出（ocr review --format json），供 final-review 取证链读取",
+      "surface": "审查装备：open-code-review（ocr.exe）由宿主的 open-code-review MCP 服务调用，提供工作区/单提交/区间审查与整文件扫描；供 code-review 双轴判词与 final-review 取证链读取。命令行直调不再作为平行入口（2026-12-08 团长规则）",
       "source_url": "https://github.com/alibaba/open-code-review",
       "source_ref": "v1.14.9 (90457245)",
       "source_sha256": "15B07D33FD036DDECA50A35B11C3D1CE8F6A8F5C11FD3C3B1B838841236B5727",
-      "audited_on": "2026-12-04",
-      "reason": "独立二进制安装于 %LOCALAPPDATA%\\Programs\\ocr（ocr.exe），用户级 PATH 已含该目录；delegate preview 实跑 rc=0，W7 三段已闭环。"
+      "audited_on": "2026-12-08",
+      "reason": "独立二进制安装于 %LOCALAPPDATA%\\Programs\\ocr（ocr.exe）；MCP 服务 ocr_status 自检通过，v1.14.9、provider=magpie、model=group/kai-review，连接与 tool-call 往返实测通过（鲨鱼妹另在 kai-mode HEAD~1..HEAD 实跑 review_range rc=0）。"
     }
   },
   "plugins": {
