@@ -12,5 +12,7 @@
 *.yaml text eol=lf
 *.sql text eol=lf
 *.vbs text eol=lf
+# git 钩子没有扩展名、首行是 #!/bin/sh：带 CR 会让 sh 认不出 shebang，钩子静默不跑。
+scripts/hooks/* text eol=lf
 # 角色层只读派生登记：生成物，缺省折叠 diff；手改也会被 doctor 的 role-registry 门判红。
 roles/registry/** linguist-generated=true

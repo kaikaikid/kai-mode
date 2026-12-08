@@ -98,7 +98,24 @@ CHANGELOG.md  版本变更记录
 3. 在项目 `CLAUDE.md` / `AGENTS.md` 写「默认人格＝鲨鱼妹，流程＝gold」，见 set-kai-mode 第 3 步。
 4. 用一件真事走通「侍从长 → 开票 → 开团或速推（工程别名 `/warp`、`/jump`）→ 发货」做自证。
 5. 项目专用路径、票号、job id 只进项目配置与本机文件，不进本仓技能正文。
-6. 合并后投影同步：把 `scripts/hooks/post-merge` 复制到 `.git/hooks/post-merge`（本地件，不随 clone 走）；失败只记 `logs/post-merge-sync.log`，不阻塞合并。
+6. 装提交钩子（本仓自身用，项目仓不装）：`python scripts/install-hooks.py`。它把 `scripts/hooks/` 下的钩子装到 git 真正读取的目录，装一次即可，重复运行结果不变；`--check` 只报状态。
+
+## 提交后自动同步下游（本仓）
+
+本仓每次提交（以及每次 `git pull` / 合并）之后，钩子会自动跑一遍 `scripts/downstream-sync.py`，把正本同步到所有下游：
+
+| 序 | 下游 | 做什么 |
+|---|---|---|
+| 1 | 宿主清单 | 由 `registry.json` 重新生成各家宿主的插件清单 |
+| 2 | Magpie 中央技能库 | 技能写入中央库，并铺到 Codex／Cursor／WorkBuddy 等宿主的技能目录；所有 agent 实际读的就是这一份 |
+| 3 | 技能中文副本 | 重铺各宿主的中文命名与中文正文副本 |
+| 4 | OpenBot 指令 | 把各角色的指令正本投影成 OpenBot agent 的 `AGENTS.md` |
+
+- **不阻塞提交**：任何一步失败都只写进 `logs/downstream-sync.log`（`/logs/` 不入库），提交照常完成；日志里 `red=` 后面的数字是本次失败的步数。
+- **不会递归**：由同步过程自己产生的提交带上 `KAI_SYNC_NO_SYNC=1`，不会再触发一轮；空提交（没有改动任何文件）也不触发。
+- **只在本机生效**：钩子不随 `clone` 走，换机器或重新 `clone` 后要再跑一次 `python scripts/install-hooks.py`。
+- **临时跳过某一步**：提交前设 `KAI_SYNC_SKIP=magpie-sync`（逗号分隔多个）；跳过会记进日志，这次同步不算完整。
+- **与发布的关系**：2026-12-08 起中央库在每次提交后都会写入，不论该提交是否已打 tag。`scripts/pre-apply-check.ps1` 只守 `release.ps1 -Apply` 那条发布路径，对这套钩子同步不生效。
 
 ## 加一个技能（四步）
 

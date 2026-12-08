@@ -1,7 +1,10 @@
 #!/bin/sh
-# kai-mode post-merge projection sync (ADR-0054 D6). Never blocks the merge.
+# kai-mode downstream sync — trigger: post-merge.
+# Source of truth: scripts/hooks/ in this repo; installed into the effective
+# hooks dir by: python scripts/install-hooks.py
+# Never blocks git: any failure is logged under logs/ only.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 mkdir -p logs
-python scripts/post-merge-sync.py >> logs/post-merge-sync.log 2>&1 || true
+KAI_SYNC_TRIGGER="post-merge" python scripts/downstream-sync.py >> logs/downstream-sync.out 2>&1 || true
 exit 0

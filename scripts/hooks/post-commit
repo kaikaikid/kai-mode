@@ -1,0 +1,10 @@
+#!/bin/sh
+# kai-mode downstream sync — trigger: post-commit.
+# Source of truth: scripts/hooks/ in this repo; installed into the effective
+# hooks dir by: python scripts/install-hooks.py
+# Never blocks git: any failure is logged under logs/ only.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$ROOT" || exit 0
+mkdir -p logs
+KAI_SYNC_TRIGGER="post-commit" python scripts/downstream-sync.py >> logs/downstream-sync.out 2>&1 || true
+exit 0

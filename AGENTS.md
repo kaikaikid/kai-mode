@@ -138,6 +138,15 @@ Session handoffs and one-off working docs live in `handoff/`, sorted by purpose 
 (`10-session/` `20-plan/` `30-research/` `40-review/`, plus `00-inbox/` and `90-archive/`).
 Pick the slot from the type word in the filename. Full rules: `handoff/README.md`.
 
+## Hooks: every commit syncs all downstreams
+
+After **every** commit (and every merge) in this repo, a git hook runs `scripts/downstream-sync.py`:
+host manifests, the Magpie central skill bank, the zh skill copies and the OpenBot `AGENTS.md` projections.
+It never blocks a commit; failures land in `logs/downstream-sync.log` (check `red=` there after committing).
+Hooks do not travel with a clone: run `python scripts/install-hooks.py` once per machine.
+The central bank is written on every commit, tagged or not (团长决定 2026-12-08); `pre-apply-check.ps1`
+guards only `release.ps1 -Apply`. Downstream list and details: `README.md` → 「提交后自动同步下游」.
+
 ## Commands
 
 ```bash
