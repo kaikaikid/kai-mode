@@ -2,6 +2,13 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 0.54.0 — 2026-12-08
+
+- **输出契约人读/机读分轨**：人读轨不再强制「结论：首行＋四段＋三槽」，改为先把事说清、结论落在正文最后、不固定分段；没验过／没做完／要拍板的收进「要你看的」，有才写、1–3 条；全文超 300 字才写总结，需要逐项交代时才用三槽。机读轨仍按 `roles/envelope-header.md` 的信封与 `claim.kind`，`fact` 必带 `evidence_refs`；硬门、预算、载体、证据槽不变。
+- **角色语气覆盖层（voice-only）**：新增 `roles/output-override/kona.output.md`、`koichi_araki.output.md`，只写语气与正样例、不写结构；渲染器识别文件头 `kind=voice`，注入标题为「输出口味（角色覆盖层）」且不声明优先于全局。新增 `roles/output-voice.md` 放三组「机械版／人话版」对照。
+- **适配层同步**：`kona`、`koichi_araki`、`ellen_joe`、`wrathion` 四份适配文件去掉「先结论／正文四段」旧口径；`wrathion` 的结构覆盖层三段顺序改为依据 → 结论（放最后）→ 待决，三句人设模板同向收尾。
+- **gold 与流程文档**：`gold` 0.9.1→0.9.2，`SKILL.md` 与两处 references 去掉「首行结论／正文四段／三槽固定」；`workflows/engineering-flow.md` 回报交付物改人读轨；`docs/workflow-single-branch.md` 的 doctor 项数更新为 51 项、`tracked-cache` 第 12 项。
+
 ## 0.53.0 — 2026-12-08
 
 - **酒馆冒险团口径 v2（ADR-0054）**：L0＝酒馆冒险团（团部），L1＝副本攻坚队；人＝团长，AI 项目线负责人＝队长（`project_lead` 保留），默认入口＝侍从长（鲨鱼妹，`default_entry`＋`top_router`）。「会长」「项目团长」「指挥官」「主 AI 人格＝康娜」全部退役；主人只归鲨鱼妹，其他角色用各自称呼。副本翻面为长期项目，单次任务＝票／issue；施工动词刷副本／下副本／刷本；攻略语义保留，文件由 `.ai/GUIDE.md` 改为 `.ai/README.md`，`map-write.py --guide` 参数不变。
