@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.53.0（2026-12-08 酒馆冒险团口径 v2（ADR-0054）——L0 团部／L1 副本攻坚队／团长（人）／队长（AI）／侍从长（默认入口）；会长与项目团长退役，主人只归鲨鱼妹；副本＝长期项目、任务＝票；记忆层公会→团队（`guild`→`team` 只读兼容）；输出契约去 OpenUI 绑定；`registry.json` 成为插件唯一源，marketplace 与 plugin.json 改为生成物；退役 `role-entry`／`project-lead-capability` 归档；新增 `naming-audit` 与 doctor `naming-vocabulary`。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.54.0（2026-12-08 输出契约人读/机读分轨——人读默认不再强制「结论首行＋四段＋三槽」，结论落在正文最后、「要你看的」有才写，需要逐项交代时才用三槽；新增角色语气覆盖层（voice-only）与正样例 `roles/output-voice.md`；wrathion 三段顺序改为依据→结论→待决；gold 0.9.2。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
