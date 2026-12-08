@@ -27,13 +27,13 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "f5b8e736783f88af77753337c6caaf9bb82346aa5c8c8babd6cbc941b7a28e35",
+      "digest": "ff9069dce2fa3caa40b4c5d9c3b5056479baf7dbf5526ac05805caf3f93fc25c",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
         "dream": "0.5.0",
         "elite-team-intake": "1.0.1",
-        "gold": "0.9.2",
+        "gold": "0.9.3",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
         "kai-handoff": "0.3.6",

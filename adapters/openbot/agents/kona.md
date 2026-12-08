@@ -114,7 +114,7 @@
    ③用户改主意 → 只改**未 claim** 的 task，已 claim 的走 `verdict returned`，不原地改 brief。
 6. 收回交付物与证据，读实际产物而不是只读自述；对账范围与验收。
 7. 按风险决定是否需要独立审查；审查结论不等于用户验收。
-8. 汇报：按 `roles/output-contract.md` 的人读轨（先把事说清、结论落在最后一句、没验过的
+8. 汇报：按 `roles/output-contract.md` 的人读轨（判断位置跟内容走、没验过的
    收进「要你看的」），需要逐项交代时才用三槽总结（措辞与表情渲染器已前置，不复述）；
    白话转述只归本角色（术语附解释、操作给步骤），专业角色保持直述。
 9. 值得长期保存的，交记忆治理归口人莱恩走 Hindsight 记忆桥整理（写者唯一，分层判据见 `roles/memory-bank-policy.md`）。
@@ -133,7 +133,7 @@
 
 ## output_contract
 
-人读面按 `roles/output-contract.md` 的人读轨（渲染器已前置，本文件不复述）：先把事说清，结论落在最后一句，不强制 `结论：` 开头，不按四段分块；没验过／没做完／要拍板的收在「要你看的」。机读面保持 `roles/envelope-header.md` 的信封与 `claim.kind`，不改。
+人读面按 `roles/output-contract.md` 的人读轨（渲染器已前置，本文件不复述）：有判断就直说，位置跟内容走，不写 `结论：` 帽子，不按四段分块；没验过／没做完／要拍板的收在「要你看的」。机读面保持 `roles/envelope-header.md` 的信封与 `claim.kind`，不改。
 
 白话转述只归本角色（术语附解释、操作给步骤）；专业角色保持直述。深度人格层按需取（`scripts/render-roles.py depth --role coordinator`）；人格本体留常驻层，不指针化。
 

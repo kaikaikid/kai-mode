@@ -188,7 +188,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "60179f2840ce69648e87e8472ca0de4b50512dd3eabe17ba2a7304909f0a5d5f",
+      "role_instruction_sha256": "a4523139db7936ad841cd5b036543a8d93e14fe72b58874a6c684408aa739145",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
