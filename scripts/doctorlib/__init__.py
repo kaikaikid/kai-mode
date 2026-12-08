@@ -70,6 +70,7 @@ from .checks_contracts import (
     chk_emoji_derivation,
     chk_canon,
     chk_naming,
+    chk_zero_copy,
     chk_adr_index,
 )
 from .checks_handoff import (
@@ -126,6 +127,7 @@ CHECKS = (
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),
     ("naming-vocabulary", "命名审计（旧词／AI 称团长／宿主私有化）", chk_naming),
+    ("openbot-zero-copy", "技能面零实体拷贝（库技能全 junction）", chk_zero_copy),
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
     ("method-pointers", "方法指针（上游清单覆盖／零拷贝／无死指针）", chk_method_pointers),
     ("adr-index", "ADR 索引与目录正文一致", chk_adr_index),

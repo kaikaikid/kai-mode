@@ -48,6 +48,27 @@ def chk_naming(root, ms):
         for v in bad[:6]) + tail
 
 
+def chk_zero_copy(root, ms):
+    """53 零拷贝门禁：agent  face 上的库技能必须是 junction；本地独有名册齐全。"""
+    script = os.path.join(root, "scripts", "openbot-zero-copy.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/openbot-zero-copy.py（旧仓不适用）"
+    p = subprocess.run([sys.executable, script, "--root", root, "--json"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        data = json.loads(p.stdout)
+    except ValueError:
+        return "fail", f"zero-copy 输出不是 JSON：{(p.stderr or p.stdout or '').strip()[:160]}"
+    if data.get("ok"):
+        tail = ""
+        if data.get("unaccounted_local"):
+            tail = f"；本地独有未登记 {len(data['unaccounted_local'])} 项"
+        return "ok", (f"零拷贝通过：{data.get('checked')} 份库技能全是 junction{tail}")
+    bad = data.get("violations") or []
+    tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
+    return "fail", "；".join(bad[:6]) + tail
+
+
 def chk_emoji_derivation(root: str, ms):
     """表情派生门（v8 口径：表情归角色指令，不归共享层）。
 
