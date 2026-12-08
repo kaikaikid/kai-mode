@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.54.0（2026-12-08 输出契约人读/机读分轨——人读默认不再强制「结论首行＋四段＋三槽」，结论落在正文最后、「要你看的」有才写，需要逐项交代时才用三槽；新增角色语气覆盖层（voice-only）与正样例 `roles/output-voice.md`；wrathion 三段顺序改为依据→结论→待决；gold 0.9.2。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.55.0（2026-12-08 自然沟通四原则并入人读轨——判断直说、位置跟内容走、有独立判断、长度随问题、不写「结论：」帽子；契约人读轨改为位置自由，「要你看的」有才写，需要逐项交代时才用三槽；gold 0.9.3。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
