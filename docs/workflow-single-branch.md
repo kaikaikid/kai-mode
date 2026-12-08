@@ -89,13 +89,13 @@ git worktree remove ../kai-mode-at-v0.43.0
 - 撤远端 tag 只在"刚推错且无人消费"时做：`git push origin :refs/tags/v0.44.0`，并在 `CHANGELOG.md` 记一笔；已被宿主取走的版本改推新 tag，不原地改。
 - 需要长期并行旧版时，`git worktree add` 的目录别忘删，否则 `git worktree list` 会一直有条死链。
 
-## 6. doctor 第 13 面（`tracked-cache`）的预期口径
+## 6. doctor 第 12 面（`tracked-cache`）的预期口径
 
-`python scripts/doctor.py` 当前输出 42 项，**第 13 项**的 id 是 `tracked-cache`（标题"git 跟踪文件无缓存/运行数据/开发流水"）。
+`python scripts/doctor.py` 当前输出 51 项，**第 12 项**的 id 是 `tracked-cache`（标题"git 跟踪文件无缓存/运行数据/开发流水"）。
 
 - **预期：绿**。单分支下运行数据全部住在仓外（`KAI_AGENT_DATA_ROOT`）或被忽略，这一面不该有红。
 - **红了怎么读**：说明有缓存、日志、`*.db` 或 `handoff/` 日期目录进了索引。处置按 `docs/agent-data-layout.md` §7：先 `git rm --cached <path>` 移出索引，再补忽略规则；**不删盘上的证据**。
-- **序号会漂**：检查项增删会让"第 13 面"移位，认 id `tracked-cache`，不认序号。发布前这一面必须是绿；`release.ps1` 只校工作树与版本号，不替你跑体检，doctor 得自己先跑。
+- **序号会漂**：检查项增删会让"第 12 面"移位，认 id `tracked-cache`，不认序号。发布前这一面必须是绿；`release.ps1` 只校工作树与版本号，不替你跑体检，doctor 得自己先跑。
 
 ## 7. 旧双仓已归档
 
