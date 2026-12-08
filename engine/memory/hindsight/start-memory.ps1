@@ -38,7 +38,10 @@ param(
     [switch]$Stop,
     [switch]$Status,
     [switch]$KeepConsole,
-    [string]$Venv = ""
+    [string]$Venv = "",
+    # 'all' is the historical behaviour. The control console calls -Only api / -Only ui so one
+    # switch in the web panel starts exactly one service with the same env block as this script.
+    [ValidateSet('all','embed','api','ui','console')][string]$Only = 'all'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -206,6 +209,7 @@ Write-Output ("data : {0}" -f $dataDir)
 Write-Output ''
 
 # ---------------------------------------------------------------- 1) Embedding
+if ($Only -in @('all','embed')) {
 Write-Output '[1/4] EG2 512-dim embedding (llama.cpp :8899 -> proxy :8890)...'
 # Backend first: llama.cpp does the inference. Only started here when 8899 is idle, so a
 # manually launched start-embed.bat keeps owning the process.
@@ -238,7 +242,9 @@ if (Test-Port 8890) {
     else { Write-Output '  proxy NOT READY - see logs\embed-proxy.err.log' }
 }
 
+}
 # ---------------------------------------------------------------- 2) API
+if ($Only -in @('all','api')) {
 Write-Output ("[2/4] Hindsight API (127.0.0.1:8888 -> pg0://{0})..." -f $instance)
 # Inherited verbatim from tools\hindsight\start-hindsight.bat (10 vars). Changing any of
 # these changes recall quality or the memory gate — do not edit without a migration note.
@@ -285,7 +291,9 @@ try {
     Write-Output '  Hindsight: NOT READY - see logs\server.err.log'
 }
 
+}
 # ---------------------------------------------------------------- 3) UI
+if ($Only -in @('all','ui')) {
 Write-Output '[3/4] Review UI (127.0.0.1:8889)...'
 if (Test-Port 8889) {
     Write-Output '  UI already running'
@@ -299,7 +307,9 @@ if (Test-Port 8889) {
     else { Write-Output '  UI NOT READY - see logs\ui-server.err.log' }
 }
 
+}
 # ---------------------------------------------------------------- 4) Console
+if ($Only -in @('all','console')) {
 Write-Output '[4/4] Control console (127.0.0.1:8891)...'
 # Runs on pythonw.exe so it never opens a console window; the page is the only UI.
 if (Test-Port 8891) {
@@ -313,6 +323,8 @@ if (Test-Port 8891) {
     if (Wait-Http -Url 'http://127.0.0.1:8891/api/status' -Seconds 60) {
         Write-Output '  console ready - http://127.0.0.1:8891'
     } else { Write-Output '  console NOT READY - see logs\console.err.log' }
+}
+
 }
 
 exit 0

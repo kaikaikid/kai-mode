@@ -1,4 +1,4 @@
-"""kai-mode memory console - a thin, dependency-free control panel for the local memory stack.
+﻿"""kai-mode memory console - a thin, dependency-free control panel for the local memory stack.
 
 Single file, Python stdlib only (http.server). Run it with pythonw.exe so it never shows a
 console window. Serves one embedded page plus a small JSON API.
@@ -34,12 +34,74 @@ LLAMA_DIR = os.environ.get("KAI_LLAMA_DIR", r"D:\kaikaikid\tools\llama.cpp")
 LLAMA_EXE = os.path.join(LLAMA_DIR, "llama-server.exe")
 MODELS_DIR = os.path.join(LLAMA_DIR, "models")
 
+# llama.cpp 对话后端（文本对话 / 视觉对话），与记忆栈的嵌入后端(8899)互相独立。
+CHAT_PORT = int(os.environ.get("KAI_CHAT_PORT", "8080"))
+CHAT_BATCH = os.path.join(LLAMA_DIR, "start-chat.bat")
+DEFAULT_CHAT_SETTINGS = {"chat_model": None, "chat_ctx": 16384, "chat_mmproj": False}
+
 HINDSIGHT_DIR = os.environ.get(
     "KAI_HINDSIGHT_DIR", r"D:\kaikaikid\tools\kai-mode\engine\memory\hindsight"
 )
 PROXY_PY = os.path.join(HINDSIGHT_DIR, "llama_embed_proxy.py")
 START_PS1 = os.path.join(HINDSIGHT_DIR, "start-memory.ps1")
 LOG_DIR = r"D:\kaikaikid\data\kai-mode\memory\logs"
+
+# Each service of the stack can now be switched on its own from the panel.
+# The venv holds hindsight-api.exe (8888) and the interpreter that runs ui-server.py (8889).
+VENV_DIR = os.environ.get("KAI_HINDSIGHT_VENV") or r"D:\kaikaikid\tools\hindsight-venv"
+API_EXE = os.path.join(VENV_DIR, "Scripts", "hindsight-api.exe")
+VENV_PY = os.path.join(VENV_DIR, "Scripts", "python.exe")
+UI_SCRIPT = os.path.join(HINDSIGHT_DIR, "ui-server.py")
+
+# Persisted panel settings (idle-sleep policy + which extras to load + which model to wake with).
+SETTINGS_FILE = os.path.join(os.path.dirname(LOG_DIR), "console-settings.json")
+DEFAULT_SETTINGS = {
+    "idle_minutes": 30,
+    "auto_wake": True,
+    "load_mmproj": False,
+    "active_model": None,  # remembered so a wake reloads the model you picked, not the first .gguf
+    "chat_model": None,  # llama.cpp 对话后端上次使用的模型
+    "chat_ctx": 16384,
+    "chat_mmproj": False,  # 对话模型是否挂多模态投影（gemma 视觉）
+}
+
+
+def _build_id() -> str:
+    """Fingerprint of this file. The panel polls it and reloads itself when the code changes,
+    so an open page never keeps showing stale markup after an edit."""
+    try:
+        st = os.stat(os.path.abspath(__file__))
+        return "%x-%x" % (int(st.st_mtime), st.st_size)
+    except OSError:  # noqa: BLE001
+        return "dev"
+
+
+BUILD = _build_id()
+
+# The panel is driven from two places: its own origin, and the magpie artifact page, which runs
+# in a sandboxed iframe and therefore sends `Origin: null`. Reflect those instead of `*`.
+_ALLOWED = [
+    o.strip()
+    for o in os.environ.get("KAI_CONSOLE_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+if not _ALLOWED:
+    _ALLOWED = [
+        "null",
+        "http://127.0.0.1:%d" % CONSOLE_PORT,
+        "http://localhost:%d" % CONSOLE_PORT,
+        "http://127.0.0.1:3425",
+        "http://localhost:3425",
+    ]
+ALLOW_ANY = "*" in _ALLOWED
+# Optional shared secret. Unset by default: a token would have to be shipped inside the artifact
+# page, which defeats the point on a 127.0.0.1-only console.
+CONSOLE_TOKEN = os.environ.get("KAI_CONSOLE_TOKEN", "").strip()
+
+STARTUP_DIR = os.path.join(
+    os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup"
+)
+AUTOSTART_VBS = os.path.join(STARTUP_DIR, "kai-mode-memory.vbs")
 
 # System interpreter, deliberately NOT resolved through PATH: on this box `python` points at
 # the Marvis runtime (python311). pythonw.exe keeps the child window-less.
@@ -247,6 +309,7 @@ def status():
     add("embed", "llama.cpp 嵌入后端", EMBED_PORT, "GGUF 推理")
     add("api", "Hindsight API", API_PORT, "记忆检索")
     add("ui", "记忆审阅 UI", UI_PORT, "原版页面")
+    add("chat", "llama.cpp 对话后端", CHAT_PORT, "对话 / 视觉")
 
     health = {}
     if services[1]["up"]:
@@ -261,10 +324,15 @@ def status():
         }
     if services[3]["up"]:
         health["api"] = http_json("http://127.0.0.1:%d/health" % API_PORT)
+    chat_now = chat_props()
+    if chat_now:
+        health["chat"] = chat_now
 
     active = backend_props()
     return {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "build": BUILD,
+        "autostart": os.path.isfile(AUTOSTART_VBS),
         "services": services,
         "health": health,
         "gpu": gpu_info(),
@@ -272,6 +340,18 @@ def status():
         "proxy_dim": (health.get("proxy") or {}).get("dim"),
         "interpreter": EMBED_PY,
         "logs": LOG_DIR,
+        "models_dir": MODELS_DIR,
+        "chat_port": CHAT_PORT,
+        "chat_model": chat_now,
+        "chat_job": chat_job_snapshot(),
+        "chat_cfg": {
+            "model": load_settings()["chat_model"],
+            "ctx": load_settings()["chat_ctx"],
+            "mmproj": load_settings()["chat_mmproj"],
+            "default": _default_chat_model(),
+        },
+        "idle": idle_state(),
+        "job": job_snapshot(),
     }
 
 
@@ -324,16 +404,25 @@ def start_embed_backend(model_file: str | None = None):
         "--port",
         str(EMBED_PORT),
     ]
-    mmproj = _find_mmproj(_basename(model_path))
-    if mmproj:
-        args[2:2] = ["--mmproj", mmproj]
     if not os.path.isfile(LLAMA_EXE):
         return False, "找不到 llama-server.exe: %s" % LLAMA_EXE
-    _spawn(args, LLAMA_DIR, "llama-embed")
-    for _ in range(240):
-        if port_open(EMBED_PORT):
-            return True, "嵌入后端已启动 (%s)" % _basename(model_path)
-        time.sleep(0.5)
+    mmproj = _find_mmproj(_basename(model_path)) if load_settings()["load_mmproj"] else None
+    plan = []
+    if mmproj:
+        with_mm = list(args)
+        with_mm[2:2] = ["--mmproj", mmproj]
+        plan.append((with_mm, 24, "，含多模态投影"))
+    plan.append((args, 240, ""))
+    for idx, (argv, tries, tag) in enumerate(plan):
+        _spawn(argv, LLAMA_DIR, "llama-embed")
+        for _ in range(tries):
+            if port_open(EMBED_PORT):
+                save_settings({"active_model": _basename(model_path)})
+                return True, "嵌入后端已启动 (%s%s)" % (_basename(model_path), tag)
+            time.sleep(0.5)
+        if idx == 0:
+            # this llama-server build does not know --mmproj: remember and retry plainly
+            save_settings({"load_mmproj": False})
     return False, "启动超时，见 %s\\llama-embed.err.log" % LOG_DIR
 
 
@@ -342,6 +431,101 @@ def _default_embed_model():
         if m["kind"] == "embed":
             return m["file"]
     return None
+
+
+# --------------------------------------------------------------- llama.cpp 对话后端 (8080)
+CHAT_JOB = {"running": False, "label": "", "since": 0.0, "last": ""}
+
+
+def chat_props():
+    """8080 上实际加载的对话模型。"""
+    props = http_json("http://127.0.0.1:%d/props" % CHAT_PORT, timeout=1.5)
+    if "_error" in props:
+        return None
+    path = props.get("model_path") or props.get("model_alias") or ""
+    gen = props.get("default_generation_settings") or {}
+    return {"path": path, "file": _basename(path), "ctx": gen.get("n_ctx")}
+
+
+def _default_chat_model():
+    cfg = load_settings()
+    if cfg["chat_model"] and os.path.isfile(os.path.join(MODELS_DIR, cfg["chat_model"])):
+        return cfg["chat_model"]
+    chats = [m for m in list_models() if m["kind"] == "chat"]
+    chats.sort(key=lambda m: m["size_gb"], reverse=True)
+    return chats[0]["file"] if chats else None
+
+
+def start_chat_backend(model_file: str | None = None):
+    """起 llama.cpp 对话后端（8080）。与嵌入后端 8899 完全独立，可同时运行。"""
+    if port_open(CHAT_PORT):
+        return False, "对话后端已在 %d 运行" % CHAT_PORT
+    model_file = model_file or _default_chat_model()
+    if not model_file:
+        return False, "models 目录下没有可用的对话模型"
+    model_path = model_file if os.path.isabs(model_file) else os.path.join(MODELS_DIR, model_file)
+    if not os.path.isfile(model_path):
+        return False, "模型不存在: %s" % model_path
+    if not os.path.isfile(LLAMA_EXE):
+        return False, "找不到 llama-server.exe: %s" % LLAMA_EXE
+    cfg = load_settings()
+    args = [
+        LLAMA_EXE,
+        "-m",
+        model_path,
+        "-c",
+        str(cfg["chat_ctx"]),
+        "-ngl",
+        "99",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(CHAT_PORT),
+    ]
+    mm = _find_mmproj(_basename(model_path)) if cfg["chat_mmproj"] else None
+    if mm:
+        args[2:2] = ["--mmproj", mm]
+    _spawn(args, LLAMA_DIR, "llama-chat")
+    save_settings({"chat_model": _basename(model_path)})
+    for _ in range(400):  # 6.5 GB 级别的模型加载可达两分钟
+        if port_open(CHAT_PORT):
+            return True, "对话后端已启动 (%s%s)" % (
+                _basename(model_path),
+                "，含多模态投影" if mm else "",
+            )
+        time.sleep(0.3)
+    return False, "启动超时，见 %s\\llama-chat.err.log" % LOG_DIR
+
+
+def stop_chat():
+    if not port_open(CHAT_PORT):
+        return False, "对话后端本就未运行"
+    stop_port(CHAT_PORT)
+    return True, "对话后端已停止"
+
+
+def _chat_worker(model_file, action):
+    CHAT_JOB.update({"running": True, "label": action, "since": time.time(), "last": ""})
+    try:
+        if action == "重启对话后端":
+            stop_chat()
+            time.sleep(0.6)
+        ok, msg = start_chat_backend(model_file)
+        CHAT_JOB["last"] = msg
+    except Exception as exc:  # noqa: BLE001
+        CHAT_JOB["last"] = "失败: %s" % exc
+    finally:
+        CHAT_JOB["running"] = False
+
+
+def chat_job_snapshot():
+    snap = dict(CHAT_JOB)
+    if snap["running"] and snap["since"]:
+        snap["elapsed"] = round(time.time() - snap["since"], 1)
+    return snap
 
 
 def start_proxy():
@@ -357,7 +541,377 @@ def start_proxy():
     return False, "代理启动超时，见 %s\\embed-proxy.err.log" % LOG_DIR
 
 
-def do_action(action: str, model: str | None):
+def load_settings() -> dict:
+    s = dict(DEFAULT_SETTINGS)
+    try:
+        with open(SETTINGS_FILE, "r", encoding="utf-8") as fh:
+            s.update(json.load(fh) or {})
+    except Exception:  # noqa: BLE001 - first run, or a hand-edited file
+        pass
+    try:
+        s["idle_minutes"] = max(0, min(1440, int(s.get("idle_minutes", 30))))
+    except Exception:  # noqa: BLE001
+        s["idle_minutes"] = 30
+    s["auto_wake"] = bool(s.get("auto_wake", True))
+    s["load_mmproj"] = bool(s.get("load_mmproj", False))
+    am = s.get("active_model")
+    s["active_model"] = am if isinstance(am, str) and am.strip() else None
+    cm = s.get("chat_model")
+    s["chat_model"] = cm if isinstance(cm, str) and cm.strip() else None
+    try:
+        s["chat_ctx"] = max(1024, min(131072, int(s.get("chat_ctx", 16384))))
+    except Exception:  # noqa: BLE001
+        s["chat_ctx"] = 16384
+    s["chat_mmproj"] = bool(s.get("chat_mmproj", False))
+    return s
+
+
+def save_settings(patch: dict) -> dict:
+    s = load_settings()
+    for k in ("idle_minutes", "auto_wake", "load_mmproj", "chat_ctx", "chat_mmproj"):
+        if k in patch:
+            s[k] = patch[k]
+    for k in ("active_model", "chat_model"):
+        if k in patch:
+            s[k] = (patch[k] or None)
+    s["idle_minutes"] = max(0, min(1440, int(s["idle_minutes"])))
+    s["chat_ctx"] = max(1024, min(131072, int(s["chat_ctx"])))
+    s["chat_mmproj"] = bool(s["chat_mmproj"])
+    os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
+    with open(SETTINGS_FILE, "w", encoding="utf-8") as fh:
+        json.dump(s, fh, ensure_ascii=False, indent=2)
+    return s
+
+
+def proxy_activity() -> dict:
+    """Last embedding request seen by the proxy; {} when the proxy is down."""
+    act = http_json("http://127.0.0.1:%d/_activity" % PROXY_PORT, timeout=1.5)
+    if not isinstance(act, dict) or "_error" in act:
+        return {}
+    return act
+
+
+def idle_state() -> dict:
+    """What the panel needs to explain the sleep policy and the current countdown."""
+    cfg = load_settings()
+    act = proxy_activity()
+    idle = act.get("idle")
+    limit = cfg["idle_minutes"] * 60
+    backend_up = port_open(EMBED_PORT)
+    return {
+        "minutes": cfg["idle_minutes"],
+        "auto_wake": cfg["auto_wake"],
+        "load_mmproj": cfg["load_mmproj"],
+        "idle_sec": None if idle is None else round(float(idle), 1),
+        "requests": act.get("count", 0),
+        "waked": act.get("waked", 0),
+        "inflight": act.get("inflight", 0),
+        "waking": bool(act.get("waking")),
+        "proxy_up": port_open(PROXY_PORT),
+        "active_model": cfg["active_model"],
+        "limit_sec": limit,
+        "backend_up": backend_up,
+        # proxy alive but model unloaded => the next request has to cold-start it
+        "asleep": bool(limit) and (not backend_up) and port_open(PROXY_PORT),
+        "settings_file": SETTINGS_FILE,
+    }
+
+
+def stop_backend_only():
+    if not port_open(EMBED_PORT):
+        return False, ["嵌入后端本就未运行"]
+    stop_port(EMBED_PORT)
+    return True, ["嵌入后端已停止，模型已从显存卸载"]
+
+
+def start_api():
+    if port_open(API_PORT):
+        return False, ["Hindsight API 已在 %d 运行" % API_PORT]
+    if not os.path.isfile(API_EXE):
+        return False, ["找不到 hindsight-api.exe: %s" % API_EXE]
+    if not os.path.isfile(START_PS1):
+        return False, ["找不到 start-memory.ps1: %s" % START_PS1]
+    # The API refuses to boot without the HINDSIGHT_API_* block (LLM key, pg0 URL, embedding
+    # endpoint). That block lives in start-memory.ps1, so reuse it via -Only api instead of
+    # keeping a second copy of the env here.
+    _spawn(
+        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", START_PS1, "-Only", "api"],
+        HINDSIGHT_DIR,
+        "hindsight-api",
+    )
+    for _ in range(260):
+        if port_open(API_PORT):
+            return True, ["Hindsight API 已启动 (%d)" % API_PORT]
+        time.sleep(0.5)
+    return False, [
+        "API 启动超时，见 %s\\hindsight-api.err.log" % LOG_DIR,
+        "提示：该服务依赖 start-memory.ps1 里的 HINDSIGHT_API_* 环境变量",
+    ]
+
+
+def stop_api():
+    if not port_open(API_PORT):
+        return False, ["Hindsight API 本就未运行"]
+    stop_port(API_PORT)
+    return True, ["Hindsight API 已停止"]
+
+
+def start_ui():
+    if port_open(UI_PORT):
+        return False, ["审阅 UI 已在 %d 运行" % UI_PORT]
+    if not os.path.isfile(VENV_PY):
+        return False, ["找不到 venv python: %s" % VENV_PY]
+    if not os.path.isfile(UI_SCRIPT):
+        return False, ["找不到 ui-server.py: %s" % UI_SCRIPT]
+    _spawn([VENV_PY, UI_SCRIPT], HINDSIGHT_DIR, "ui-server")
+    for _ in range(120):
+        if port_open(UI_PORT):
+            return True, ["审阅 UI 已启动 (%d)" % UI_PORT]
+        time.sleep(0.5)
+    return False, ["UI 启动超时，见 %s\\ui-server.err.log" % LOG_DIR]
+
+
+def stop_ui():
+    if not port_open(UI_PORT):
+        return False, ["审阅 UI 本就未运行"]
+    stop_port(UI_PORT)
+    return True, ["审阅 UI 已停止"]
+
+
+def _idle_watchdog():
+    """Unload the embedding model after N idle minutes; the first request afterwards wakes it."""
+    time.sleep(20)
+    while True:
+        try:
+            limit = load_settings()["idle_minutes"] * 60
+            if limit and port_open(EMBED_PORT) and port_open(PROXY_PORT):
+                idle = proxy_activity().get("idle")
+                if idle is not None and float(idle) >= limit:
+                    stop_port(EMBED_PORT)
+        except Exception:  # noqa: BLE001 - a watchdog must never take the panel down
+            pass
+        time.sleep(15)
+
+# ------------------------------------------------------------------- background jobs
+# Long start-ups (llama.cpp needs ~40 s to map the GGUF, the API another ~10 s) must not
+# block the page, so the stack buttons return immediately and the browser polls /api/status.
+_JOB = {"id": 0, "running": False, "label": "", "msgs": [], "since": 0.0, "elapsed": None}
+_JOB_LOCK = threading.Lock()
+
+
+def job_snapshot() -> dict:
+    with _JOB_LOCK:
+        return {
+            "id": _JOB["id"],
+            "running": _JOB["running"],
+            "label": _JOB["label"],
+            "msgs": list(_JOB["msgs"])[-6:],
+            "since": _JOB["since"],
+            "elapsed": _JOB["elapsed"],
+        }
+
+
+def _job_begin(label: str):
+    with _JOB_LOCK:
+        if _JOB["running"]:
+            return False, "已有任务在执行：%s" % _JOB["label"]
+        _JOB.update(
+            id=_JOB["id"] + 1, running=True, label=label, msgs=[], since=time.time(), elapsed=None
+        )
+        return True, ""
+
+
+def _job_push(msg: str):
+    with _JOB_LOCK:
+        _JOB["msgs"].append(msg)
+        if len(_JOB["msgs"]) > 40:
+            del _JOB["msgs"][:-40]
+
+
+def _job_end():
+    with _JOB_LOCK:
+        _JOB["running"] = False
+        _JOB["elapsed"] = round(time.time() - _JOB["since"], 1)
+
+
+def _stack_worker(model: str | None, restart: bool):
+    try:
+        if restart:
+            _job_push("先停止 8899 / 8890 / 8888 / 8889 …")
+            for port in (UI_PORT, API_PORT, PROXY_PORT, EMBED_PORT):
+                stop_port(port)
+            time.sleep(0.8)
+            _job_push("四个服务已停止（控制台 8891 保留）")
+        for name, fn in (
+            ("llama.cpp 嵌入后端 (8899)", lambda: start_embed_backend(model)),
+            ("嵌入代理 (8890)", start_proxy),
+            ("Hindsight API (8888)", start_api),
+            ("记忆审阅 UI (8889)", start_ui),
+        ):
+            _job_push("正在启动 %s …" % name)
+            try:
+                _ok, msg = fn()
+            except Exception as exc:  # noqa: BLE001
+                msg = "异常：%s" % exc
+            for line in msg if isinstance(msg, (list, tuple)) else [msg]:
+                _job_push("%s → %s" % (name, line))
+        online = [p for p in (EMBED_PORT, PROXY_PORT, API_PORT, UI_PORT) if port_open(p)]
+        _job_push("完成：%d/4 在线" % len(online))
+    finally:
+        _job_end()
+
+
+def _inflight() -> int:
+    """How many embedding requests the proxy is currently serving."""
+    try:
+        return int(proxy_activity().get("inflight") or 0)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def open_folder(path: str):
+    try:
+        os.makedirs(path, exist_ok=True)
+        subprocess.Popen(["explorer", os.path.normpath(path)])
+        return True, ["已打开 %s" % path]
+    except Exception as exc:  # noqa: BLE001
+        return False, [str(exc)]
+
+
+def set_autostart(on: bool):
+    """Drop/remove a .vbs in the Startup folder that brings the whole stack up silently."""
+    if on:
+        if not os.path.isfile(START_PS1):
+            return False, ["找不到启动脚本: %s" % START_PS1]
+        os.makedirs(STARTUP_DIR, exist_ok=True)
+        quoted = START_PS1.replace("'", "''")
+        body = (
+            "' kai-mode memory stack - silent autostart (written by the memory console)\n"
+            'Set sh = CreateObject("WScript.Shell")\n'
+            'sh.Run "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File '
+            '""' + quoted + '""", 0, False\n'
+        )
+        with open(AUTOSTART_VBS, "w", encoding="utf-8", newline="\r\n") as fh:
+            fh.write(body)
+        return True, ["已开启开机自启（登录后自动拉起全栈），文件：%s" % AUTOSTART_VBS]
+    if os.path.isfile(AUTOSTART_VBS):
+        os.remove(AUTOSTART_VBS)
+        return True, ["已关闭开机自启"]
+    return False, ["开机自启本就未开启"]
+
+
+def do_action(action: str, model: str | None, options: dict | None = None):
+    if action in ("start-stack", "restart-stack"):
+        if action == "restart-stack":
+            force = bool((options or {}).get("force"))
+            busy = _inflight()
+            if busy and not force:
+                return False, ["有 %d 个向量请求正在处理，已取消重启；再点一次即为强制重启" % busy]
+        label = "全栈启动" if action == "start-stack" else "全栈重启"
+        ok, why = _job_begin(label)
+        if not ok:
+            return False, [why]
+        threading.Thread(
+            target=_stack_worker, args=(model, action == "restart-stack"), daemon=True
+        ).start()
+        return True, [label + "已开始（嵌入后端约需 40 秒），本页每 3 秒自动刷新进度"]
+    if action == "stop-stack":
+        msgs = []
+        for port, name in (
+            (UI_PORT, "审阅 UI"),
+            (API_PORT, "记忆 API"),
+            (PROXY_PORT, "嵌入代理"),
+            (EMBED_PORT, "嵌入后端"),
+        ):
+            msgs.append("%s 已停止" % name if stop_port(port) else "%s 本就未运行" % name)
+        msgs.append("控制台 8891 保留（本页面要靠它）")
+        return True, msgs
+    if action == "open-logs":
+        return open_folder(LOG_DIR)
+    if action == "open-models":
+        return open_folder(MODELS_DIR)
+    if action == "autostart":
+        return set_autostart(bool((options or {}).get("on")))
+    if action == "start-backend":
+        ok, msg = start_embed_backend(model)
+        return ok, [msg]
+    if action == "stop-backend":
+        return stop_backend_only()
+    if action == "wake-embed":
+        # the proxy calls this on the first request after an idle unload
+        if port_open(EMBED_PORT):
+            return True, ["后端已就绪"]
+        ok, msg = start_embed_backend(model)
+        return ok, [msg]
+    if action == "start-proxy":
+        ok, msg = start_proxy()
+        return ok, [msg]
+    if action == "stop-proxy":
+        if not port_open(PROXY_PORT):
+            return False, ["嵌入代理本就未运行"]
+        stop_port(PROXY_PORT)
+        return True, ["嵌入代理已停止"]
+    if action == "start-api":
+        return start_api()
+    if action == "stop-api":
+        return stop_api()
+    if action == "start-ui":
+        return start_ui()
+    if action == "stop-ui":
+        return stop_ui()
+    if action == "settings":
+        cfg = save_settings(options or {})
+        return True, [
+            "已保存：休眠 %s，自动唤醒 %s，多模态投影 %s"
+            % (
+                ("%d 分钟无请求后休眠" % cfg["idle_minutes"]) if cfg["idle_minutes"] else "不自动休眠",
+                "开" if cfg["auto_wake"] else "关",
+                "加载" if cfg["load_mmproj"] else "不加载",
+            )
+        ]
+    if action in ("start-chat", "restart-chat"):
+        if action == "start-chat" and port_open(CHAT_PORT):
+            return False, ["对话后端已在 %d 运行" % CHAT_PORT]
+        if CHAT_JOB["running"]:
+            return False, ["已有对话后端任务在跑，等它结束"]
+        pick = model or _default_chat_model()
+        name = _basename(pick or "")
+        entry = next((m for m in list_models() if m["file"] == name), None)
+        if not entry or entry["kind"] != "chat":
+            return False, ["%s 不是可用的对话模型（只接受 chat 类 GGUF）" % (name or "未指定模型")]
+        label = "启动对话后端" if action == "start-chat" else "重启对话后端"
+        threading.Thread(target=_chat_worker, args=(name, label), daemon=True).start()
+        return True, [label + "已开始（大模型加载需 20~120 秒），本页自动刷新"]
+    if action == "stop-chat":
+        ok, msg = stop_chat()
+        return ok, [msg]
+    if action == "set-chat-model":
+        if not model:
+            return False, ["未指定模型"]
+        name = _basename(model)
+        entry = next((m for m in list_models() if m["file"] == name), None)
+        if not entry:
+            return False, ["models 目录下没有 %s" % name]
+        if entry["kind"] == "projector":
+            return False, ["%s 是多模态投影器，不能当主模型（要用 --mmproj 挂上去）" % name]
+        if entry["kind"] == "embed":
+            return False, ["%s 是嵌入模型，只能给记忆栈 8899 用" % name]
+        if CHAT_JOB["running"]:
+            return False, ["已有对话后端任务在跑，等它结束"]
+        save_settings({"chat_model": name})
+        if port_open(CHAT_PORT):
+            threading.Thread(
+                target=_chat_worker, args=(name, "重启对话后端"), daemon=True
+            ).start()
+            return True, ["已记住该模型，正在重启对话后端加载它"]
+        return True, ["已选为对话模型（%s），点启动即加载" % name]
+    if action == "chat-settings":
+        cfg = save_settings(options or {})
+        return True, [
+            "对话后端：模型 %s，上下文 %d，多模态投影 %s"
+            % (cfg["chat_model"] or "默认最大的 chat 模型", cfg["chat_ctx"], "开" if cfg["chat_mmproj"] else "关")
+            + ("；重启对话后端后生效" if port_open(CHAT_PORT) else "")
+        ]
     if action == "start-embed":
         ok1, m1 = start_embed_backend(model)
         ok2, m2 = start_proxy()
@@ -367,6 +921,10 @@ def do_action(action: str, model: str | None):
         b = stop_port(EMBED_PORT)
         return (a or b), ["代理已停止" if a else "代理本就未运行", "后端已停止" if b else "后端本就未运行"]
     if action == "restart-embed":
+        force = bool((options or {}).get("force"))
+        busy = _inflight()
+        if busy and not force:
+            return False, ["有 %d 个向量请求正在处理，已取消重启；再点一次即为强制重启" % busy]
         stop_port(PROXY_PORT)
         stop_port(EMBED_PORT)
         time.sleep(0.6)
@@ -376,6 +934,10 @@ def do_action(action: str, model: str | None):
     if action == "set-model":
         if not model:
             return False, ["未指定模型"]
+        force = bool((options or {}).get("force"))
+        busy = _inflight()
+        if busy and not force:
+            return False, ["有 %d 个向量请求正在处理，已取消切换；再点一次即为强制切换" % busy]
         stop_port(PROXY_PORT)
         stop_port(EMBED_PORT)
         time.sleep(0.6)
@@ -410,141 +972,303 @@ def do_action(action: str, model: str | None):
 
 # ----------------------------------------------------------------------------- page
 PAGE = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>kai-mode 记忆控制台</title>
+<html lang="zh"><head><meta charset="utf-8"><title>kai-mode 控制台 · 记忆栈 + llama.cpp</title>
 <style>
-:root{--bg:#0f1115;--card:#171a21;--line:#252a34;--fg:#e6e9ef;--dim:#8b93a4;
---ok:#3ddc97;--bad:#ff6b6b;--warn:#ffb454;--acc:#5b9dff}
+:root{--bg:#0f1115;--card:#171a21;--line:#242936;--fg:#e6e9ef;--dim:#8b93a7;--ok:#3ddc84;--bad:#ff5c5c;--warn:#ffb020;--acc:#4c8dff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);
-font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
-.wrap{max-width:1060px;margin:0 auto;padding:22px 18px 40px}
-header{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.3px}
-.sub{color:var(--dim);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
-.card h2{font-size:11px;margin:0 0 10px;color:var(--dim);font-weight:600;
-letter-spacing:.9px;text-transform:uppercase}
-.svc{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px dashed #20252e}
-.svc:last-child{border:0}
-.dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--bad)}
-.dot.on{background:var(--ok);box-shadow:0 0 8px rgba(61,220,151,.55)}
-.svc .nm{flex:1}
-.svc .pt{color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
-.svc .pid{color:#5c6474;font-size:11px;min-width:52px;text-align:right;
-font-variant-numeric:tabular-nums}
-.mut{color:var(--dim)}
-.bar{height:6px;background:#20252e;border-radius:3px;overflow:hidden;margin:9px 0 6px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok))}
-.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.k{color:var(--dim)}
-.v{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
-button{background:#222836;color:var(--fg);border:1px solid var(--line);border-radius:7px;
-padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
-button:hover{border-color:var(--acc);color:#fff}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;padding:16px}
+h1{font-size:15px;margin:0 0 3px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:12px;color:var(--dim);font-weight:600;margin:0 0 10px;letter-spacing:.04em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px;background:var(--bad)}
+.dot.on{background:var(--ok)}
+.mono{font-family:Consolas,monospace}
+button{background:#222836;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 11px;font-size:12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:not-allowed}
-button.p{background:var(--acc);border-color:var(--acc);color:#08111f;font-weight:600}
-button.d{border-color:#4a2b2b;color:#ff9b9b}
-.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;padding:5px 6px;
-border-bottom:1px solid var(--line)}
-td{padding:6px;border-bottom:1px solid #1d222b;vertical-align:middle}
-tr:last-child td{border:0}
-tr.act td{background:#1b2733}
-.tag{font-size:10px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
-.tag.on{color:var(--ok);border-color:#245c44}
-.toast{position:fixed;right:18px;bottom:18px;max-width:420px;background:#1b2130;
-border:1px solid var(--line);border-radius:9px;padding:11px 14px;font-size:12px;
-opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none}
-.toast.show{opacity:1;transform:none}
-.mono{font-family:Consolas,monospace;font-size:11px}
-</style></head><body><div class="wrap">
-<header><h1>kai-mode 记忆控制台</h1>
-<span class="sub" id="ts">加载中…</span>
-<span class="sub" id="dim"></span></header>
-<div class="grid">
-  <div class="card"><h2>服务</h2><div id="svcs"></div></div>
-  <div class="card"><h2>GPU</h2><div id="gpu">…</div></div>
-  <div class="card"><h2>嵌入式模型</h2><div id="model">…</div>
-    <div class="btns">
-      <button class="p" id="bStart">启动嵌入栈</button>
-      <button id="bRestart">重启</button>
-      <button class="d" id="bStop">停止</button>
-    </div>
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.dan{background:#2a1a1c;border-color:#5a2b2f;color:#ff9a9a}
+button.sm{padding:4px 9px;font-size:11.5px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.btnrow:last-child{margin-bottom:0}
+.grp{font-size:11px;color:var(--dim);min-width:64px;padding-top:7px}
+.gline{display:flex;gap:10px;align-items:flex-start}
+.gline+.gline{margin-top:6px}
+svg{display:block}
+select{background:#222836;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12px;max-width:100%}
+.note{color:var(--dim);font-size:12px;line-height:1.75}
+.note b{color:var(--fg);font-weight:600}
+.note code{background:#222836;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:11.5px;color:#b9c6e0}
+.bar{height:4px;background:#222836;border-radius:3px;overflow:hidden;margin-top:7px}
+.bar>i{display:block;height:100%;background:var(--warn);width:0;transition:.4s}
+.bar>i.ok{background:var(--ok)}
+#banner{display:none;background:#3a2318;border:1px solid #6b4423;color:#ffca7a;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:12px}
+#jobbox{display:none;background:#131b29;border:1px solid #23334d;border-radius:9px;padding:9px 12px;margin-bottom:12px;font-size:12px}
+#jobbox.off{background:#141821;border-color:var(--line)}
+#jobbox .jl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#jobbox .jt{font-weight:600}
+#jobbox .m{font-family:Consolas,monospace;font-size:11px;color:#9fb0cc;line-height:1.65;word-break:break-all}
+.bar>i.run{background:var(--acc);width:100%;animation:kzpulse 1.1s ease-in-out infinite}
+@keyframes kzpulse{0%,100%{opacity:.3}50%{opacity:1}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#222836;border:1px solid var(--line);color:var(--fg);padding:9px 14px;border-radius:9px;font-size:12px;opacity:0;transition:.22s;pointer-events:none;max-width:88vw;z-index:9}
+#toast.show{opacity:1}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sw:last-child{border-bottom:0}
+.sw .t{font-size:12.5px}
+.sw .d{font-size:11.5px;color:var(--dim);margin-top:2px;max-width:52ch}
+.mini{font-size:11px;color:var(--dim)}
+.svcname{min-width:11em}
+.acts{display:flex;gap:6px}
+.foot{color:var(--dim);font-size:11px;text-align:center;padding:4px 0 10px}
+details summary{cursor:pointer;color:var(--dim);font-size:12px;font-weight:600}
+</style></head><body>
+<h1>kai-mode 控制台 <span class="mini">记忆栈 + llama.cpp</span></h1>
+<div class="sub mono" id="sub">连接中…</div>
+<div id="banner"></div>
+<div id="jobbox"></div>
+
+<div class="card"><h2>一键操作</h2>
+  <div class="btnrow">
+    <button class="pri" data-a="start-stack">全栈启动</button>
+    <button class="dan" data-a="stop-stack">全栈停止</button>
+    <button data-a="restart-stack">全栈重启</button>
+    <button data-a="wake-embed">立即唤醒嵌入模型</button>
   </div>
+  <div class="btnrow">
+    <button data-a="open-logs">打开日志目录</button>
+    <button data-a="open-models">打开模型目录</button>
+    <button id="bAuto">开机自启：—</button>
+  </div>
+  <div class="note">开机自启会在「启动」文件夹写入 <code>kai-mode-memory.vbs</code>，登录后静默拉起全栈（不弹黑框）。不需要时再点一次即可移除。</div>
 </div>
-<div class="card" style="margin-top:12px"><h2>模型清单</h2>
-<table><thead><tr><th>文件</th><th>类型</th><th>体积</th><th style="width:96px"></th></tr></thead>
-<tbody id="models"></tbody></table>
-<div class="sub" style="margin-top:9px">切换只影响嵌入后端（8899）；对话模型 8080 由 start-chat.bat 单独管理。</div>
+
+<div class="card"><h2>服务开关</h2><div id="svc"></div>
+  <div class="note" style="margin-top:8px">控制台自身 8891 不在此处关闭：本页面就挂在它上面。「停全栈」只停记忆栈四件套（8899/8890/8888/8889），不动 8891 和对话后端 8080。</div>
 </div>
-<div class="card" style="margin-top:12px"><h2>记忆服务 (8888 / 8889)</h2>
-<div class="btns" style="margin:0">
-  <button id="bMemStart">启动记忆服务</button>
-  <button class="d" id="bMemStop">停止记忆服务</button>
-  <button id="bLogs">日志目录</button>
-</div></div>
-</div><div class="toast" id="toast"></div>
+
+<div class="card"><h2>模型开关与休眠</h2>
+  <div class="sw"><div><div class="t">当前嵌入模型 <span class="mono mini" id="mdl">—</span></div><div class="d" id="idleline">—</div></div>
+    <div class="mini mono" id="idlecount">—</div></div>
+  <div class="bar"><i id="idlebar"></i></div>
+  <div class="sw"><div><div class="t">选择嵌入模型</div><div class="d">切换会自动重启 8899 与 8890；选择会被记住，休眠后唤醒也用它</div></div>
+    <select id="selModel"></select></div>
+  <div class="btnrow" style="margin-top:10px">
+    <button class="pri" id="bLoad">加载 / 切换该模型</button>
+    <button id="bRestart">重启嵌入栈</button>
+    <button class="dan" id="bStop">停止嵌入栈</button>
+  </div>
+  <div class="sw"><div><div class="t">多久没请求就休眠</div><div class="d">无向量请求超过该时长，看门狗卸载 8899 的模型（约省 1 GB 显存），代理 8890 保持在线</div></div>
+    <select id="selIdle"></select></div>
+  <div class="sw"><div><div class="t">休眠后自动唤醒</div><div class="d">下一个请求到达时由代理拉起后端，首次请求慢 2–5 秒</div></div>
+    <button id="bWake">—</button></div>
+  <div class="sw"><div><div class="t">多模态投影 (mmproj)</div><div class="d">给嵌入模型挂视觉投影器；纯文本检索用不到它，只是多占显存</div></div>
+    <button id="bMm">—</button></div>
+</div>
+
+<div class="card"><h2>llama.cpp 对话后端 <span class="mono mini">:8080</span></h2>
+  <div class="sw"><div><div class="t">当前对话模型 <span class="mono mini" id="cmdl">—</span></div><div class="d" id="cline">—</div></div>
+    <div class="mini mono" id="cjob">—</div></div>
+  <div class="sw"><div><div class="t">选择对话模型</div><div class="d">只列 <code>chat</code> 类 GGUF；切换会重启 8080，记忆栈 8899 不受影响</div></div>
+    <select id="selChat"></select></div>
+  <div class="sw"><div><div class="t">上下文窗口</div><div class="d">对话后端 <code>-c</code>，改后需重启 8080 生效</div></div>
+    <select id="selCtx"></select></div>
+  <div class="btnrow" style="margin-top:10px">
+    <button class="pri" id="bChatStart">启动对话后端</button>
+    <button id="bChatRestart">重启对话后端</button>
+    <button class="dan" id="bChatStop">停止对话后端</button>
+  </div>
+  <div class="sw"><div><div class="t">对话多模态投影</div><div class="d">给对话模型挂 mmproj（视觉输入）；只有配套的 mmproj 文件存在时才生效</div></div>
+    <button id="bChatMm">—</button></div>
+</div>
+
+<div class="card"><details><summary>为什么有两个嵌入模型？</summary>
+<div class="note" style="margin-top:8px">
+它们不是两个模型，是一套。<b>embeddinggemma-2-Q8_0.gguf</b>（0.29 GB）是嵌入主模型，把文本编码成 768 维向量，代理再按 MRL 截断到 512 维并做 L2 归一化，所以库里所有向量都是 512 维。<br>
+<b>mmproj-embeddinggemma-2-Q8_0.gguf</b>（0.52 GB）是同一个模型的多模态投影器，<b>projector</b> 不是 embedding 模型：它只负责把图片映射进同一个向量空间，<b>不能单独承担嵌入任务</b>。<br>
+实测结论：单用它当主模型，llama-server 直接报 <code>CLIP cannot be used as main model, use it with --mmproj instead</code>；用 <code>-m embeddinggemma-2-Q8_0.gguf --mmproj mmproj-embeddinggemma-2-Q8_0.gguf</code> 可以正常加载，嵌入仍是 768 维（代理照旧截到 512）。<br>
+所以：<b>主模型不能删</b>；<b>mmproj 删了也不影响纯文本检索</b>，只是失去图片进同一向量空间的能力。库里已存的 512 维向量两者都不受影响。
+</div></details></div>
+
+<div class="card"><h2>GPU</h2><div id="gpu" class="note">—</div></div>
+<div class="card"><h2>日志目录</h2><div class="note mono" id="logs">—</div></div>
+<div class="foot mono" id="foot">—</div>
+<div id="toast"></div>
 <script>
-var busy=false;
-function el(id){return document.getElementById(id)}
-function toast(msg){var t=el('toast');t.textContent=msg;t.className='toast show';
-clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast'},4200)}
-function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){
-return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
-function render(st){
-  window._LOG=st.logs;
-  el('ts').textContent='更新于 '+st.ts;
-  el('dim').textContent=st.proxy_dim?('出口维度 '+st.proxy_dim):'';
-  el('svcs').innerHTML=st.services.map(function(s){
-    return '<div class="svc"><span class="dot '+(s.up?'on':'')+'"></span>'+
-      '<span class="nm">'+esc(s.name)+'<div class="mut" style="font-size:11px">'+esc(s.hint)+'</div></span>'+
-      '<span class="pt">:'+s.port+'</span><span class="pid">'+(s.pid||'—')+'</span></div>'}).join('');
-  var g=st.gpu;
-  el('gpu').innerHTML=g?('<div class="row"><span class="k">型号</span><span class="v">'+esc(g.name)+'</span></div>'+
-    '<div class="bar"><i style="width:'+g.pct+'%"></i></div>'+
-    '<div class="row"><span class="k">显存</span><span class="v">'+g.used_mb+' / '+g.total_mb+' MB ('+g.pct+'%)</span></div>'+
-    '<div class="row"><span class="k">利用率</span><span class="v">'+g.util_pct+'%</span></div>')
-    :'<span class="mut">nvidia-smi 不可用</span>';
-  var am=st.active_embed_model;
-  el('model').innerHTML='<div class="row"><span class="k">当前加载</span><span class="v">'+
-    (am?esc(am.file):'<span class="mut">未运行</span>')+'</div>'+
-    '<div class="row"><span class="k">解释器</span><span class="v mono">'+esc(st.interpreter)+'</span></div>'+
-    '<div class="row"><span class="k">日志</span><span class="v mono">'+esc(st.logs)+'</span></div>';
+var $=function(i){return document.getElementById(i)}
+// This page also runs inside the magpie artifact iframe (origin null), so never use relative URLs.
+var API='http://127.0.0.1:8891';
+var busy=false,cfg={idle_minutes:30,auto_wake:true,load_mmproj:false},loadedOnce=false,curBuild=null,blockedKey=null,lastChatCfg={};
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},3200)}
+function lock(v){busy=v;document.querySelectorAll('button').forEach(function(b){b.disabled=v})}
+async function act(action,extra,forceable){
+  if(busy)return;
+  var opt=extra||{},ok2=true;
+  if(forceable){
+    if(blockedKey===action){opt.force=true;blockedKey=null}
+    else{blockedKey=null}
+  }
+  lock(true);toast('执行中…');
+  try{
+    var body=Object.assign({action:action},opt);
+    var r=await fetch(API+'/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var d=await r.json();
+    var msg=(d.messages||[]).join(' / ');
+    if(!d.ok&&forceable&&msg.indexOf('再点一次')>=0)blockedKey=action;
+    toast((d.ok?'✓ ':'! ')+msg);
+  }catch(e){toast('请求失败: '+e.message)}
+  lock(false);setTimeout(refresh,600);
 }
-function renderModels(ms,active){
-  el('models').innerHTML=ms.map(function(m){
-    var on=active&&active.file===m.file;
-    return '<tr class="'+(on?'act':'')+'"><td class="mono">'+esc(m.file)+'</td>'+
-      '<td><span class="tag '+(on?'on':'')+'">'+({'embed':'嵌入','chat':'对话','projector':'投影器'}[m.kind]||m.kind)+(on?' · 使用中':'')+'</span></td>'+
-      '<td class="mut">'+m.size_gb+' GB</td><td style="text-align:right">'+
-      (m.kind==='embed'&&!on?'<button onclick="useModel(\\''+esc(m.file)+'\\')">切换</button>':'')+
-      '</td></tr>'}).join('');
+function fmt(sec){if(sec==null)return '—';var m=Math.floor(sec/60);return m<1?Math.round(sec)+' 秒':(m+' 分钟')}
+function svcButtons(key){
+  if(key==='console')return '<span class="mini">本页面</span>';
+  var map={embed:['start-backend','stop-backend'],proxy:['start-proxy','stop-proxy'],api:['start-api','stop-api'],ui:['start-ui','stop-ui'],chat:['start-chat','stop-chat']};
+  var m=map[key];if(!m)return '';
+  return '<div class="acts"><button class="sm" data-a="'+m[0]+'">启动</button><button class="sm dan" data-a="'+m[1]+'">停止</button></div>';
 }
-function load(){
-  fetch('/api/status').then(function(r){return r.json()}).then(render).catch(function(){});
-  fetch('/api/models').then(function(r){return r.json()}).then(function(d){
-    renderModels(d.models, d.active)}).catch(function(){});
+function bind(){document.querySelectorAll('button[data-a]').forEach(function(b){if(b._b)return;b._b=1;b.addEventListener('click',function(){
+  // confirm() is a no-op inside the sandboxed magpie artifact iframe, so use a 2-step arm instead
+  if(b.getAttribute('data-a')==='stop-stack'&&!b._arm){
+    b._orig=b.textContent;b.textContent='再点一次确认停止';
+    b._arm=setTimeout(function(){b._arm=null;b.textContent=b._orig},4000);return;
+  }
+  if(b._arm){clearTimeout(b._arm);b._arm=null;b.textContent=b._orig}
+  act(b.getAttribute('data-a'));
+})})}
+async function refresh(){
+  var d;
+  try{
+    var r=await fetch(API+'/api/status',{cache:'no-store'});d=await r.json();
+  }catch(e){
+    $('banner').style.display='block';
+    $('banner').textContent='控制台 (8891) 无响应 —— 记忆控制台服务可能已停止。可以运行 start-memory.ps1 重新拉起，或重开本页。';
+    $('svc').innerHTML='<div class="note">离线</div>';return;
+  }
+  $('banner').style.display='none';
+  var j=d.job||{},jb=$('jobbox');
+  if(j.msgs&&j.msgs.length){
+    jb.style.display='block';jb.className=j.running?'':'off';
+    var secs=j.running?Math.max(0,Math.round(Date.now()/1000-j.since)):(j.elapsed==null?0:j.elapsed);
+    jb.innerHTML='<div class="jl"><span class="jt">'+(j.running?'进行中：':'已完成：')+(j.label||'')+'</span>'
+      +'<span class="mini mono">'+(j.running?('已用 '+secs+' 秒'):('用时 '+secs+' 秒'))+'</span></div>'
+      +'<div class="bar"><i class="'+(j.running?'run':'ok')+'" style="width:100%"></i></div>'
+      +j.msgs.map(function(m){return '<div class="m">· '+m+'</div>'}).join('');
+  }else{jb.style.display='none'}
+  if(curBuild===null)curBuild=d.build;
+  else if(d.build&&d.build!==curBuild){ // code changed on disk: pull the new markup in
+    $('sub').textContent='检测到控制台代码已更新，正在重新加载…';
+    curBuild=d.build;setTimeout(function(){location.reload()},900);return;
+  }
+  $('sub').textContent='更新于 '+new Date().toLocaleTimeString()+'　控制台 8891　build '+d.build;
+  var h='';
+  (d.services||[]).forEach(function(s){
+    h+='<div class="row"><div><span class="dot '+(s.up?'on':'')+'"></span><span class="svcname">'+s.name+'</span> <span class="mono mini">:'+s.port+'</span> <span class="mono mini">'+(s.up?('pid '+s.pid):'未运行')+'</span></div>'+svcButtons(s.key)+'</div>';
+  });
+  $('svc').innerHTML=h;bind();
+  var idle=d.idle||{};
+  cfg={idle_minutes:idle.minutes,auto_wake:idle.auto_wake,load_mmproj:idle.load_mmproj,active_model:idle.active_model};
+  var _am=d.active_embed_model;
+  var actv=(_am&&typeof _am==='object')?(_am.file||_am.path||''):(_am||'');
+  var picked=actv?actv.split(/[\\/]/).pop():(idle.active_model||'');
+  $('mdl').textContent=picked?(picked+(actv?'':'（已休眠，待唤醒）')):'（未加载）';
+  var s1=idle.minutes?('策略：'+idle.minutes+' 分钟无请求后休眠'):'策略：不自动休眠';
+  if(idle.asleep)s1+='　· 模型已休眠，下个请求自动唤醒';
+  if(idle.waking)s1+='　· 正在唤醒…';
+  s1+=(idle.auto_wake?'　· 自动唤醒开':'　· 自动唤醒关');
+  if(idle.inflight)s1+='　· 进行中 '+idle.inflight+' 个请求';
+  $('idleline').textContent=s1;
+  $('idlecount').textContent=(idle.idle_sec==null?'代理未上报':('已空闲 '+fmt(idle.idle_sec)))+((idle.requests!=null)?('　共 '+idle.requests+' 次请求'):'');
+  var pct=0;
+  if(idle.limit_sec&&idle.idle_sec!=null)pct=Math.min(100,Math.round(idle.idle_sec/idle.limit_sec*100));
+  var bar=$('idlebar');bar.style.width=pct+'%';bar.className=pct>70?'':'ok';
+  if(!loadedOnce){
+    var box=$('selIdle');
+    [[0,'不自动休眠'],[10,'10 分钟'],[15,'15 分钟'],[30,'30 分钟'],[60,'1 小时'],[120,'2 小时'],[240,'4 小时']].forEach(function(o){
+      var op=document.createElement('option');op.value=o[0];op.textContent=o[1];box.appendChild(op);
+    });
+    $('selIdle').addEventListener('change',function(){act('settings',{options:{idle_minutes:parseInt(this.value,10)}})});
+    $('bWake').addEventListener('click',function(){act('settings',{options:{auto_wake:!cfg.auto_wake}})});
+    $('bMm').addEventListener('click',function(){act('settings',{options:{load_mmproj:!cfg.load_mmproj}})});
+    $('bLoad').addEventListener('click',function(){act('set-model',{model:$('selModel').value},true)});
+    $('bRestart').addEventListener('click',function(){act('restart-embed',{model:$('selModel').value},true)});
+    $('bStop').addEventListener('click',function(){
+      if(!this._arm){this._orig=this.textContent;this.textContent='再点一次确认停止';
+        this._arm=setTimeout(function(){$('bStop')._arm=null;$('bStop').textContent=$('bStop')._orig},4000);return}
+      clearTimeout(this._arm);this._arm=null;this.textContent=this._orig;act('stop-embed');});
+    $('bChatStart').addEventListener('click',function(){act('start-chat',{model:$('selChat').value})});
+    $('bChatRestart').addEventListener('click',function(){act('restart-chat',{model:$('selChat').value})});
+    $('bChatStop').addEventListener('click',function(){
+      if(!this._arm){this._orig=this.textContent;this.textContent='再点一次确认停止';
+        this._arm=setTimeout(function(){$('bChatStop')._arm=null;$('bChatStop').textContent=$('bChatStop')._orig},4000);return}
+      clearTimeout(this._arm);this._arm=null;this.textContent=this._orig;act('stop-chat');});
+    $('bChatMm').addEventListener('click',function(){act('chat-settings',{options:{chat_mmproj:!(lastChatCfg.mmproj||false)}})});
+    $('selChat').addEventListener('change',function(){act('set-chat-model',{model:this.value})});
+    var cb=$('selCtx');
+    [[4096,'4096'],[8192,'8192'],[16384,'16384'],[32768,'32768'],[65536,'65536']].forEach(function(o){
+      var op=document.createElement('option');op.value=o[0];op.textContent=o[1];cb.appendChild(op);
+    });
+    cb.addEventListener('change',function(){act('chat-settings',{options:{chat_ctx:parseInt(this.value,10)}})});
+  }
+  $('selIdle').value=String(idle.minutes==null?30:idle.minutes);
+  $('bWake').textContent=idle.auto_wake?'已开启':'已关闭';
+  $('bMm').textContent=idle.load_mmproj?'加载中':'不加载';
+  // ---- llama.cpp 对话后端 (8080)
+  var cc=d.chat_cfg||{},cn=d.chat_model,cp=d.chat_port||8080,cj=d.chat_job||{};
+  lastChatCfg=cc;
+  if(cn&&cn.file){$('cmdl').textContent=cn.file}
+  else{$('cmdl').textContent=(cc.model||cc.default||'（未启动）')+(cc.model||cc.default?'（待启动）':'')}
+  var cs=cn&&cn.file?('运行中 · 上下文 '+cn.ctx+' · 端口 '+cp):('未运行 · 启动用 '+cp+' 端口；选定的对话模型 '+(cc.model||cc.default||'无'));
+  if(cj.running)cs='启动中（已 '+Math.round(cj.elapsed||0)+' 秒）… 大模型加载可能 20~120 秒';
+  else if(cj.last)cs+='　· 上次：'+cj.last;
+  $('cline').textContent=cs;
+  $('cjob').textContent=cj.running?'加载中':'';
+  $('bChatMm').textContent=cc.mmproj?'开':'关';
+  if($('selCtx').options.length)$('selCtx').value=String(cc.ctx||16384);
+  if(cc.model&&$('selChat').value!==cc.model&&!cj.running){
+    var found=false;
+    Array.prototype.forEach.call($('selChat').options,function(o){if(o.value===cc.model)found=true});
+    if(found)$('selChat').value=cc.model;
+  }
+  if(!$('selChat').value&&cc.default&&!cj.running)$('selChat').value=cc.default;
+  if(!$('bAuto')._arm)$('bAuto').textContent='开机自启：'+(d.autostart?'已开启':'未开启');
+  var g=d.gpu;
+  $('gpu').textContent=g?(g.name+'　显存 '+g.used_mb+' / '+g.total_mb+' MB ('+g.pct+'%)　负载 '+g.util_pct+'%'):'未读到 nvidia-smi';
+  $('logs').textContent=d.logs||'—';
+  if(!loadedOnce){
+    try{
+      var r2=await fetch(API+'/api/models',{cache:'no-store'});var m=await r2.json();
+      var sel=$('selModel');sel.innerHTML='';
+      (m.models||[]).filter(function(x){return x.kind==='embed'}).forEach(function(x){
+        var op=document.createElement('option');op.value=x.file;op.textContent=x.file+'  ('+x.size_gb+' GB)';sel.appendChild(op);
+      });
+      if(idle.active_model)sel.value=idle.active_model;
+      var selc=$('selChat');selc.innerHTML='';
+      (m.models||[]).filter(function(x){return x.kind==='chat'}).forEach(function(x){
+        var op=document.createElement('option');op.value=x.file;op.textContent=x.file+'  ('+x.size_gb+' GB)';selc.appendChild(op);
+      });
+      (m.models||[]).filter(function(x){return x.kind==='projector'}).forEach(function(x){
+        var op=document.createElement('option');op.disabled=true;
+        op.value='';op.textContent=x.file+' (投影器，不可作主模型)';selc.appendChild(op);
+      });
+    }catch(e){}
+    loadedOnce=true;
+  }
+  $('foot').textContent='kai-mode 控制台（记忆栈 + llama.cpp） · build '+d.build+' · 改完 memory_console.py 重启控制台后本页会自动刷新';
 }
-function act(body,label){
-  if(busy)return;busy=true;toast(label+'…');
-  fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){
-    toast((d.ok?'✔ ':'✖ ')+(d.messages||[]).join('；'));
-    busy=false;setTimeout(load,400)}).catch(function(e){toast('请求失败: '+e);busy=false});
-}
-function useModel(f){if(confirm('切换到 '+f+' 并重启嵌入后端？'))act({action:'set-model',model:f},'切换模型')}
-el('bStart').onclick=function(){act({action:'start-embed'},'启动嵌入栈')};
-el('bRestart').onclick=function(){act({action:'restart-embed'},'重启嵌入栈')};
-el('bStop').onclick=function(){if(confirm('停止嵌入后端与代理？记忆检索会中断。'))act({action:'stop-embed'},'停止嵌入栈')};
-el('bMemStart').onclick=function(){act({action:'memory-start'},'启动记忆服务')};
-el('bMemStop').onclick=function(){if(confirm('停止记忆服务（含嵌入栈）？'))act({action:'memory-stop'},'停止记忆服务')};
-el('bLogs').onclick=function(){alert('日志目录：\n'+(window._LOG||''))};
-load();setInterval(load,3000);
-</script></body></html>"""
+$('bAuto').addEventListener('click',function(){
+  if(this._arm){clearTimeout(this._arm);this._arm=null;var on=/开启/.test(this._text||'');
+    this.textContent=this._orig;act('autostart',{options:{on:on}});return}
+  var on=!/已开启/.test($('bAuto').textContent);
+  if(!on){act('autostart',{options:{on:false}});return}
+  this._orig=$('bAuto').textContent;this._text='开启';
+  this.textContent='再点一次确认开启（登录后静默拉起全栈）';
+  this._arm=setTimeout(function(){$('bAuto')._arm=null;$('bAuto').textContent=$('bAuto')._orig},4000);
+});
+bind();refresh();setInterval(refresh,3000);
+</script></body></html>
+"""
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -553,17 +1277,43 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # silence request log
         return
 
+    def _cors(self):
+        """Reflect only the origins we actually serve: our own page, and `null` from the
+        sandboxed magpie artifact iframe. Anything else gets no CORS headers at all."""
+        origin = self.headers.get("Origin")
+        allow = None
+        if ALLOW_ANY:
+            allow = origin or "*"
+        elif origin and origin in _ALLOWED:
+            allow = origin
+        if allow:
+            self.send_header("Access-Control-Allow-Origin", allow)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Kai-Token")
+            self.send_header("Access-Control-Max-Age", "600")
+            # Chrome's Private Network Access: a public page reaching 127.0.0.1 asks for this.
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+        return allow
+
     def _send(self, code, body, ctype="application/json; charset=utf-8"):
         raw = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
+        self._cors()
         self.end_headers()
         try:
             self.wfile.write(raw)
         except (BrokenPipeError, ConnectionAbortedError):
             pass
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self._cors()
+        self.end_headers()
 
     def do_GET(self):
         path = self.path.split("?")[0]
@@ -587,10 +1337,21 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/api/action":
             self._send(404, json.dumps({"error": "not found"}))
             return
+        if CONSOLE_TOKEN and (self.headers.get("X-Kai-Token") or "") != CONSOLE_TOKEN:
+            self._send(
+                401,
+                json.dumps(
+                    {"ok": False, "messages": ["缺少或错误的 X-Kai-Token（KAI_CONSOLE_TOKEN）"]},
+                    ensure_ascii=False,
+                ),
+            )
+            return
         try:
             length = int(self.headers.get("Content-Length") or 0)
             payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
-            ok, messages = do_action(payload.get("action", ""), payload.get("model"))
+            ok, messages = do_action(
+                payload.get("action", ""), payload.get("model"), payload.get("options")
+            )
             self._send(
                 200,
                 json.dumps({"ok": bool(ok), "messages": messages}, ensure_ascii=False),
@@ -600,6 +1361,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    threading.Thread(target=_idle_watchdog, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", CONSOLE_PORT), Handler)
     srv.daemon_threads = True
     try:  # pythonw.exe has no stdout; an unguarded print would kill the server pre-serve
