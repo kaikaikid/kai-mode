@@ -2,6 +2,7 @@
 
 > 契约唯一家：`roles/output-contract.md`。本文件只定义「生成」模式所需的渲染器接口与降级规则，
 > 不定义输出结构、不绑定具体渲染器。宿主细节住适配层；OpenUI 只作一个示例。
+> 强约束：渲染器未声明 `language`／`components`／`static_fallback`／`version` 时，生成模式不得启用；宿主只能追加差异，不得另立契约。
 
 ## 1. 什么时候进入生成模式
 

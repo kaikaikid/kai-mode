@@ -119,7 +119,18 @@ def check_contract(args) -> int:
     diffs: list[str] = []
     fingerprints = {}
 
-    # 1. Unique-family declarations and 3/7/8. New contract exists, UTF-8 <=4096.
+    # 1b. Hard-rule pointers: diagram recopy in live docs stays red.
+    for p, rel in iter_text_files(repo, skip_tests=True):
+        r = rel.as_posix()
+        if r in BLOCK_RELS or r in (NEW_CONTRACT_REL, ENVELOPE_REL, SUMMARY_REL,
+                                    "docs/output-renderers.md"):
+            continue
+        if not r.endswith((".md", ".py")):
+            continue
+        if not is_output_scan_path(r, "repo"):
+            continue
+        if "diagram-design 硬判据" in read_text(p):
+            violations.append(f"repo/{r}: diagram rule recopy — point to diagram-design")
     allowed = {
         NEW_CONTRACT_REL: ("人读", "输出契约", "输出"),
         ENVELOPE_REL: ("机读", "机器", "信封"),

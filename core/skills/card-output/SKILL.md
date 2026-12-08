@@ -5,7 +5,7 @@ approved_by: human:kaikaikid
 approved: 2026-11-29
 sources: []
 description: >
-  对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按
+  对话卡片输出：把长文字回复按 active 卡组织，结构化出口（表/图/交互页）先按
   本技能路由选型，证据槽必填。当回复会超过几段文字、涉及多方案比较、改动确认、
   多步进度、信息追问或代码变更时用；图形化优先，长段落文字是兜底不是默认。
   触发：比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家。
@@ -84,4 +84,5 @@ allowed-tools: Read Grep
 
 - 颜色语义、CSS 变量、卡型线框是渲染层参考，不写进聊天正文；13 卡逐卡槽位见 [references/card-map.md](references/card-map.md)。
 - 输出契约（`roles/output-contract.md`）是结构正本：本技能不放宽契约的载体与详略约束，只在契约允许的载体里选更图形的落法。
+- 生成模式与渲染器能力声明按 `roles/output-contract.md`／`docs/output-renderers.md`；本技能只选卡型与落法，不复述渲染器接口。
 - 没有对应组件的卡型（地图、真轮播）如实降级为列表，不假装有交互。
