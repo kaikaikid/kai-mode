@@ -18,19 +18,33 @@
           "migrated_on": "2026-12-04",
           "migrated_facts": 199,
           "backup_bank": "kai-vass-backup-20261204",
-          "note": "2026-12-04 执行：Hindsight 服务在跑，kai-vass 199 条事实克隆至 kai-studio（同量、文本零丢失），目标库 name/mission 同步改为 Kai-studio；改名前先克隆出 kai-vass-backup-20261204 作回滚备份。旧库 kai-vass 保留未删，删除属高危动作待团长确认。",
+          "note": "2026-12-04 执行：Hindsight 服务在跑，kai-vass 199 条事实克隆至 kai-studio（同量、文本零丢失），目标库 name/mission 同步改为 Kai-studio；改名前先克隆出 kai-vass-backup-20261204 作回滚备份。2026-12-08 团长确认后，旧库 kai-vass（205 条）与回滚备份（199 条）均已删除；删除前全量导出存 Shared/kai-team/archive/kai-vass-backup-20261204-export-2026-12-08.json。",
           "retirement": {
             "status": "retired",
             "retired_on": "2026-12-06",
             "superseded_by": "kai-studio",
             "basis": "团长 2026-12-06 指示：kai-vass 等着退役，由 kai-studio 彻底顶替",
             "keep_legacy_alias": true,
-            "delete_bank": "pending_confirm",
-            "note": "库本体已 2026-12-04 全量迁入 kai-studio（199 条事实、回滚备份 kai-vass-backup-20261204）。退役只标状态，不删库；物理删除旧库属高危，另需团长单独确认。"
+            "delete_bank": "deleted",
+            "deleted_on": "2026-12-08",
+            "note": "库本体已 2026-12-04 全量迁入 kai-studio（199 条事实、回滚备份 kai-vass-backup-20261204）；2026-12-08 团长确认后两库均已删除，导出留档见同段 note。"
           }
         }
       },
-      "data_face": []
+      "data_face": [
+        {
+          "file": "roles/memory-bindings.json",
+          "count": 1,
+          "class": "memory-bank-migration-note",
+          "reason": "记录 2026-12-08 删除旧项目库 kai-vass 与回滚备份的事实；旧名是历史事实，不能改写。"
+        },
+        {
+          "file": "roles/registry/profile-registry/v1.json",
+          "count": 1,
+          "class": "memory-bank-migration-note",
+          "reason": "同上，由 export-role-registry 从 memory-bindings 生成的同名备注。"
+        }
+      ]
     }
   ]
 }
