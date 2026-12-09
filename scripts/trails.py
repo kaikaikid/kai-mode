@@ -1,0 +1,524 @@
+"""trails.py —— 五符号时间衰减路由账本（kai-mode 落地原型）
+
+语义复刻自 SOP.md v0.3.9 `sop_md/core/trails.py`，纯 stdlib、零依赖。
+相对原项目做三处加固（原项目均缺失）：
+
+1. `x` 写入强制 signoff 校验。原项目只在 MCP 工具描述里承诺"需人工签名确认"，
+   `cmd_trail` 代码里并无该校验，等于把安全底线放在一句说明文字上。
+2. 提供 `gate()` 布尔接口。原项目只输出人读文本摘要，没有可供程序判定的函数，
+   因此无法被门禁调用，只能在上下文里"说服"模型。
+3. `req:` 支持多个前置条件。原项目 `TRAIL_REQ_PATTERN` 带 `$` 锚定，只有行尾一个
+   能被识别，多条件场景会静默丢失。
+
+保留原项目的全部求值语义，含三处文档未写的隐藏逻辑：
+  - 新 `+` 晚于旧 `x` 且分数为负时，分数先归零再加分（residual deadlock 修复）
+  - `~` 早于最后一次 `+` 时整条跳过（避免陈旧冷却永久卡住端点）
+  - `faded` 判据为 |score| < 0.15 且距最后活动 >= 90 天
+
+行格式：`YYYY-MM-DD | <symbol> | <target> | <note>`
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+# ---------------------------------------------------------------- 常量
+
+VALID_SYMBOLS = {"+", "-", "x", "~", "!"}
+
+# symbol -> (weight, half_life_days)；`~` 与 `!` 不参与打分
+WEIGHTS: dict[str, tuple[float, float]] = {
+    "+": (1.0, 30.0),
+    "-": (-0.6, 45.0),
+    "x": (-2.5, 150.0),
+}
+
+INHIBIT_THRESHOLD = -0.15   # score <= 此值判为 inhibited
+FADED_SCORE_BAND = 0.15     # |score| < 此值且久未活动 -> faded
+FADED_IDLE_DAYS = 90
+SOFT_CAP_LINES = 150
+OLD_INHIBIT_DAYS = 150      # x 超过此天数仍拦，但提示人工复检
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:T.*)?$")
+UNTIL_RE = re.compile(r"\buntil:(\d{4}-\d{2}-\d{2})\b")
+REQ_RE = re.compile(r"\breq:([^\s;,|]+)")   # 有意不带 `$`，支持多前置条件
+SIGNOFF_RE = re.compile(r"\bsignoff:([^\s;,|]+)")
+
+TRAILS_HEADER = (
+    "# trails.log — append-only routing ledger (5 symbols: + - x ~ !)\n"
+    "# format: YYYY-MM-DD | <sym> | <target> | <note>\n"
+    "# `x` requires human signoff: note MUST contain signoff:<who>\n"
+)
+
+
+# ---------------------------------------------------------------- 解析
+
+def parse_date(raw: str) -> dt.date | None:
+    if not DATE_RE.match(raw):
+        return None
+    try:
+        return dt.date.fromisoformat(raw)
+    except ValueError:
+        return None
+
+
+def parse_line(line: str, seq: int = 0) -> dict[str, Any] | None:
+    """解析一行 trail。无效行返回 None（与原文一致：静默跳过，由 lint 负责报警）。"""
+    s = line.strip()
+    if not s or s.startswith("#"):
+        return None
+    parts = [p.strip() for p in s.split("|", 3)]
+    if len(parts) < 4:
+        return None
+    d_raw, sym, target_raw, note = parts
+    if sym not in VALID_SYMBOLS:
+        return None
+    m = DATE_PREFIX_RE.match(d_raw)
+    if not m:
+        return None
+    ev_date = parse_date(m.group(1))
+    if ev_date is None:
+        return None
+    target = target_raw[7:].strip() if target_raw.startswith("target:") else target_raw
+    if not target or any(ch.isspace() for ch in target):
+        return None
+    return {
+        "date": ev_date,
+        "seq": seq,
+        "sym": sym,
+        "target": target,
+        "note": note,
+        "line": s,
+    }
+
+
+def load_events(paths: list[Path]) -> list[dict[str, Any]]:
+    """合并多个 trails.log，按 (date, seq) 排序，保证跨文件确定性重放。"""
+    events: list[dict[str, Any]] = []
+    seq = 0
+    for p in paths:
+        if not p.is_file():
+            continue
+        for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            seq += 1
+            ev = parse_line(raw, seq)
+            if ev:
+                events.append(ev)
+    events.sort(key=lambda e: (e["date"], e["seq"]))
+    return events
+
+
+# ---------------------------------------------------------------- 求值
+
+def _new_state() -> dict[str, Any]:
+    return {
+        "score": 0.0,
+        "last_pos": None, "last_pos_key": None,
+        "last_neg": None, "last_neg_key": None,
+        "hard_inhibit": None, "hard_inhibit_key": None,
+        "cooldown_until": None, "cooldown_key": None,
+        "cooldown_reqs": [],
+        "last_incident": None, "last_incident_key": None,
+        "latest_note": "",
+        "latest_key": None,
+    }
+
+
+def evaluate(events: list[dict[str, Any]], today: dt.date) -> dict[str, dict[str, Any]]:
+    """按时间重放计算每个 target 的衰减后状态。"""
+    state: dict[str, dict[str, Any]] = {}
+
+    for ev in events:
+        target = ev["target"]
+        key = (ev["date"], ev["seq"])
+        age = max(0, (today - ev["date"]).days)
+        info = state.setdefault(target, _new_state())
+        sym = ev["sym"]
+        note = ev["note"]
+
+        if info["latest_key"] is None or key > info["latest_key"]:
+            info["latest_key"] = key
+            info["latest_note"] = f"[{ev['date'].isoformat()} {sym}] {note}"
+
+        if sym == "+":
+            # 隐藏逻辑 1：新 `+` 晚于旧 `x` 且分数为负 -> 先归零再计入
+            if info["hard_inhibit_key"] is not None and key > info["hard_inhibit_key"]:
+                if info["score"] < 0.0:
+                    info["score"] = 0.0
+            w, h = WEIGHTS["+"]
+            info["score"] += w * math.pow(2.0, -age / h)
+            if info["last_pos_key"] is None or key > info["last_pos_key"]:
+                info["last_pos"] = ev["date"]
+                info["last_pos_key"] = key
+            # 新的 `+` 清掉更早的冷却
+            if info["cooldown_key"] is not None and key > info["cooldown_key"]:
+                info["cooldown_until"] = None
+                info["cooldown_reqs"] = []
+
+        elif sym == "-":
+            w, h = WEIGHTS["-"]
+            info["score"] += w * math.pow(2.0, -age / h)
+            if info["last_neg_key"] is None or key > info["last_neg_key"]:
+                info["last_neg"] = ev["date"]
+                info["last_neg_key"] = key
+
+        elif sym == "x":
+            w, h = WEIGHTS["x"]
+            info["score"] += w * math.pow(2.0, -age / h)
+            if info["hard_inhibit_key"] is None or key > info["hard_inhibit_key"]:
+                info["hard_inhibit"] = ev["date"]
+                info["hard_inhibit_key"] = key
+
+        elif sym == "~":
+            if info["cooldown_key"] is None or key > info["cooldown_key"]:
+                info["cooldown_key"] = key
+            # 隐藏逻辑 2：早于最后一次 `+` 的陈旧冷却整条跳过
+            if info["last_pos_key"] is not None and key < info["last_pos_key"]:
+                continue
+            m = UNTIL_RE.search(note)
+            if m:
+                cd = parse_date(m.group(1))
+                if cd and (info["cooldown_until"] is None or cd > info["cooldown_until"]):
+                    info["cooldown_until"] = cd
+            for r in REQ_RE.findall(note):
+                if r not in info["cooldown_reqs"]:
+                    info["cooldown_reqs"].append(r)
+
+        elif sym == "!":
+            if info["last_incident_key"] is None or key > info["last_incident_key"]:
+                info["last_incident"] = ev["date"]
+                info["last_incident_key"] = key
+
+    return state
+
+
+def classify(info: dict[str, Any], today: dt.date) -> tuple[str, str]:
+    """返回 (category, tag)。优先级：x > ~ > req: > 摩擦 > faded > active。"""
+    score = round(info["score"], 3)
+    key = info["latest_key"]
+
+    # 1. 硬否决：晚于最后一次 `+`
+    if info["hard_inhibit"] is not None and (
+        info["last_pos_key"] is None or info["hard_inhibit_key"] > info["last_pos_key"]
+    ):
+        age = max(0, (today - info["hard_inhibit"]).days)
+        if age >= OLD_INHIBIT_DAYS:
+            return "inhibited", f"OLD INHIBIT ({age}d ago) — still pruned, ask human if re-check needed"
+        return "inhibited", f"HARD INHIBITED ({age}d ago)"
+
+    pos_key = info["last_pos_key"]
+    cd_newer_than_pos = (pos_key is None) or (
+        info["cooldown_key"] is not None and info["cooldown_key"] > pos_key
+    )
+
+    # 2. 冷却期
+    cd = info["cooldown_until"]
+    if cd is not None and today <= cd and cd_newer_than_pos:
+        suffix = f" (req: {', '.join(info['cooldown_reqs'])})" if info["cooldown_reqs"] else ""
+        return "cooling", f"cooldown until {cd}{suffix}"
+
+    # 3. 前置条件门（无 until 时仅靠 req 生效）
+    if info["cooldown_reqs"] and cd_newer_than_pos:
+        return "check_req", f"verify precondition: {', '.join(info['cooldown_reqs'])}"
+
+    # 4. 摩擦累积达阈值
+    if score <= INHIBIT_THRESHOLD:
+        return "inhibited", "recent negative friction"
+
+    last_activity = max(
+        [d for d in (info["last_pos"], info["last_neg"]) if d is not None],
+        default=None,
+    )
+
+    # 5. 已淡化
+    if (
+        last_activity is not None
+        and abs(score) < FADED_SCORE_BAND
+        and (today - last_activity).days >= FADED_IDLE_DAYS
+    ):
+        return "faded", f"faded trail (inactive {(today - last_activity).days}d)"
+
+    if last_activity is None:
+        return "active", "neutral (! incident log — check note)"
+
+    inc = info["last_incident_key"]
+    if inc is not None and (pos_key is None or inc > pos_key):
+        return "active", "active (latest: ! incident — check note)"
+
+    return "active", "active trail"
+
+
+def summarize(state: dict[str, dict[str, Any]], today: dt.date,
+              active_limit: int = 10) -> dict[str, list[dict[str, Any]]]:
+    """按类别归集，active 类截断到 active_limit（对应原项目 payload 预算）。"""
+    bucket: dict[str, list[dict[str, Any]]] = {
+        "inhibited": [], "cooling": [], "check_req": [], "active": [], "faded": [],
+    }
+    for target, info in state.items():
+        cat, tag = classify(info, today)
+        bucket[cat].append({
+            "target": target,
+            "score": round(info["score"], 3),
+            "status": tag,
+            "latest": info["latest_note"],
+        })
+    bucket["active"].sort(
+        key=lambda x: (1 if "! incident" in x["status"] else 0, x["score"]),
+        reverse=True,
+    )
+    bucket["active"] = bucket["active"][:active_limit]
+    return bucket
+
+
+# ---------------------------------------------------------------- 判定接口
+
+def gate(state: dict[str, dict[str, Any]], target: str,
+         today: dt.date) -> tuple[bool, str]:
+    """供门禁调用的布尔判定。
+
+    这是原项目缺失的最关键一环：把"读到的提示"变成"调用前必须通过的函数"。
+    """
+    info = state.get(target)
+    if info is None:
+        return True, "no trail"
+    cat, tag = classify(info, today)
+    if cat == "inhibited":
+        return False, f"[INHIBITED — DO NOT ROUTE] {tag}"
+    if cat == "cooling":
+        return False, f"[COOLDOWN] {tag}"
+    if cat == "check_req":
+        return False, f"[PRECONDITION GATE — VERIFY BEFORE ROUTING] {tag}"
+    return True, f"[OK] {tag}"
+
+
+# ---------------------------------------------------------------- 写入
+
+def validate_write(sym: str, target: str, note: str) -> str | None:
+    """返回错误信息，None 表示通过。"""
+    if sym not in VALID_SYMBOLS:
+        return f"invalid symbol `{sym}`; use one of {sorted(VALID_SYMBOLS)}"
+    t = target.strip()
+    if t.startswith("target:"):
+        t = t[7:].strip()
+    if not t or "|" in t or any(ch.isspace() for ch in t):
+        return f"invalid target `{target}`; must be a slug without spaces or `|`"
+    # 加固 1：x 必须带人工签核，堵死外部内容伪造否决的路径
+    if sym == "x" and not SIGNOFF_RE.search(note):
+        return ("`x` (permanent veto) requires human signoff in note: "
+                "e.g. `... signoff:kaige 2026-12-09`")
+    return None
+
+
+def append_line(path: Path, sym: str, target: str, note: str,
+                *, date_str: str | None = None,
+                until: str | None = None,
+                reqs: list[str] | None = None) -> None:
+    err = validate_write(sym, target, note)
+    if err:
+        raise ValueError(err)
+
+    day = date_str or dt.date.today().isoformat()
+    if parse_date(day) is None:
+        raise ValueError(f"invalid date `{day}`")
+
+    clean_target = target.strip()
+    if clean_target.startswith("target:"):
+        clean_target = clean_target[7:].strip()
+
+    clean_note = " ".join(note.splitlines()).replace("|", "/").strip()
+    tags: list[str] = []
+    if until:
+        if parse_date(until) is None:
+            raise ValueError(f"invalid until `{until}`")
+        if f"until:{until}" not in clean_note:
+            tags.append(f"until:{until}")
+    for r in reqs or []:
+        rc = r.strip()
+        if not rc or any(ch.isspace() for ch in rc) or "|" in rc:
+            raise ValueError(f"invalid req `{r}`")
+        tok = rc if rc.startswith("req:") else f"req:{rc}"
+        if tok not in clean_note:
+            tags.append(tok)
+    if tags:
+        clean_note = f"{clean_note} {' '.join(tags)}".strip()
+
+    line = f"{day} | {sym} | {clean_target} | {clean_note}\n"
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        path.write_text(TRAILS_HEADER, encoding="utf-8")
+    with open(path, "a", encoding="utf-8", newline="") as fh:
+        fh.write(line)
+
+
+# ---------------------------------------------------------------- lint
+
+def lint(path: Path) -> list[str]:
+    """结构校验，供 doctor 检查项调用。只报错不改文件。"""
+    issues: list[str] = []
+    if not path.is_file():
+        return issues
+    entries = 0
+    for idx, raw in enumerate(
+        path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1
+    ):
+        line = raw.strip()
+        if not line:
+            issues.append(f"{path.name}:{idx}: blank line detected")
+            continue
+        if line.startswith("#"):
+            continue
+        entries += 1
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) < 4:
+            issues.append(f"{path.name}:{idx}: fewer than 4 pipe-separated columns")
+            continue
+        if len(parts) > 4:
+            issues.append(f"{path.name}:{idx}: extra `|` in note column ({len(parts)} cols; expected 4)")
+        d_raw, sym, target, note = parts[0], parts[1], parts[2], "|".join(parts[3:])
+        if parse_date(d_raw) is None:
+            issues.append(f"{path.name}:{idx}: invalid calendar date `{d_raw}`")
+        if sym not in VALID_SYMBOLS:
+            issues.append(f"{path.name}:{idx}: invalid symbol `{sym}`")
+        if not target or target.startswith("target:") or any(ch.isspace() for ch in target):
+            issues.append(f"{path.name}:{idx}: non-canonical target `{target}`")
+        if sym == "x" and not SIGNOFF_RE.search(note):
+            issues.append(f"{path.name}:{idx}: `x` without signoff — unsigned veto rejected")
+        for um in UNTIL_RE.finditer(note):
+            if parse_date(um.group(1)) is None:
+                issues.append(f"{path.name}:{idx}: invalid until:{um.group(1)}")
+    if entries > SOFT_CAP_LINES:
+        issues.append(f"{path.name}: {entries} entries exceed soft cap {SOFT_CAP_LINES}; "
+                      "fold stale lines into archive/ (preserve active `x` vetoes)")
+    return issues
+
+
+# ---------------------------------------------------------------- 自测
+
+def _selftest() -> None:
+    D = dt.date
+    today = D(2026, 12, 9)
+    ok = 0
+    fail: list[str] = []
+
+    def chk(name: str, cond: bool) -> None:
+        nonlocal ok
+        if cond:
+            ok += 1
+        else:
+            fail.append(name)
+
+    # 1. 符号权重与半衰期
+    st = evaluate([
+        parse_line("2026-12-09 | + | a | ok", 1),
+        parse_line("2026-12-09 | - | b | friction", 2),
+        parse_line("2026-12-09 | x | c | dead end signoff:kaige", 3),
+    ], today)
+    chk("+ 当天 = 1.0", abs(st["a"]["score"] - 1.0) < 1e-9)
+    chk("- 当天 = -0.6", abs(st["b"]["score"] + 0.6) < 1e-9)
+    chk("x 当天 = -2.5", abs(st["c"]["score"] + 2.5) < 1e-9)
+
+    # 2. 半衰期：30 天后 + 恰好 0.5
+    st = evaluate([parse_line("2026-11-09 | + | a | ok", 1)], today)
+    chk("+ 30d 半衰 = 0.5", abs(st["a"]["score"] - 0.5) < 1e-9)
+
+    # 3. 边界：单条 - 在 90 天后恰为 -0.15（仍拦）
+    st = evaluate([parse_line("2026-09-10 | - | b | f", 1)], today)
+    sc = st["b"]["score"]
+    chk("- 90d = -0.15", abs(sc + 0.15) < 1e-3)
+    chk("- 90d 仍 inhibited", classify(st["b"], today)[0] == "inhibited")
+
+    # 4. 约 136 天后不再 inhibitory
+    st = evaluate([parse_line("2026-07-26 | - | b | f", 1)], today)
+    chk("- 136d 放行", classify(st["b"], today)[0] != "inhibited")
+
+    # 5. 隐藏逻辑 1：x 后的 + 归零再加（+1.0 而非 +0.375）
+    st = evaluate([
+        parse_line("2026-12-01 | x | c | dead signoff:kaige", 1),
+        parse_line("2026-12-09 | + | c | recovered", 2),
+    ], today)
+    chk("x->+ 得 +1.0", abs(st["c"]["score"] - 1.0) < 1e-9)
+    chk("x->+ 解除抑制", classify(st["c"], today)[0] == "active")
+
+    # 6. 隐藏逻辑 2：早于最后一次 + 的 ~ 被跳过
+    st = evaluate([
+        parse_line("2026-11-01 | ~ | d | cooldown until:2027-01-01", 1),
+        parse_line("2026-12-05 | + | d | works fine", 2),
+    ], today)
+    chk("陈旧 ~ 被跳过", classify(st["d"], today)[0] == "active")
+
+    # 7. 有效冷却
+    st = evaluate([parse_line("2026-12-05 | ~ | e | quota until:2026-12-20 req:quota_reset", 1)], today)
+    cat, tag = classify(st["e"], today)
+    chk("有效 ~ 判 cooling", cat == "cooling")
+    chk("req 被解析", st["e"]["cooldown_reqs"] == ["quota_reset"])
+
+    # 8. gate 布尔接口
+    st = evaluate([parse_line("2026-12-09 | x | dead-svc | signoff:kaige", 1)], today)
+    allowed, reason = gate(st, "dead-svc", today)
+    chk("gate 拦 x", allowed is False and "INHIBITED" in reason)
+    chk("gate 放未知端点", gate(st, "never-seen", today)[0] is True)
+
+    # 9. signoff 强制
+    chk("x 无 signoff 被拒", validate_write("x", "t", "no signature") is not None)
+    chk("x 带 signoff 通过", validate_write("x", "t", "ok signoff:kaige 2026-12-09") is None)
+    chk("+ 无需 signoff", validate_write("+", "t", "fine") is None)
+
+    # 10. faded 判据
+    st = evaluate([parse_line("2026-06-01 | + | g | old", 1)], today)
+    chk("久远小分判 faded", classify(st["g"], today)[0] == "faded")
+
+    # 11. lint
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "trails.log"
+        p.write_text(
+            "2026-12-09 | + | good | ok\n"
+            "2026-13-45 | + | bad-date | x\n"
+            "2026-12-09 | ? | bad-sym | x\n"
+            "2026-12-09 | x | no-signoff | x\n"
+            "\n"
+            "short | line\n",
+            encoding="utf-8",
+        )
+        issues = lint(p)
+        chk("lint 抓到坏日期", any("invalid calendar date" in i for i in issues))
+        chk("lint 抓到坏符号", any("invalid symbol" in i for i in issues))
+        chk("lint 抓到未签核 x", any("without signoff" in i for i in issues))
+        chk("lint 抓到空行", any("blank line" in i for i in issues))
+        chk("lint 抓到列数不足", any("fewer than 4" in i for i in issues))
+
+        # 12. 写入 -> 读回闭环
+        p2 = Path(td) / "w.log"
+        append_line(p2, "~", "svc-x", "rate limited", until="2026-12-20", reqs=["quota_reset"])
+        back = load_events([p2])
+        chk("写入可读回", len(back) == 1 and back[0]["target"] == "svc-x")
+        chk("until 已落盘", "until:2026-12-20" in back[0]["note"])
+        chk("req 已落盘", "req:quota_reset" in back[0]["note"])
+        chk("写回的 x 被拒", _raises(lambda: append_line(p2, "x", "svc-y", "no sign")))
+
+    total = ok + len(fail)
+    print(f"selftest: {ok}/{total} passed")
+    if fail:
+        for f in fail:
+            print(f"  FAIL: {f}")
+        raise SystemExit(1)
+    print("all semantics verified")
+
+
+def _raises(fn) -> bool:
+    try:
+        fn()
+    except ValueError:
+        return True
+    return False
+
+
+if __name__ == "__main__":
+    _selftest()
