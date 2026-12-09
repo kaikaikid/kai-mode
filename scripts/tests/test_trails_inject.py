@@ -46,6 +46,46 @@ def test_no_ledger_injects_nothing(ledger):
     assert rolelib.render_trails_block(TODAY) == ""
 
 
+@pytest.fixture()
+def repo_ledger(ledger, tmp_path):
+    """仓内账本真身（第 4 层的仓内读端）。以前 fixture 只建了空目录，这一层等于零覆盖。"""
+    p = tmp_path / "repo" / "state" / "trails" / "trails.log"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def test_repo_side_ledger_is_read(repo_ledger):
+    """只写仓内账本、中央库为空时，注入层也必须看得到否决。"""
+    repo_ledger.write_text("2026-12-09 | x | svc-z | dead signoff:kaige 2026-12-09\n",
+                           encoding="utf-8")
+    block = rolelib.render_trails_block(TODAY)
+    assert "[INHIBITED — DO NOT ROUTE]" in block and "svc-z" in block
+
+
+def test_agent_data_root_branch_is_read(repo_ledger, tmp_path, monkeypatch):
+    """KAI_AGENT_DATA_ROOT 分支（测试与多项目口径）必须真的被读到。"""
+    root = tmp_path / "agentdata"
+    (root / "memory").mkdir(parents=True)
+    (root / "memory" / "trails.log").write_text(
+        "2026-12-09 | x | svc-r | dead signoff:kaige 2026-12-09\n", encoding="utf-8")
+    monkeypatch.setenv("KAI_AGENT_DATA_ROOT", str(root))
+    block = rolelib.render_trails_block(TODAY)
+    assert "[INHIBITED — DO NOT ROUTE]" in block and "svc-r" in block
+
+
+def test_same_row_in_repo_and_central_injected_once(repo_ledger, ledger):
+    """同一行仓内与中央库各一份：faded 不许因双倍计分被翻成 inhibited 注入。
+
+    实测未去重时 100 天前的一条 `-`（score -0.129, faded）会变 -0.257 并被判 inhibited，
+    于是凭空多出一条「不许路由」——这条测试守的就是这个翻转。
+    """
+    row = "2026-09-01 | - | svc-o | quota burned\n"
+    repo_ledger.write_text(row, encoding="utf-8")
+    assert rolelib.render_trails_block(TODAY) == ""      # 单份：faded，不注入
+    ledger.write_text(row, encoding="utf-8")
+    assert rolelib.render_trails_block(TODAY) == ""      # 两处各一份：仍是 faded
+
+
 def test_veto_and_precondition_only(ledger):
     ledger.write_text(
         "2026-12-09 | x | svc-z | dead signoff:kaige 2026-12-09\n"

@@ -116,8 +116,13 @@ if (-not (Test-Path $trailsPy)) {
             Say "  警告：端点 $TrailTarget 被账本否决 —— $gateText"
             Say "    当前只报不拦（试点口径）。要真拦加 -EnforceTrailGate"
         }
+    } elseif ($gateCode -eq 1) {
+        Say "  失败：trails 账本读不出来，闸门无法判定（rc=1）—— $gateText"
+        Say "    账本读不到 ≠ 没有否决。先修账本（路径类型／权限／中央库读端），不许当放行用"
+        $problems++
     } elseif ($gateCode -ne 0) {
-        Say "  跳过：trails 闸门跑不通（rc=$gateCode）：$gateText"
+        Say "  失败：trails 闸门异常退出（rc=$gateCode），无法判定 —— $gateText"
+        $problems++
     } else {
         Say "  通过：端点 $TrailTarget 未否决 —— $gateText"
     }

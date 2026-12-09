@@ -22,12 +22,16 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import logging
 import math
 import os
 import re
+import stat
 import sys
 from pathlib import Path
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------- 常量
 
@@ -100,20 +104,75 @@ def parse_line(line: str, seq: int = 0) -> dict[str, Any] | None:
     }
 
 
+class TrailReadError(RuntimeError):
+    """账本存在但读不出来（不是普通文件、权限拒绝、IO 失败、中央库读端不可用）。
+
+    这类情况必须让调用方看见。把「读不到」当成「没有否决」，等于把结构故障洗成放行
+    信号：gate 会 rc=0 输出 "no trail"，比直接报错危险得多。
+    """
+
+
+# 去重键：一行账本的语义内容。同一条记录同时落在仓内与中央库时只能算一次。
+EVENT_KEY_FIELDS = ("date", "sym", "target", "note")
+
+
+def _read_one(p: Path) -> str:
+    """读一份账本。文件不存在返回空串（未启用）；存在但读不出来抛 TrailReadError。"""
+    try:
+        st = p.stat()
+    except FileNotFoundError:
+        return ""
+    except OSError as exc:
+        raise TrailReadError(f"账本路径不可访问：{p}（{exc}）") from exc
+    if stat.S_ISDIR(st.st_mode):
+        raise TrailReadError(f"账本路径是目录，不是账本文件：{p}")
+    if not stat.S_ISREG(st.st_mode):
+        raise TrailReadError(f"账本路径不是普通文件：{p}")
+    try:
+        return p.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError as exc:
+        raise TrailReadError(f"账本不可读：{p}（{exc}）") from exc
+
+
+def _dedupe(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """按内容键幂等去重，保留先出现的一份（仓内账本排在前），丢弃条数走 warning。"""
+    kept: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
+    dropped = 0
+    for ev in events:
+        key = tuple(ev[f] for f in EVENT_KEY_FIELDS)
+        if key in seen:
+            dropped += 1
+            continue
+        seen.add(key)
+        kept.append(ev)
+    if dropped:
+        log.warning(
+            "trails 合并读去重：丢弃 %d 条重复记录（键 date/sym/target/note，保留先出现的一份）",
+            dropped,
+        )
+    return kept
+
+
 def load_events(paths: list[Path]) -> list[dict[str, Any]]:
-    """合并多个 trails.log，按 (date, seq) 排序，保证跨文件确定性重放。"""
+    """合并多个 trails.log，按 (date, seq) 排序重放，再按内容键幂等去重。
+
+    去重不是洁癖：同一行在两处各有一份时会双倍计分——实测一行 `x` 从 score -1.2
+    变 -2.4，100 天前的记录从 faded 翻成 inhibited，分类直接错。
+    """
     events: list[dict[str, Any]] = []
     seq = 0
     for p in paths:
-        if not p.is_file():
+        text = _read_one(Path(p))
+        if not text:
             continue
-        for raw in p.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        for raw in text.splitlines():
             seq += 1
             ev = parse_line(raw, seq)
             if ev:
                 events.append(ev)
     events.sort(key=lambda e: (e["date"], e["seq"]))
-    return events
+    return _dedupe(events)
 
 
 # ---------------------------------------------------------------- 求值
@@ -529,6 +588,7 @@ def _raises(fn) -> bool:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_LOG_REL = Path("state") / "trails" / "trails.log"
 GATE_EXIT_OK = 0
+GATE_EXIT_ERROR = 1   # 账本读不出来：无法判定，按失败处理，绝不退化成放行
 GATE_EXIT_BLOCKED = 3
 
 
@@ -536,28 +596,32 @@ def _central_logs() -> list[Path]:
     """中央库账本（跨项目）。两个来源：测试用的 KAI_AGENT_DATA_ROOT、正本 memory.paths 的 trails_log。
 
     memory.paths 是路径正本（`engine/memory/memory_paths.py` 的读端口径），这里只管调，
-    不自己拼盘符；拿不到就退化成只有仓内账本，不报错。
+    不自己拼盘符。读端拿不到就抛 TrailReadError 上抛、由 CLI 转成 rc=1：
+    「中央库读端坏了」和「没有中央库账本」是两件事，前者静默降级成只读仓内，
+    会让 gate 以 rc=0 说 "no trail"，把结构故障当成安全放行。
     """
     out: list[Path] = []
     data_root = os.environ.get("KAI_AGENT_DATA_ROOT", "").strip()
     if data_root:
         out.append(Path(data_root) / "memory" / "trails.log")
+    mem_dir = str(REPO_ROOT / "engine" / "memory")
+    if mem_dir not in sys.path:  # 存量导入方式，工程规范禁止新增同类注入
+        sys.path.insert(0, mem_dir)
     try:
-        mem_dir = str(REPO_ROOT / "engine" / "memory")
-        if mem_dir not in sys.path:
-            sys.path.insert(0, mem_dir)
         import memory_paths  # noqa: PLC0415 — 只有走到默认落点才需要，避免顶层依赖
-
-        central = memory_paths.trails_log()
-        if central not in out:
-            out.append(central)
-    except Exception:
-        pass  # 读端点缺失/损坏都不该让 gate 崩；账本少读一份只会少判，不会误判成放行之外的错
+    except Exception as exc:
+        raise TrailReadError(f"中央库读端 memory_paths 导入失败：{exc}") from exc
+    try:
+        central = Path(memory_paths.trails_log())
+    except Exception as exc:
+        raise TrailReadError(f"中央库读端 memory_paths.trails_log() 调用失败：{exc}") from exc
+    if central not in out:
+        out.append(central)
     return out
 
 
 def _default_paths() -> list[Path]:
-    """仓内账本在前，中央库在后。合并读：同一端点在两处都有记录时按 (date, seq) 重放。"""
+    """仓内账本在前，中央库在后。合并读：按 (date, seq) 重放，再按内容键去重。"""
     return [REPO_ROOT / DEFAULT_LOG_REL, *_central_logs()]
 
 
@@ -624,7 +688,11 @@ def cmd_trail(args) -> int:
 
 
 def cmd_lint(args) -> int:
-    present = [p for p in _pick_paths(args.path) if p.is_file()]
+    paths = _pick_paths(args.path)
+    for p in paths:
+        if p.exists() and not p.is_file():
+            raise TrailReadError(f"账本路径存在但不是普通文件：{p}")
+    present = [p for p in paths if p.is_file()]
     if not present:
         print("no trails.log yet")
         return 0
@@ -644,7 +712,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = ap.add_subparsers(dest="cmd")
 
-    g = sub.add_parser("gate", help="调用前判定：放行 rc=0，拒绝 rc=3")
+    g = sub.add_parser("gate", help="调用前判定：放行 rc=0，拒绝 rc=3，账本不可读 rc=1")
     g.add_argument("--target", required=True, help="端点 slug，如 svc-quota")
     g.add_argument("--today", help="按指定日期复算（YYYY-MM-DD），默认今天")
     g.add_argument("--path", help="只读这一份账本，默认仓内 + 中央库")
@@ -679,7 +747,14 @@ def main(argv: list[str] | None = None) -> int:
     if not hasattr(args, "func"):
         ap.print_help()
         return 2
-    return args.func(args)
+    try:
+        return args.func(args)
+    except TrailReadError as exc:
+        # 判定不出来就报错退出，不拿 rc=0 冒充「没有否决」
+        print(f"trails: {exc}", file=sys.stderr)
+        print("trails: 账本读不出来，无法判定，按失败处理（rc=1）；先修账本再 gate",
+              file=sys.stderr)
+        return GATE_EXIT_ERROR
 
 
 if __name__ == "__main__":

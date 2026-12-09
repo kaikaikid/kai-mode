@@ -191,7 +191,7 @@ python scripts/trails.py lint
 
 ```
 1. trails.py 纯函数              ✓ 已完成（27/27 自测通过）
-2. CLI 薄壳 gate/smell/trail/lint  ✓ 已完成（test_trails_cli 8 条）
+2. CLI 薄壳 gate/smell/trail/lint  ✓ 已完成（test_trails_cli 15 条，含 P0 修复后新增 6 条不可读路径用例）
 3. checks_trails.py 登记第 52 项  ✓ 已完成（坏行红／未启用绿／无机制跳）
 4. memory.paths 加 trails_log 键  ✓ 已完成（读端 trails_log() + 默认落点合读）
 5. pre-apply-check.ps1 接入 gate  ✓ 已完成（默认只报不拦，-EnforceTrailGate 才 rc=3）
@@ -238,8 +238,11 @@ python scripts/trails.py lint
 
 > **落地注记（2026-12-09）· 第 4、5 层**：与上文的两点差异，以本注记为准。
 > ① 第 4 层的 `trails_log` 键走 `engine/memory/memory_paths.py` 的读端（新增 `trails_log()`），
-> `scripts/trails.py` 的 `_central_logs()` 现导现用，取不到就退化成只读仓内账本、不报错；
-> 顺序是「仓内 `state/trails/trails.log` 在前，中央库在后」，同一 target 两处都有记录时按 `(date, seq)` 重放。
+> `scripts/trails.py` 的 `_central_logs()` 现导现用；**账本路径存在但读不出来（权限拒绝、被建成目录、
+> 中央库 import 失败）不再静默跳过，而是抛 `TrailReadError` 并以 `gate` rc=1 暴露**（原写"取不到就退化成只读仓内账本、不报错"，
+> 2026-12-09 P0 修复后作废：静默退化会把"账本读不到"混成"没有否决"）；
+> 顺序是「仓内 `state/trails/trails.log` 在前，中央库在后」，两处合读后**按内容键 `(date, sym, target, note)` 幂等去重**，
+> 重复项保留仓内那份并在日志里计数（未去重时同一行会双倍计分，把 `faded` 翻成 `inhibited`）。
 > ② 第 5 层默认**不注入**，`render-roles.py prompt --with-trails` 才开：静态渲染器无法判断任务类型，
 > 而"条件触发"本来就要求调用方按任务判定，把决定权交给显式开关比猜更诚实；同时默认零变化，不波及既有渲染基线。
 > 注入只出 `[INHIBITED — DO NOT ROUTE]` 与 `[PRECONDITION GATE — VERIFY BEFORE ROUTING]` 两块，

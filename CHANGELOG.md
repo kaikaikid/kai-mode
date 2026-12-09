@@ -2,19 +2,24 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
-## 未发布 — 2026-12-09
+## 0.56.0 — 2026-12-09
+
+- **P0-1 账本不可读必须暴露（`gate` 新增 rc=1）**：此前 `scripts/trails.py` 对"路径存在但不是文件"直接 `continue`、`read_text` 无 try、`_central_logs()` 一根 `except Exception: pass` 兜住中央库全部异常——权限拒绝或路径被建成目录时，`gate` 回 `rc=0` 并打印 `no trail`，把"读不出来"说成"没有否决"。实测复现：`state/trails/trails.log` 建成目录 → rc=0。现改：新增 `TrailReadError` 与单文件读端 `_read_one()`，只把 `FileNotFoundError` 当"没有账本"，其余 `OSError`／非普通文件／中央库 `import memory_paths` 失败／`trails_log()` 抛异常全部上抛；`main()` 捕获后 stderr 报出具体路径并 `return 1`（新增 `GATE_EXIT_ERROR=1`）；`lint` 对目录路径同样 rc=1；`gate` 帮助文案改为「放行 rc=0，拒绝 rc=3，账本不可读 rc=1」。`scripts/pre-apply-check.ps1` 第 4 项对 rc=1 判失败、`$problems++`，不再落到"四项全过"；其余非 0 退出码也从"跳过"改为计失败。
+- **P0-2 合并读按内容键幂等去重**：`load_events` 原按 `(date, seq)` 重放，而 `seq` 只在单文件内有意义；同一行在仓内与中央库各一份时会被算两遍。实测：100 天前一条 `-`（score −0.129，`faded`）双份后变 −0.257 被判 `inhibited`，凭空多出"不许路由"。现按 `(date, sym, target, note)` 去重，保留先出现的那份（仓内优先），丢弃条数走 `log.warning` 计数。
+- **补测试 14 条**：新增 `scripts/tests/test_trails_merge.py`（5 条：同一行两处各一份只算一条、保留第一份、分类不翻转、丢弃计数走日志、note 不同两行都算）；`test_trails_cli.py` 增 6 条不可读路径用例（路径为目录、独占锁下不可读、中央库 import 失败、`trails_log()` 抛异常、缺失路径仍 rc=0、`lint` 目录 rc=1）；`test_trails_inject.py` 增 3 条（第 4 层仓内读端真读到、`KAI_AGENT_DATA_ROOT` 分支真读到、两处各一份注入块与单份逐字相同）。原 fixture 建了 `tmp/repo` 却从未写入仓内账本，第 4 层等于零覆盖，本轮补上。
+- **口径回写**：`VERSION`／tag `v0.56.0`／README 早已是 0.56.0 发布态，本节标题原写「未发布」已改正；ADR-0055 的 I4 基线按修复后实测重写（无命中 +0／1 条 +228／3 条 +396／超长 note +429，5 个 profile 读数相同，附测法与样本），并改掉"第 4 层取不到退化为只读仓内、不报错"的旧表述（与 P0-1 冲突）；`gate` 三态语义改四态（补 rc=1）；设计单验收计数 `test_trails_cli` 8→15 条。
+- **门禁读数**：doctor 52 项｜绿 50｜红 0｜跳过 2｜rc=0；全套 `pytest` 731 passed／1 skipped；`scripts/tests/test_trails_{cli,doctor,merge,inject}.py` 15＋8＋5＋9＝37 passed；`ruff check . --select E9,F821,F541` 全过，改动文件在默认规则集下无新增错误；plugin-check 7 插件／36 技能／0 红。
 
 - **测试解释器口径写进工程规范 §4.7**：`docs/engineering-standard.md` 新增 4.7——测试必须跑在**自带 `pytest` 的解释器**下，选取顺序 `KAI_MODE_PYTHON` → `sys.executable` → PATH `python3`/`python` → 系统安装位（`%LOCALAPPDATA%\Programs\Python\Python3*`，高版本优先），判定入口 `scripts/doctorlib/checks_skills._pick_python_with_pytest()`；附本机实测三条（宿主 runtime python311 无 pytest、agent 侧 pip 无外网装不上、正本取 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` 3.12.9／pytest 9.0.2），并明令仓内不得裸写 `python -m pytest`。与 §6.4「禁止探测并静默降级到私有运行时」同源。
-- **ADR-0055 起草案（原记 0057）**：`docs/adr/0055-trails-routing-ledger.md`。设计单第 8 项原写 0057 是预留位，实际目录顺位到 0054，取 0055 不留空洞；设计单已同步更正。正文含：账本 append-only 五符号形态、五层接线表与每层退路、`rejected[]` 不回填的决定与理由（`dream.py` L861 非空即 rc=1，回填占位会造假阳性）、gate 三态语义、**I1/I4 观察基线**（I4 实测：无命中 +0 字符／1 条 HARD INHIBITED 命中 +224 字符；I1 未取，中央账本 0 行无重试埋点），观察起点 2026-12-09／核账 2027-01-06。债务表 D-20 的「挂 I1/I4 证据前置」补上指向该 ADR 的指针，消掉无出处引用。
+- **ADR-0055 起草案（原记 0057）**：`docs/adr/0055-trails-routing-ledger.md`。设计单第 8 项原写 0057 是预留位，实际目录顺位到 0054，取 0055 不留空洞；设计单已同步更正。正文含：账本 append-only 五符号形态、五层接线表与每层退路、`rejected[]` 不回填的决定与理由（`dream.py` L861 非空即 rc=1，回填占位会造假阳性）、gate 四态语义（后补 rc=1）、**I1/I4 观察基线**（I4 实测按修复后口径：无命中 +0／1 条 +228／3 条 +396；I1 未取，中央账本 0 行无重试埋点），观察起点 2026-12-09／核账 2027-01-06。债务表 D-20 的「挂 I1/I4 证据前置」补上指向该 ADR 的指针，消掉无出处引用。
 - **`-EnforceTrailGate` 的 rc=3 发布态实走（欠项收口）**：此前只验证过「默认只报不拦」的 rc=0，rc=3 从未在发布态真跑到。本轮以 `v0.56.0` 本地 tag、工作树干净、`VERSION` 匹配为前提四态实测：否决端点 + 开关 → **rc=3**（结论「trails 闸门拦截」）；否决端点不加开关 → rc=0（降为警告行）；未否决端点 + 开关 → rc=0；不传 `-TrailTarget` → rc=0（跳过）。测试账本经 `KAI_AGENT_DATA_ROOT` 指向临时库，中央账本未被写入。
 - **trails 第 2 层落进 doctor（第 52 项 `trails-integrity`）**：新增 `scripts/doctorlib/checks_trails.py`，用 `scripts/trails.py` 的 `lint()` 校验账本列数／日期／符号／`x` 签核／空行；坏行判红，超 150 行软帽只提示。三档语义：`state/trails/trails.log` 与中央库都无文件 → 「未启用」判绿（不是判红，否则弱模型仓一律打红）；有账本无解析器 → 判红；本仓根本没 trails 机制 → 跳过。`test_doctorlib.py` 的 `EXPECTED_IDS` 在 `handoff-slots` 后插入 `trails-integrity`。
-- **trails CLI 薄壳**：`scripts/trails.py` 加 `gate`／`smell`／`trail`／`lint`／`selftest`，判定与写入全部复用原纯函数、规则不复刻第二份；`gate` 严格二值退出码（放行 0／拒绝 3），`trail` 对无签核的 `x` 直接 rc=1，`lint` 有 issue 即 rc=1。不带参数仍跑原 27 条内置自测（仓内多处按此口径调用），兼容不破。
+- **trails CLI 薄壳**：`scripts/trails.py` 加 `gate`／`smell`／`trail`／`lint`／`selftest`，判定与写入全部复用原纯函数、规则不复刻第二份；`gate` 严格退出码（放行 0／拒绝 3；P0-1 后补「账本不可读 1」），`trail` 对无签核的 `x` 直接 rc=1，`lint` 有 issue 即 rc=1。不带参数仍跑原 27 条内置自测（仓内多处按此口径调用），兼容不破。
 - **apply 前守卫加第 4 项**：`scripts/pre-apply-check.ps1` 增 `-TrailTarget` 与 `-EnforceTrailGate`。默认只报不拦（试点期先看误伤率），显式开开关才真拦并回退出码 3；未指定端点则跳过该项（gate 是按端点判的，泛 apply 没有单一端点）。1-3 项口径与退出码 1 不变。
 - **顺带修一处静默失效**：账本读取改 `utf-8-sig`。Windows 侧 `Set-Content -Encoding utf8` 必带 BOM，原实现遇 BOM 时首行日期解析失败并被丢弃，等于整本账第一条凭空消失且无任何报错。
-- **trails 第 4 层：`memory.paths` 增 `trails_log` 键**：正本 `engine/memory/memory.paths` 加 `trails_log=`，读端 `engine/memory/memory_paths.py` 加 `trails_log()`（缺文件仍走内置兜底）；`scripts/trails.py` 的默认落点改 `_central_logs()`，仓内 `state/trails/trails.log` 在前、中央库在后合读，同一端点两处都有记录时按 `(date, seq)` 重放；读端点缺失或损坏只退化为读仓内，不让 `gate` 崩。
+- **trails 第 4 层：`memory.paths` 增 `trails_log` 键**：正本 `engine/memory/memory.paths` 加 `trails_log=`，读端 `engine/memory/memory_paths.py` 加 `trails_log()`（缺文件仍走内置兜底）；`scripts/trails.py` 的默认落点改 `_central_logs()`，仓内 `state/trails/trails.log` 在前、中央库在后合读。**（本轮"按 `(date, seq)` 重放"与"读端点缺失或损坏只退化为读仓内"两句已作废，见本节 P0-1／P0-2 条：改为内容键去重 + 读不到即 rc=1。）**
 - **trails 第 5 层：渲染层注入两块**：`scripts/rolelib.py` 加 `render_trails_block()` 与 `render_v8_prompt(..., with_trails=False)`，`scripts/render-roles.py prompt --with-trails` 开闸。默认不注入（静态渲染器判不了任务类型，条件触发交给调用方显式决定，默认产物逐字不变）；只出 `[INHIBITED — DO NOT ROUTE]` 与 `[PRECONDITION GATE — VERIFY BEFORE ROUTING]`，`COOLDOWN`（第 3 层硬门已拦）与 `ACTIVE`（能做什么不该从账本学）不进上下文；无命中返回空串，连标题都不出；异常一律降级为空串。
 - **不做：第 7 项 `rejected[]` 回填**：读代码后否决。`scripts/dream.py` L861 是 `return 0 if not res["rejected"] else 1`，`rejected` 非空直接判 rc=1；把 `state/dream/run-*.json` 的 `[]` 回填成 `-` 行会把历史上"无拒绝"的五次运行变成"有拒绝"，门禁凭空变红。保守处理：不动运行数据，`[]` 即"判过且无拒绝"。
-- 门禁读数：doctor 52 项｜绿 50｜红 0｜跳过 2｜rc=0；`scripts/tests/test_trails_{cli,doctor}.py` 16 passed；`scripts/tests/test_trails_inject.py` 6 passed（加上 `test_contracts_v8` 同批 39 passed）；`ruff check . --select E9,F821,F541` 全过；plugin-check 7 插件／36 技能／0 红。
 
 ## 0.55.0 — 2026-12-08
 
