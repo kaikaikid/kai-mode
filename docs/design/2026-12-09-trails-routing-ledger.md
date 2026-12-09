@@ -196,8 +196,8 @@ python scripts/trails.py lint
 4. memory.paths 加 trails_log 键  ✓ 已完成（读端 trails_log() + 默认落点合读）
 5. pre-apply-check.ps1 接入 gate  ✓ 已完成（默认只报不拦，-EnforceTrailGate 才 rc=3）
 6. render-roles 注入摘要（条件触发）  ✓ 已完成（--with-trails 开闸，只出两块）
-7. 一次性回填 state/dream/run-*.json 的 rejected[]  ✗ 不做（理由见下条注记）
-8. ADR-0057 + 一周 Level 0 观察   ← 未开始
+7. 一次性回填 state/dream/run-*.json 的 rejected[]  ✗ 不做（dream.py L861 非空即 rc=1，回填占位会把无拒绝判成有拒绝）
+8. ADR + Level 0 观察   ← ADR 草案已起（docs/adr/0055-trails-routing-ledger.md，原记 0057，按目录顺位更正为 0055）；4 周基线观察未开始
 ```
 
 **验收标准**（唯一硬指标）：

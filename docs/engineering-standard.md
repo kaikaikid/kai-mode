@@ -71,6 +71,20 @@ AIGC:
 | 4.4 | 产品代码 : 测试代码 ≤ 3 : 1 | 机械：行数比 |
 | 4.5 | 每段测试单次运行 ≤ 120 秒 | 机械：门禁计时 |
 | 4.6 | 覆盖当前门禁的全部测试目录（含 `engine/tests`），注释声称的目录必须真跑 | 机械：runner 参数比对 |
+| 4.7 | 测试必须跑在**自带 `pytest` 的解释器**下：按 `KAI_MODE_PYTHON` → `sys.executable` → PATH `python3`/`python` → 系统安装位（`%LOCALAPPDATA%\Programs\Python\Python3*`，高版本优先）取第一个能 `import pytest` 的；全不中才退回 `sys.executable` 并显式报缺 `pytest` | 机械：`scripts/doctorlib/checks_skills.py::_pick_python_with_pytest()` |
+
+4.7 的解释器口径（本机实测，2026-12-09）：
+
+| 事实 | 证据 |
+|---|---|
+| 宿主 runtime 解释器无 `pytest` | `...\MarvisAgent\<ver>\runtime\python311\python.exe`（3.11.8）→ `No module named pytest` |
+| agent 侧装不上 | `pip install pytest` 走豆瓣源／清华源均 `ConnectTimeoutError`，无外网，不得指望现场装包 |
+| 正本解释器 | `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`（3.12.9，pytest 9.0.2）→ `python -m pytest` 可用 |
+
+因此仓内一律**不得裸写 `python -m pytest`**：在 Marvis 会话里 `python` 会解析到宿主私有 runtime，
+测试直接 ImportError。要么显式给 `KAI_MODE_PYTHON`，要么用上面 `_pick_python_with_pytest()` 的选取结果。
+本条与 §6.4「禁止在代码里探测并静默降级到私有运行时」同源：私有 runtime 带版本号，宿主一升级即失效。
+
 
 ## 5. 静态检查（MUST）
 
