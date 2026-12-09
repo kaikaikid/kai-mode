@@ -12,8 +12,11 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 ROLE_IDS = (
     "primary", "coordinator", "researcher", "architect", "engineer",
@@ -1041,6 +1044,20 @@ TRAILS_BLOCK_HEADING = "## 路由账本（trails）：开工前先看这两块"
 # ACTIVE 是"能做什么"，模型不需要从账本里学这个。
 TRAILS_INJECT_CATEGORIES = ("inhibited", "check_req")
 
+# 注入侧 note 上限：账本里的存量长 note（写入上限是 2026-12-09 才加的）不能原样搬进
+# 上下文，否则单条注入会顶破 ADR-0055 I4 的「单条 <=300 字符」。写入侧已截到 96，
+# 这里再收到 80 是对存量账本的兜底；两条路径都不允许静默超限。
+TRAILS_NOTE_INJECT_MAX = 80
+
+
+def _inject_note(note: str, target: str) -> str:
+    """截断注入用的 note；存量超长时告警一次（按端点去重，靠日志聚合看）。"""
+    if len(note) <= TRAILS_NOTE_INJECT_MAX:
+        return note
+    log.warning("trails 注入截断 note：target=%s 原 %d 字符 -> %d 字符",
+                target, len(note), TRAILS_NOTE_INJECT_MAX)
+    return note[:TRAILS_NOTE_INJECT_MAX - 1].rstrip() + "…"
+
 
 def render_trails_block(today: datetime.date | None = None) -> str:
     """从账本生成注入块；没有否决/前置条件时返回空串。
@@ -1050,12 +1067,15 @@ def render_trails_block(today: datetime.date | None = None) -> str:
     """
     try:
         import trails as _trails  # 同目录脚本，现用现导
-    except Exception:
+    except (ImportError, SyntaxError, AttributeError) as exc:
+        # 软层降级为「不注入」，但必须留痕：静默吞掉会让人误以为账本里确实没有否决。
+        log.warning("trails 注入跳过：导入 trails 失败（%s: %s）", type(exc).__name__, exc)
         return ""
     day = today or datetime.date.today()
     try:
         state = _trails.evaluate(_trails.load_events(_trails._default_paths()), day)
-    except Exception:
+    except (_trails.TrailReadError, OSError, ValueError, AttributeError) as exc:
+        log.warning("trails 注入跳过：账本读取/求值失败（%s: %s）", type(exc).__name__, exc)
         return ""
 
     rows: dict[str, list[str]] = {c: [] for c in TRAILS_INJECT_CATEGORIES}
@@ -1063,11 +1083,13 @@ def render_trails_block(today: datetime.date | None = None) -> str:
         info = state[target]
         try:
             category, tag = _trails.classify(info, day)
-        except Exception:
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            log.warning("trails 注入跳过端点 %s：classify 失败（%s: %s）",
+                        target, type(exc).__name__, exc)
             continue
         if category not in rows:
             continue
-        note = info.get("latest_note") or ""
+        note = _inject_note(info.get("latest_note") or "", target)
         rows[category].append(f"- `{target}` — {tag}" + (f"｜最近：{note}" if note else ""))
 
     if not any(rows.values()):

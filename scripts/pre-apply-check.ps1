@@ -32,14 +32,26 @@ function Say([string]$m) { Write-Host "[pre-apply] $m" }
 function Invoke-Git([string[]]$GitArgs) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
+    # $LASTEXITCODE 是全局残留量：命令根本没跑起来（git 不在 PATH）时它保留上一次的值，
+    # 直接读就会把上一次的 0 当成本次成功。所以每次调用前清零，调用后立刻取值并判空。
+    $LASTEXITCODE = $null
+    $raw = @()
     try {
         $raw = & git -C $Root @GitArgs 2>&1
         $code = $LASTEXITCODE
+    } catch {
+        # 命令找不到是语句级终止错误，不接住会整脚本中止、后面的项一个都不查
+        $raw = @("$($_.Exception.Message)")
+        $code = $null
     } finally {
         $ErrorActionPreference = $prev
     }
-    $text = ($raw | ForEach-Object { "$_" }) -join "`n"
-    return [pscustomobject]@{ Code = [int]$code; Text = $text.Trim() }
+    $text = (($raw | ForEach-Object { "$_" }) -join "`n").Trim()
+    if ($null -eq $code) {
+        # 取不到退出码＝命令没跑起来。返回 -1，绝不当成 rc=0。
+        return [pscustomobject]@{ Code = -1; Text = $text }
+    }
+    return [pscustomobject]@{ Code = [int]$code; Text = $text }
 }
 
 $problems = 0
@@ -100,14 +112,26 @@ if (-not (Test-Path $trailsPy)) {
 } else {
     $prevErr = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
+    # 同 Invoke-Git：清零再调用，调用后立刻取值，取不到就判失败（不能沿用上一次的 rc）
+    $LASTEXITCODE = $null
+    $gateOut = @()
     try {
         $gateOut = & python $trailsPy gate --target $TrailTarget 2>&1
-        $gateCode = [int]$LASTEXITCODE
+        $gateCodeRaw = $LASTEXITCODE
+    } catch {
+        # python 不在 PATH 时是语句级终止错误：接住并如实报「跑不起来」，不许中止了事
+        $gateOut = @("$($_.Exception.Message)")
+        $gateCodeRaw = $null
     } finally {
         $ErrorActionPreference = $prevErr
     }
+    if ($null -eq $gateCodeRaw) { $gateCode = -1 } else { $gateCode = [int]$gateCodeRaw }
     $gateText = (($gateOut | ForEach-Object { "$_" }) -join " ").Trim()
-    if ($gateCode -eq 3) {
+    if ($gateCode -lt 0) {
+        Say "  失败：trails 闸门跑不起来（没取到退出码，python 可能不在 PATH 或被拦）—— $gateText"
+        Say "    跑不起来 ≠ 没有否决。修好解释器再 apply，不许当放行用"
+        $problems++
+    } elseif ($gateCode -eq 3) {
         if ($EnforceTrailGate) {
             Say "  失败：端点 $TrailTarget 被账本否决 —— $gateText"
             Say "    账本判它是死路（x 或分数过低）。换路子，别重试；记错则人工改账本，不要用代码绕"

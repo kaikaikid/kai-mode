@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 56 份 ｜ accepted 54 ｜ proposed 1 ｜ retired 1
+共 56 份 ｜ accepted 55 ｜ retired 1
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -62,4 +62,4 @@
 | 0052 | 0052 无外部票源：票状态正本归于看板卡片 id | accepted | [0052-no-external-ticket-source.md](0052-no-external-ticket-source.md) |
 | 0053 | 0053 角色架构 v7：注册角色 × 工服 × 顶层调度 | accepted | [0053-role-architecture-v7.md](0053-role-architecture-v7.md) |
 | 0054 | 0054 酒馆冒险团口径 v2：团长、队长、副本与宿主私有化边界 | accepted | [0054-adventure-party-terminology-v2.md](0054-adventure-party-terminology-v2.md) |
-| 0055 | 0055 trails 路由账本接线：五层落地与 rejected[] 不回填 | proposed | [0055-trails-routing-ledger.md](0055-trails-routing-ledger.md) |
+| 0055 | 0055 trails 路由账本接线：五层落地与 rejected[] 不回填 | accepted | [0055-trails-routing-ledger.md](0055-trails-routing-ledger.md) |

@@ -117,15 +117,44 @@ def test_switch_off_by_default(ledger):
     assert len(on) > len(off)
 
 
-def test_corrupt_ledger_degrades_to_empty(ledger, monkeypatch):
+def test_corrupt_ledger_degrades_to_empty(ledger, monkeypatch, caplog):
+    """坏账本降级为「不注入」，但必须留告警；编程错误不许被吞。
+
+    2026-12-09 P1-1：原来三处 `except Exception:` 连 NameError / TypeError 一起吃掉，
+    注入块看起来只是「没有否决」，实际是代码炸了。现在只接业务故障，并且落一条
+    warning；RuntimeError 这类非预期异常必须冒到调用方。
+    """
     ledger.write_text("这不是一行合法 trail\n", encoding="utf-8")
     assert rolelib.render_trails_block(TODAY) == ""
+
+    def unreadable(*_a, **_k):
+        raise trails.TrailReadError("账本读不出来")
+
+    monkeypatch.setattr(trails, "load_events", unreadable)
+    with caplog.at_level("WARNING"):
+        assert rolelib.render_trails_block(TODAY) == ""
+    assert any("账本读取/求值失败" in r.getMessage() for r in caplog.records), caplog.text
 
     def boom(*_a, **_k):
         raise RuntimeError("账本解析炸了")
 
     monkeypatch.setattr(trails, "load_events", boom)
-    assert rolelib.render_trails_block(TODAY) == ""
+    with pytest.raises(RuntimeError):
+        rolelib.render_trails_block(TODAY)
+
+
+def test_long_note_is_capped_inside_block(ledger, caplog):
+    """存量长 note 不许原样搬进上下文：注入侧截到 80 并告警，单条不进 300。"""
+    ledger.write_text(
+        "2026-12-09 | x | svc-zz | " + "很长的理由" * 40 + " signoff:kaige\n",
+        encoding="utf-8")
+    with caplog.at_level("WARNING"):
+        on = rolelib.render_v8_prompt(REPO, "kona", with_trails=True)
+    assert "INHIBITED" in on
+    note_line = [ln for ln in on.splitlines() if "｜最近：" in ln][0]
+    shown = note_line.split("｜最近：", 1)[1]
+    assert len(shown) <= rolelib.TRAILS_NOTE_INJECT_MAX + 1
+    assert any("注入截断 note" in r.getMessage() for r in caplog.records), caplog.text
 
 
 def test_prompt_still_renders_with_trails(ledger):

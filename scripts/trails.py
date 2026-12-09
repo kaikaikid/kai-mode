@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib.util
 import logging
 import math
 import os
@@ -49,6 +50,14 @@ FADED_SCORE_BAND = 0.15     # |score| < 此值且久未活动 -> faded
 FADED_IDLE_DAYS = 90
 SOFT_CAP_LINES = 150
 OLD_INHIBIT_DAYS = 150      # x 超过此天数仍拦，但提示人工复检
+
+# note 长度上限（字符，含 `until:` / `req:` / `signoff:` 标签）。账本是人写的，
+# 理由随手写长就把注入块顶破 ADR-0055 I4 的「单条 <=300 字符」验收线：
+# 实测 1 条 note 200 字符的否决单条注入 +429，远超 300。上限取 96 是因为
+# 单条注入 = 基准 228 + (note 长度 - 28)，96 字符时约 296，仍在 300 以内。
+NOTE_MAX_CHARS = 96
+NOTE_ELLIPSIS = "…"
+NOTE_TAG_RE = re.compile(r"\b(?:until|req|signoff):[^\s;,|]+")
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:T.*)?$")
@@ -376,6 +385,32 @@ def validate_write(sym: str, target: str, note: str) -> str | None:
     return None
 
 
+def cap_note(note: str, *, max_chars: int = NOTE_MAX_CHARS,
+             target: str = "", day: str = "") -> str:
+    """把 note 截到 max_chars 以内，保留尾部标签，超限时告警。
+
+    尾部 `until:` / `req:` / `signoff:` 是被程序读取的语义标签（`x` 的签核、
+    gate 的到期日、前置条件），截断必须先保标签再砍自由文本，否则会砍出
+    「形式合规、语义残缺」的账本行。
+    """
+    if len(note) <= max_chars:
+        return note
+    tags = NOTE_TAG_RE.findall(note)
+    tag_str = " ".join(tags)
+    budget = max_chars - len(tag_str) - len(NOTE_ELLIPSIS) - (1 if tag_str else 0)
+    head = note
+    for tok in tags:  # 自由文本里不重复计标签字符
+        head = head.replace(tok, " ")
+    head = " ".join(head.split())
+    kept = head[:max(0, budget)].strip() if budget > 0 else ""
+    out = f"{kept}{NOTE_ELLIPSIS}{' ' + tag_str if tag_str else ''}".strip() if kept else tag_str
+    log.warning(
+        "trail note 超长已截断：target=%s date=%s 原 %d 字符 -> %d 字符（上限 %d）",
+        target or "-", day or "-", len(note), len(out), max_chars,
+    )
+    return out
+
+
 def append_line(path: Path, sym: str, target: str, note: str,
                 *, date_str: str | None = None,
                 until: str | None = None,
@@ -408,6 +443,8 @@ def append_line(path: Path, sym: str, target: str, note: str,
             tags.append(tok)
     if tags:
         clean_note = f"{clean_note} {' '.join(tags)}".strip()
+
+    clean_note = cap_note(clean_note, target=clean_target, day=day)
 
     line = f"{day} | {sym} | {clean_target} | {clean_note}\n"
 
@@ -592,6 +629,33 @@ GATE_EXIT_ERROR = 1   # 账本读不出来：无法判定，按失败处理，�
 GATE_EXIT_BLOCKED = 3
 
 
+def _load_memory_paths():
+    """按文件路径加载 `engine/memory/memory_paths.py`，不往 `sys.path` 里塞目录。
+
+    仓内既有约定（`scripts/doctorlib/checks_trails.py`）是用 importlib 按路径加载
+    脚本、不依赖 `sys.path` 的当前状态；`sys.path.insert` 是存量残留，工程规范
+    禁止新增同类注入，这里一并改掉。`memory_paths.py` 自身有 `import memory_paths`
+    的自引用（第 11 行），所以必须先占住 `sys.modules` 同名槽位再 exec。
+    """
+    cached = sys.modules.get("memory_paths")
+    if cached is not None:
+        return cached
+    mp_file = REPO_ROOT / "engine" / "memory" / "memory_paths.py"
+    if not mp_file.is_file():
+        raise TrailReadError(f"中央库读端不存在：{mp_file}")
+    spec = importlib.util.spec_from_file_location("memory_paths", mp_file)
+    if spec is None or spec.loader is None:
+        raise TrailReadError(f"中央库读端无法加载（无 loader）：{mp_file}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["memory_paths"] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except Exception:  # 加载失败必须清掉占位，否则下次会拿到半个模块
+        sys.modules.pop("memory_paths", None)
+        raise
+    return mod
+
+
 def _central_logs() -> list[Path]:
     """中央库账本（跨项目）。两个来源：测试用的 KAI_AGENT_DATA_ROOT、正本 memory.paths 的 trails_log。
 
@@ -604,16 +668,15 @@ def _central_logs() -> list[Path]:
     data_root = os.environ.get("KAI_AGENT_DATA_ROOT", "").strip()
     if data_root:
         out.append(Path(data_root) / "memory" / "trails.log")
-    mem_dir = str(REPO_ROOT / "engine" / "memory")
-    if mem_dir not in sys.path:  # 存量导入方式，工程规范禁止新增同类注入
-        sys.path.insert(0, mem_dir)
     try:
-        import memory_paths  # noqa: PLC0415 — 只有走到默认落点才需要，避免顶层依赖
-    except Exception as exc:
+        memory_paths = _load_memory_paths()
+    except TrailReadError:
+        raise
+    except (ImportError, OSError, SyntaxError, AttributeError, TypeError) as exc:
         raise TrailReadError(f"中央库读端 memory_paths 导入失败：{exc}") from exc
     try:
         central = Path(memory_paths.trails_log())
-    except Exception as exc:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise TrailReadError(f"中央库读端 memory_paths.trails_log() 调用失败：{exc}") from exc
     if central not in out:
         out.append(central)

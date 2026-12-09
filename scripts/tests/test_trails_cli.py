@@ -8,6 +8,7 @@ gate 必须 rc=0/3 二值，x 必须被拒，lint 有 issue 必须非零。
 
 from __future__ import annotations
 
+import datetime
 import sys
 from pathlib import Path
 
@@ -178,3 +179,82 @@ def test_lint_rc1_when_ledger_is_a_directory(tmp_path, capsys):
     bad.mkdir()
     assert trails.main(["lint", "--path", str(bad)]) == 1
     assert str(bad) in capsys.readouterr().err
+
+
+# ------------------------------------------------ P1：note 上限与 sys.path 去注入
+
+def test_note_over_limit_is_truncated_with_warning(tmp_path, caplog):
+    """note 加长度上限：超限截断并告警，不许写进一条顶破注入预算的长行。"""
+    log = tmp_path / "trails.log"
+    long_note = "很长的理由" * 40  # 200 字符
+    with caplog.at_level("WARNING"):
+        trails.append_line(log, "+", "svc-long", long_note, date_str="2026-12-09")
+    line = [ln for ln in log.read_text(encoding="utf-8").splitlines()
+            if ln and not ln.startswith("#")][-1]
+    written = line.split("|", 3)[3].strip()
+    assert len(written) <= trails.NOTE_MAX_CHARS
+    assert written.endswith("…")
+    assert any("超长已截断" in r.getMessage() for r in caplog.records), caplog.text
+    # 截断后的行必须仍能被解析（不许截成半行）
+    assert trails.parse_line(line) is not None
+
+
+def test_note_truncation_keeps_semantic_tags(tmp_path, caplog):
+    """截断先保 until:/req:/signoff: 标签：标签是程序读的，砍掉等于砍语义。"""
+    log = tmp_path / "trails.log"
+    long_note = "很长的理由" * 40 + " signoff:kaige req:quota-ok until:2026-12-30"
+    with caplog.at_level("WARNING"):
+        trails.append_line(log, "x", "svc-tags", long_note, date_str="2026-12-09")
+    events = trails.load_events([log])
+    assert len(events) == 1
+    note = events[0]["note"]
+    assert len(note) <= trails.NOTE_MAX_CHARS
+    assert "signoff:kaige" in note
+    assert "req:quota-ok" in note
+    assert "until:2026-12-30" in note
+    state = trails.evaluate(events, datetime.date(2026, 12, 9))
+    assert trails.gate(state, "svc-tags", datetime.date(2026, 12, 9))[0] is False
+
+
+def test_short_note_is_untouched(tmp_path):
+    log = tmp_path / "trails.log"
+    trails.append_line(log, "+", "svc-ok", "works fine", date_str="2026-12-09")
+    assert "works fine" in log.read_text(encoding="utf-8")
+
+
+def test_central_logs_loads_memory_paths_without_touching_sys_path(tmp_path, monkeypatch):
+    """P1-4：按仓内约定的 importlib 加载，不再往 sys.path 里塞目录。
+
+    用一个隔离的迷你仓验证：加载成功、拿到 trails_log()、且 sys.path 前后一致。
+    """
+    repo = tmp_path / "repo"
+    mem_dir = repo / "engine" / "memory"
+    mem_dir.mkdir(parents=True)
+    (mem_dir / "memory_paths.py").write_text(
+        "def trails_log():\n    return r'" + str(tmp_path / "central" / "trails.log") + "'\n",
+        encoding="utf-8")
+    monkeypatch.setattr(trails, "REPO_ROOT", repo)
+    monkeypatch.delenv("KAI_AGENT_DATA_ROOT", raising=False)
+    monkeypatch.delitem(sys.modules, "memory_paths", raising=False)
+    before = list(sys.path)
+    try:
+        out = trails._central_logs()
+    finally:
+        monkeypatch.delitem(sys.modules, "memory_paths", raising=False)
+    assert out == [tmp_path / "central" / "trails.log"]
+    assert sys.path == before, "不许再改 sys.path"
+
+
+def test_central_logs_raises_when_memory_paths_missing(tmp_path, monkeypatch):
+    """读端源码不在＝读不出来，必须 TrailReadError，不许退化成「只有仓内账本」。"""
+    repo = tmp_path / "repo"
+    (repo / "engine" / "memory").mkdir(parents=True)
+    monkeypatch.setattr(trails, "REPO_ROOT", repo)
+    monkeypatch.delitem(sys.modules, "memory_paths", raising=False)
+    try:
+        trails._central_logs()
+    except trails.TrailReadError as exc:
+        assert "中央库读端不存在" in str(exc)
+    else:
+        raise AssertionError("缺读端时必须抛 TrailReadError")
+    assert "memory_paths" not in sys.modules
