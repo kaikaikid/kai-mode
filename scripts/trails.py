@@ -532,13 +532,33 @@ GATE_EXIT_OK = 0
 GATE_EXIT_BLOCKED = 3
 
 
-def _default_paths() -> list[Path]:
-    """仓内账本在前，中央库在后（中央库只由 KAI_AGENT_DATA_ROOT 开闸，不猜盘符）。"""
-    paths = [REPO_ROOT / DEFAULT_LOG_REL]
+def _central_logs() -> list[Path]:
+    """中央库账本（跨项目）。两个来源：测试用的 KAI_AGENT_DATA_ROOT、正本 memory.paths 的 trails_log。
+
+    memory.paths 是路径正本（`engine/memory/memory_paths.py` 的读端口径），这里只管调，
+    不自己拼盘符；拿不到就退化成只有仓内账本，不报错。
+    """
+    out: list[Path] = []
     data_root = os.environ.get("KAI_AGENT_DATA_ROOT", "").strip()
     if data_root:
-        paths.append(Path(data_root) / "memory" / "trails.log")
-    return paths
+        out.append(Path(data_root) / "memory" / "trails.log")
+    try:
+        mem_dir = str(REPO_ROOT / "engine" / "memory")
+        if mem_dir not in sys.path:
+            sys.path.insert(0, mem_dir)
+        import memory_paths  # noqa: PLC0415 — 只有走到默认落点才需要，避免顶层依赖
+
+        central = memory_paths.trails_log()
+        if central not in out:
+            out.append(central)
+    except Exception:
+        pass  # 读端点缺失/损坏都不该让 gate 崩；账本少读一份只会少判，不会误判成放行之外的错
+    return out
+
+
+def _default_paths() -> list[Path]:
+    """仓内账本在前，中央库在后。合并读：同一端点在两处都有记录时按 (date, seq) 重放。"""
+    return [REPO_ROOT / DEFAULT_LOG_REL, *_central_logs()]
 
 
 def _pick_paths(explicit: str | None) -> list[Path]:

@@ -8,7 +8,10 @@
 - **trails CLI 薄壳**：`scripts/trails.py` 加 `gate`／`smell`／`trail`／`lint`／`selftest`，判定与写入全部复用原纯函数、规则不复刻第二份；`gate` 严格二值退出码（放行 0／拒绝 3），`trail` 对无签核的 `x` 直接 rc=1，`lint` 有 issue 即 rc=1。不带参数仍跑原 27 条内置自测（仓内多处按此口径调用），兼容不破。
 - **apply 前守卫加第 4 项**：`scripts/pre-apply-check.ps1` 增 `-TrailTarget` 与 `-EnforceTrailGate`。默认只报不拦（试点期先看误伤率），显式开开关才真拦并回退出码 3；未指定端点则跳过该项（gate 是按端点判的，泛 apply 没有单一端点）。1-3 项口径与退出码 1 不变。
 - **顺带修一处静默失效**：账本读取改 `utf-8-sig`。Windows 侧 `Set-Content -Encoding utf8` 必带 BOM，原实现遇 BOM 时首行日期解析失败并被丢弃，等于整本账第一条凭空消失且无任何报错。
-- 门禁读数：doctor 52 项｜绿 50｜红 0｜跳过 2｜rc=0；`scripts/tests/test_trails_{cli,doctor}.py` 16 passed；`ruff check . --select E9,F821,F541` 全过；plugin-check 7 插件／36 技能／0 红。
+- **trails 第 4 层：`memory.paths` 增 `trails_log` 键**：正本 `engine/memory/memory.paths` 加 `trails_log=`，读端 `engine/memory/memory_paths.py` 加 `trails_log()`（缺文件仍走内置兜底）；`scripts/trails.py` 的默认落点改 `_central_logs()`，仓内 `state/trails/trails.log` 在前、中央库在后合读，同一端点两处都有记录时按 `(date, seq)` 重放；读端点缺失或损坏只退化为读仓内，不让 `gate` 崩。
+- **trails 第 5 层：渲染层注入两块**：`scripts/rolelib.py` 加 `render_trails_block()` 与 `render_v8_prompt(..., with_trails=False)`，`scripts/render-roles.py prompt --with-trails` 开闸。默认不注入（静态渲染器判不了任务类型，条件触发交给调用方显式决定，默认产物逐字不变）；只出 `[INHIBITED — DO NOT ROUTE]` 与 `[PRECONDITION GATE — VERIFY BEFORE ROUTING]`，`COOLDOWN`（第 3 层硬门已拦）与 `ACTIVE`（能做什么不该从账本学）不进上下文；无命中返回空串，连标题都不出；异常一律降级为空串。
+- **不做：第 7 项 `rejected[]` 回填**：读代码后否决。`scripts/dream.py` L861 是 `return 0 if not res["rejected"] else 1`，`rejected` 非空直接判 rc=1；把 `state/dream/run-*.json` 的 `[]` 回填成 `-` 行会把历史上"无拒绝"的五次运行变成"有拒绝"，门禁凭空变红。保守处理：不动运行数据，`[]` 即"判过且无拒绝"。
+- 门禁读数：doctor 52 项｜绿 50｜红 0｜跳过 2｜rc=0；`scripts/tests/test_trails_{cli,doctor}.py` 16 passed；`scripts/tests/test_trails_inject.py` 6 passed（加上 `test_contracts_v8` 同批 39 passed）；`ruff check . --select E9,F821,F541` 全过；plugin-check 7 插件／36 技能／0 红。
 
 ## 0.55.0 — 2026-12-08
 

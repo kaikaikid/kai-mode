@@ -64,7 +64,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "474d84f55a1857f6ea04ca230963bb1f856f3d397044cb4312852019a98353b8",
+      "digest": "23df7ee31f2135b5692d27ac80a7f71d4251a09f49cc37c4ce510c94642d5f88",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"

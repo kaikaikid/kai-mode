@@ -28,6 +28,7 @@ DEFAULTS = {
     "ledger_archive": r"D:\kaikaikid\data\kai-mode\memory\ledger-retired.db",
     "tokens_archive": r"D:\kaikaikid\data\kai-mode\memory\tokens.retired.json",
     "backup_root": r"D:\kaikaikid\data\kai-mode\memory\backup-20261201",
+    "trails_log": r"D:\kaikaikid\data\kai-mode\memory\trails.log",
     "venv": r"D:\kaikaikid\tools\hindsight-venv",
 }
 
@@ -116,6 +117,11 @@ def venv() -> Path:
     return _path("venv")
 
 
+def trails_log() -> Path:
+    """跨项目端点账本（trails）：单次发布之外的经验写这里，仓内只放单项目账本。"""
+    return _path("trails_log")
+
+
 def database_url() -> str:
     """Hindsight 的 DATABASE_URL：pg0://<实例名>。"""
     return f"pg0://{pg0_instance()}"
@@ -133,6 +139,7 @@ if __name__ == "__main__":  # 自检：打印解析结果与文件是否真实�
             "pg0_data_dir": pg0_data_dir().exists(),
             "fts_index": fts_index().exists(),
             "venv": venv().exists(),
+            "trails_log": trails_log().exists(),
         },
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))

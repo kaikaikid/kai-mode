@@ -1034,8 +1034,63 @@ def load_role_instruction(root: Path, role: str) -> str:
     return body
 
 
-def render_v8_prompt(root: Path, profile_id: str) -> str:
-    """v8 角色提示词：指纹 ＋ L0 核心协议 ＋ L1 角色指令 ＋ Profile 授权面。
+TRAILS_BLOCK_HEADING = "## 路由账本（trails）：开工前先看这两块"
+
+# 只注入两块：否决与前置条件。COOLDOWN 与 ACTIVE 故意不出——
+# 冷却期由 `pre-apply-check` 的第 4 项硬拦，重复进上下文是白付 token；
+# ACTIVE 是"能做什么"，模型不需要从账本里学这个。
+TRAILS_INJECT_CATEGORIES = ("inhibited", "check_req")
+
+
+def render_trails_block(today: datetime.date | None = None) -> str:
+    """从账本生成注入块；没有否决/前置条件时返回空串。
+
+    注入是软层：它的作用是在模型动手前把「这条死路已经试过」摆到眼前，
+    判定仍以 `gate()` 与 `pre-apply-check` 为准，这里不改任何退出码。
+    """
+    try:
+        import trails as _trails  # 同目录脚本，现用现导
+    except Exception:
+        return ""
+    day = today or datetime.date.today()
+    try:
+        state = _trails.evaluate(_trails.load_events(_trails._default_paths()), day)
+    except Exception:
+        return ""
+
+    rows: dict[str, list[str]] = {c: [] for c in TRAILS_INJECT_CATEGORIES}
+    for target in sorted(state):
+        info = state[target]
+        try:
+            category, tag = _trails.classify(info, day)
+        except Exception:
+            continue
+        if category not in rows:
+            continue
+        note = info.get("latest_note") or ""
+        rows[category].append(f"- `{target}` — {tag}" + (f"｜最近：{note}" if note else ""))
+
+    if not any(rows.values()):
+        return ""
+
+    out = [TRAILS_BLOCK_HEADING, ""]
+    heads = {
+        "inhibited": "[INHIBITED — DO NOT ROUTE]",
+        "check_req": "[PRECONDITION GATE — VERIFY BEFORE ROUTING]",
+    }
+    for cat in TRAILS_INJECT_CATEGORIES:
+        if not rows[cat]:
+            continue
+        out.append(heads[cat])
+        out.extend(rows[cat])
+        out.append("")
+    out.append("> 以上来自 `memory.paths` 的 `trails_log`。被否决的端点不要再试；"
+                "带前置条件的先核实条件是否已满足。要推翻否决，走人工签核，不要自己绕。")
+    return "\n".join(out).strip()
+
+
+def render_v8_prompt(root: Path, profile_id: str, with_trails: bool = False) -> str:
+    """v8 角色提示词：指纹 ＋ L0 核心协议 ＋（可选）账本前两块 ＋ L1 角色指令 ＋ Profile 授权面。
 
     与旧口的差别：不再拼 canon 四块与皮肤人格——那些内容已分别归入
     L0（工作契约）、L1（角色职责与语气）、L3（专业能力，按需加载）。
@@ -1080,7 +1135,13 @@ def render_v8_prompt(root: Path, profile_id: str) -> str:
         "",
     ]
 
-    parts = [fp, "", core, "", "---", "", ri_body, "", "---", ""] + auth
+    # 账本块只在前置约束存在时注入：默认关，多步任务/外部发布/中断续跑才由调用方打开。
+    trails_block = render_trails_block() if with_trails else ""
+
+    parts = [fp, "", core]
+    if trails_block:
+        parts += ["", "---", "", trails_block]
+    parts += ["", "---", "", ri_body, "", "---", ""] + auth
     return "\n".join(parts) + "\n"
 
 

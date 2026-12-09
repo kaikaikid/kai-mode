@@ -191,13 +191,13 @@ python scripts/trails.py lint
 
 ```
 1. trails.py 纯函数              ✓ 已完成（27/27 自测通过）
-2. CLI 薄壳 gate/smell/trail/lint
-3. checks_trails.py 登记第 48 项  → doctor 能对故意写坏的行判红
-4. memory.paths 加 trails_log 键
-5. pre-apply-check.ps1 接入 gate  → 对 inhibited target 返回退出码 3
-6. render-roles 注入摘要（条件触发）
-7. 一次性回填 state/dream/run-*.json 的 rejected[] 为 `-` 行
-8. ADR-0057 + 一周 Level 0 观察
+2. CLI 薄壳 gate/smell/trail/lint  ✓ 已完成（test_trails_cli 8 条）
+3. checks_trails.py 登记第 52 项  ✓ 已完成（坏行红／未启用绿／无机制跳）
+4. memory.paths 加 trails_log 键  ✓ 已完成（读端 trails_log() + 默认落点合读）
+5. pre-apply-check.ps1 接入 gate  ✓ 已完成（默认只报不拦，-EnforceTrailGate 才 rc=3）
+6. render-roles 注入摘要（条件触发）  ✓ 已完成（--with-trails 开闸，只出两块）
+7. 一次性回填 state/dream/run-*.json 的 rejected[]  ✗ 不做（理由见下条注记）
+8. ADR-0057 + 一周 Level 0 观察   ← 未开始
 ```
 
 **验收标准**（唯一硬指标）：
@@ -235,3 +235,19 @@ python scripts/trails.py lint
 > 且不改变前三项的退出码口径。② 第 4 项按端点判定，未传 `-TrailTarget` 时跳过而非全量扫账本：
 > `gate` 是 per-target 语义，泛 apply 没有单一端点可判。退出码 3 分支需在「工作树干净且 HEAD 已有 tag」
 > 的发布态才能触发，本轮只验证到分支选择正确，未在真实发布态走通。
+
+> **落地注记（2026-12-09）· 第 4、5 层**：与上文的两点差异，以本注记为准。
+> ① 第 4 层的 `trails_log` 键走 `engine/memory/memory_paths.py` 的读端（新增 `trails_log()`），
+> `scripts/trails.py` 的 `_central_logs()` 现导现用，取不到就退化成只读仓内账本、不报错；
+> 顺序是「仓内 `state/trails/trails.log` 在前，中央库在后」，同一 target 两处都有记录时按 `(date, seq)` 重放。
+> ② 第 5 层默认**不注入**，`render-roles.py prompt --with-trails` 才开：静态渲染器无法判断任务类型，
+> 而"条件触发"本来就要求调用方按任务判定，把决定权交给显式开关比猜更诚实；同时默认零变化，不波及既有渲染基线。
+> 注入只出 `[INHIBITED — DO NOT ROUTE]` 与 `[PRECONDITION GATE — VERIFY BEFORE ROUTING]` 两块，
+> `COOLDOWN`（第 3 层硬门已拦，重复付 token）与 `ACTIVE`（"能做什么"不该从账本学）一律不进上下文。
+> 无命中返回空串，连标题都不出。
+
+> **不做的决定（2026-12-09）· 第 7 项 rejected[] 回填**：原计划把 `state/dream/run-*.json` 的
+> `rejected: []` 一次性回填成 `-` 行，读代码后否决——`scripts/dream.py` L861 是
+> `return 0 if not res["rejected"] else 1`，即 `rejected` 非空直接判 rc=1。回填占位行会把历史上
+> "无拒绝"的五次运行变成"有拒绝"，门禁凭空变红，属改数据造错。保守处理：不动运行数据，
+> 保持 `[]` 语义（空数组＝判过且无拒绝），本项终止。

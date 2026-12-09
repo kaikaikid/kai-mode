@@ -75,3 +75,29 @@ def test_bom_saved_log_still_counts(log):
                    encoding="utf-8-sig")
     assert trails.main(["gate", "--target", "svc-a", "--path", str(log),
                         "--today", "2026-12-09"]) == 3
+
+def test_gate_reads_central_log_via_memory_paths(monkeypatch, tmp_path):
+    """默认落点必须真的经 memory.paths 的 trails_log 读中央库，而不是只认仓内账本。
+
+    这是第 4 层的接线验证：键写了但没人读，等于没加。
+    """
+    import importlib
+
+    mem_dir = str(trails.REPO_ROOT / "engine" / "memory")
+    if mem_dir not in sys.path:
+        sys.path.insert(0, mem_dir)
+    memory_paths = importlib.import_module("memory_paths")
+    monkeypatch.setattr(memory_paths, "_CACHE", None)  # load() 有进程级缓存，先清掉
+    monkeypatch.delenv("KAI_AGENT_DATA_ROOT", raising=False)
+
+    central = tmp_path / "central" / "trails.log"
+    central.parent.mkdir(parents=True)
+    central.write_text("2026-12-09 | x | svc-z | dead signoff:kaige 2026-12-09\n",
+                       encoding="utf-8")
+    paths_file = tmp_path / "memory.paths"
+    paths_file.write_text(f"trails_log={central}\n", encoding="utf-8")
+    monkeypatch.setenv("KAI_MEMORY_PATHS", str(paths_file))
+
+    repo = tmp_path / "repo"  # 仓内账本不存在，只有中央库那一份
+    monkeypatch.setattr(trails, "REPO_ROOT", repo)
+    assert trails.main(["gate", "--target", "svc-z", "--today", "2026-12-09"]) == 3

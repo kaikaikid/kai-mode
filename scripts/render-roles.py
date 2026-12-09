@@ -69,7 +69,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
             print(f"  - {b}", file=sys.stderr)
         return 2
     try:
-        text = rolelib.render_v8_prompt(root, args.profile)
+        text = rolelib.render_v8_prompt(root, args.profile, with_trails=args.with_trails)
     except rolelib.RoleError as e:
         print(str(e), file=sys.stderr)
         return 2
@@ -93,6 +93,8 @@ def main() -> int:
 
     pp = sub.add_parser("prompt", help="按 Profile 现读拼装提示词（零同步，不写盘）")
     pp.add_argument("--profile", required=True, help="Profile id，见 profiles 子命令")
+    pp.add_argument("--with-trails", dest="with_trails", action="store_true",
+                    help="注入路由账本的否决/前置条件两块（默认不注入，省 token）")
 
     args = ap.parse_args()
     handler = {"validate": cmd_validate, "profiles": cmd_profiles, "prompt": cmd_prompt}[args.cmd]

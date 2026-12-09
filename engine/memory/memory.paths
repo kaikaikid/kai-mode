@@ -18,5 +18,8 @@ tokens_archive=D:\kaikaikid\data\kai-mode\memory\tokens.retired.json
 # 备份
 backup_root=D:\kaikaikid\data\kai-mode\memory\backup-20261201
 
+# 路由账本（trails）：跨项目端点经验写这里；单项目账本放各仓 state/trails/
+trails_log=D:\kaikaikid\data\kai-mode\memory\trails.log
+
 # venv（本轮不搬家，只留指针；可用环境变量 KAI_HINDSIGHT_VENV 覆盖）
 venv=D:\kaikaikid\tools\hindsight-venv
