@@ -15,7 +15,7 @@ description: >
   触发：`/upgrade-kai-mode`、升级 kai-mode、已装的 kai-mode 怎么更新、技能同步到新版、装的是旧版。
 version: 0.2.1
 updated: 2026-11-05
-allowed-tools: Bash(*) Read Write Edit
+allowed-tools: Bash(python:*) Bash(git:*) Read Write Edit
 compatibility: Requires python3, git
 metadata:
   alias: 升级 kai-mode
@@ -108,7 +108,7 @@ PY
 ## 第 2 步 · 用户拍板
 
 - 一次问清：版本区间、技能增删改数、配置迁移、冲突去留、备份位置、将写哪些盘。
-- 红线先问，照旧：花钱、对外发布、不可回滚或改写历史的 git 动作、删任何未提交内容。
+- 红线先问，四类按 `../principles/SKILL.md`（只问可见与红线）①-④，本文件不复述。
 - **用户没点头就不进第 3 步**。只念清单、不动盘，也是一个合法收场。
 
 ## 第 3 步 · 备份（写盘前）

@@ -80,4 +80,4 @@ metadata:
 ## 正本
 
 - 方法出处：OpenBot 市场 Design Critic／Interface Critique（frontmatter `sources` 有全文抓取地址）。
-- 设计系统数值：查 `soft-design-system` 的 tokens，不在本技能里复述。
+- 设计系统数值：以项目仓的 tokens 为准；项目无设计系统时才查 `soft-design-system`，不在本技能里复述。

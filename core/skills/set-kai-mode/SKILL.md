@@ -19,7 +19,7 @@ description: >
   问「这套东西都住在哪」。不做日常施工。
 version: 7.0.0
 updated: 2026-11-08
-allowed-tools: Bash(*) Read Write Edit
+allowed-tools: Bash(python:*) Bash(git:*) Read Write Edit
 compatibility: Requires python3, git
 ---
 
@@ -202,7 +202,7 @@ schema 5 删掉了 V1 的任务表、工作树槽位、定时器与三键门禁�
 
 ## 红线与冻结面
 
-- 红线先问：**花钱**／**对外真发布**／**不可回滚或改写历史**的 git 动作／**删任何未提交内容**。
+- 红线先问，四类按 `../principles/SKILL.md`（只问可见与红线）①-④，本文件不复述措辞。
 - 不碰项目仓 `.githooks/**`；确需改先问。钩子只当发令员：只写标记、fail-open，不派工。
 - 付费档宿主：起它必须显式授权；没授权就只用免费档或人工。
 - 写中央库前必须整包备份 ＋ 哈希基线；库内凭据只报字段名与位置，严禁抄值。

@@ -80,4 +80,4 @@ Token
 ## 正本
 
 - 方法出处：OpenBot 市场 Handoff Spec Writer／Build Spec（frontmatter `sources` 有全文抓取地址）。
-- 设计系统数值与 token 名：以项目仓的 tokens 或 `soft-design-system` 为准。
+- 设计系统数值与 token 名：以项目仓的 tokens 为准；项目无设计系统时才查 `soft-design-system`。
