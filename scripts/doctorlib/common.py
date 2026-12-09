@@ -182,6 +182,15 @@ ROOT_MD_ALLOWED = ("README.md", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md")
 INBOX_TTL_DAYS = 7
 
 
+# 交接件生命周期：交接层是工作区不是档案库。一件从文件名日期起算满 14 天
+# 仍未进 90-archive/ 的，视为沉淀失败（该提炼的没提炼、该丢的没丢）。
+# 判黄不判红：与 INBOX_TTL_DAYS 同理，超期天数随日期自己变，判红会把
+# 「停机前必须绿」变成跨天时间弹（体检 L8）。硬约束靠 README §寿命 + 批次归档动作兑现。
+HANDOFF_TTL_DAYS = 14
+# 到期前预警线：剩 2 天开始提示，给归档动作留窗口
+HANDOFF_TTL_WARN_DAYS = 2
+
+
 # ── 16 技能格式对齐 Agent Skills 规范 1.2（Anthropic 开放标准，Claude/Codex/Cursor/Copilot 采纳）──
 # 规范要点：name 与目录名一致（小写字母数字+连字符）、version 必填且 semver、
 # description ≤1024 字符、SKILL.md < 500 行、未知顶层字段忽略（故本仓扩展字段不违规）。

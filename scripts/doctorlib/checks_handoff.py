@@ -98,6 +98,18 @@ def chk_handoff(root, ms):
             # 提示不判红：滞留天数随日期自己变，判红会把「停机前必须绿」变成跨天时间弹（体检 L8）
             warns.append(f"{rel} 收件箱滞留 {(today - filedate).days} 天（>{INBOX_TTL_DAYS} 天该归位）")
 
+        # 交接件生命周期（14 天）：交接层是工作区不是档案库，到期该进 90-archive/ 或提炼进 docs/。
+        # 看板 done 与归档区已收口，不再计龄；inbox 另有 7 天口径，不重复计。
+        # 提示不判红，理由同 inbox（体检 L8）。
+        if slot not in ("00-inbox", "90-archive"):
+            settled = slot == "60-board" and sub in ("done", HANDOFF_ARCHIVE)
+            if not settled:
+                age = (today - filedate).days
+                if age >= HANDOFF_TTL_DAYS:
+                    warns.append(f"{rel} 已存 {age} 天（生命周期 {HANDOFF_TTL_DAYS} 天已满，该进 90-archive/ 或提炼进 docs/）")
+                elif age >= HANDOFF_TTL_DAYS - HANDOFF_TTL_WARN_DAYS:
+                    warns.append(f"{rel} 剩 {HANDOFF_TTL_DAYS - age} 天到期（生命周期 {HANDOFF_TTL_DAYS} 天）")
+
         # 归档区保留原件：类型词与 frontmatter 的 slot 都按原槽留痕，只校验命名与年月。
         if slot == "90-archive":
             continue

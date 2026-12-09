@@ -65,9 +65,14 @@ handoff/<槽>/<YYYY-MM>/YYYY-MM-DD-<票号|slug>-<类型>.md
 - 一律**相对仓根**（`core/skills/gold/SKILL.md`）；**禁写 `D:\` `C:\`** 机器绝对路径
 - 只放 `.md`；仓根 `.md` 只放项目级说明（如 `README`/`AGENTS`/`CHANGELOG`/`GLOSSARY`），业务正文别散落
 
-## 5. 寿命
+## 5. 寿命（14 天生命周期，硬约束）
 
-- 建议 15 天内归档到 `90-archive/YYYY-MM/`；对应票关闭即归档。`00-inbox` 的 7 天是 doctor 硬判据，其余槽是建议。
+- **一件交接文档的生命周期是 14 天**，从文件名日期起算。满 14 天仍在工作槽（`10-session`/`20-plan`/`30-research`/`40-review`/`50-comms`/`60-board` 的 open·claimed）就是沉淀失败，必须做二选一：
+  1. **归档**：移到 `90-archive/YYYY-MM/`（保留原件，不再改）；
+  2. **提炼**：把结论写进 `docs/`（ADR / spec）后归档原件。
+- 到期前 2 天 doctor 给黄提示（`剩 N 天到期`）；满期后给黄提示（`已存 N 天`）。判黄不判红——超期天数随日期自己变，判红会把「停机前必须绿」变成跨天时间弹（体检 L8）。硬约束靠这条规则 + 每批收工时集中归档兑现，不靠红灯。
+- 豁免计龄：`60-board/done/`、`60-board/archive/`、`90-archive/`；`00-inbox` 另有 7 天口径（`INBOX_TTL_DAYS`）。
+- 常量正本：`scripts/doctorlib/common.py` 的 `HANDOFF_TTL_DAYS = 14` / `HANDOFF_TTL_WARN_DAYS = 2`。改口径只改这两处，README 与门禁同步。
 - 三个月后还有人要看的内容 → 提炼进 `docs/`（ADR / spec）
 - handoff 与 docs **并列不合并**（短命纸条 vs 长期正本）
 
