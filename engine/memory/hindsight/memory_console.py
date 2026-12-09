@@ -1,4 +1,4 @@
-﻿"""kai-mode memory console - a thin, dependency-free control panel for the local memory stack.
+"""kai-mode memory console - a thin, dependency-free control panel for the local memory stack.
 
 Single file, Python stdlib only (http.server). Run it with pythonw.exe so it never shows a
 console window. Serves one embedded page plus a small JSON API.

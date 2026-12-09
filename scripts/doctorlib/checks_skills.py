@@ -385,6 +385,50 @@ def set_tests_scope(scope: str) -> None:
     TESTS_SCOPE = scope if scope in TESTS_SCOPES else "all"
 
 
+def _pick_python_with_pytest():
+    """挑一个真能 `import pytest` 的解释器，供 --with-tests 跑仓级回归网。
+
+    门禁诚实（D-02）：doctor 自己常被宿主运行时（如 Marvis 自带 python311）拉起，那里没有
+    pytest；直接 sys.executable 跑 `-m pytest` 会得到「No module named pytest」，
+    于是测试一项没跑，却被记成红——假红和假绿一样是假账。
+
+    选取顺序：环境变量 KAI_MODE_PYTHON → 当前解释器 → PATH 上的 python3/python →
+    Windows 常见安装位（LocalAppData/Program Files 的 Python3*，高版本优先）。
+    都不行则退回当前解释器，让仓级测试如实报红，绝不静默跳过。
+    """
+    seen, cands = set(), []
+
+    def _add(p):
+        if p and os.path.isfile(p) and os.path.normcase(p) not in seen:
+            seen.add(os.path.normcase(p))
+            cands.append(p)
+
+    _add(os.environ.get("KAI_MODE_PYTHON"))
+    _add(sys.executable)
+    for name in ("python3", "python"):
+        _add(shutil.which(name))
+    if os.name == "nt":
+        import glob
+
+        la = os.environ.get("LOCALAPPDATA") or ""
+        pats = []
+        if la:
+            pats.append(os.path.join(la, "Programs", "Python", "Python3*", "python.exe"))
+        pf = os.environ.get("ProgramFiles") or r"C:\Program Files"
+        pats.append(os.path.join(pf, "Python3*", "python.exe"))
+        for pat in pats:
+            for hit in sorted(glob.glob(pat), reverse=True):
+                _add(hit)
+    for exe in cands:
+        try:
+            p = subprocess.run([exe, "-c", "import pytest"], capture_output=True, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if p.returncode == 0:
+            return exe
+    return sys.executable
+
+
 def chk_skill_tests(root, ms):
     """12 --with-tests：跑各技能自带测试 + 仓级 `scripts/tests`、`engine/tests`。
     有 pytest 用 pytest；技能测试在没有 pytest 时退化到标准库 unittest；
@@ -430,12 +474,19 @@ def chk_skill_tests(root, ms):
         # 前一轮留下的只读/占用文件会让本轮所有用例在 fixture 阶段集体 ERROR。
         if "-m" in args and "pytest" in args and "--basetemp" not in args:
             args = list(args) + ["--basetemp", _tempfile.mkdtemp(dir=_tmpbase, prefix="t-")]
-        return subprocess.run([sys.executable] + args, capture_output=True, text=True,
+        return subprocess.run([_py] + args, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", cwd=root)
 
     def _finish(status, message):
         shutil.rmtree(_tmpbase, ignore_errors=True)
         return status, message
+
+    # 门禁诚实（D-02）：doctor 自身可能跑在没装 pytest 的嵌入式运行时上（如 Marvis 自带
+    # python311）。此时直接拿 sys.executable 跑 `-m pytest`，测试根本没跑却被记成红/绿，
+    # 两种都是假账。先挑一个真能 import pytest 的解释器，挑不到才退回 sys.executable。
+    _py = _pick_python_with_pytest()
+    _py_note = "" if os.path.normcase(_py) == os.path.normcase(sys.executable) else \
+        f"；解释器 {os.path.basename(os.path.dirname(_py)) or _py}"
 
     bad, mode = [], ""
     for name, d in targets:
@@ -467,7 +518,7 @@ def chk_skill_tests(root, ms):
     for d in repo_tests_dirs:
         parts.append("仓级 " + os.path.relpath(d, root).replace(os.sep, "/"))
     label = " ＋ ".join(parts) if parts else "无目标"
-    return _finish("ok", f"{label} 全绿（跑法 {mode or 'pytest'}；scope={scope}）")
+    return _finish("ok", f"{label} 全绿（跑法 {mode or 'pytest'}；scope={scope}{_py_note}）")
 
 
 def chk_version_readme(root, ms):

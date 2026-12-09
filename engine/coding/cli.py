@@ -11,7 +11,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from . import TASK_SCHEMA_VERSION, auto, command, dirty, events, scheduler, state as st, worktree
 from .shipping import _close_issue as _close_ship_issue

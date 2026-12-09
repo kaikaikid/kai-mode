@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -221,7 +222,9 @@ def test_role_boundary_gate_catches_conversation_face_diff_artifact(repo_copy):
         "artifacts": [{"type": "code", "uri": "x.patch"}],
     }, ensure_ascii=False), encoding="utf-8")
     status, msg = _boundary_status(repo_copy)
-    assert status == "fail" and "对话面（ellen_joe）产物含" in msg, msg
+    # 对话面集合随 adapters/role-person-ids.json 的 top_router 登记变化（现为 ellen_joe、machao），
+    # 断言只钉「抓到对话面产物」这条判据本身，不钉集合成员与分隔符，避免登记变更后假红。
+    assert status == "fail" and re.search(r"对话面（[^）]*ellen_joe[^）]*）产物含", msg), msg
 
 
 def test_role_boundary_gate_allows_engineer_diff_artifact(repo_copy):

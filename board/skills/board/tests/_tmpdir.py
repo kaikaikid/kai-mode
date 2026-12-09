@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """board 测试的临时区入口（ADR-0045）。
 
 why：2026-12-02 事故——本目录测试直接 ``tempfile.mkdtemp()``，落在系统 TEMP

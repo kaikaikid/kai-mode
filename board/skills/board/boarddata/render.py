@@ -650,7 +650,7 @@ def _flight_rows(payload: dict, cfg: dict) -> str:
                 + f'<span class="k">下一步</span><span class="v">{_esc(nxt or "—")}</span>'
                 + f'<span class="k">阶段判据</span><span class="v">{why or "—"}</span>'
                 + f'<span class="k">更新</span><span class="v">{_esc(f.get("updated_at") or "—")}</span>'
-                + f'<span class="k">入口</span><span class="v">'
+                + '<span class="k">入口</span><span class="v">'
                 + (f'<a class="no" href="{_esc(url)}" target="_blank" rel="noreferrer">'
                    'GitHub 票面 ↗</a>' if url else "无票面（残留分支）")
                 + "</span></div></td></tr>")

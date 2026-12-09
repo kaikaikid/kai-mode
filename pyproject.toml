@@ -1,0 +1,49 @@
+# kai-mode 工具仓配置正本（D-01 / D-06 / D-07）。
+#
+# 本仓是**工具与插件仓**，不是要发布到 PyPI 的库：没有 [project] / [build-system]，
+# 不走 pip install 分发，各插件单元（core/engine/board/...）按 manifests/package-layout.json
+# 以 `source=./<插件>` 安装。因此这里只放"跑得起来"的配置，不放打包元信息。
+# 版本正本是仓根 VERSION 文件，禁止在别处复写其值。
+
+[tool.pytest.ini_options]
+# 测试入口只有这两处：仓级回归网。技能自带测试由 doctor 的 --with-tests 单独点名，
+# 不走本配置（见 scripts/doctorlib/checks_skills.py::chk_skill_tests）。
+testpaths = ["scripts/tests", "engine/tests"]
+
+# `import memory` / `import rolelib` 这类顶层名来自 engine/ 与 scripts/ 平铺布局。
+# 显式给出 pythonpath，替代各测试文件里各自的 sys.path.insert 补丁（D-05 的收敛方向）。
+pythonpath = ["engine", "scripts", "."]
+
+# 存档与运行时目录一律不收：engine/memory/archive 是旧账本的只读存档（见其 README），
+# 里面的 test_*.py 测的是早已下线的实现，收进来只会在仓根 collect 阶段炸掉。
+norecursedirs = [
+    ".git", ".worktrees", "__pycache__", ".pytest_cache", "node_modules",
+    "archive", "state", "logs", "handoff",
+]
+
+[tool.ruff]
+# 静态检查配置（D-06）：此前全仓 0 配置，ruff 只能靠默认值跑，规则口径无从核对。
+target-version = "py39"
+line-length = 110
+extend-exclude = [
+    ".git", ".worktrees", "archive", "state", "logs", "handoff", "__pycache__",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # Pyflakes：未定义名、重复定义、未使用导入
+    "W",   # pycodestyle 警告
+    "I",   # isort：导入顺序
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",  # 行长由 line-length 控制，正文长句不阻断
+    "B008",  # 函数默认值里调 Path()/os.environ 是本仓既有风格
+]
+
+[tool.ruff.lint.per-file-ignores]
+# 测试里允许 assert 与导入即副作用
+"scripts/tests/*" = ["B011"]
+"engine/tests/*" = ["B011"]
