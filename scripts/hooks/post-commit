@@ -3,8 +3,44 @@
 # Source of truth: scripts/hooks/ in this repo; installed into the effective
 # hooks dir by: python scripts/install-hooks.py
 # Never blocks git: any failure is logged under logs/ only.
+#
+# 解释器红线：必须落在系统默认环境，禁止用宿主 Agent 自带 runtime。
+# 宿主会把自己的私有 python 前置注入 PATH（如 .../MarvisAgent/<ver>/runtime/python311），
+# 那种路径带版本号、宿主升级即失效，且不是用户自己的环境。
+# 解析顺序：KAI_PYTHON → python3 → python（遍历 PATH 全部候选，跳过 Agent 私有路径）。
+# 与 scripts/hooks/post-merge 中的同名函数保持一致。
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 mkdir -p logs
-KAI_SYNC_TRIGGER="post-commit" python scripts/downstream-sync.py >> logs/downstream-sync.out 2>&1 || true
+
+kai_python() {
+    for cand in "$KAI_PYTHON" python3 python; do
+        [ -n "$cand" ] || continue
+        oldifs=$IFS
+        IFS=:
+        for d in $PATH; do
+            [ -n "$d" ] || continue
+            for f in "$d/$cand" "$d/$cand.exe"; do
+                [ -f "$f" ] && [ -x "$f" ] || continue
+                case "$f" in
+                    *Marvis*|*marvis*|*runtime/python*|*runtime\\python*) continue ;;
+                esac
+                IFS=$oldifs
+                printf '%s\n' "$f"
+                return 0
+            done
+        done
+        IFS=$oldifs
+    done
+    return 1
+}
+
+PY=$(kai_python)
+if [ -z "$PY" ]; then
+    echo "[$(date '+%F %T')] trigger=post-commit 未找到系统默认 Python，拒绝使用宿主 Agent 私有 runtime，已跳过" >> logs/downstream-sync.out
+    exit 0
+fi
+
+echo "[$(date '+%F %T')] trigger=post-commit interpreter=$PY" >> logs/downstream-sync.out
+KAI_SYNC_TRIGGER="post-commit" "$PY" scripts/downstream-sync.py >> logs/downstream-sync.out 2>&1 || true
 exit 0

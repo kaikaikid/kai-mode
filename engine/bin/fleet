@@ -2,4 +2,5 @@
 # fleet control plane launcher (canonical name).
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec "${PYTHON:-python}" "$DIR/../coding_main.py" "$@"
+. "$DIR/_host-python.sh"
+exec "$(kai_python)" "$DIR/../coding_main.py" "$@"

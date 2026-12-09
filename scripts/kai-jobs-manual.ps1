@@ -35,9 +35,23 @@ function Resolve-Python {
         (Join-Path $repo "venv\Scripts\python.exe")
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($venv) { return $venv }
-    $cmd = Get-Command python -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    throw "未找到 python，无法运行 job_runner.py"
+    # 红线：必须跑在系统默认环境，不能跑在 agent 自己的环境。
+    # agent 私有 runtime（...\runtime\python311\python.exe）带版本号，宿主一升级就失效，
+    # 因此在 Marvis 会话里直接 Get-Command python 会拿到它。解析顺序：KAI_PYTHON →
+    # 系统安装位 → PATH 中非私有的候选。
+    if ($env:KAI_PYTHON -and (Test-Path $env:KAI_PYTHON)) { return $env:KAI_PYTHON }
+    $system = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
+        'C:\Python312\python.exe'
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($system) { return $system }
+    foreach ($name in @('python3', 'python')) {
+        foreach ($cmd in @(Get-Command $name -All -ErrorAction SilentlyContinue)) {
+            if ($cmd.Source -match 'Marvis|marvis|[\\/]runtime[\\/]python') { continue }
+            return $cmd.Source
+        }
+    }
+    throw "未找到系统 python，无法运行 job_runner.py（可用 KAI_PYTHON 指定解释器）"
 }
 
 $python = Resolve-Python

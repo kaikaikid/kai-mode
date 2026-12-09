@@ -75,6 +75,7 @@
       "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）",
       "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
       "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
+      "assistant:machao": "人物仓库：马超（person_role_id=machao；Marvis 宿主主人格，无 openbot agent 目录，故只登记库不登记 agents 段）",
       "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
       "assistant:reinhardt": "人物仓库：莱恩·逐星",
       "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-07 下线待岗，库冻结保留不删）",
@@ -102,7 +103,7 @@
       "kai-studio",
       "personal"
     ],
-    "updated": "2026-12-07"
+    "updated": "2026-12-08"
   },
   "profiles": [
     {

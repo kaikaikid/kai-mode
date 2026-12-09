@@ -70,21 +70,49 @@ def norm_hash(text: str) -> str:
 
 
 def iter_text_files(root: Path, skip_tests: bool = False):
+    """Text files under root, pruning skipped dirs before descending.
+
+    Was `root.rglob("*")`: rglob walks the entire tree first and filters after,
+    so a host root whose `backups/` holds 38k files paid for every one of them
+    even though every hit was thrown away — and one doctor run asks for the
+    same tree four times. scandir + dir-level prune costs what we actually
+    read (~0.03s for this repo).
+
+    Deliberately NOT cached: a process-lifetime cache keyed on (root,
+    skip_tests) has no invalidation, so a file created mid-run stays invisible
+    to later callers. Pruning alone is fast enough not to need it.
+    """
     if not root.exists():
         return
-    for p in root.rglob("*"):
-        if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES:
+    stack = [root]
+    while stack:
+        d = stack.pop()
+        try:
+            with os.scandir(d) as it:
+                entries = sorted(it, key=lambda e: e.name)
+        except OSError:
             continue
-        rel = p.relative_to(root)
-        if any(part in SKIP_DIRS for part in rel.parts):
-            continue
-        # Negative examples in tests are intentional; only the retired-word
-        # scan excludes them. Other checks keep seeing the rest of the tree.
-        if skip_tests and "tests" in rel.parts:
-            continue
-        if p.name.startswith("CHANGELOG"):
-            continue
-        yield p, rel
+        subdirs: list[Path] = []
+        for e in entries:
+            try:
+                if e.is_dir(follow_symlinks=False):
+                    # Negative examples in tests are intentional; only the
+                    # retired-word scan excludes them.
+                    if e.name in SKIP_DIRS or (skip_tests and e.name == "tests"):
+                        continue
+                    subdirs.append(Path(e.path))
+                    continue
+                if not e.is_file(follow_symlinks=False):
+                    continue
+            except OSError:
+                continue
+            if os.path.splitext(e.name)[1].lower() not in TEXT_SUFFIXES:
+                continue
+            if e.name.startswith("CHANGELOG"):
+                continue
+            p = Path(e.path)
+            yield p, p.relative_to(root)
+        stack.extend(reversed(subdirs))
 
 
 def read_text(p: Path) -> str:

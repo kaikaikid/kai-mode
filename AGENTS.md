@@ -53,12 +53,24 @@ Outputs follow `roles/output-contract.md` (D0–D3 depth; carrier enum and hard 
 | Spend money | paid executors, cloud resources, third-party services |
 | Publish outward | deploy, release, post publicly, send mail |
 | Irreversible | history rewrite, force-push, data migration, destructive schema change, permission/security boundary change |
+| Run on the host agent's private runtime | any gate, script or hook using the host's bundled interpreter or node (path like `.../<AgentHome>/<Agent>/<ver>/runtime/python*`); use the system default environment |
 | Delete uncommitted work | anyone's uncommitted files, worktrees, or logs |
 | Commit/push development data | runtime sessions, logs, DBs, caches, verification reports, agent data, this repo's own `handoff/` records |
 
 Development data stays outside the repo (`KAI_AGENT_DATA_ROOT`) or in an ignored path. What a clone
 should contain is methodology + installer only. If dev data is already tracked, remove it from the
 index and add an ignore rule — never just hide it, never delete the on-disk evidence.
+
+The system default environment is the only execution environment: `python` / `node` come from the OS
+PATH, never from a host agent's bundled runtime, which sits under a versioned directory (e.g.
+`.../<ver>/runtime/python311`) and vanishes on the next host upgrade. An entry point finds its
+interpreter as `KAI_PYTHON`, then the OS install location, then the first PATH candidate outside an agent
+private tree (`*Marvis*`, `*/runtime/python*`); with none, record why and exit 0, never fall back to the
+bundle. Covered: `kai_python()` in `scripts/hooks/post-commit` / `post-merge`, `Resolve-Python` in
+`scripts/kai-jobs-*.ps1` / `scripts/release.ps1`, `kai_python()` in `engine/bin/_host-python.{sh,cmd}`
+(the `coding` / `fleet` / `kai` / `travel` launchers), `engine/memory/hindsight/start-console.ps1`, and
+`KAI_EMBED_PYTHON` in `start-memory.ps1`. Scripts spawn children via `sys.executable`; start them with
+the system interpreter. `node` follows the same rule; the repo has no node entry point today.
 
 On a red line: stop that ticket only, record why, ask the human. Never self-approve by editing the
 approval rule (or your own permissions) first. An approval must be traceable — it binds ticket +
@@ -148,6 +160,13 @@ The central bank is written on every commit, tagged or not (团长决定 2026-12
 guards only `release.ps1 -Apply`. Downstream list and details: `README.md` → 「提交后自动同步下游」.
 
 ## Commands
+
+Run these with the system interpreter (see Red lines); export it first, since bare `python` may be the host's
+bundle:
+
+```bash
+export KAI_PYTHON="C:/Users/<user>/AppData/Local/Programs/Python/Python312/python.exe"   # PowerShell: $env:KAI_PYTHON = '...'
+```
 
 ```bash
 python scripts/doctor.py [--with-tests]          # 项数以 stdout 汇总行为准；--with-tests 含 scripts/tests

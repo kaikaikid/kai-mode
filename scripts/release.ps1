@@ -37,6 +37,25 @@ $GuardScript = Join-Path $Root "scripts\pre-apply-check.ps1"
 function Say([string]$m) { Write-Host "[release] $m" }
 function Step([int]$n, [string]$m) { Write-Host "[release] 步骤 $n／9：$m" }
 
+# 红线：必须跑在系统默认环境，不能跑在 agent 自己的环境。
+# agent 私有 runtime（...\runtime\python311\python.exe）带版本号，宿主一升级就失效，
+# 在 Marvis 会话里直接 `python` 会拿到它。解析顺序：KAI_PYTHON → 系统安装位 → PATH 非私有候选。
+function Resolve-Python {
+    if ($env:KAI_PYTHON -and (Test-Path $env:KAI_PYTHON)) { return $env:KAI_PYTHON }
+    $system = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
+        'C:\Python312\python.exe'
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($system) { return $system }
+    foreach ($name in @('python3', 'python')) {
+        foreach ($cmd in @(Get-Command $name -All -ErrorAction SilentlyContinue)) {
+            if ($cmd.Source -match 'Marvis|marvis|[\\/]runtime[\\/]python') { continue }
+            return $cmd.Source
+        }
+    }
+    return $null
+}
+
 function Stop-With([string]$reason, [string[]]$hints = @()) {
     Write-Host "[release] 中止：$reason" -ForegroundColor Red
     foreach ($h in $hints) {
@@ -231,10 +250,17 @@ if (-not (Test-Path $SyncScript)) {
 }
 
 Say "  调用 magpie-sync apply（写中央库，动手前已自动留快照）"
+$Python = Resolve-Python
+if (-not $Python) {
+    Stop-With "未找到系统 python，无法执行 magpie-sync apply" @(
+        "用 KAI_PYTHON 指定系统解释器后重跑",
+        "tag 已发布成功，不需要回滚"
+    )
+}
 $prev = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {
-    & python $SyncScript apply --root $Root
+    & $Python $SyncScript apply --root $Root
     $syncCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = $prev
@@ -253,7 +279,7 @@ if (Test-Path $ProjectionScript) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & python $ProjectionScript --apply
+        & $Python $ProjectionScript --apply
         $projCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $prev

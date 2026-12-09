@@ -1,7 +1,7 @@
 {
   "schema": "memory-bindings/v1",
   "contract_version": "1.2.0",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "note": "Hindsight bank 绑定正本，唯一可编辑源；v7 由 scripts/export-role-registry.py 生成 roles/registry/role-registry/v1.json 的链路已随 v8 退役，registry 侧现为 roles/registry/profile-registry/v1.json，手改 registry 会被重新导出覆盖且 doctor 会红。agents 段是**库绑定事实表**：只说「这个人绑哪个库、为什么」，**不再自持 status**——状态唯一家在 adapters/role-person-ids.json（ADR-0053 D3）。未确认的一律留 null + reason，禁止臆造 bank_id。bank 划分与写入判据唯一家：roles/memory-bank-policy.md（四层：冒险团/项目/人物仓库/用户）。",
   "source_refs": [
     "OpenBot 各 agent 的 AGENTS.md 记忆硬门（开工前三查：自己 bank + Team + 当前项目库）",
@@ -25,7 +25,8 @@
     "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-07 下线待岗，库冻结保留不删）",
     "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
     "assistant:wrathion": "人物仓库：黑龙王子（拉希奥；2026-12-07 下线待岗，库冻结保留不删）",
-    "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）"
+    "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）",
+    "assistant:machao": "人物仓库：马超（person_role_id=machao；Marvis 宿主主人格，无 openbot agent 目录，故只登记库不登记 agents 段）"
   },
   "agents": {
     "agent-1232d150-e32b-40d1-8263-30f612424b99": {
@@ -123,7 +124,8 @@
         "assistant:snow",
         "assistant:koichi_araki",
         "assistant:wrathion",
-        "assistant:ellen_joe"
+        "assistant:ellen_joe",
+        "assistant:machao"
       ],
       "name": "人物仓库",
       "accepts": "只放关于该人物本人：关系、性格、沟通习惯、对某人的约定",

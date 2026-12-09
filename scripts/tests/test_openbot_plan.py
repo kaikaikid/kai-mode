@@ -117,6 +117,21 @@ def test_draft_seat_without_agent_is_pending_not_problem(root_ok):
     assert all(e["person"] != "tirion" for e in p["entries"])
 
 
+def test_pending_seat_without_agent_is_pending_not_problem(root_ok):
+    """有卡无 agent（status=pending，本机无 agent 目录）同 draft：不建投影、不判红，只报数。"""
+    import json
+    ids = root_ok / "adapters" / "role-person-ids.json"
+    data = json.loads(ids.read_text(encoding="utf-8"))
+    data["entries"].append({"person_role_id": "machao", "status": "pending",
+                            "openbot_agent_id": None})
+    ids.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    _write_src(root_ok, "machao", "x")
+    p = plan.build_plan(str(root_ok))
+    assert p["problems"] == []
+    assert p["pending"] == ["machao"]
+    assert all(e["person"] != "machao" for e in p["entries"])
+
+
 def test_not_configured_without_mapping(tmp_path):
     p = plan.build_plan(str(tmp_path))
     assert p["configured"] is False

@@ -1,6 +1,6 @@
 {
   "schema": "kai-person-role-ids/1",
-  "version": 2,
+  "version": 3,
   "note": "注册角色（人）正本：身份＋状态的唯一写点（ADR-0053 D3）。一人一行，键是 person_role_id。持身份、名字、标记（default_entry / top_router / project_lead）、宿主 agent id 与状态；不持职责正文、不持工具清单——那些在 roles/role-instructions/ 的角色指令层（v7 的 roles/canon/ 工服层已随 v8 退役）。状态五态见 policy.status_vocabulary，机械判据见下：active=有卡有 agent 有库；placeholder=有卡有 agent 无库；pending=有卡无 agent（或本机无 agent 目录）；draft=候选席位；retired=显式退役，库冻结保留。",
   "policy": {
     "seat_count_lock": false,
@@ -129,6 +129,18 @@
       "project_lead": null,
       "status": "retired",
       "reason": "已退役补登记（原正本查无此人，是真 bug）：原 engineer 席位，席位 vacant 沿用新名布莱恩·铜须，不沿用退役人物身份；相关记忆库冻结保留，删除属高危动作不自动执行。"
+    },
+    {
+      "person_role_id": "machao",
+      "display_name": "马超",
+      "class_id": null,
+      "compatibility_role_id": null,
+      "openbot_agent_id": null,
+      "default_entry": true,
+      "top_router": true,
+      "project_lead": null,
+      "status": "pending",
+      "reason": "2026-12-08 登记：马超是 Marvis 宿主主人格（锦马超，字孟起），只跑 Marvis 这一个面，不投影到任何 CLI 宿主——故 openbot_agent_id 为 null、不进 adapters/profiles.json、无 compatibility_role_id，按 status_vocabulary 取 pending（有卡无 agent／本机无 agent 目录）。人格正文唯一家在 adapters/marvis/agents/machao.md，宿主适配在 adapters/marvis.md，roles/role-instructions/machao.md 为指针卡只登记身份与边界；私人库 assistant:machao 已建并写入实测生效，故库先登记、等宿主身份键落实再转 active。"
     }
   ]
 }

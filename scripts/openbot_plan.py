@@ -95,10 +95,10 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
             retired.append(person)
             continue
         if not agent:
-            # status=draft 是「候选席位」：人物卡已登记，OpenBot 侧还没建 agent
-            # （roles/memory-bindings.json 已记待回填）。不建投影、不判红，
-            # 但必须进 pending 报数——静默少一个人和漏登一样糟。
-            if status == "draft":
+            # status=draft「候选席位」与 status=pending「有卡无 agent（或本机无
+            # agent 目录）」都是本来就还没有 OpenBot agent 的人，无落点可写：
+            # 不建投影、不判红，但必须进 pending 报数——静默少一个人和漏登一样糟。
+            if status in ("draft", "pending"):
                 pending.append(person)
                 continue
             problems.append(f"{person}：缺 openbot_agent_id（映射登了人，落点不知道写哪）")

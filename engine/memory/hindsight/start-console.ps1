@@ -18,7 +18,14 @@ function Test-Listening([int]$port) {
 }
 
 if (-not (Test-Listening $ConsolePort)) {
-    if (-not (Test-Path $Py)) { $Py = (Get-Command pythonw.exe).Source }
+    # 兜底也不能落进 agent 私有 runtime（...\runtime\python311\pythonw.exe，带版本号，
+    # 宿主一升级就失效）；只接受非 Marvis 私有路径的候选。
+    if (-not (Test-Path $Py)) {
+        $cand = @(Get-Command pythonw.exe -All -ErrorAction SilentlyContinue) |
+            Where-Object { $_.Source -notmatch 'Marvis|marvis|[\\/]runtime[\\/]python' } |
+            Select-Object -First 1
+        if ($cand) { $Py = $cand.Source } else { exit 1 }
+    }
     Start-Process -FilePath $Py -ArgumentList $ConsolePy -WorkingDirectory $Here -WindowStyle Hidden
     for ($i = 0; $i -lt 80; $i++) {
         if (Test-Listening $ConsolePort) { break }
