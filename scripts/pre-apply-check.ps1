@@ -1,19 +1,27 @@
 ﻿# -*- coding: utf-8 -*-
 <#
 .SYNOPSIS
-  apply 前守卫：工作树干净、HEAD 已有 tag、VERSION 与最近 tag 一致，三项全过才允许 apply。
+  apply 前守卫：工作树干净、HEAD 已有 tag、VERSION 与最近 tag 一致、目标端点未被 trails 否决，四项全过才允许 apply。
 
 .DESCRIPTION
-  只读：只跑 git 查询与读 VERSION，不改文件、不建文件、不碰中央库。
-  三项逐条打印，任一不满足退出码 1；全过退出码 0。
+  只读：只跑 git 查询、读 VERSION、跑 trails 闸门（只读账本），不改文件、不建文件、不写中央库。
+  四项逐条打印，1-3 项任一不满足退出码 1；第 4 项拦下退出码 3；全过退出码 0。
+  第 4 项默认只报不拦：试点期先看误伤率，加 -EnforceTrailGate 才真拦。
   为什么需要它：apply 会把仓内技能写进宿主中央库，未打 tag 的 HEAD 一旦 apply，
   宿主侧那份载荷就无法用 tag 追回。口径见 docs/workflow-single-branch.md。
 
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pre-apply-check.ps1
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pre-apply-check.ps1 -TrailTarget svc-quota
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pre-apply-check.ps1 -TrailTarget svc-quota -EnforceTrailGate
 #>
 [CmdletBinding()]
-param()
+param(
+    # 目标端点 slug：给了才查第 4 项（gate 是按端点判的，泛 apply 没有单一端点）
+    [string]$TrailTarget = "",
+    # 试点开关：打开后 trails 否决即真拦（退出码 3），否则只报警告
+    [switch]$EnforceTrailGate
+)
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -38,7 +46,7 @@ $problems = 0
 $headTag = ""
 Say "仓库根：$Root"
 
-Say "检查 1／3：工作树必须干净"
+Say "检查 1／4：工作树必须干净"
 $r = Invoke-Git @("status", "--porcelain")
 if ($r.Code -ne 0) {
     Say "  失败：git status 跑不通（rc=$($r.Code)）"
@@ -51,7 +59,7 @@ if ($r.Code -ne 0) {
     Say "  通过：工作树干净"
 }
 
-Say "检查 2／3：HEAD 必须已有 tag（发布先于 apply）"
+Say "检查 2／4：HEAD 必须已有 tag（发布先于 apply）"
 $r = Invoke-Git @("describe", "--exact-match", "--tags", "HEAD")
 if ($r.Code -ne 0) {
     Say "  失败：HEAD 没有 tag，说明当前提交还没发布"
@@ -62,7 +70,7 @@ if ($r.Code -ne 0) {
     Say "  通过：HEAD 的 tag 是 $headTag"
 }
 
-Say "检查 3／3：VERSION 必须与最近 tag 一致"
+Say "检查 3／4：VERSION 必须与最近 tag 一致"
 if (-not $headTag) {
     Say "  失败：拿不到 HEAD 的 tag（检查 2 已红），无法比对"
     $problems++
@@ -82,10 +90,47 @@ if (-not $headTag) {
     }
 }
 
+$gateBlocked = $false
+Say "检查 4／4：trails 闸门（已否决的端点不得再被路由）"
+$trailsPy = Join-Path $Root "scripts\trails.py"
+if (-not (Test-Path $trailsPy)) {
+    Say "  跳过：本仓没有 scripts/trails.py"
+} elseif (-not $TrailTarget) {
+    Say "  跳过：本项按端点判定，未传 -TrailTarget（要查端点：-TrailTarget svc-name）"
+} else {
+    $prevErr = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $gateOut = & python $trailsPy gate --target $TrailTarget 2>&1
+        $gateCode = [int]$LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevErr
+    }
+    $gateText = (($gateOut | ForEach-Object { "$_" }) -join " ").Trim()
+    if ($gateCode -eq 3) {
+        if ($EnforceTrailGate) {
+            Say "  失败：端点 $TrailTarget 被账本否决 —— $gateText"
+            Say "    账本判它是死路（x 或分数过低）。换路子，别重试；记错则人工改账本，不要用代码绕"
+            $gateBlocked = $true
+        } else {
+            Say "  警告：端点 $TrailTarget 被账本否决 —— $gateText"
+            Say "    当前只报不拦（试点口径）。要真拦加 -EnforceTrailGate"
+        }
+    } elseif ($gateCode -ne 0) {
+        Say "  跳过：trails 闸门跑不通（rc=$gateCode）：$gateText"
+    } else {
+        Say "  通过：端点 $TrailTarget 未否决 —— $gateText"
+    }
+}
+
 if ($problems -gt 0) {
     Say "结论：$problems 项未通过，退出码 1，不要 apply"
     exit 1
 }
-Say "结论：三项全过，可以 apply"
+if ($gateBlocked) {
+    Say "结论：trails 闸门拦截（端点 $TrailTarget），退出码 3，不要 apply"
+    exit 3
+}
+Say "结论：四项全过，可以 apply"
 Say "  命令：python core/skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>"
 exit 0

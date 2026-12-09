@@ -2,6 +2,14 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
+## 未发布 — 2026-12-09
+
+- **trails 第 2 层落进 doctor（第 52 项 `trails-integrity`）**：新增 `scripts/doctorlib/checks_trails.py`，用 `scripts/trails.py` 的 `lint()` 校验账本列数／日期／符号／`x` 签核／空行；坏行判红，超 150 行软帽只提示。三档语义：`state/trails/trails.log` 与中央库都无文件 → 「未启用」判绿（不是判红，否则弱模型仓一律打红）；有账本无解析器 → 判红；本仓根本没 trails 机制 → 跳过。`test_doctorlib.py` 的 `EXPECTED_IDS` 在 `handoff-slots` 后插入 `trails-integrity`。
+- **trails CLI 薄壳**：`scripts/trails.py` 加 `gate`／`smell`／`trail`／`lint`／`selftest`，判定与写入全部复用原纯函数、规则不复刻第二份；`gate` 严格二值退出码（放行 0／拒绝 3），`trail` 对无签核的 `x` 直接 rc=1，`lint` 有 issue 即 rc=1。不带参数仍跑原 27 条内置自测（仓内多处按此口径调用），兼容不破。
+- **apply 前守卫加第 4 项**：`scripts/pre-apply-check.ps1` 增 `-TrailTarget` 与 `-EnforceTrailGate`。默认只报不拦（试点期先看误伤率），显式开开关才真拦并回退出码 3；未指定端点则跳过该项（gate 是按端点判的，泛 apply 没有单一端点）。1-3 项口径与退出码 1 不变。
+- **顺带修一处静默失效**：账本读取改 `utf-8-sig`。Windows 侧 `Set-Content -Encoding utf8` 必带 BOM，原实现遇 BOM 时首行日期解析失败并被丢弃，等于整本账第一条凭空消失且无任何报错。
+- 门禁读数：doctor 52 项｜绿 50｜红 0｜跳过 2｜rc=0；`scripts/tests/test_trails_{cli,doctor}.py` 16 passed；`ruff check . --select E9,F821,F541` 全过；plugin-check 7 插件／36 技能／0 红。
+
 ## 0.55.0 — 2026-12-08
 
 - **自然沟通四原则并入输出契约**：人读轨吸收「直说、随问题调整、有独立判断、说人话」四条，判断放开头还是结尾由内容决定，不再强制「结论落在最后」；不写 `结论：` 帽子，不设固定段名，长度与详略跟问题走，套话与模板化连接词收掉。角色覆盖层、适配文件、关系卡示例、`output-voice.md` 与 `gold` 技能同步去重；`gold` 0.9.2→0.9.3。机读轨、证据槽与红线不变。

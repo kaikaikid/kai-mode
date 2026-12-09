@@ -76,6 +76,9 @@ from .checks_contracts import (
 from .checks_handoff import (
     chk_handoff,
 )
+from .checks_trails import (
+    chk_trails,
+)
 
 from .common import canon_scan, load_magpie_sync  # noqa: F401
 
@@ -123,6 +126,7 @@ CHECKS = (
     ("emoji-derived", "表情派生（表情归皮肤：同皮内部自洽，两皮各留各的主题）", chk_emoji_derivation),
     ("memory-quality", "记忆质量（bank↔layer 双射 / canon bank_id 恒 null / 四节口径）", chk_memory_quality),
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
+    ("trails-integrity", "trails 账本结构（列数/日期/符号/`x` 签核）", chk_trails),
     ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),

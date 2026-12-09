@@ -39,7 +39,7 @@ EXPECTED_IDS = [
     "workflows", "host-neutral", "dispatch-preset", "role-boundary",
     "role-registry", "landing-compare", "openbot-projection", "spec-shared",
     "output-contract", "summary-derived", "slot-binding", "emoji-derived",
-    "memory-quality", "handoff-slots", "skill-spec", "command-surface",
+    "memory-quality", "handoff-slots", "trails-integrity", "skill-spec", "command-surface",
     "canon-dup", "naming-vocabulary", "openbot-zero-copy", "payload-budget", "method-pointers", "adr-index",
     "host-root-links"
 ]

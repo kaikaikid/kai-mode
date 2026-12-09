@@ -20,10 +20,12 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import math
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -105,7 +107,7 @@ def load_events(paths: list[Path]) -> list[dict[str, Any]]:
     for p in paths:
         if not p.is_file():
             continue
-        for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        for raw in p.read_text(encoding="utf-8-sig", errors="replace").splitlines():
             seq += 1
             ev = parse_line(raw, seq)
             if ev:
@@ -366,7 +368,7 @@ def lint(path: Path) -> list[str]:
         return issues
     entries = 0
     for idx, raw in enumerate(
-        path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1
+        path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), start=1
     ):
         line = raw.strip()
         if not line:
@@ -520,5 +522,149 @@ def _raises(fn) -> bool:
     return False
 
 
+
+# ---------------------------------------------------------------- CLI（薄壳）
+
+# CLI 只做参数解析与落点选择，判定与写入全部复用上面的纯函数，规则不复制第二份。
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_LOG_REL = Path("state") / "trails" / "trails.log"
+GATE_EXIT_OK = 0
+GATE_EXIT_BLOCKED = 3
+
+
+def _default_paths() -> list[Path]:
+    """仓内账本在前，中央库在后（中央库只由 KAI_AGENT_DATA_ROOT 开闸，不猜盘符）。"""
+    paths = [REPO_ROOT / DEFAULT_LOG_REL]
+    data_root = os.environ.get("KAI_AGENT_DATA_ROOT", "").strip()
+    if data_root:
+        paths.append(Path(data_root) / "memory" / "trails.log")
+    return paths
+
+
+def _pick_paths(explicit: str | None) -> list[Path]:
+    return [Path(explicit)] if explicit else _default_paths()
+
+
+def _today_arg(raw: str | None) -> dt.date:
+    if not raw:
+        return dt.date.today()
+    parsed = parse_date(raw)
+    if parsed is None:
+        raise SystemExit(f"invalid --today `{raw}`; want YYYY-MM-DD")
+    return parsed
+
+
+def _state_of(paths: list[Path], today: dt.date) -> dict[str, dict[str, Any]]:
+    return evaluate(load_events(paths), today)
+
+
+def cmd_gate(args) -> int:
+    today = _today_arg(args.today)
+    ok, msg = gate(_state_of(_pick_paths(args.path), today), args.target, today)
+    print(msg)
+    return GATE_EXIT_OK if ok else GATE_EXIT_BLOCKED
+
+
+CATEGORY_LABEL = {
+    "inhibited": "INHIBITED — DO NOT ROUTE",
+    "cooling": "COOLDOWN",
+    "check_req": "PRECONDITION GATE — VERIFY BEFORE ROUTING",
+    "active": "ACTIVE",
+}
+
+
+def cmd_smell(args) -> int:
+    today = _today_arg(args.today)
+    bucket = summarize(_state_of(_pick_paths(args.path), today), today, active_limit=args.limit)
+    shown = 0
+    for cat in ("inhibited", "cooling", "check_req", "active"):
+        rows = bucket[cat]
+        if not rows:
+            continue
+        print(f"[{CATEGORY_LABEL[cat]}] {len(rows)}")
+        for row in rows:
+            print(f"  {row['target']}  strength={row['score']:+.3f}  {row['status']}")
+            if row["latest"]:
+                print(f"    {row['latest']}")
+            shown += 1
+    print(f"-- 有效信号 {shown} 条；已消退 {len(bucket['faded'])} 条（|score|<0.15 且 >= 90 天）")
+    return 0
+
+
+def cmd_trail(args) -> int:
+    target_path = Path(args.path) if args.path else (REPO_ROOT / DEFAULT_LOG_REL)
+    try:
+        append_line(target_path, args.sym, args.target, " ".join(args.note),
+                    date_str=args.date, until=args.until, reqs=args.req)
+    except ValueError as exc:
+        print(f"rejected: {exc}")
+        return 1
+    print(f"appended: {target_path}")
+    return 0
+
+
+def cmd_lint(args) -> int:
+    present = [p for p in _pick_paths(args.path) if p.is_file()]
+    if not present:
+        print("no trails.log yet")
+        return 0
+    issues: list[str] = []
+    for one in present:
+        issues.extend(lint(one))
+    for line in issues:
+        print(line)
+    print(f"lint: {len(present)} file(s), {len(issues)} issue(s)")
+    return 0 if not issues else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="trails.py",
+        description="append-only 路由账本：写一条 / 调用前判定 / 结构体检",
+    )
+    sub = ap.add_subparsers(dest="cmd")
+
+    g = sub.add_parser("gate", help="调用前判定：放行 rc=0，拒绝 rc=3")
+    g.add_argument("--target", required=True, help="端点 slug，如 svc-quota")
+    g.add_argument("--today", help="按指定日期复算（YYYY-MM-DD），默认今天")
+    g.add_argument("--path", help="只读这一份账本，默认仓内 + 中央库")
+    g.set_defaults(func=cmd_gate)
+
+    s = sub.add_parser("smell", help="人读摘要（给上下文注入与人工巡检用）")
+    s.add_argument("--limit", type=int, default=10, help="ACTIVE 段截断条数，默认 10")
+    s.add_argument("--today")
+    s.add_argument("--path")
+    s.set_defaults(func=cmd_smell)
+
+    t = sub.add_parser("trail", help="追加一行；`x` 必须带 signoff:<who>")
+    t.add_argument("sym", choices=sorted(VALID_SYMBOLS))
+    t.add_argument("target")
+    t.add_argument("note", nargs="+")
+    t.add_argument("--date", help="账本日期，默认今天")
+    t.add_argument("--until")
+    t.add_argument("--req", action="append", help="可多次给，落成 req:<name>")
+    t.add_argument("--path", help="写到这一份账本，默认仓内 state/trails/trails.log")
+    t.set_defaults(func=cmd_trail)
+
+    l = sub.add_parser("lint", help="结构校验：有 issue 则 rc=1")
+    l.add_argument("--path")
+    l.set_defaults(func=cmd_lint)
+
+    sub.add_parser("selftest", help="跑内置自测")
+
+    args = ap.parse_args(argv)
+    if args.cmd == "selftest":
+        _selftest()
+        return 0
+    if not hasattr(args, "func"):
+        ap.print_help()
+        return 2
+    return args.func(args)
+
+
 if __name__ == "__main__":
-    _selftest()
+    # 兼容：不带参数仍跑自测（仓内多处按这个口径调用）
+    if not sys.argv[1:]:
+        _selftest()
+        raise SystemExit(0)
+    raise SystemExit(main(sys.argv[1:]))
