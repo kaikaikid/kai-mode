@@ -32,6 +32,7 @@
     "manual/",
     "registry.json",
     "conftest.py",
+  "pyproject.toml",
     "doctor.allowlist.json",
     "kai-mode-manual.html"
   ],
