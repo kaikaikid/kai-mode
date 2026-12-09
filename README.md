@@ -161,6 +161,7 @@ python scripts/plugin-check.py
 - 全局 agent 数据根：[`docs/agent-data-layout.md`](docs/agent-data-layout.md)
 - **技能清单与装机清单**：[`registry.json`](registry.json)
 - **技能目录契约**：[`docs/skill-layout.md`](docs/skill-layout.md)
+- **工程规范（代码与质量面）**：[`docs/engineering-standard.md`](docs/engineering-standard.md)（体检：`python scripts/code-quality-audit.py`）
 - 版本与设计沿革：`CHANGELOG.md` ＋ `docs/adr/`
 
 ## 沿革

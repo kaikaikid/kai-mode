@@ -1,0 +1,58 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_3718bce4f38411f1829952540072b1e8
+    ReservedCode1: XqH4ADp/Cs6j8qY9o5+Tw8vI/3plmQ1k3dXOreu5aBm6eb1rAgE4ONYy8TpNI4BlcoeaRLDgR8QwSMDZ6RZJXNfImALX3KDv95A32hJc0aabOV5B9FOwpx9qlrcNwS0LDVyBFWEP20GfN4ZRMjoY1PGejOB5jZF1h2j7Ruxa9IAwyITdXbT8QOyNmTo=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_3718bce4f38411f1829952540072b1e8
+    ReservedCode2: XqH4ADp/Cs6j8qY9o5+Tw8vI/3plmQ1k3dXOreu5aBm6eb1rAgE4ONYy8TpNI4BlcoeaRLDgR8QwSMDZ6RZJXNfImALX3KDv95A32hJc0aabOV5B9FOwpx9qlrcNwS0LDVyBFWEP20GfN4ZRMjoY1PGejOB5jZF1h2j7Ruxa9IAwyITdXbT8QOyNmTo=
+---
+
+# 工程债务登记
+
+> 字段与规则出处：`docs/engineering-standard.md` §10。
+> 数据来源：`python scripts/code-quality-audit.py`（每次整改后重跑，数值以脚本输出为准）。
+> 首次登记：2026-12-09，基线为 v1 规范生效时的实测快照。
+
+## 总表
+
+| id | 规则 | 范围 | 数量 | 到期日 | 处置 |
+|---|---|---|---|---|---|
+| D-01 | §4.1 测试可独立收集 | 仓根 `pytest --collect-only` 存在收集错误（`engine/tests` 未按包布局组织、`engine/memory` 相对导入失败） | 2 类 | 2026-12-23 | 补 `pyproject.toml` + 包布局，消除注入式可导入 |
+| D-02 | §4.6 门禁诚实 | 门禁测试 runner 声明覆盖的目录与实际跑的目录不一致 | 1 处 | 2026-12-23 | 改 runner 参数或改注释，二者取一 |
+| D-03 | §3.2 静默吞异常 | `except Exception: pass` | 30 处 / 27 文件 | 2026-12-23 | 逐处改为记日志/上抛/降级并回传原因 |
+| D-04 | §1 BOM | 文件带 UTF-8 BOM | 3 个 | 2026-12-23 | 去 BOM 后重跑门禁 |
+| D-05 | §2.1 路径注入 | `sys.path.insert/append` | 56 文件 | 2027-01-09 | 下降 ≥50%，其余转包布局 |
+| D-06 | §5 静态检查 | 无 ruff / mypy / 格式配置，CI 无 lint 步骤 | 0 配置 | 2027-01-09 | 建 `pyproject.toml`，`F/E9/B` 先全量接入 |
+| D-07 | §6 依赖治理 | 无 `pyproject.toml`；CI 裸 `pip install pytest jsonschema` 无版本约束 | 2 处 | 2027-01-09 | 单一依赖家 + 版本上下界 |
+| D-08 | §1 文件行数 | 单文件 > 800 行 | 11 个 | 2027-03-09 | 降到 ≤ 6，其余按模块拆分 |
+| D-09 | §1 函数行数 | 单函数 > 100 行 | 34 处 / 26 文件 | 2027-03-09 | 优先拆 `scripts/build_kai_mode_map.py`、`scripts/doctorlib/checks_contracts.py` |
+| D-10 | §1 嵌套深度 | 嵌套 > 4 层 | 40 处 / 28 文件 | 2027-03-09 | 早返回 + 提函数 |
+| D-11 | §3.4 日志层 | `print` 522 处；含 `logging` 的文件 0 个 | 全仓 | 2027-03-09 | 库/引擎代码接 `logging`，CLI 输出保留 `print` |
+| D-12 | AGENTS.md 路径红线 | 代码内含盘符绝对路径 | 10 处 / 10 文件 | 2027-01-09 | 改仓库根相对或环境变量解析 |
+| D-13 | §8.4 分支寿命 | 残留 `wip/*` 分支 | 3 个 | 2027-01-09 | 转 issue 后删除 |
+| D-14 | §8.6 工作区滞留 | 未提交改动长期挂起 | 1 批 | 2027-01-09 | 转 handoff 或分批提交 |
+
+## 分组明细（按文件，取高频）
+
+- D-03 静默吞异常：`engine/memory/hindsight/memory_console.py`（3）、`engine/memory/hindsight/llama_embed_proxy.py`（2），其余 25 个文件各 1 处。
+- D-09 函数超长：`scripts/doctorlib/checks_contracts.py`（4）、`scripts/build_kai_mode_map.py`（`collect` 287 行、`render` 408 行）、`scripts/dream.py`、`scripts/output-contract.py`、`core/skills/set-kai-mode/scripts/magpie-sync.py`、`engine/coding/cli.py` 各 2 处。
+- D-10 嵌套超深：`scripts/output-contract.py`（3）、`scripts/doctorlib/{checks_contracts,checks_paths,checks_roles}.py` 各 3 处。
+- D-12 盘符路径：`.coding/dispatch.py`、`.coding/gen-rules.py`、`scripts/downstream-sync.py`、`scripts/render-openbot.py`、`engine/memory/memory_paths.py`、`engine/memory/hindsight/{eg2_embedding_server,memory_console}.py`、`scripts/doctorlib/checks_paths.py`、`scripts/tests/{test_hostguard,test_roles}.py`。
+
+## 已达成（无需整改，留档）
+
+| 项 | 实测 |
+|---|---|
+| 裸 `except:` | 0 |
+| `eval/exec/os.system` | 0 |
+| TODO/FIXME/HACK 标记 | 0 |
+| 语法错误文件 | 0 |
+| 产品 : 测试行数比 | 2.61 : 1（阈值 3:1） |
+
+## 延期与关闭
+
+- 延期须在本文件补「延期理由 + 新到期日」，同一债务最多延期两次。
+- 关闭后不删行，在结尾追加 `状态：已关闭（YYYY-MM-DD，commit）`，供下次复评核对。
+*（内容由AI生成，仅供参考）*
