@@ -1,4 +1,4 @@
-﻿---
+---
 name: elite-team-intake
 status: active
 approved_by: human:kaikaikid
