@@ -76,7 +76,11 @@ def steps() -> list[tuple[str, str]]:
 ARGS = {
     "gen-host-manifests": ["--apply"],
     "magpie-sync": ["apply"],
-    "build-skills-zh": ["--apply", "--no-manual"],
+    # 显式点名消费端，不铺 claude：宿主根（~/.claude/skills）按
+    # docs/method-pointers.md 第七节只放指向中央库的软链，铺中文实体件会
+    # 立刻让 host-root-links 判据报红（下次 commit 同步即复发）。
+    "build-skills-zh": ["--apply", "--no-manual",
+                        "--target", "workbuddy", "--target", "cursor"],
     "render-openbot": ["--apply"],
 }
 

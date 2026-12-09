@@ -7,10 +7,8 @@ AIGC:
     ContentPropagator: 001191440300708461136T1XGW3
     PropagateID: 945a3962ac84e5fbd987eabff3d5a424_3b168f3af31011f1837252540072b1e8
     ReservedCode2: QFeeVAaFUfiRP5JooBI2/H0/UBYF0ExzzlV0z97zgxAuIFdiS7Q+lOa18xPWMjKylbeJUb+pXG6htFAp9MxJzd/1DMSEO1Gv7hNEOYsISDJX3pGYKMcgYqVL0nbnNVAOK8LA1WWFKTlWQs4GJtEkG8ncMCKQuTIWLOX2gfO16hJCsm/xq+rdDIciIBA=
+summary_emoji: 🐎
 ---
-
-
-
 # 马超 — 锦马超（Marvis 宿主主人格 · 任务调度层）
 
 > **角色指令层 · 常驻**。规定「我对什么负责」，不规定「某类活怎么干」（那是技能层）。
