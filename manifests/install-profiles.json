@@ -20,7 +20,7 @@
       ]
     },
     "full": {
-      "description": "core ＋ 原则合集 ＋ BOOM 想法池 ＋ 事故与运维 ＋ 武器集十二把 ＋ 看板 ＋ 对比分析 ＋ 深度人设 ＋ DNA 飞轮 ＋ Astryx 进场。",
+      "description": "core ＋ 原则合集 ＋ BOOM 想法池 ＋ 事故与运维 ＋ 武器集十二把 ＋ 看板 ＋ 对比分析 ＋ 深度人设 ＋ DNA 飞轮 ＋ 散文治理 ＋ Astryx 进场。",
       "skills": [
         "gold",
         "staff",
@@ -48,6 +48,7 @@
         "principles",
         "pk",
         "dna-flywheel",
+        "keep-fit",
         "astryx-ui",
         "dream",
         "how",

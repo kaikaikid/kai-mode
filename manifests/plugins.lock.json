@@ -85,6 +85,17 @@
       "source_sha256": null,
       "audited_on": null
     },
+    "keepfit": {
+      "version": "0.1.0",
+      "digest": "1f4d93ba34c0567f4866a631648e1970b0e3c088b600028393354e4c075d6f9a",
+      "skills": {
+        "keep-fit": "0.1.0"
+      },
+      "source_url": null,
+      "source_ref": null,
+      "source_sha256": null,
+      "audited_on": null
+    },
     "ops": {
       "version": "1.0.1",
       "digest": "d1c6b15a785067938f56bcc4d1185a7c3db4b3aae916e0ba163ce39d4e9ef9a9",
