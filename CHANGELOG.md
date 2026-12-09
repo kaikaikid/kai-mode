@@ -4,6 +4,9 @@
 
 ## 未发布 — 2026-12-09
 
+- **测试解释器口径写进工程规范 §4.7**：`docs/engineering-standard.md` 新增 4.7——测试必须跑在**自带 `pytest` 的解释器**下，选取顺序 `KAI_MODE_PYTHON` → `sys.executable` → PATH `python3`/`python` → 系统安装位（`%LOCALAPPDATA%\Programs\Python\Python3*`，高版本优先），判定入口 `scripts/doctorlib/checks_skills._pick_python_with_pytest()`；附本机实测三条（宿主 runtime python311 无 pytest、agent 侧 pip 无外网装不上、正本取 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` 3.12.9／pytest 9.0.2），并明令仓内不得裸写 `python -m pytest`。与 §6.4「禁止探测并静默降级到私有运行时」同源。
+- **ADR-0055 起草案（原记 0057）**：`docs/adr/0055-trails-routing-ledger.md`。设计单第 8 项原写 0057 是预留位，实际目录顺位到 0054，取 0055 不留空洞；设计单已同步更正。正文含：账本 append-only 五符号形态、五层接线表与每层退路、`rejected[]` 不回填的决定与理由（`dream.py` L861 非空即 rc=1，回填占位会造假阳性）、gate 三态语义、**I1/I4 观察基线**（I4 实测：无命中 +0 字符／1 条 HARD INHIBITED 命中 +224 字符；I1 未取，中央账本 0 行无重试埋点），观察起点 2026-12-09／核账 2027-01-06。债务表 D-20 的「挂 I1/I4 证据前置」补上指向该 ADR 的指针，消掉无出处引用。
+- **`-EnforceTrailGate` 的 rc=3 发布态实走（欠项收口）**：此前只验证过「默认只报不拦」的 rc=0，rc=3 从未在发布态真跑到。本轮以 `v0.56.0` 本地 tag、工作树干净、`VERSION` 匹配为前提四态实测：否决端点 + 开关 → **rc=3**（结论「trails 闸门拦截」）；否决端点不加开关 → rc=0（降为警告行）；未否决端点 + 开关 → rc=0；不传 `-TrailTarget` → rc=0（跳过）。测试账本经 `KAI_AGENT_DATA_ROOT` 指向临时库，中央账本未被写入。
 - **trails 第 2 层落进 doctor（第 52 项 `trails-integrity`）**：新增 `scripts/doctorlib/checks_trails.py`，用 `scripts/trails.py` 的 `lint()` 校验账本列数／日期／符号／`x` 签核／空行；坏行判红，超 150 行软帽只提示。三档语义：`state/trails/trails.log` 与中央库都无文件 → 「未启用」判绿（不是判红，否则弱模型仓一律打红）；有账本无解析器 → 判红；本仓根本没 trails 机制 → 跳过。`test_doctorlib.py` 的 `EXPECTED_IDS` 在 `handoff-slots` 后插入 `trails-integrity`。
 - **trails CLI 薄壳**：`scripts/trails.py` 加 `gate`／`smell`／`trail`／`lint`／`selftest`，判定与写入全部复用原纯函数、规则不复刻第二份；`gate` 严格二值退出码（放行 0／拒绝 3），`trail` 对无签核的 `x` 直接 rc=1，`lint` 有 issue 即 rc=1。不带参数仍跑原 27 条内置自测（仓内多处按此口径调用），兼容不破。
 - **apply 前守卫加第 4 项**：`scripts/pre-apply-check.ps1` 增 `-TrailTarget` 与 `-EnforceTrailGate`。默认只报不拦（试点期先看误伤率），显式开开关才真拦并回退出码 3；未指定端点则跳过该项（gate 是按端点判的，泛 apply 没有单一端点）。1-3 项口径与退出码 1 不变。

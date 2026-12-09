@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.55.0（2026-12-08 自然沟通四原则并入人读轨——判断直说、位置跟内容走、有独立判断、长度随问题、不写「结论：」帽子；契约人读轨改为位置自由，「要你看的」有才写，需要逐项交代时才用三槽；gold 0.9.3。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.56.0（2026-12-09 trails 路由账本五层接线——账本 + `gate` 判定 + doctor 第 52 项 + apply 守卫第 4 项（默认只报不拦，`-EnforceTrailGate` 才 rc=3）+ `memory.paths` 读取口径 + 注入开关；测试解释器口径入工程规范 4.7；ADR-0055 草案起；0.55.0 自然沟通四原则并入人读轨；gold 0.9.3。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
