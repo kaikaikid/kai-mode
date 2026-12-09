@@ -1,4 +1,4 @@
----
+﻿---
 name: elite-team-intake
 status: active
 approved_by: human:kaikaikid
@@ -11,17 +11,17 @@ sources:
   - resource: "~/OpenBot/Shared/kai-team/kai-mode-tool-map.md"
     note: "工具能力与路由唯一家：各角色该调什么、需求该找谁"
 description: >
-  精英团自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；
+  酒馆自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；
   不逐项反问；越权转负责人，红线按唯一 taxonomy 停。触发：需求、要做、开工、帮我弄、自己判断、自动接单。
 version: 1.0.1
 updated: 2026-12-03
 allowed-tools: Read Grep Bash
 compatibility: Host-agnostic
 metadata:
-  alias: 精英团自动接单
+  alias: 酒馆自动接单
 ---
 
-# 精英团自动接单
+# 酒馆自动接单
 
 ## 目标
 
