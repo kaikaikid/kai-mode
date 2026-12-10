@@ -33,8 +33,19 @@ Multimodal input (single unified port; every modality lands in the same 512-dim 
       forwarded untouched, otherwise "title:  | text: " would pollute them.
     * a pure-text batch is still sent to the backend as a plain list[str], so the
       512-dim vectors already stored stay bit-for-bit identical (verified by md5).
-    * "video_url" is forwarded but NOT guaranteed: the mmproj carries no video
-      encoder, llama.cpp can only try to sample frames through the vision tower.
+    * "video_url" is NOT forwarded as a video: llama.cpp rejects a video container
+      ("Failed to load image or audio file"), there is no video tower in the mmproj.
+      The frames are taken uniformly over the WHOLE clip (policy uniform-v2): 1 fps as the
+      baseline, and once the clip is longer than the frame budget the step widens to
+      duration / VIDEO_MAX_FRAMES, so the tail is covered as well. Details in the SAMPLING
+      POLICY note next to the constants.
+      Frame budget follows the shared 8192-token window: ~128 tokens per 896px frame on
+      this backend, hence LLAMA_EMBED_VIDEO_MAX_FRAMES (default 48, ~6144 tokens) leaves
+      ~2048 tokens of text headroom. 80 frames (10562 tokens) is refused outright.
+      Tunables: LLAMA_EMBED_VIDEO_FPS / _MAX_FRAMES / _MAX_SEC / _MAX_SIDE / _JPEG_QUALITY
+      (_MAX_SEC is a soft cap only, default 3600 s: it reports long clips, never truncates).
+      TODO(2026-12-10): once torchcodec's ffmpeg DLLs are in place, switch the ST side to
+      native "video" input and retire this shim. Kept here on purpose, see below.
 
 Env:
   LLAMA_EMBED_BACKEND   backend base URL          (default http://127.0.0.1:8899)
@@ -42,6 +53,9 @@ Env:
   EG2_DIM               truncation target dim    (default 512)
 """
 import asyncio
+import base64
+import logging
+import io
 import json
 import math
 import os
@@ -63,6 +77,8 @@ SERVED_MODEL = "eg2-512"
 QUERY_PREFIX = "task: search result | query: "
 DOC_PREFIX = "title: "
 DOC_INFIX = " | text: "
+
+logger = logging.getLogger("llama_embed_proxy")
 
 app = FastAPI()
 
@@ -177,6 +193,182 @@ async def _activity():
 
 ALLOWED_TYPES = ("text", "image_url", "input_audio", "video_url")
 
+# --- video -> frames (PyAV, whole-clip uniform sampling) ---------------------------
+# llama.cpp has no video tower; the EG2 card defines video as frames sampled through the
+# vision encoder at ~1 fps, ~140 tokens per frame, ~58 frames per clip, all sharing one
+# 8192-token window. We do the sampling here and hand the backend plain image_url parts.
+# Everything is failure-tolerant: a video that cannot be decoded raises a clear 400
+# instead of silently producing a vector of nothing.
+#
+# SAMPLING POLICY (uniform-v2, 2026-12-11)
+#   The old loop advanced at 1 fps from t=0 and stopped the moment the frame budget was
+#   full, so a 30-minute clip was embedded from its first 48 seconds only and the tail
+#   never reached the model. uniform-v2 spreads the SAME budget over the WHOLE clip:
+#       step = max(1 / VIDEO_FPS, duration / VIDEO_MAX_FRAMES)
+#       frame k at t = k * step,  k = 0 .. VIDEO_MAX_FRAMES-1
+#   A clip of 48 s or less therefore stays exactly on the 1 fps baseline (step 1 s, every
+#   second kept); anything longer keeps the same 48 frames and the same token budget but
+#   widens the step until the sample reaches the last second of the clip. Nothing is cut.
+#   Vectors stored before this change came from a prefix-only sample and are not
+#   frame-for-frame comparable with new ones; VIDEO_SAMPLING_POLICY travels in /health so
+#   a re-index decision can be made on evidence instead of a guess.
+VIDEO_FPS = float(os.environ.get("LLAMA_EMBED_VIDEO_FPS", "1"))
+# Measured on this backend (2026-12-10, -ub/-c 8192): a 896px frame costs ~128 tokens,
+# so 48 frames is ~6144 tokens and leaves ~2048 tokens of text headroom inside the shared
+# 8192 window. 60 frames still passed, 80 frames (10562 tokens) was refused outright.
+# The official card caps a clip at ~58 frames (~8120 tokens), we stay under that.
+VIDEO_MAX_FRAMES = int(os.environ.get("LLAMA_EMBED_VIDEO_MAX_FRAMES", "48"))
+# Soft cap only - it no longer cuts anything. A clip longer than this is still covered end
+# to end, just at a wider step (duration / VIDEO_MAX_FRAMES); the value exists to flag
+# absurd inputs (multi-hour footage lands on one frame every few minutes) instead of
+# dropping the tail the way the old 300 s hard cut did.
+VIDEO_MAX_SECONDS = float(os.environ.get("LLAMA_EMBED_VIDEO_MAX_SEC", "3600"))
+VIDEO_MAX_SIDE = int(os.environ.get("LLAMA_EMBED_VIDEO_MAX_SIDE", "896"))
+VIDEO_JPEG_QUALITY = int(os.environ.get("LLAMA_EMBED_VIDEO_JPEG_QUALITY", "85"))
+# Bumped whenever frame selection changes; travels in /health so stored vectors can be
+# attributed to the policy that produced them.
+VIDEO_SAMPLING_POLICY = "uniform-v2"
+
+
+def _video_source(src: str):
+    """data: URL -> bytes, http(s)/file/plain path -> str handed to PyAV/ffmpeg."""
+    s = src.strip()
+    if s.startswith("data:"):
+        head, _, payload = s.partition(",")
+        if ";base64" not in head:
+            raise ValueError("data: URL must be base64 encoded")
+        return base64.b64decode(payload)
+    if s.startswith("file://"):
+        return urllib.request.url2pathname(s[7:])
+    return s
+
+
+def _frame_part(frame) -> dict:
+    """One decoded frame -> {"type":"image_url", "image_url":{"url": data:...}}."""
+    img = frame.to_image().convert("RGB")
+    w, h = img.size
+    longest = max(w, h)
+    if longest > VIDEO_MAX_SIDE:
+        scale = VIDEO_MAX_SIDE / float(longest)
+        img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=VIDEO_JPEG_QUALITY, optimize=True)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}}
+
+
+def _probe_duration(container, stream) -> float:
+    """Clip length in seconds taken from the header, 0.0 when the container says nothing."""
+    # Container level first: it survives VFR streams and missing per-stream durations.
+    if container.duration:
+        return float(container.duration) / 1_000_000.0  # av.time_base == 1e6
+    if stream.duration and stream.time_base:
+        return float(stream.duration * stream.time_base)
+    return 0.0
+
+
+def _scan_duration(source, av) -> float:
+    """Last timestamp reached by a throw-away decode pass.
+
+    Only runs when the header carried no duration at all: a second pass over the clip is
+    the price of a correct uniform sample, and dropping back to prefix-only would silently
+    reintroduce the bias this policy exists to remove.
+    """
+    last = 0.0
+    opened = io.BytesIO(source) if isinstance(source, bytes) else source
+    with av.open(opened) as container:
+        if not container.streams.video:
+            return 0.0
+        stream = container.streams.video[0]
+        for frame in container.decode(stream):
+            if frame.pts is not None and stream.time_base is not None:
+                last = max(last, float(frame.pts * stream.time_base))
+            elif frame.time is not None:
+                last = max(last, float(frame.time))
+    return last
+
+
+def sample_video_frames(src: str) -> list:
+    """Decode `src` and return frames sampled uniformly over the WHOLE clip.
+
+    step = max(1/VIDEO_FPS, duration/VIDEO_MAX_FRAMES); frame k is taken at t = k*step, so
+    the budget bought by 896px/JPEG85 covers the entire timeline instead of only the first
+    VIDEO_MAX_FRAMES seconds. See the SAMPLING POLICY note next to the constants.
+    """
+    import av  # imported lazily: text-only deployments must not need PyAV
+
+    source = _video_source(src)
+    target = max(1, VIDEO_MAX_FRAMES)
+    floor_step = 1.0 / VIDEO_FPS if VIDEO_FPS > 0 else 1.0
+
+    opened = io.BytesIO(source) if isinstance(source, bytes) else source
+    with av.open(opened) as container:
+        if not container.streams.video:
+            raise ValueError("no video stream found")
+        duration = _probe_duration(container, container.streams.video[0])
+    if duration <= 0:
+        duration = _scan_duration(source, av)
+
+    if duration > 0:
+        step = max(floor_step, duration / float(target))
+    else:
+        step = floor_step  # length unknown even after the scan: keep the 1 fps baseline
+    if VIDEO_MAX_SECONDS > 0 and duration > VIDEO_MAX_SECONDS:
+        logger.warning(
+            "video is %.1fs, over the %.0fs soft cap; still covering the whole clip at "
+            "one frame every %.1fs (policy %s)",
+            duration, VIDEO_MAX_SECONDS, step, VIDEO_SAMPLING_POLICY,
+        )
+
+    parts = []
+    next_t = 0.0
+    opened = io.BytesIO(source) if isinstance(source, bytes) else source
+    with av.open(opened) as container:
+        if not container.streams.video:
+            raise ValueError("no video stream found")
+        stream = container.streams.video[0]
+        stream.thread_type = "AUTO"
+        for frame in container.decode(stream):
+            if frame.pts is not None and stream.time_base is not None:
+                t = float(frame.pts * stream.time_base)
+            else:
+                t = next_t  # container without timestamps: fall back to frame order
+            if t + 1e-6 < next_t:
+                continue
+            parts.append(_frame_part(frame))
+            next_t += step
+            if len(parts) >= target:
+                break
+    if not parts:
+        raise ValueError("video decoded to zero frames")
+    return parts
+
+
+def expand_media(parts: list, idx: int) -> tuple[list, str | None]:
+    """Rewrite video_url parts into uniformly sampled image_url parts. -> (parts, error)."""
+    out = []
+    for part in parts:
+        if part.get("type") != "video_url":
+            out.append(part)
+            continue
+        v = part.get("video_url")
+        url = v.get("url") if isinstance(v, dict) else v
+        if not isinstance(url, str) or not url.strip():
+            return None, (
+                f'input[{idx}].content[].video_url must carry {{"video_url": {{"url": ...}}}}'
+            )
+        try:
+            frames = sample_video_frames(url)
+        except Exception as exc:  # decode/ffmpeg/PyAV problems surface as a 400, not a 500
+            return None, (
+                f"input[{idx}].content[].video_url could not be sampled to frames: "
+                f"{type(exc).__name__}: {exc}. The proxy samples video with PyAV "
+                f"(policy {VIDEO_SAMPLING_POLICY}: {VIDEO_FPS:g} fps baseline, {VIDEO_MAX_FRAMES} "
+                f"frames spread over the whole clip) and forwards image_url parts to llama.cpp."
+            )
+        out.extend(frames)
+    return out, None
+
 
 def prefix(text: str) -> str:
     """Mirror eg2_embedding_server.prefix(text, 'document')."""
@@ -232,6 +424,10 @@ def normalize_input(raw):
                         "{data, format} or {url}; note llama.cpp rejects "
                         "'audio_url'/'audio', the key must be 'input_audio'"
                     )
+        # video_url -> 1-fps image_url parts, so the vision tower can take it
+        parts, err = expand_media(parts, idx)
+        if err:
+            return None, err
         items.append({"content": parts})
     return items, None
 
@@ -387,6 +583,14 @@ async def health():
         "dim": TARGET_DIM,
         "model": f"{BACKEND_MODEL} (via llama.cpp {BACKEND})",
         "backend": BACKEND,
+        "video": {
+            "policy": VIDEO_SAMPLING_POLICY,
+            "fps_baseline": VIDEO_FPS,
+            "max_frames": VIDEO_MAX_FRAMES,
+            "soft_max_sec": VIDEO_MAX_SECONDS,
+            "max_side": VIDEO_MAX_SIDE,
+            "jpeg_quality": VIDEO_JPEG_QUALITY,
+        },
     }
 
 

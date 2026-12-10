@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import math
 import json
 import mimetypes
 import os
@@ -103,16 +104,44 @@ def file_block(path: str) -> dict:
     }
 
 
+def _video_duration(path: str) -> float:
+    """视频时长（秒）；ffprobe 缺失或读不到时返回 0，调用方退回 1 秒步长。"""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return 0.0
+    try:
+        r = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=nw=1:nk=1", path],
+            capture_output=True, text=True, timeout=60)
+        return float((r.stdout or "").strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0.0
+
+
 def video_frames(path: str, count: int, workdir: str) -> list[str]:
-    """抽帧成图片；本机 ffmpeg 对本项目视频不可用时抛错，交由调用方改用 --image。"""
+    """抽帧成图片；本机 ffmpeg 对本项目视频不可用时抛错，交由调用方改用 --image。
+
+    帧位按全时段均匀分布，与 llama_embed_proxy 的 uniform-v2 同一口径：以 1 秒 1 帧为
+    基准，视频长于目标帧数时把步长放宽到 时长/帧数，尾段因此也被覆盖。旧实现用
+    eq(n,i*30) 取帧，既硬编码 30fps，又只覆盖开头 count 秒。
+    """
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("未找到 ffmpeg，无法抽帧；请改用 --image 传已抽好的帧")
+    target = max(1, count)
+    dur = _video_duration(path)
+    if dur > 0:
+        step = max(1.0, dur / target)
+        n = min(target, max(1, int(math.ceil(dur / step))))
+    else:
+        step, n = 1.0, target
     out = []
-    for i in range(count):
+    for i in range(n):
         dst = os.path.join(workdir, "frame_%02d.jpg" % i)
-        cmd = [ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", path,
-               "-vf", "select='eq(n\\,%d)'" % (i * 30), "-frames:v", "1", dst]
+        # -ss 放在 -i 之前是关键帧快速定位，抽缩略图够用，比全片 select 解码快得多。
+        cmd = [ffmpeg, "-nostdin", "-loglevel", "error", "-y",
+               "-ss", "%.3f" % (i * step), "-i", path, "-frames:v", "1", dst]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         if r.returncode != 0 or not os.path.exists(dst):
             raise RuntimeError("抽帧失败（%s）：%s" % (path, (r.stderr or "").strip()[:300]))
@@ -155,13 +184,15 @@ def build_content(args) -> tuple[list[dict], list[str]]:
             raise SystemExit("视频不存在：%s" % p)
         work = tempfile.mkdtemp(prefix="memory-media-")
         try:
-            for f in video_frames(p, args.frames, work):
+            frames = video_frames(p, args.frames, work)
+            for f in frames:
                 with open(f, "rb") as fh:
                     media = "image/jpeg"
                     blocks.append({"type": "image", "source": {
                         "type": "base64", "media_type": media,
                         "data": base64.b64encode(fh.read()).decode("ascii")}})
-            notes.append("视频 %s 已抽 %d 帧转图像块" % (os.path.basename(p), args.frames))
+            notes.append("视频 %s 已抽 %d 帧（全时段均匀）转图像块" % (
+                os.path.basename(p), len(frames)))
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
@@ -177,7 +208,7 @@ def main() -> int:
     ap.add_argument("--image", action="append", help="图片路径，可重复")
     ap.add_argument("--audio", action="append", help="音频路径，可重复")
     ap.add_argument("--video", action="append", help="视频路径，可重复；会按 --frames 抽帧")
-    ap.add_argument("--frames", type=int, default=4, help="每个视频抽帧数，默认 4")
+    ap.add_argument("--frames", type=int, default=4, help="每个视频抽帧数，默认 4（全时段均匀取样）")
     ap.add_argument("--context", default="", help="入库上下文/来源标注")
     ap.add_argument("--create-bank", action="store_true", help="库不存在时新建")
     ap.add_argument("--dry-run", action="store_true", help="只打印将提交的块类型与大小，不写库")
