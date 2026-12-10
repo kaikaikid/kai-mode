@@ -245,3 +245,34 @@ def test_classify_never_writes_scope(repo, tmp_path):
     assert {path: path.read_bytes() for path in repo.glob("*/skills/*/SKILL.md")} == before
     for box in data["boxes"].values():
         assert "items" in box and "count" in box
+
+
+def test_classify_marks_incremental_and_empty_reason(repo, tmp_path):
+    """增量无变动时三箱全 0，须自带 incremental/empty_reason 标明是正常空集。"""
+    state = tmp_path / "s.json"
+    full = run(repo, "--full", state=state, command="classify")[1]
+    assert full["incremental"] is False
+    assert full["since"] is None
+    assert "F4" in full["invalidated"]
+    second = run(repo, state=state, command="classify")[1]
+    assert second["incremental"] is True
+    assert second["invalidated"] == []
+    assert second["scope_files"] == []
+    assert {key: box["count"] for key, box in second["boxes"].items()} == {
+        "A": 0, "B": 0, "C": 0
+    }
+    assert second["undecided"] == []
+    assert "增量" in second["empty_reason"]
+
+
+def test_classify_echoes_since_and_ledger_codes(repo, tmp_path):
+    """--since 回填到 payload；台账失效时 incremental 必须为 False。"""
+    state = tmp_path / "s.json"
+    run(repo, "--full", state=state, command="classify")
+    since = run(repo, "--since", "7d", state=state, command="classify")[1]
+    assert since["since"] == "7d"
+    assert since["incremental"] is True
+    state.write_text("{ not json", encoding="utf-8")
+    rebuilt = run(repo, state=state, command="classify")[1]
+    assert rebuilt["invalidated"]
+    assert rebuilt["incremental"] is False

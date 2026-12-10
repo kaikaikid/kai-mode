@@ -650,6 +650,8 @@ def _inventory(root: Path, args):
 
 
 def _classify(root: Path, args):
+    incremental = False
+    invalidated = []
     if args.source:
         try:
             source = json.loads(Path(args.source).read_text(encoding="utf-8"))
@@ -668,6 +670,8 @@ def _classify(root: Path, args):
         rules = inventory["rules"]
         scope_files = inventory["scope_files"]
         skipped = inventory["skipped"]
+        invalidated = inventory.get("invalidated") or []
+        incremental = not getattr(args, "full", False) and not invalidated
     boxes = {"A": [], "B": [], "C": []}
     undecided = []
     for rule in rules:
@@ -686,9 +690,22 @@ def _classify(root: Path, args):
     for key, items in boxes.items():
         keep = items if wanted in ("all", key) else []
         shaped[key] = {"count": len(keep), "items": keep}
+    empty = not any(item["count"] for item in shaped.values()) and not undecided
+    empty_reason = None
+    if empty:
+        if incremental:
+            empty_reason = "增量模式下本次无变动，三箱全 0 属正常空集，不代表判据失效"
+        elif args.source:
+            empty_reason = "给定清单里没有可分类条目"
+        else:
+            empty_reason = "全量重审后没有可分类条目"
     payload = {
         "schema": SCHEMA_CLASSIFY,
         "generated_at": _now_iso(),
+        "incremental": incremental,
+        "since": getattr(args, "since", None) or None,
+        "invalidated": invalidated,
+        "empty_reason": empty_reason,
         "boxes": shaped,
         "undecided": undecided if wanted in ("all", "B") else [],
         "scope_files": scope_files,
@@ -722,6 +739,8 @@ def _render(payload, args):
         for key in ("A", "B", "C"):
             lines.append("%s 箱 %d 条" % (key, payload["boxes"][key]["count"]))
         lines.append("未定 %d 条" % len(payload.get("undecided") or []))
+        if payload.get("empty_reason"):
+            lines.append("空集：%s" % payload["empty_reason"])
     timing = payload.get("timing") or {}
     if timing and args.timing:
         lines.append("耗时：git %dms / 哈希 %dms / 解析 %dms / 合计 %dms" % (
