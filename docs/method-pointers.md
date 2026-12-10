@@ -18,7 +18,7 @@
 | 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
 |---|---|---|
 | 不知道该用哪个方法 | `ask-matt` | 先查本表；本表无解再让它路由，路由结果不许覆盖本表已定的口径 |
-| 审查 diff | `code-review` | Standards 与 Spec 双轴分开报，双轴只作输出层；执行统一走 open-code-review 的 MCP 服务（工具名以宿主实际暴露的为准），不再手工起两轴子代理，也不直接调 `ocr` 命令行；不代替机器门，不越出票面 AC |
+| 审查 diff | `code-review` | 上游技能已自中央库删除（执行被 open-code-review 顶替，2026-12-11）；双轴只作输出层：Standards 与 Spec 分开报，执行统一走 open-code-review 的 MCP 服务（工具名以宿主实际暴露的为准），不再手工起两轴子代理，也不直接调 `ocr` 命令行；不代替机器门，不越出票面 AC |
 | 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |

@@ -50,13 +50,13 @@ AIGC:
 llama-server.exe -m "models\embeddinggemma-2-Q8_0.gguf"
   --mmproj "models\mmproj-embeddinggemma-2-Q8_0.gguf"
   --embeddings --pooling mean --embd-normalize 2
-  -b 2048 -ub 2048 -c 4096 -ngl 99
+  -b 8192 -ub 8192 -c 8192 -ngl 99
   --host 127.0.0.1 --port 8899
 ```
 
 必需件三份：`embeddinggemma-2-Q8_0.gguf`（309,855,456 B，嵌入本体）、`mmproj-embeddinggemma-2-Q8_0.gguf`（554,821,056 B，视觉＋音频投影器）、
 `gemma-4-12b-it-qat-q4_0.gguf`（6,975,879,296 B，对话模型，走 `start-chat.bat` 的 8080，与嵌入链路无耦合）。
-`-b`／`-ub` 提至 2048 是针对多模态批次（图像 patch、音频 mel 帧一次塞满）的吞吐修正；`-ngl 99` 全量上卡。
+`-b`／`-ub`／`-c` 于 2026-12-10 统一提至 **8192**（原 `-b/-ub 2048 -c 4096`）：只有 8192 这一档才够到官方 8,192-token 窗口，`-ub` 是单条文档与单请求媒体 token 的硬顶（见 C2、C4），不是吞吐修正；`-ngl 99` 全量上卡。代价约 +877 MB 显存。
 
 升级口径：**目录级替换，不入 git**，替换后必须重跑 `_activity` 探活与三模态冒烟，读数回填本 ADR 验证节。
 登记口径：`docs/projects-index.md` tools 表一行；机器读正本 `python scripts/list-projects.py`，
@@ -166,7 +166,7 @@ python memory_media_retain.py --bank <id> [--create-bank] [--dry-run]
 
 **结论**：`modalities.video=true` 只是后端能力位，`llama-server` 侧无视频解码器（错误文案与坏图片完全一致）。视频**永久走抽帧转 `image_url`**，`memory_media_retain.py --video --frames` 是唯一路径，不再尝试原生块。
 
-**遗留动作（本轮未改代码）**：8890 当前把 `video_url` 原样透传，用户看到的是 `502`（语义像「后端挂了」）；按 D3 白名单口径，`video_url` 应与其他非法类型一致直接 `400`，文案指回「视频请抽帧」。属代理入参校验改动，留待下轮。
+**遗留动作（已闭环，2026-12-10 第三轮）**：原 8890 把 `video_url` 原样透传，用户看到 `502`（语义像「后端挂了」）。第三轮改法比「直接 400」更强：代理侧用 PyAV 按 1 fps 抽帧后拼成 `image_url` 序列，`video_url` 请求直接 `200`，不再有 502 也不再有 400。见 C4。
 
 ### C2 `-ub 2048` 满载压测：瓶颈是 token 物理批，不是显存
 
@@ -191,7 +191,7 @@ python memory_media_retain.py --bank <id> [--create-bank] [--dry-run]
 | 26 | 2,174 | `500 input (2174 tokens) is too large to process. increase the physical batch size` |
 | 40 | 3,336 | `500`，同文案 |
 
-**结论**：224×224 图约 **83.4 token／张**（14×14 patch 加开销），`-ub 2048` 下单请求媒体 token 上限 2048，折合约 **24 张 224px 图**；越界是**整请求 500**，不是截断、不是降级。由此 D1 里 `-b/-ub 2048` 的性质从「吞吐修正」升级为**硬上限契约**：`memory_media_retain.py` 批量入库、多帧抽图、MCP 附件批处理，都必须保证单请求媒体 token ≤2048（约 24 张 224px 图／约 2 分钟音频），超出须在调用侧分批，不得靠调大 `-ub` 掩盖（调大即抬高预分配显存）。
+**结论**：224×224 图约 **83.4 token／张**（14×14 patch 加开销），`-ub 2048` 下单请求媒体 token 上限 2048，折合约 **24 张 224px 图**；越界是**整请求 500**，不是截断、不是降级。由此 `-b/-ub` 是**硬上限契约**：`memory_media_retain.py` 批量入库、多帧抽图、MCP 附件批处理，都必须保证单请求媒体 token 不越过 `-ub`，超出须在调用侧分批。**2026-12-10 第三轮已把 `-ub` 提到 8192**（显存 +877 MB，已获授权），本节的 24 张／2048 口径作废，改按 C4 的 8192 预算表执行；「不得靠调大 `-ub` 掩盖批次问题」这条纪律不变，调参数属于 ADR 级决策，必须回写本节与 C4。
 
 ### C3 改造前后纯文本向量：语义等价，但不逐位可复现
 
@@ -205,4 +205,66 @@ python memory_media_retain.py --bank <id> [--create-bank] [--dry-run]
 **结论**：向量空间等价（cosine ≥0.9989），但**不可逐位复现**。据此定两条纪律：
 ① 跨后端迁移的验收只能用 cosine／检索命中率，**不得**用 md5 或 `np.array_equal` 判等价；
 ② 需要严格复现的场景（回归基线、向量库快照比对）必须锁定后端版本与 `start-embed.bat` 参数，换构建即视为换向量空间，须整库重嵌入。
+
+## 补测结论（2026-12-10 第三轮：8192 窗口落地 + 视频抽帧收口）
+
+### C4-1 参数：`-b/-ub/-c` 全部 8192
+
+`start-memory.ps1` embed 段改为 `-b 8192 -ub 8192 -c 8192 -ngl 99`，`llama-server.exe`（pid 59868）命令行已核。显存 `4,225 / 16,380 MiB`，即 +877 MB 相对 4096 档，已获授权（用户认可 0.3 GB 量级，实数 0.86 GB，无 OOM 风险）。
+
+### C4-2 纯文本边界：8192 是文档硬顶，不是「大概」
+
+用 8899 `/tokenize` 定尺后打 8890，三个点：
+
+| 实际 token | 结果 |
+|---|---|
+| 7,020 | `200`，`dim=512` |
+| 7,620 | `200`，`dim=512` |
+| 8,520 | `502`，透传后端 `500 input (8528 tokens) is too large to process` |
+
+**结论**：单条文档可到 ~8,192 token 才拒；`-ub 4096` 时代 8,002 token 必 500，现在 7,620 token 稳定通过。越界仍是**整请求 500**，不截断。
+
+### C4-3 媒体预算：896 px 帧约 128 token／帧
+
+| 请求 | 结果 |
+|---|---|
+| 30 s 视频 走 `video_url` | `200`，1.9 s，实际抽 30 帧 |
+| 显式 40 帧 | `200`，2.0 s |
+| 显式 60 帧 | `200`，3.2 s |
+| 显式 80 帧（10,562 token） | `502`，超窗 |
+| 20 帧 + 3,000 字符文本 | `200`，1.2 s |
+
+**结论**：`-ub 8192` 下 896 px 帧约 **128 token／帧**，硬顶约 60 帧。代理取 `LLAMA_EMBED_VIDEO_MAX_FRAMES=48`（约 6,144 token），留 ~2,048 token 文本余量，且低于官方 card 的 ~58 帧上限。C2 的「24 张 2048 档」口径就此作废。
+
+### C4-4 视频抽帧已在代理侧落地（D3 的「统一抽帧」变成代码）
+
+- 位置：`engine/memory/hindsight/llama_embed_proxy.py`，`normalize_input` 阶段把 `video_url` 块整块展开为若干 `image_url` 块。
+- 解码：lazy import `av`（PyAV），`VIDEO_FPS=1` 取帧，RGB → JPEG（最长边 `VIDEO_MAX_SIDE=896`、quality 85），`VIDEO_MAX_SECONDS=300`。
+- 失败语义：文件缺失／抽不出帧一律 `400`，文案含 `could not be sampled to frames`，不回零向量。
+- 可调环境变量：`LLAMA_EMBED_VIDEO_FPS` / `_MAX_FRAMES` / `_MAX_SEC` / `_MAX_SIDE` / `_JPEG_QUALITY`。
+- 等效性：同一视频 `video_url` 与显式同帧 `image_url` 向量 `cosine=1.0000`；5 s→5 帧、30 s→30 帧，均 `dim=512`、`L2=1.0000`。
+- 语义：合成 5 s 片段 `cos(视频, 相关文本)=0.6888`、`cos(视频, 无关文本)=0.6164`——链路通，但合成色块视频语义分辨率低，**语义区分度须用真实素材复测**，不得拿此数当基线。
+
+### C4-5 待办（有条件触发，不是欠账）
+
+`torchcodec` 的 ffmpeg DLL 补齐、能正常 `import` 之后，**ST 侧改走原生 video 入参**并退役该侧抽帧 shim；8890 侧保留 PyAV 抽帧，因为 llama.cpp 后端没有视频塔，那侧永远不可能原生解码。触发条件写在 `llama_embed_proxy.py` 头部 `TODO(2026-12-10)`。
+
+### C4-6 落地后端到端复验（2026-12-10，`-b/-ub/-c` 8192 生效后）
+
+`temp\verify_stack.py` 全链路跑通，六项：
+
+| 项 | 请求 | 结果 |
+|---|---|---|
+| A | `8890 /health`、`/v1/models` | 均 `200`；`dim=512`，`model=eg2-512`，`backend=http://127.0.0.1:8899` |
+| B | 8,000 字符正文 | `200`，`dim=512`，0.7 s |
+| B | 14,000 字符正文（10,826 token） | `502`，后端 `input (10826 tokens) is too large` —— 与 C4-2 同口径，越窗即拒，属预期 |
+| C | `video_url` 传本地 mp4 | `200`，`dim=512`，0.2 s，`L2=1.0000` |
+| D | 同视频显式 5 帧 `image_url` | `200`，`cos(video_url, frames)=1.0000` —— 抽帧等效性成立 |
+| E | 视频 + 文本混合 | `200`；`cos(mix, 相关文本)=0.9068` |
+| F | 不存在的视频路径 | `400`，文案 `could not be sampled to frames: FileNotFoundError` —— 不回零向量 |
+
+服务面：`8899` / `8890` / `8888`（`hindsight-api`，`database=connected`）在线；`8889` Review UI 未起（与本 ADR 无关，不影响嵌入链）。`kai-mode` bank 可读：`170` facts、`74` documents、`pending_operations=0`。
+
+**已知限制（须记录）**：抽帧是**前向顺序**推进，`VIDEO_MAX_FRAMES=48` 到顶即 `break`，因此 >48 s 的视频只覆盖**前 48 秒**，尾部不入 embedding。`VIDEO_MAX_SECONDS=300` 只是解码护栏，不解决覆盖面。若需全时段覆盖，改法是把 `VIDEO_MAX_FRAMES` 摊到 `duration` 上做均匀采样（token 预算不变），需另行拍板，不作为本轮交付。
+
 *（内容由AI生成，仅供参考）*

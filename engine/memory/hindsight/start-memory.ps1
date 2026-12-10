@@ -62,10 +62,12 @@ $LlamaArgs = @(
     '-m', 'models\embeddinggemma-2-Q8_0.gguf',
     '--mmproj', 'models\mmproj-embeddinggemma-2-Q8_0.gguf',
     '--embeddings', '--pooling', 'mean', '--embd-normalize', '2',
-    # -b/-ub 2048: multimodal batches carry image/audio tokens; the 2048 default batch
-    # keeps a single media item inside one ubatch so the mmproj embeddings stay aligned.
-    '-b', '2048', '-ub', '2048',
-    '-c', '4096', '-ngl', '99',
+    # -b/-ub 8192 + -c 8192: fills the official shared 8192-token context window
+    # (2026-12-10 decision, +877MB VRAM accepted). Pooling never spans ubatches, so -ub is
+    # the hard per-document ceiling: measured ~2048 tokens at -ub 2048, ~4096 at -ub 4096,
+    # ~8192 at -ub 8192. Only the 8192 pair reaches the official window.
+    '-b', '8192', '-ub', '8192',
+    '-c', '8192', '-ngl', '99',
     '--host', '127.0.0.1', '--port', '8899'
 )
 
