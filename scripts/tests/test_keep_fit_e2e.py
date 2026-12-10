@@ -227,6 +227,20 @@ def test_ratchet_checks_broken_entry_even_when_not_duplicated(tmp_path):
     assert "没有可用的处数上限" in msg, msg
 
 
+def test_ratchet_treats_unicode_digit_limit_as_broken(tmp_path):
+    """`"²".isdigit()` 为真但 `int("²")` 抛 ValueError：坏条目须判红，不许把检查器打成异常。"""
+    repo, _a, _b = _dup_kit(tmp_path)
+    _run(repo, "baseline", "--write", data=tmp_path / "data")
+    man_path = repo / "manifests" / "keep-fit-baseline.json"
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    first = next(iter(man["allow"]))
+    man["allow"][first]["count"] = "\u00b2"     # 上标 2：非 ASCII，取不到合法上限
+    man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "fail", msg
+    assert "没有可用的处数上限" in msg, msg
+
+
 def test_ratchet_fails_on_brand_new_duplicate(tmp_path):
     """基线外凭空长出的新重复指纹：不在基线也不在允许集，属新增，必须红。"""
     repo, _a, _b = _dup_kit(tmp_path)

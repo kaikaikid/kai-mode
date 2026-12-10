@@ -677,9 +677,12 @@ def _allow_limit(entry):
                 return None
             value = int(value)
         elif isinstance(value, str):
-            if not value.strip().isdigit():  # "2.5"／"2e3"／"-2" 一律不认
+            text = value.strip()
+            # 只认 ASCII 数字：`"2.5"`／`"2e3"`／`"-2"` 不认；
+            # `"²".isdigit()` 为真但 `int("²")` 会抛 ValueError，必须一并挡在门外。
+            if not text.isascii() or not text.isdigit():
                 return None
-            value = int(value.strip())
+            value = int(text)
         elif not isinstance(value, int):
             return None
         return value if value >= 1 else None
