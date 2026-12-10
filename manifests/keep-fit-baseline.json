@@ -1,13 +1,13 @@
 {
   "schema": "kai-mode-keep-fit-baseline/1",
-  "frozen_at": "2026-12-10T02:39:06",
+  "frozen_at": "2026-12-10T12:42:48",
   "scope": "install",
-  "rulebook_version": "sha:8dc2d6d6ea48",
-  "tool_fingerprint": "3068095e73418423f30f1557934540e1",
+  "rulebook_version": "sha:e3029d1ad25f",
+  "tool_fingerprint": "4e08f15626e3cb7077e2dfd8782da1ef",
   "totals": {
     "files": 61,
-    "rules": 481,
-    "unique_fingerprints": 367,
+    "rules": 482,
+    "unique_fingerprints": 368,
     "dup_fingerprints": 8,
     "dup_occurrences": 122
   },

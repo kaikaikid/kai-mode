@@ -180,6 +180,53 @@ def test_ratchet_fails_on_undecidable_allow_entry(tmp_path):
         assert "没有可用的处数上限" in msg
 
 
+def test_ratchet_fails_when_duplicate_grows_inside_one_file(tmp_path):
+    """同文件内再抄一处也算扩散：处数按命中行累计，不是按涉及文件数。"""
+    repo, rel_a, _b = _dup_kit(tmp_path)
+    _run(repo, "baseline", "--write", data=tmp_path / "data")
+    _skill(repo, "alpha", "one", "# one\n\n%s\n\n%s\n" % (A2_LINE, A2_LINE))  # 同一文件 2 处
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "fail", msg
+    assert "扩散" in msg and "基线 2 处 → 现 3 处" in msg
+    assert "%s:3" % rel_a in msg          # 点名的首现位置在同一文件里
+
+
+def test_ratchet_reports_all_three_kinds_together(tmp_path):
+    """处数上涨／基线外新增／坏 allow 条目三类并存：一条 msg 里三段都要在。"""
+    repo, _a, _b = _dup_kit(tmp_path)
+    _run(repo, "baseline", "--write", data=tmp_path / "data")
+    man_path = repo / "manifests" / "keep-fit-baseline.json"
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    man["allow"]["0" * 32] = {"count": None}        # 坏条目：另塞一条取不到上限的指纹
+    man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    fresh_line = "- 复盘先落台账再动正文 → 归档时对齐正本"
+    _skill(repo, "gamma", "three", "# three\n\n%s\n" % A2_LINE)       # 分支一：已冻结的又抄一处
+    _skill(repo, "delta", "four", "# four\n\n%s\n" % fresh_line)      # 分支二：凭空新重复 ×2
+    _skill(repo, "epsilon", "five", "# five\n\n%s\n" % fresh_line)
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "fail", msg
+    assert "没有可用的处数上限" in msg, msg     # 分支三：坏条目
+    assert "基线 2 处 → 现 3 处" in msg, msg    # 分支一
+    assert "基线外新增重复指纹" in msg, msg     # 分支二
+
+
+def test_ratchet_checks_broken_entry_even_when_not_duplicated(tmp_path):
+    """坏条目即使已掉到 1 处（不在重复名单里）也要红：全量校验 allow，不是只查还在重复的。"""
+    repo, rel_a, _b = _dup_kit(tmp_path)
+    _run(repo, "baseline", "--write", data=tmp_path / "data")
+    (repo / rel_a).unlink()                     # alpha 删掉 → A2 只剩 1 处，落不进 dup
+    man_path = repo / "manifests" / "keep-fit-baseline.json"
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    for entry in man["allow"].values():
+        entry.clear()
+        entry.update({"count": None})           # 掉出重复名单的坏条目
+    man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "fail", msg
+    assert "没有可用的处数上限" in msg, msg
+
+
 def test_ratchet_fails_on_brand_new_duplicate(tmp_path):
     """基线外凭空长出的新重复指纹：不在基线也不在允许集，属新增，必须红。"""
     repo, _a, _b = _dup_kit(tmp_path)

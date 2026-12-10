@@ -20,6 +20,8 @@
 | `slop-wordlist` | 命中上游空话词表（按名取用，例：substrate／wedge／flywheel／north star／bedrock／scaffolding／paradigm），表长 ≤30 | 人工评审 | 2026-12-09 |
 | `slop-shortline` | 命中上游空话短句表（按名取用，例：「希望这有帮助」「当然」「你说得对」） | 人工评审 | 2026-12-09 |
 
+> 处数两种口径别混：**分类**（上表 `dup-fingerprint`）按「≥2 个**文件**命中同一指纹」算，同一文件内同一句抄两遍不进 A 箱候选；**棘轮**（doctor `keep-fit-ratchet`）按**命中行累计**处数，基线里的 `count` 记的是行数，同一文件内多抄一行同样算扩散、判红。
+
 ## 三、B 箱（规则）
 
 | 规则族 | 判据 | 兜它的门禁 slug 或「人工评审」 | 首次登记日 |

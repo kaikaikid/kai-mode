@@ -122,7 +122,11 @@ def test_cap_note_truncates_and_validate_rejects_bad_symbol():
     mod = _load()
     assert len(mod.cap_note("x" * 400)) <= mod.NOTE_MAX_CHARS
     bad = {"date": "2026-12-10", "sym": "x", "target": "a:1", "note": "box:A1"}
-    assert mod.validate_row(bad)
+    msg = mod.validate_row(bad)                   # 返回的是错误消息，不是布尔
+    assert isinstance(msg, str) and "符号不在封闭表里" in msg, msg
+    assert "x" in msg and "~" in msg              # 点名坏符号，并列出封闭表
+    empty_target = {"date": "2026-12-10", "sym": "~", "target": "", "note": "box:A1"}
+    assert "target 为空" in (mod.validate_row(empty_target) or "")
 
 
 def test_check_lists_uncovered_b_and_strict_reds(repo):

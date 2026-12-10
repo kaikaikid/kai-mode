@@ -687,10 +687,15 @@ def _allow_limit(entry):
 
 
 def chk_keep_fit_ratchet(root, ms):
-    """散文棘轮：安装面不得出现基线外的重复指纹（keep-fit 方案 §6.2）。
+    """散文棘轮：基线外不得新增重复，基线内不得扩散（keep-fit 方案 §6.2）。
 
-    只判「同指纹出现 ≥2 处」；基线里冻结的是立项时已存在的重复，
-    位置类命中（frontmatter 等 W6）也在基线里躺着，靠白名单挡删除而不是靠棘轮。
+    三类问题一次报全，不许先报一种逼人跑第二轮：
+    ① 基线内已冻结指纹处数上涨（现处数 > allow 的 count／occurrences）；
+    ② 基线外出现新重复指纹（同指纹 ≥2 处）；
+    ③ allow 条目取不到合法处数上限（双缺／null／0／布尔／小数），判红不判绿 ——
+       坏条目要是被容错成「不限制」，棘轮等于没有。
+    基线里冻结的是处数，不是「可以随便再抄」；位置类命中（frontmatter 等 W6）也在
+    基线里躺着，靠白名单挡删除而不是靠棘轮。
     """
     baseline_path = os.path.join(root, "manifests", "keep-fit-baseline.json")
     try:
@@ -731,13 +736,17 @@ def chk_keep_fit_ratchet(root, ms):
     dup = {fp for fp, item in seen.items() if item["count"] >= 2}
     fresh = sorted(dup - set(allow))
     shrunk = sorted(set(allow) - dup)
-    grown, undecidable = [], []
-    for fp in sorted(dup & set(allow)):
-        limit = _allow_limit(allow[fp])
+    # 坏 allow 条目要全量查，不能只看「还在重复名单里」的那些：
+    # 处数已掉到 1 的坏条目一样无从比对，留着就是给下一次扩散开后门。
+    undecidable, limits = [], {}
+    for fp, entry in allow.items():
+        limit = _allow_limit(entry)
         if limit is None:
             undecidable.append(fp)          # 坏条目不能当作「不限制」静默放过
-        elif seen[fp]["count"] > limit:
-            grown.append((fp, limit, seen[fp]["count"]))
+        else:
+            limits[fp] = limit
+    grown = [(fp, limits[fp], seen[fp]["count"]) for fp in sorted(dup & set(allow))
+             if fp in limits and seen[fp]["count"] > limits[fp]]
 
     # 三类问题一次报全：否则两类并存时要跑两轮才收敛
     problems, hints = [], []
