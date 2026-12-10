@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 56 份 ｜ accepted 55 ｜ retired 1
+共 57 份 ｜ accepted 56 ｜ retired 1
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -63,3 +63,4 @@
 | 0053 | 0053 角色架构 v7：注册角色 × 工服 × 顶层调度 | accepted | [0053-role-architecture-v7.md](0053-role-architecture-v7.md) |
 | 0054 | 0054 酒馆冒险团口径 v2：团长、队长、副本与宿主私有化边界 | accepted | [0054-adventure-party-terminology-v2.md](0054-adventure-party-terminology-v2.md) |
 | 0055 | 0055 trails 路由账本接线：五层落地与 rejected[] 不回填 | accepted | [0055-trails-routing-ledger.md](0055-trails-routing-ledger.md) |
+| 0056 | 0056 嵌入后端外置与媒体入库：llama.cpp 计算面、8890 唯一入口、附件走原生 content 块 | accepted | [0056-embed-backend-and-media-ingest.md](0056-embed-backend-and-media-ingest.md) |

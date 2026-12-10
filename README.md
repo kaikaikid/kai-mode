@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.57.0（2026-12-10 keep-fit 插件 S3–S7 收官——三箱判据与基线冻结（`manifests/keep-fit-baseline.json`，安装面 61 件／482 条规则／重复指纹 8 条）+ doctor 第 52 项 `keep-fit-ratchet`（基线外不得新增重复规则、基线内处数不得上涨、坏基线条目直接判红，三类一次报全）+ `apply`／`baseline`／`report` 三子命令与 `$KAI_AGENT_DATA_ROOT/kai-mode/keep-fit.log` 账本 + 每周一 09:00 体检 job（只报告不改正文）；keepfit 0.1.0。8 插件 37 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.58.0（2026-12-10 嵌入链路纳入本仓治理——ADR-0056 钉住计算面外置（仓外 llama.cpp `b13043-6606b17dd` 承担 8899，按 tools/ 区登记进 `docs/projects-index.md`）、8890 为全库唯一嵌入入口（MRL 截 512 维＋L2 归一化，对外 `eg2-512`，维度不足 400）、多模态入参按 content 块收口（文本／图像／音频已验证，视频只承诺抽帧）、媒体入库走 hindsight 原生 `items[].content` 不写 pg0 窄路；`hindsight` README 补四节口径；keep-fit S3–S7 基线冻结与 doctor 第 52 项 `keep-fit-ratchet` 同前；8 插件 37 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
