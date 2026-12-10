@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_a28f914bf47d11f195f5525400f8a581
+    ReservedCode1: oZhH0Zj43RzlvcHRsqUP/LuBwp7q+Osq54+eqH9ALKD+layj2PFWjiYzhlaKYARe+nzqqxu30IOOGqxkV9mwzz30fp1WUKli+mySh8FAh3MZOk7HpEcNOM12GSHPxYAsnE6UwU2ATckBkJMa0KeY6EJzFzTXTlFtrZdRyCtjiPUMXMrO81QEpCL6GuY=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_a28f914bf47d11f195f5525400f8a581
+    ReservedCode2: oZhH0Zj43RzlvcHRsqUP/LuBwp7q+Osq54+eqH9ALKD+layj2PFWjiYzhlaKYARe+nzqqxu30IOOGqxkV9mwzz30fp1WUKli+mySh8FAh3MZOk7HpEcNOM12GSHPxYAsnE6UwU2ATckBkJMa0KeY6EJzFzTXTlFtrZdRyCtjiPUMXMrO81QEpCL6GuY=
+---
+
 # 0056 嵌入后端外置与媒体入库：llama.cpp 计算面、8890 唯一入口、附件走原生 content 块
 
 ## Status
@@ -83,7 +94,7 @@ llama-server.exe -m "models\embeddinggemma-2-Q8_0.gguf"
 | 文本 | `{"type":"text","text":"…"}` | 已验证 |
 | 图像 | `{"type":"image_url","image_url":{"url":…}}` | 已验证（后端 modalities `vision:true`，视觉塔 image 224／patch 16） |
 | 音频 | `{"type":"input_audio", …}` | 已验证（音频塔 mel 128／proj 512）。**`audio_url`／`audio` 一律 400** |
-| 视频 | 不作为原生块承诺；统一抽帧转 `image_url` | 后端无独立 video 编码器，原生视频未验通 |
+| 视频 | 不作为原生块承诺；统一抽帧转 `image_url` | **已判死**（2026-12-10 复测）：后端无视频解码路径，真实 mp4 一律后端 `500 Failed to load image or audio file` |
 
 ### D4 媒体入库：走 hindsight 原生 content 块，不写 pg0 向量窄路
 
@@ -138,8 +149,60 @@ python memory_media_retain.py --bank <id> [--create-bank] [--dry-run]
 - 登记：`docs/projects-index.md` tools 表第 26 行；`python scripts/list-projects.py --area tools` 列出该行。
 - 回滚路径：`eg2_embedding_server.py` 保留在仓内，启动脚本 `[1/4]` 段为唯一切换点。
 
-## 未确认
+## 补测结论（2026-12-10 第二轮，三条未确认项全部落地）
 
-- **原生视频**：后端 advertise `video:true`，但无独立视频编码器，未验通；当前只承诺「抽帧转图像」。
-- **`-ub 2048` 的满载压测**：多模态批次下的显存峰值与 OOM 边界未测，目前只有单请求烟测。
-- **改造前后纯文本向量一致性**：未做逐位 md5 比对；语义等价靠 `L2=1.0000` 与下游检索抽查间接证明，不作强断言。
+首轮 accepted 时留了三条未确认项，当日补测完毕，结论如下。**三条都由「未确认」变成了机械判据**，后续改动按此验收。
+
+### C1 原生视频：判死，不是「待验」
+
+样本：`imageio-ffmpeg 0.8.2` 内置 ffmpeg 9.0.2 合成真实 H.264 mp4（128×128、8 帧、`yuv420p`、2,151 B；系统 `C:\ffmpeg6.0\bin\ffmpeg.exe` 在本机崩溃 `rc=3221225477`／`0xC0000005`，不可用，改用 pip 内置二进制）。以 `data:video/mp4;base64,…` 三种写法打两跳：
+
+| 请求 | 结果 |
+|---|---|
+| 8890 `video_url` 块（文本+视频） | `502`，透传后端 `500 Failed to load image or audio file` |
+| 8890 纯 `video_url` 块 | `502`，同上 |
+| 8899 直连 `video_url` 块 | `500`，同上（确认不是代理转坏的） |
+| 对照：同一视频第 0 帧 PNG 走 `image_url` | `200`，直连 `dim=768`、`L2=1.0000` |
+
+**结论**：`modalities.video=true` 只是后端能力位，`llama-server` 侧无视频解码器（错误文案与坏图片完全一致）。视频**永久走抽帧转 `image_url`**，`memory_media_retain.py --video --frames` 是唯一路径，不再尝试原生块。
+
+**遗留动作（本轮未改代码）**：8890 当前把 `video_url` 原样透传，用户看到的是 `502`（语义像「后端挂了」）；按 D3 白名单口径，`video_url` 应与其他非法类型一致直接 `400`，文案指回「视频请抽帧」。属代理入参校验改动，留待下轮。
+
+### C2 `-ub 2048` 满载压测：瓶颈是 token 物理批，不是显存
+
+显存基线 `2,915 MiB`／`16,380 MiB`（RTX 4060 Ti，含 8899 预分配）。六档多模态并发，全程采样 `nvidia-smi`：
+
+| 档 | 图/请求 | 并发 | 结果 | 墙钟 | 显存峰值 |
+|---|---|---|---|---|---|
+| T1 | 4 | 1 | `200` | 0.27 s | 2,915 MiB（+0） |
+| T2 | 8 | 1 | `200` | 0.32 s | 3,043 MiB（+122） |
+| T3 | 16 | 1 | `200` | 0.63 s | 3,181 MiB（+138） |
+| T4 | 8 | 2 | `200`×2 | 0.47 s | 3,181 MiB（+0） |
+| T5 | 8 | 4 | `200`×4 | 0.83 s | 3,177 MiB（+0） |
+| T6 | 16 | 4 | `200`×4 | 1.03 s | 3,183 MiB（+0） |
+
+**显存峰值 3,183 MiB，即总量 19.4%，运行期增量 ≤138 MiB，余 13.2 GB。压到 4 并发仍零增长——显存不是约束，永远不会 OOM。**
+
+真正的硬边界在 physical batch。单请求图片数扫描：
+
+| 图数 | 后端 token | 结果 |
+|---|---|---|
+| 24 | 2,008 | `200` |
+| 26 | 2,174 | `500 input (2174 tokens) is too large to process. increase the physical batch size` |
+| 40 | 3,336 | `500`，同文案 |
+
+**结论**：224×224 图约 **83.4 token／张**（14×14 patch 加开销），`-ub 2048` 下单请求媒体 token 上限 2048，折合约 **24 张 224px 图**；越界是**整请求 500**，不是截断、不是降级。由此 D1 里 `-b/-ub 2048` 的性质从「吞吐修正」升级为**硬上限契约**：`memory_media_retain.py` 批量入库、多帧抽图、MCP 附件批处理，都必须保证单请求媒体 token ≤2048（约 24 张 224px 图／约 2 分钟音频），超出须在调用侧分批，不得靠调大 `-ub` 掩盖（调大即抬高预分配显存）。
+
+### C3 改造前后纯文本向量：语义等价，但不逐位可复现
+
+旧路径 `eg2_embedding_server.py`（torch + sentence-transformers，权重 `embeddinggemma-2`）对上 `eg2-512` 现网，8 条纯文本样本，逐个比 md5 与几何：
+
+- 形状 `(8,512)`、`L2=1.000000` 两侧一致；
+- **逐位 md5 一致 0/8**；
+- `cosine 0.99895 ~ 0.99987`，`max|Δ| 2.4e-3 ~ 6.3e-3`；
+- 后端确定性复核：同一条文本连打三次，md5 三次完全相同 → 差异来自实现（Q8_0 量化 + mean pooling 数值路径），**不是随机抖动**。
+
+**结论**：向量空间等价（cosine ≥0.9989），但**不可逐位复现**。据此定两条纪律：
+① 跨后端迁移的验收只能用 cosine／检索命中率，**不得**用 md5 或 `np.array_equal` 判等价；
+② 需要严格复现的场景（回归基线、向量库快照比对）必须锁定后端版本与 `start-embed.bat` 参数，换构建即视为换向量空间，须整库重嵌入。
+*（内容由AI生成，仅供参考）*

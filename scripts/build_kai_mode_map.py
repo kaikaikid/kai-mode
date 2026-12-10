@@ -356,6 +356,42 @@ def collect(root: str, run_doctor: bool) -> dict:
         m = re.search(r"\*\*(proposed|accepted|superseded|deprecated)[^*]*\*\*", t)
         D["adr_status"] = m.group(0).replace("**", "") if m else "未读取到"
         track(root, os.path.join(adr, adrs[-1]), "最新 ADR")
+
+    # --- 嵌入链路（ADR-0056）：启动参数、代理常量、登记行、补测结论一律现场读源
+    emb = {"status": "未读取到", "cases": [], "params": [], "proxy": [],
+           "modalities": [], "conclusions": [], "projects": []}
+    D["emb_src"] = ""
+    D["emb_proxy_src"] = ""
+    emb_adr = os.path.join(adr, "0056-embed-backend-and-media-ingest.md")
+    if os.path.exists(emb_adr):
+        ot = read(emb_adr)
+        D["emb_src"] = track(root, emb_adr, "嵌入链路 D1–D5 与补测 C1–C3")
+        m = re.search(r"\*\*(accepted|proposed|superseded|deprecated)[^*]*\*\*", ot)
+        emb["status"] = m.group(0).replace("**", "") if m else "未读取到"
+        m = re.search(r"```\s*\n(llama-server[^\n]*)\n(.*?)```", ot, re.S)
+        if m:
+            emb["params"] = [m.group(1).strip()] + [x.strip() for x in m.group(2).splitlines() if x.strip()]
+        emb["cases"] = re.findall(r"^### (C\d[^\n]*)$", ot, re.M)
+        emb["conclusions"] = [x.strip() for x in re.findall(r"\*\*结论\*\*：([^\n]+)", ot)]
+        for line in ot.splitlines():
+            if re.match(r"^\|\s*(文本|图像|音频|视频)\s*\|", line):
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(cells) >= 3:
+                    emb["modalities"].append(cells[:3])
+        px = os.path.join(root, "engine", "memory", "hindsight", "llama_embed_proxy.py")
+        if os.path.exists(px):
+            keys = ("SERVED_MODEL", "TARGET_DIM", "BACKEND_MODEL", "LISTEN_PORT", "ALLOWED_TYPES")
+            for l in read(px).splitlines():
+                mm = re.match(r"^([A-Z_]{3,})\s*=", l)
+                if mm and mm.group(1) in keys:
+                    emb["proxy"].append([mm.group(1), l.split("=", 1)[1].strip()])
+            D["emb_proxy_src"] = track(root, px, "8890 代理常量")
+        pi = os.path.join(root, "docs", "projects-index.md")
+        if os.path.exists(pi):
+            for l in read(pi).splitlines():
+                if "llama" in l.lower() and l.strip().startswith("|"):
+                    emb["projects"].append([c.strip() for c in l.strip().strip("|").split("|")])
+    D["emb"] = emb
     sd = os.path.join(root, "scripts")
     D["script_count"] = len([f for f in os.listdir(sd) if f.endswith(".py")]) if os.path.isdir(sd) else 0
     D["doctorlib"] = sorted(f for f in os.listdir(os.path.join(sd, "doctorlib"))
@@ -1433,6 +1469,48 @@ window.__LINKMAP = {{}};
 </div></div>
 </div></details>""")
 
+    # ============ 嵌入链路
+    e = D.get("emb") or {}
+    param_html = "<br>".join(f'<code class="i">{esc(x)}</code>' for x in e.get("params", [])) or "未读取到"
+    modal_rows = [[esc(a), f'<code class="i">{esc(b)}</code>', esc(c)]
+                  for a, b, c in e.get("modalities", [])]
+    proxy_rows = [[f'<code class="i">{esc(k)}</code>', f'<code class="i">{esc(v)}</code>']
+                  for k, v in e.get("proxy", [])]
+    proj_rows = [[esc(x[0]), f'<code class="i">{esc(x[1])}</code>', esc(x[3] if len(x) > 3 else "—")]
+                 for x in e.get("projects", []) if len(x) >= 2]
+    case_chips = "".join(f'<span class="chip">{esc(c)}</span>' for c in e.get("cases", []))
+    concl_note = "<br>".join(f'<b>{i + 1}</b>｜{esc(c)}' for i, c in enumerate(e.get("conclusions", []))) \
+        or "未读取到"
+    p.append(f"""<h2>六、嵌入链路 · 统一端口（ADR-0056）</h2>
+<p class="sub">嵌入只有一处入口：8888 消费、8890 归一、8899 计算。参数与硬上限取自本 ADR 与代理源码，页面不另立口径。</p>
+<details class="layer" style="--c:var(--l2)" open><summary><b>三节点与启动参数</b>
+<span class="cn">docs/adr/0056-embed-backend-and-media-ingest.md</span>
+<span class="cnt">状态 {esc(e.get("status", "未读取到"))}</span></summary><div class="body">
+<div class="two"><div>
+<div class="note">调用链：<code class="i">8888 hindsight</code> → <code class="i">POST 8890/v1/embeddings</code> → <code class="i">8899 llama-server</code>；下游一律打 8890，禁止直连 8899。</div>
+<div class="note">{param_html}</div>
+{badge(D["emb_src"]) if D["emb_src"] else ""}
+</div><div>
+{T(proxy_rows, ["代理常量", "源码取值"])}
+{badge(D["emb_proxy_src"]) if D["emb_proxy_src"] else ""}
+</div></div>
+</div></details>
+<details class="layer" style="--c:var(--l2)"><summary><b>模态支持矩阵</b>
+<span class="cnt">{len(modal_rows)} 类</span></summary><div class="body">
+{T(modal_rows, ["模态", "入参写法", "状态"])}
+</div></details>
+<details class="layer" style="--c:var(--l2)"><summary><b>补测结论（C1–C3）</b>
+<span class="cnt">{len(e.get("cases", []))} 条</span></summary><div class="body">
+<div class="chips">{case_chips}</div>
+<div class="note">{concl_note}</div>
+{badge(D["emb_src"]) if D["emb_src"] else ""}
+</div></details>
+<details class="layer" style="--c:var(--l2)"><summary><b>仓外计算面登记</b>
+<span class="cnt">{len(proj_rows)} 行</span></summary><div class="body">
+{T(proj_rows, ["目录", "路径", "说明"])}
+<div class="note">非 git 目录，按 ADR-0016 D1 归 tools/ 区一级目录；升级为目录级替换，替换后须重跑三模态冒烟并回填 ADR-0056 验证节。</div>
+</div></details>""")
+
     # ============ 勘误
     # 角色层结构一条已撤：「8 角色齐全的 skins」是 v7 说法，v8 连同 canon／skins／persona
     # 一起退役，勘误表里再端一次旧概念只会续命。角色层现状由上方 v8 三层渲染承担。
@@ -1484,7 +1562,7 @@ window.__LINKMAP = {{}};
          "plugins.lock.json 是 JSONL：%d 个插件版本 + %d 项外挂审查登记" % (len(D["lock_plugins"]), len(D["lock_external"])),
          badge(D["lock_src"])],
     ]
-    p.append(f"""<h2>六、上一版勘误</h2>
+    p.append(f"""<h2>七、上一版勘误</h2>
 <p class="sub">上一版页面里有若干条来自转述或旧快照，已按本源文件逐条更正；保留此表以便对照。</p>
 <details class="layer" style="--c:var(--warn)"><summary><b>共 {len(errs)} 处需更正</b>
 <span class="cnt">新旧值并列 · 均带出处</span></summary><div class="body">
