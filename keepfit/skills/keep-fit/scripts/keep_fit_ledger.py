@@ -372,7 +372,11 @@ def _baseline(root: Path, args):
         path = root / BASELINE_REL
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         tmp.replace(path)
     payload["written"] = bool(args.write)
     return payload, RC_OK
@@ -463,7 +467,7 @@ def _write_pointer(root: Path, rel: str, line_no: int, ptr: str) -> None:
         raise OSError("行号越界：%s" % line_no)
     ending = "\n" if lines[line_no - 1].endswith("\n") else ""
     lines[line_no - 1] = POINTER_TMPL % ptr + ending
-    path.write_text("".join(lines), encoding="utf-8")
+    path.write_text("".join(lines), encoding="utf-8", newline="\n")
 
 
 def _ledger_summary(path: Path) -> dict:
@@ -548,7 +552,7 @@ def _report(root: Path, args):
     if args.write:
         out = root / "state" / "keep-fit" / ("report-%s.md" % _today())
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(body, encoding="utf-8")
+        out.write_text(body, encoding="utf-8", newline="\n")
         payload["path"] = out.as_posix()
     payload["markdown"] = body
     return payload, RC_OK

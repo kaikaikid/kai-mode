@@ -276,3 +276,73 @@ def test_classify_echoes_since_and_ledger_codes(repo, tmp_path):
     rebuilt = run(repo, state=state, command="classify")[1]
     assert rebuilt["invalidated"]
     assert rebuilt["incremental"] is False
+
+
+def _rewrite(repo: Path, rel: str, text: str) -> None:
+    (repo / rel).write_text(text, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "edit %s" % rel)
+
+
+def test_classify_box_filter_does_not_fake_empty(repo, tmp_path):
+    """--box 只决定显示哪一箱；仓里有别的箱时不得自证空集。"""
+    _rewrite(repo, ONE, "# one\n\n必须用 python 跑全量。\n")
+    _rewrite(repo, TWO, "# two\n\n必须 ≤ 200 行。\n")
+    state = tmp_path / "s.json"
+    full = run(repo, "--full", state=state, command="classify")[1]
+    assert full["unfiltered"] == {"A": 0, "B": 1, "C": 1, "undecided": 0}
+    assert full["box_filter"] == "all"
+    assert full["empty_reason"] is None
+    boxed = run(repo, "--full", "--box", "A", state=state, command="classify")[1]
+    assert boxed["box_filter"] == "A"
+    assert boxed["boxes"]["A"]["count"] == 0
+    assert boxed["empty_reason"] is None
+    assert boxed["unfiltered"]["B"] == 1
+
+
+def test_classify_undecided_survives_box_filter(repo, tmp_path):
+    """--box C 过滤掉 undecided 明细时，未定数仍须在全量口径里可见。"""
+    _rewrite(repo, ONE, "# one\n\n禁止跳过审查。\n")
+    _rewrite(repo, TWO, "# two\n\n必须用 python 跑全量。\n")
+    state = tmp_path / "s.json"
+    data = run(repo, "--full", "--box", "C", state=state, command="classify")[1]
+    assert data["undecided"] == []
+    assert data["unfiltered"]["undecided"] == 1
+    assert data["empty_reason"] is None
+
+
+def test_classify_incremental_empty_names_skipped_cause(repo, tmp_path):
+    """增量空集成因须点名跳过原因，不能只说本次无变动。"""
+    state = tmp_path / "s.json"
+    run(repo, "--full", state=state, command="classify")
+    (repo / "registry.json").write_text('{"plugins": [], "skills": [], "x": 1}', encoding="utf-8")
+    data = run(repo, state=state, command="classify")[1]
+    assert data["incremental"] is True
+    assert data["scope_files"] == []
+    assert "跳过" in data["empty_reason"]
+    assert "out-of-scope" in data["empty_reason"]
+
+
+def test_classify_from_rejects_non_inventory(repo, tmp_path):
+    """--from 只接 inventory 产物；喂 classify 自己的输出必须 rc=2，不许静默假空集。"""
+    state = tmp_path / "s.json"
+    payload = run(repo, "--full", state=state, command="classify")[1]
+    bogus = tmp_path / "bogus.json"
+    bogus.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    code, data, err = run(repo, "--from", str(bogus), state=state, command="classify")
+    assert code == 2
+    assert data is None
+    assert "inventory 产物" in err
+
+
+def test_classify_from_conflicts_with_full_and_since(repo, tmp_path):
+    """--from 给定分类面后，--full / --since 一律算用法错。"""
+    state = tmp_path / "s.json"
+    inv = tmp_path / "inv.json"
+    run(repo, "--full", "--out", str(inv), state=state)
+    for extra in (["--full"], ["--since", "30d"]):
+        code, data, err = run(repo, "--from", str(inv), *extra, state=state, command="classify")
+        assert code == 2
+        assert data is None
+        assert "--from" in err
+

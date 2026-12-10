@@ -1,9 +1,9 @@
 {
   "schema": "kai-mode-keep-fit-baseline/1",
-  "frozen_at": "2026-12-10T15:31:26",
+  "frozen_at": "2026-12-10T16:04:58",
   "scope": "install",
   "rulebook_version": "sha:e3029d1ad25f",
-  "tool_fingerprint": "328c2728c62ab93adc23f48950c2c875",
+  "tool_fingerprint": "64ed41df13d7eebcb417cbf8eaacd934",
   "totals": {
     "files": 61,
     "rules": 482,

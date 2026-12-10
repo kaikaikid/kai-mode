@@ -64,7 +64,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "23df7ee31f2135b5692d27ac80a7f71d4251a09f49cc37c4ce510c94642d5f88",
+      "digest": "f3a9c926e55159e78c3477eb043bec764a4c96cdd87f69735b70a929bae82763",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
@@ -87,7 +87,7 @@
     },
     "keepfit": {
       "version": "0.1.0",
-      "digest": "3ddbd948a7f734b3baca73712496f8cec02f9bd7504313562c8858482e9674a9",
+      "digest": "8cc7e20d7def5191fb92ea4c2d2fce0c3a48cc638369498d82392f78a6e7e02d",
       "skills": {
         "keep-fit": "0.1.0"
       },

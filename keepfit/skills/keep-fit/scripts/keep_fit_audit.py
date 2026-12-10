@@ -652,16 +652,26 @@ def _inventory(root: Path, args):
 def _classify(root: Path, args):
     incremental = False
     invalidated = []
+    source_path = None
     if args.source:
         try:
-            source = json.loads(Path(args.source).read_text(encoding="utf-8"))
+            source_path = str(Path(args.source).expanduser().resolve())
+            source = json.loads(Path(source_path).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             sys.stderr.write("跑不出清单：--from 指向的清单读不出来\n")
+            return None, 2
+        if not isinstance(source, dict) or source.get("schema") != SCHEMA_INVENTORY:
+            sys.stderr.write(
+                "跑不出清单：--from 只接 inventory 产物（schema=%s），"
+                "喂 classify 自己的输出只会得到假空集\n" % SCHEMA_INVENTORY)
             return None, 2
         files = source.get("files") or []
         blobs = {item["path"]: _read_bytes(root / item["path"]) for item in files}
         rules = _mark_duplicates(source.get("rules") or _rules_for(root, files, blobs))
-        scope_files = source.get("scope_files") or [item["path"] for item in files]
+        if "scope_files" in source:
+            scope_files = source["scope_files"] or []
+        else:
+            scope_files = [item["path"] for item in files]
         skipped = source.get("skipped") or []
     else:
         inventory, code = _inventory(root, args)
@@ -671,7 +681,7 @@ def _classify(root: Path, args):
         scope_files = inventory["scope_files"]
         skipped = inventory["skipped"]
         invalidated = inventory.get("invalidated") or []
-        incremental = not getattr(args, "full", False) and not invalidated
+        incremental = not args.full and not invalidated
     boxes = {"A": [], "B": [], "C": []}
     undecided = []
     for rule in rules:
@@ -690,28 +700,37 @@ def _classify(root: Path, args):
     for key, items in boxes.items():
         keep = items if wanted in ("all", key) else []
         shaped[key] = {"count": len(keep), "items": keep}
-    empty = not any(item["count"] for item in shaped.values()) and not undecided
+    # 空集判定一律走未过滤口径：--box 只决定显示哪一箱，不决定仓里有没有条目
+    totals = {key: len(items) for key, items in boxes.items()}
+    unfiltered = {"A": totals["A"], "B": totals["B"], "C": totals["C"],
+                  "undecided": len(undecided)}
+    empty = not any(totals.values()) and not undecided
     empty_reason = None
     if empty:
-        if incremental:
-            empty_reason = "增量模式下本次无变动，三箱全 0 属正常空集，不代表判据失效"
-        elif args.source:
-            empty_reason = "给定清单里没有可分类条目"
+        if source_path:
+            empty_reason = "给定清单里没有可分类条目（清单内 scope_files %d 个）" % len(scope_files)
+        elif incremental:
+            cause = sorted({item.get("reason") or "未标注" for item in skipped})
+            empty_reason = "增量子集内无可分类条目（本次跳过 %d 个%s），不代表判据失效" % (
+                len(skipped), "：%s" % "、".join(cause) if cause else "")
         else:
             empty_reason = "全量重审后没有可分类条目"
     payload = {
         "schema": SCHEMA_CLASSIFY,
         "generated_at": _now_iso(),
         "incremental": incremental,
-        "since": getattr(args, "since", None) or None,
+        "since": args.since or None,
         "invalidated": invalidated,
         "empty_reason": empty_reason,
+        "box_filter": wanted,
+        "unfiltered": unfiltered,
+        "source": source_path,
         "boxes": shaped,
         "undecided": undecided if wanted in ("all", "B") else [],
         "scope_files": scope_files,
         "skipped": skipped,
     }
-    code = 1 if (args.strict and shaped["A"]["count"]) else 0
+    code = 1 if (args.strict and totals["A"]) else 0
     return payload, code
 
 
@@ -739,6 +758,11 @@ def _render(payload, args):
         for key in ("A", "B", "C"):
             lines.append("%s 箱 %d 条" % (key, payload["boxes"][key]["count"]))
         lines.append("未定 %d 条" % len(payload.get("undecided") or []))
+        if payload.get("box_filter") not in (None, "all"):
+            scope = payload.get("unfiltered") or {}
+            lines.append("显示范围 --box %s（全量 A %d / B %d / C %d / 未定 %d）" % (
+                payload["box_filter"], scope.get("A", 0), scope.get("B", 0),
+                scope.get("C", 0), scope.get("undecided", 0)))
         if payload.get("empty_reason"):
             lines.append("空集：%s" % payload["empty_reason"])
     timing = payload.get("timing") or {}
@@ -782,6 +806,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.full and args.since:
         sys.stderr.write("用法错：--full 与 --since 不能同时给（优先级写死，不猜意图）\n")
+        return 2
+    if getattr(args, "source", None) and (args.full or args.since):
+        sys.stderr.write("用法错：--from 复用清单时不能再给 --full 或 --since（清单已定分类面）\n")
         return 2
     if args.since and _parse_since(args.since) is None:
         sys.stderr.write("用法错：--since 只接 7d 或 YYYY-MM-DD\n")
