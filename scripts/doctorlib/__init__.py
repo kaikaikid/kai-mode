@@ -29,6 +29,7 @@ from .checks_skills import (
     chk_install_sync,
     chk_method_pointers,
     chk_host_root_links,
+    chk_keep_fit_ratchet,
     set_tests_scope,
 )
 from .checks_paths import (
@@ -135,6 +136,7 @@ CHECKS = (
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
     ("method-pointers", "方法指针（上游清单覆盖／零拷贝／无死指针）", chk_method_pointers),
     ("adr-index", "ADR 索引与目录正文一致", chk_adr_index),
+    ("keep-fit-ratchet", "散文棘轮（基线外重复指纹清零）", chk_keep_fit_ratchet),
     ("host-root-links", "宿主根入口全软链（防漂移回实体）", chk_host_root_links),
 )
 

@@ -643,3 +643,82 @@ def chk_host_root_links(root: str, ms):
         return "fail", ("宿主根入口形态漂移：" + "；".join(parts)
                         + "。修法：删掉实体项后重跑 `magpie-sync apply --root <本仓>`，入口应全是软链")
     return "ok", f"宿主根 {total} 项＝软链 {links}／实体 0／断链 0（{host}）"
+
+
+def _keep_fit_module(root):
+    """按路径加载 keep_fit_audit.py：判据只有一份实现，这里只 import 不复制。"""
+    import importlib.util
+    from pathlib import Path
+
+    script = os.path.join(root, "keepfit", "skills", "keep-fit", "scripts", "keep_fit_audit.py")
+    if not os.path.isfile(script):
+        return None, None
+    spec = importlib.util.spec_from_file_location("keep_fit_audit_doctor", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, Path(root)
+
+
+def chk_keep_fit_ratchet(root, ms):
+    """散文棘轮：安装面不得出现基线外的重复指纹（keep-fit 方案 §6.2）。
+
+    只判「同指纹出现 ≥2 处」；基线里冻结的是立项时已存在的重复，
+    位置类命中（frontmatter 等 W6）也在基线里躺着，靠白名单挡删除而不是靠棘轮。
+    """
+    baseline_path = os.path.join(root, "manifests", "keep-fit-baseline.json")
+    try:
+        mod, root_path = _keep_fit_module(root)
+    except Exception as exc:  # 脚本语法/依赖坏掉：记红，不吞
+        return "fail", f"keep_fit_audit.py 加载失败：{exc!r}"
+    if mod is None:
+        return "skip", "没有 keepfit 插件（旧仓不适用）"
+    if not os.path.isfile(baseline_path):
+        return "fail", "缺件：manifests/keep-fit-baseline.json（棘轮无基线可对，先冻结一次基线）"
+    try:
+        with open(baseline_path, encoding="utf-8") as f:
+            baseline = json.load(f)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return "fail", f"manifests/keep-fit-baseline.json 读不出来：{exc!r}"
+    if baseline.get("schema") != "kai-mode-keep-fit-baseline/1":
+        return "fail", (f"基线 schema 不认识：{baseline.get('schema')!r}"
+                        "（应为 kai-mode-keep-fit-baseline/1）")
+    allow = baseline.get("allow")
+    if not isinstance(allow, dict) or not allow:
+        return "fail", "基线的 allow 不是非空对象（指纹 → {path,line,occurrences}）"
+
+    try:
+        scope = mod._scope_paths(root_path, "install")
+        files, blobs = mod._collect(root_path, scope)
+        rules = mod._mark_duplicates(mod._rules_for(root_path, files, blobs))
+    except Exception as exc:
+        return "fail", f"keep-fit 体检跑不完：{exc!r}"
+    try:
+        current_fp = mod._tool_fingerprint(root_path)
+    except Exception:  # 指纹取不到不影响判据结论，最多是少一条「基线过期」提示
+        current_fp = ""
+
+    seen = {}
+    for rule in rules:
+        item = seen.setdefault(rule["fingerprint"], {"count": 0, "first": rule})
+        item["count"] += 1
+    dup = {fp for fp, item in seen.items() if item["count"] >= 2}
+    fresh = sorted(dup - set(allow))
+    shrunk = sorted(set(allow) - dup)
+    if fresh:
+        parts = []
+        for fp in fresh[:5]:
+            rule = seen[fp]["first"]
+            parts.append(f"`{rule['path']}:{rule['line']}` ×{seen[fp]['count']}"
+                         f"（{rule['text'][:60]}）")
+        more = f"；共 {len(fresh)} 条" if len(fresh) > 5 else ""
+        return "fail", ("基线外新增重复指纹：" + "；".join(parts) + more
+                        + "。修法：合并到正本留指针，或经人审签字后按新底账重新冻结基线")
+
+    note = ""
+    if shrunk:
+        note = f"；基线可收缩 {len(shrunk)} 条（已消失的指纹应从 allow 删掉，否则棘轮会越放越松）"
+    drift = ""
+    if current_fp and baseline.get("tool_fingerprint") and current_fp != baseline["tool_fingerprint"]:
+        drift = "；判据脚本已变（tool_fingerprint 与基线不一致），基线需重新冻结"
+    return "ok", (f"安装面 {len(files)} 件／规则 {len(rules)} 条／重复指纹 {len(dup)} 条"
+                  f"（基线内 {len(dup & set(allow))}，基线外 0）" + note + drift)

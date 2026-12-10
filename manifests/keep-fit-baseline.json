@@ -1,0 +1,56 @@
+{
+  "schema": "kai-mode-keep-fit-baseline/1",
+  "frozen_at": "2026-12-10T02:39:06",
+  "scope": "install",
+  "rulebook_version": "sha:8dc2d6d6ea48",
+  "tool_fingerprint": "3068095e73418423f30f1557934540e1",
+  "totals": {
+    "files": 61,
+    "rules": 481,
+    "unique_fingerprints": 367,
+    "dup_fingerprints": 8,
+    "dup_occurrences": 122
+  },
+  "allow": {
+    "84ff58df538d6cce": {
+      "path": "board/skills/board/SKILL.md",
+      "line": 4,
+      "count": 37
+    },
+    "28d7c22c1f10ef9e": {
+      "path": "board/skills/board/SKILL.md",
+      "line": 5,
+      "count": 37
+    },
+    "15e8a35849c4ef3e": {
+      "path": "board/skills/board/SKILL.md",
+      "line": 19,
+      "count": 37
+    },
+    "13b668d00dbd1773": {
+      "path": "core/skills/gold/references/commands.md",
+      "line": 25,
+      "count": 2
+    },
+    "e1d0a41334595e47": {
+      "path": "core/skills/how/SKILL.md",
+      "line": 7,
+      "count": 3
+    },
+    "9bb2f8d16ea08c79": {
+      "path": "core/skills/set-kai-mode/SKILL.md",
+      "line": 122,
+      "count": 2
+    },
+    "66ba0551b6fb3335": {
+      "path": "core/skills/set-kai-mode/SKILL.md",
+      "line": 123,
+      "count": 2
+    },
+    "0a1eed9fcdcc9b73": {
+      "path": "core/skills/set-kai-mode/SKILL.md",
+      "line": 155,
+      "count": 2
+    }
+  }
+}

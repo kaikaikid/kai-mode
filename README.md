@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.56.0（2026-12-09 trails 路由账本五层接线——账本 + `gate` 判定 + doctor 第 52 项 + apply 守卫第 4 项（默认只报不拦，`-EnforceTrailGate` 才 rc=3）+ `memory.paths` 读取口径 + 注入开关；测试解释器口径入工程规范 4.7；ADR-0055 草案起；0.55.0 自然沟通四原则并入人读轨；gold 0.9.3。7 插件 36 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.57.0（2026-12-10 keep-fit 插件 S3–S6 收官——三箱判据与基线冻结（`manifests/keep-fit-baseline.json`，安装面 61 件／481 条规则／重复指纹 8 条）+ doctor 第 53 项 `keep-fit-ratchet`（基线外不得新增重复规则）+ `apply`／`baseline`／`report` 三子命令与 `$KAI_AGENT_DATA_ROOT/kai-mode/keep-fit.log` 账本 + 每周一 09:00 体检 job（只报告不改正文）；keepfit 0.1.0。8 插件 37 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >

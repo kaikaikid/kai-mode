@@ -25,6 +25,7 @@
 | `dream-nightly` | 每日 09:00 | `python scripts/dream.py run --window 24h --cluster-window 7d --json` | 体检通过即成功 | 否（只出候选池） |
 | `memory-audit-weekly` | 每周一 09:00 | `python scripts/memory-audit.py --json` | 扫描跑完即成功 | 否 |
 | `skill-drift` | 每日 09:00 | `python D:\kaikaikid\tools\magpie\scripts\kai-mode-skill-governance.py weekly` | 跑完即成功（`ignore_exit_code`） | 否 |
+| keep-fit-weekly | 每周一 09:00 | `python keepfit/skills/keep-fit/scripts/keep_fit_audit.py report --json --write` | 跑完即成功（只报告） | 否 |
 
 ### 2.1 dream-nightly 做的事
 
@@ -50,6 +51,11 @@
 每天跑一次既有 `kai-mode-skill-governance.py weekly`，输出到 `D:\kaikaikid\data\kai-mode\skill-governance\weekly-<时间戳>.md` 与同秒的 `.json`，`status=green/red` 表示有无漂移。只报告，不改技能。仓内无该脚本拷贝，magpie 若搬迁需同步改 `jobs/skill-drift.json` 的 command。
 
 该脚本在检测到漂移时返回非零，故 job 声明 `ignore_exit_code: true`：成败看「跑没跑完」，漂移结论看报告里的 status。
+
+### keep-fit-weekly 做的事
+每周跑一次 keep-fit 的 report 子命令：扫安装面 61 件 md（`*/skills/*/SKILL.md` 与 `*/skills/*/references/**/*.md`，与 payload-budget 第 3、4 层同一集合）出底账，按 A/B/C 三箱归类，汇总 `$KAI_AGENT_DATA_ROOT/kai-mode/keep-fit.log` 的收口行数，落 `state/keep-fit/report-<日期>.md`。
+**只报告不改正文**：report 不写账本、不动任何 SKILL.md。正文写入口只有人工 `apply --write --signoff <who>`，缺签字 rc=4；白名单（frontmatter／围栏代码块／密钥类）命中即拦并记 `!` 行。
+防新增重复的硬约束不靠本 job，靠门禁 `keep-fit-ratchet`（doctor 第 51 项，插在 adr-index 与 host-root-links 之间）：基线外的同指纹重复 ≥2 处即红，修法是把其中一处改成指针，或改 rulebook 后重新冻结基线。
 
 ## 3. 调度语义：「09:00 或 09:00 之后首次打开应用」
 

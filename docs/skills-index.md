@@ -2,7 +2,7 @@
 
 > 本页只做导览和指针，不承载判据。目录/frontmatter/正文规范唯一家是 [`docs/skill-layout.md`](skill-layout.md)；插件源唯一家是 [`registry.json`](../registry.json)；安装档位在 [`manifests/install-profiles.json`](../manifests/install-profiles.json)。
 
-当前活动技能 36 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
+当前活动技能 37 项，分 8 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
 
 ## core · 酒馆冒险团与安装（16）
 
@@ -74,6 +74,12 @@
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
 | `dna-flywheel` | DNA 飞轮：视觉 DNA 阅卷的数据工程入口。一个入口七个子命令，v1 只实现 validate（规则校验）／evaluat… | 说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」 | `dna/skills/dna-flywheel/SKILL.md` |
+
+## keepfit · 文档散文治理（1）
+
+| 技能 | 干什么 | 触发 | 正本 |
+|---|---|---|---|
+| `keep-fit` | 文档散文治理（减肥）：出底账、分三箱（复述／规则／指针）、把可判定规则转成门禁、把复述转成指针；只出候选不删文本，删改须人审签字。 | 散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、/keep-fit | `keepfit/skills/keep-fit/SKILL.md` |
 
 ## 校验入口
 

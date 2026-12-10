@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -25,20 +26,18 @@ SCHEMA_STATE = "kai-mode-keep-fit-state/1"
 SKIP_REASONS = ("unchanged", "normalize-only", "out-of-scope", "unreadable")
 STATE_ENV = "KAI_AGENT_DATA_ROOT"
 STATE_REL = "kai-mode/keep-fit-state.json"
+LEDGER_COMMANDS = ("check", "baseline", "apply", "report")
 
 MUST_WORDS = ("必须", "禁止", "不得", "不许", "MUST NOT", "MUST", "SHOULD")
 STEP_WORDS = ("→", "->", "然后", "接着")
 SLOP_WORDS = (
-    "substrate", "wedge", "flywheel", "north star", "bedrock", "scaffolding",
-    "paradigm", "seamless", "robust", "leverage", "holistic", "synergy",
-    "best-in-class", "cutting-edge", "game-changer", "deep dive", "circle back",
-    "low-hanging", "move the needle", "at scale", "first-class", "world-class",
-    "mission-critical", "next-generation", "end-to-end", "single source of truth",
+    "substrate", "wedge", "flywheel", "north star", "bedrock", "scaffolding", "paradigm", "seamless",
+    "robust", "leverage", "holistic", "synergy", "best-in-class", "cutting-edge", "game-changer",
+    "deep dive", "circle back", "low-hanging", "move the needle", "at scale", "first-class",
+    "world-class", "mission-critical", "next-generation", "end-to-end", "single source of truth",
 )
-SLOP_LINES = (
-    "希望这有帮助", "希望有帮助", "当然", "你说得对", "如有疑问", "随时告诉我",
-    "让我们", "以下是", "总之", "综上所述",
-)
+SLOP_LINES = ("希望这有帮助", "希望有帮助", "当然", "你说得对", "如有疑问", "随时告诉我",
+              "让我们", "以下是", "总之", "综上所述")
 
 VERSION_RE = re.compile(r"\b\d+\.\d+\.\d+\b")
 THRESHOLD_RE = re.compile(r"≤\s*\d+\s*(?:KB|MB|秒|行|项|%)")
@@ -86,6 +85,15 @@ def _find_root(start: Path) -> Path:
     return start
 
 
+def _ledger():
+    """账本、基线、收口与报告单独一件：这里按路径加载，判据与实现都不复制第二份。"""
+    script = Path(__file__).resolve().with_name("keep_fit_ledger.py")
+    spec = importlib.util.spec_from_file_location("keep_fit_ledger", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _decode(data: bytes) -> str:
     try:
         return data.decode("utf-8")
@@ -94,15 +102,17 @@ def _decode(data: bytes) -> str:
 
 
 def _count_lines(text: str) -> int:
-    if not text:
-        return 0
-    return text.count("\n") + (0 if text.endswith("\n") else 1)
+    return text.count("\n") + (0 if not text or text.endswith("\n") else 1)
 
 
 def _scope_paths(root: Path, scope: str):
-    """install 面 = 每个技能的 SKILL.md（*/skills/*/SKILL.md）；all 面再加仓根说明与文档。"""
+    """install 面 = 每个技能的 md（*/skills/*/SKILL.md 与 */skills/*/references/**/*.md，
+    与 payload-budget 第 3、4 层同一集合）；all 面再加仓根说明与文档。"""
     found = set()
     for path in root.glob("*/skills/*/SKILL.md"):
+        if path.is_file():
+            found.add(path.relative_to(root).as_posix())
+    for path in root.glob("*/skills/*/references/**/*.md"):
         if path.is_file():
             found.add(path.relative_to(root).as_posix())
     if scope == "all":
@@ -692,14 +702,10 @@ def _summary_line(payload) -> str:
     skipped = payload.get("skipped") or []
     equivalent = sum(1 for item in skipped if item.get("reason") == "normalize-only")
     unreadable = sum(1 for item in skipped if item.get("reason") == "unreadable")
-    count = len(payload.get("scope_files") or [])
-    readable = count - unreadable
+    readable = len(payload.get("scope_files") or []) - unreadable
     return "本次实审 %d 个 / 跳过 %d 个（其中归一后等价 %d 个）%s" % (
-        readable,
-        len(skipped) - unreadable - equivalent,
-        equivalent,
-        "；读不出 %d 个按重审处理" % unreadable if unreadable else "",
-    )
+        readable, len(skipped) - unreadable - equivalent, equivalent,
+        "；读不出 %d 个按重审处理" % unreadable if unreadable else "")
 
 
 def _render(payload, args):
@@ -726,23 +732,14 @@ def _render(payload, args):
 def _add_common(parser, suppress=False):
     """公共选项两侧都挂：写子命令前后都能用，子命令侧用 SUPPRESS 不覆盖前值。"""
     quiet = argparse.SUPPRESS
-    parser.add_argument("--root", default=quiet if suppress else None,
-                        help="仓根，缺省从脚本位置向上找 registry.json")
-    parser.add_argument("--scope", choices=("install", "all"),
-                        default=quiet if suppress else "install")
-    parser.add_argument("--json", action="store_true",
-                        default=argparse.SUPPRESS if suppress else False,
-                        help="stdout 单对象 JSON，人读摘要走 stderr")
+    parser.add_argument("--root", default=quiet if suppress else None, help="仓根，缺省从脚本位置向上找 registry.json")
+    parser.add_argument("--scope", choices=("install", "all"), default=quiet if suppress else "install")
     parser.add_argument("--state", default=quiet if suppress else None, help="指纹台账路径；缺省取环境变量目录")
-    parser.add_argument("--changed-only", action="store_true", default=True,
-                        help="只审变动的文件（默认即开，显式写出便于审计）")
-    parser.add_argument("--full", action="store_true",
-                        default=argparse.SUPPRESS if suppress else False,
-                        help="忽略台账全量重审")
     parser.add_argument("--since", default=quiet if suppress else None, help="兜底刷新：7d 或 YYYY-MM-DD")
-    parser.add_argument("--timing", action="store_true",
-                        default=argparse.SUPPRESS if suppress else False,
-                        help="打印各段耗时")
+    parser.add_argument("--json", action="store_true", default=quiet if suppress else False, help="stdout 单对象 JSON，人读摘要走 stderr")
+    parser.add_argument("--full", action="store_true", default=quiet if suppress else False, help="忽略台账全量重审")
+    parser.add_argument("--timing", action="store_true", default=quiet if suppress else False, help="打印各段耗时")
+    parser.add_argument("--changed-only", action="store_true", default=True, help="只审变动的文件（默认即开，显式写出便于审计）")
 
 
 def _parser():
@@ -757,6 +754,7 @@ def _parser():
     cls.add_argument("--box", choices=("A", "B", "C", "all"), default="all")
     cls.add_argument("--from", dest="source", default=None, help="复用已有清单")
     cls.add_argument("--strict", action="store_true", help="A 箱非空时退出码 1")
+    _ledger().add_subcommands(subs)
     return parser
 
 
@@ -772,6 +770,8 @@ def main(argv=None):
     root = Path(args.root).expanduser().resolve() if args.root else _find_root(
         Path(__file__).resolve().parent
     )
+    if args.command in LEDGER_COMMANDS:
+        return _ledger().run(root, args.command, args)
     state_file, state_err = _state_path(args.state)
     if state_err:
         sys.stderr.write(state_err + "\n")
