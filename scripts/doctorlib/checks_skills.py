@@ -682,7 +682,10 @@ def _allow_limit(entry):
             # `"²".isdigit()` 为真但 `int("²")` 会抛 ValueError，必须一并挡在门外。
             if not text.isascii() or not text.isdigit():
                 return None
-            value = int(text)
+            try:
+                value = int(text)
+            except ValueError:      # 超长数字串（CPython 3.11+ 超 4300 位）只抛错，不认
+                return None
         elif not isinstance(value, int):
             return None
         return value if value >= 1 else None

@@ -103,7 +103,7 @@
 | `card-output` | 卡片渲染契约，宿主 UI 层独有 |
 | `project-lead-capability` ⚠ | 队长能力已合并进 `gold` 与 `fleet`，仅留验证用例 |
 
-### studio / engine / ops / dna / intake / board（20）
+### studio / engine / ops / dna / intake / board（21）
 
 | 件 | 为什么不引上游 |
 |---|---|

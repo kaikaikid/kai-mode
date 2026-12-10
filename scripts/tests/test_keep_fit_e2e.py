@@ -151,6 +151,26 @@ def test_ratchet_accepts_occurrences_field(tmp_path):
     assert "扩散" in msg and "基线 2 处 → 现 3 处" in msg
 
 
+def test_ratchet_str_and_float_count_limits_are_enforced(tmp_path):
+    """`"2"` 与 `2.0` 不是「只放行」，而是真的当上限 2 用：再加一处必须报 2→3。"""
+    for written in ("2", 2.0):
+        base = tmp_path / ("s" + str(written).replace(".", "_"))
+        repo, _a, _b = _dup_kit(base)
+        _run(repo, "baseline", "--write", data=base / "data")
+        man_path = repo / "manifests" / "keep-fit-baseline.json"
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        for entry in man["allow"].values():
+            assert entry["count"] == 2, entry
+            entry["count"] = written
+        man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+        status, msg = chk_keep_fit_ratchet(str(repo), None)
+        assert status == "ok", f"{written!r} 应作上限 2 放行：{msg}"
+        _skill(repo, "gamma", "three", "# three\n\n%s\n" % A2_LINE)
+        status, msg = chk_keep_fit_ratchet(str(repo), None)
+        assert status == "fail", f"{written!r} 上限未生效：{msg}"
+        assert "基线 2 处 → 现 3 处" in msg, msg
+
+
 def test_ratchet_fails_on_undecidable_allow_entry(tmp_path):
     """坏基线条目（缺处数／null／0）不许被容错当「不限制」放行，必须判红。"""
     repo, _a, _b = _dup_kit(tmp_path)
@@ -165,6 +185,7 @@ def test_ratchet_fails_on_undecidable_allow_entry(tmp_path):
                    {"count": True},                                            # 布尔冒充整数
                    {"count": 2.5},                                             # 小数不许截成 2
                    {"count": "2.5"},                                           # 字符串小数同样不认
+                   {"count": "9" * 5000},                                      # 超长数字串：int() 只抛错，按坏条目红
                    {"count": "2"}):                                            # 纯整数字符串按约定可认
         expect = "ok" if broken == {"count": "2"} else "fail"
         man = json.loads(json.dumps(good))
