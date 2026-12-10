@@ -118,15 +118,59 @@ def test_ratchet_fails_when_frozen_duplicate_grows(tmp_path):
     assert "扩散" in msg and "基线 2 处 → 现 3 处" in msg
 
 
-def test_ratchet_fails_when_new_duplicate_appears(tmp_path):
-    """基线外冒出全新同指纹（两处新文件）：棘轮必须红，且点名到文件行。"""
+def test_ratchet_reports_grown_and_fresh_together(tmp_path):
+    """扩散与新增同时发生：一次要把两类都报出来，不许只报一种、逼人跑第二轮。"""
     repo, _a, _b = _dup_kit(tmp_path)
     _run(repo, "baseline", "--write", data=tmp_path / "data")
+    fresh_line = "- 收口前先对齐台账再入库 → 归档时对齐正本"
+    _skill(repo, "gamma", "three", "# three\n\n%s\n" % A2_LINE)      # 已冻结的又抄一处
+    _skill(repo, "delta", "four", "# four\n\n%s\n" % fresh_line)     # 凭空新重复 ×2
+    _skill(repo, "epsilon", "five", "# five\n\n%s\n" % fresh_line)
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "fail", msg
+    assert "扩散" in msg and "基线 2 处 → 现 3 处" in msg   # 分支一：处数上涨
+    assert "基线外新增重复指纹" in msg and "\u00d72" in msg  # 分支二：全新指纹
+    assert "alpha/skills/one/SKILL.md:3" in msg             # 报红要给得出位置
+
+
+def test_ratchet_accepts_occurrences_field(tmp_path):
+    """老底账只写 occurrences 不写 count：处数上限照样生效，兼容分支不能是死代码。"""
+    repo, _a, _b = _dup_kit(tmp_path)
+    data = tmp_path / "data"
+    _run(repo, "baseline", "--write", data=data)
+    man_path = repo / "manifests" / "keep-fit-baseline.json"
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    for entry in man["allow"].values():          # 改写成老字段名，等价基线
+        entry["occurrences"] = entry.pop("count")
+    man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    status, msg = chk_keep_fit_ratchet(str(repo), None)
+    assert status == "ok", msg
     _skill(repo, "gamma", "three", "# three\n\n%s\n" % A2_LINE)
     status, msg = chk_keep_fit_ratchet(str(repo), None)
     assert status == "fail", msg
-    assert "扩散" in msg
-    assert "alpha/skills/one/SKILL.md:3" in msg
+    assert "扩散" in msg and "基线 2 处 → 现 3 处" in msg
+
+
+def test_ratchet_fails_on_undecidable_allow_entry(tmp_path):
+    """坏基线条目（缺处数／null／0）不许被容错当「不限制」放行，必须判红。"""
+    repo, _a, _b = _dup_kit(tmp_path)
+    data = tmp_path / "data"
+    _run(repo, "baseline", "--write", data=data)
+    man_path = repo / "manifests" / "keep-fit-baseline.json"
+    good = json.loads(man_path.read_text(encoding="utf-8"))
+
+    for broken in ({"path": "alpha/skills/one/SKILL.md", "line": 3},          # 双缺
+                   {"count": None, "occurrences": None},                       # 全 null
+                   {"count": 0},                                               # 0 处 = 无上限
+                   {"count": True}):                                           # 布尔冒充整数
+        man = json.loads(json.dumps(good))
+        for entry in man["allow"].values():
+            entry.clear()
+            entry.update(broken)
+        man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+        status, msg = chk_keep_fit_ratchet(str(repo), None)
+        assert status == "fail", f"{broken} 应判红，实得 {status}: {msg}"
+        assert "没有可用的处数上限" in msg
 
 
 def test_ratchet_fails_on_brand_new_duplicate(tmp_path):

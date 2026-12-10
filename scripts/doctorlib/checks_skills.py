@@ -659,6 +659,27 @@ def _keep_fit_module(root):
     return mod, Path(root)
 
 
+def _allow_limit(entry):
+    """allow 条目的处数上限：count 优先，兼容老底账的 occurrences。
+
+    取不到合法正整数就返回 None —— 由调用方判红，不许当作「不限制」放行。
+    """
+    if not isinstance(entry, dict):
+        return None
+    for key in ("count", "occurrences"):
+        if key not in entry or entry[key] is None:
+            continue
+        value = entry[key]
+        if isinstance(value, bool):
+            return None
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            return None
+        return value if value >= 1 else None
+    return None
+
+
 def chk_keep_fit_ratchet(root, ms):
     """散文棘轮：安装面不得出现基线外的重复指纹（keep-fit 方案 §6.2）。
 
@@ -704,18 +725,23 @@ def chk_keep_fit_ratchet(root, ms):
     dup = {fp for fp, item in seen.items() if item["count"] >= 2}
     fresh = sorted(dup - set(allow))
     shrunk = sorted(set(allow) - dup)
-    grown = []
+    grown, undecidable = [], []
     for fp in sorted(dup & set(allow)):
-        entry = allow.get(fp) or {}
-        if not isinstance(entry, dict):
-            continue
-        limit = entry.get("count", entry.get("occurrences", 0))
-        try:
-            limit = int(limit)
-        except (TypeError, ValueError):
-            continue
-        if limit and seen[fp]["count"] > limit:
+        limit = _allow_limit(allow[fp])
+        if limit is None:
+            undecidable.append(fp)          # 坏条目不能当作「不限制」静默放过
+        elif seen[fp]["count"] > limit:
             grown.append((fp, limit, seen[fp]["count"]))
+
+    # 三类问题一次报全：否则两类并存时要跑两轮才收敛
+    problems, hints = [], []
+    if undecidable:
+        names = "、".join(f"`{fp[:16]}`" for fp in undecidable[:5])
+        more = f"；共 {len(undecidable)} 条" if len(undecidable) > 5 else ""
+        problems.append(f"基线 allow 里 {len(undecidable)} 条指纹没有可用的处数上限"
+                        f"（{names}{more}）——count／occurrences 双缺、为 null 或值非正整数，"
+                        "判据无从比对，等于给扩散留后门")
+        hints.append("allow 每条指纹补 count（正整数处数），或重新冻结基线")
     if grown:
         parts = []
         for fp, limit, now_count in grown[:5]:
@@ -723,9 +749,7 @@ def chk_keep_fit_ratchet(root, ms):
             parts.append(f"`{rule['path']}:{rule['line']}` 基线 {limit} 处 → 现 {now_count} 处"
                          f"（{rule['text'][:60]}）")
         more = f"；共 {len(grown)} 条" if len(grown) > 5 else ""
-        return "fail", ("已冻结的重复指纹又扩散了：" + "；".join(parts) + more
-                        + "。基线冻结的是处数，不是「可以随便再抄」；"
-                          "修法：把新增处合并回正本，或经人审签字后重新冻结基线")
+        problems.append("已冻结的重复指纹又扩散了：" + "；".join(parts) + more)
     if fresh:
         parts = []
         for fp in fresh[:5]:
@@ -733,8 +757,12 @@ def chk_keep_fit_ratchet(root, ms):
             parts.append(f"`{rule['path']}:{rule['line']}` ×{seen[fp]['count']}"
                          f"（{rule['text'][:60]}）")
         more = f"；共 {len(fresh)} 条" if len(fresh) > 5 else ""
-        return "fail", ("基线外新增重复指纹：" + "；".join(parts) + more
-                        + "。修法：合并到正本留指针，或经人审签字后按新底账重新冻结基线")
+        problems.append("基线外新增重复指纹：" + "；".join(parts) + more)
+    if problems:
+        if grown or fresh:
+            hints.append("把新增处合并回正本留指针，或经人审签字后按新底账重新冻结基线")
+        return "fail", ("；".join(problems) + "。基线冻结的是处数，不是「可以随便再抄」；"
+                        "修法：" + "；".join(dict.fromkeys(hints)))
 
     note = ""
     if shrunk:
