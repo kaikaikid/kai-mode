@@ -704,6 +704,28 @@ def chk_keep_fit_ratchet(root, ms):
     dup = {fp for fp, item in seen.items() if item["count"] >= 2}
     fresh = sorted(dup - set(allow))
     shrunk = sorted(set(allow) - dup)
+    grown = []
+    for fp in sorted(dup & set(allow)):
+        entry = allow.get(fp) or {}
+        if not isinstance(entry, dict):
+            continue
+        limit = entry.get("count", entry.get("occurrences", 0))
+        try:
+            limit = int(limit)
+        except (TypeError, ValueError):
+            continue
+        if limit and seen[fp]["count"] > limit:
+            grown.append((fp, limit, seen[fp]["count"]))
+    if grown:
+        parts = []
+        for fp, limit, now_count in grown[:5]:
+            rule = seen[fp]["first"]
+            parts.append(f"`{rule['path']}:{rule['line']}` 基线 {limit} 处 → 现 {now_count} 处"
+                         f"（{rule['text'][:60]}）")
+        more = f"；共 {len(grown)} 条" if len(grown) > 5 else ""
+        return "fail", ("已冻结的重复指纹又扩散了：" + "；".join(parts) + more
+                        + "。基线冻结的是处数，不是「可以随便再抄」；"
+                          "修法：把新增处合并回正本，或经人审签字后重新冻结基线")
     if fresh:
         parts = []
         for fp in fresh[:5]:
