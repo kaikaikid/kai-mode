@@ -672,9 +672,15 @@ def _allow_limit(entry):
         value = entry[key]
         if isinstance(value, bool):
             return None
-        try:
+        if isinstance(value, float):
+            if not value.is_integer():      # 2.5 处不是合法处数，不许被 int() 截成 2
+                return None
             value = int(value)
-        except (TypeError, ValueError):
+        elif isinstance(value, str):
+            if not value.strip().isdigit():  # "2.5"／"2e3"／"-2" 一律不认
+                return None
+            value = int(value.strip())
+        elif not isinstance(value, int):
             return None
         return value if value >= 1 else None
     return None

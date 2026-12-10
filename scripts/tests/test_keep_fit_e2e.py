@@ -162,13 +162,20 @@ def test_ratchet_fails_on_undecidable_allow_entry(tmp_path):
     for broken in ({"path": "alpha/skills/one/SKILL.md", "line": 3},          # 双缺
                    {"count": None, "occurrences": None},                       # 全 null
                    {"count": 0},                                               # 0 处 = 无上限
-                   {"count": True}):                                           # 布尔冒充整数
+                   {"count": True},                                            # 布尔冒充整数
+                   {"count": 2.5},                                             # 小数不许截成 2
+                   {"count": "2.5"},                                           # 字符串小数同样不认
+                   {"count": "2"}):                                            # 纯整数字符串按约定可认
+        expect = "ok" if broken == {"count": "2"} else "fail"
         man = json.loads(json.dumps(good))
         for entry in man["allow"].values():
             entry.clear()
             entry.update(broken)
         man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
         status, msg = chk_keep_fit_ratchet(str(repo), None)
+        if expect == "ok":
+            assert status == "ok", f"{broken} 应放行，实得 {status}: {msg}"
+            continue
         assert status == "fail", f"{broken} 应判红，实得 {status}: {msg}"
         assert "没有可用的处数上限" in msg
 
