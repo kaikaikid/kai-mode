@@ -23,6 +23,7 @@
 | kai-mode | tools/kai-mode | 是 | 本仓：执行内核、技能、角色、协议与唯一门禁正本 | 本仓自身不装实例 | 在用 |
 | kai-studio | tools/kai-studio | 是 | 仅完成版本仓初始化，工作树为空 | 未装 | 空壳 |
 | kwp-reference | tools/kwp-reference | 是 | Knowledge Work Plugins 上游参考镜像，按领域分目录 | 未装 | 参考镜像 |
+| llama.cpp | tools/llama.cpp | 否 | 本地 llama.cpp 运行时与 GGUF 模型仓，8899 嵌入后端启动件（embeddinggemma-2 + mmproj 双塔） | 未装 | 工具目录 |
 | magpie | tools/magpie | 否 | 上游技能与网关相关的工作目录（插件源、导出件、探测留档） | 未装 | 工具目录 |
 | mcp | tools/mcp | 否 | MCP 服务容器，当前仅 notion-mcp-server 一个服务 | 未装 | 工具目录 |
 | openui | tools/openui | 否 | 本地 OpenUI 渲染与 doctor 看板演示件 | 未装 | 工具目录 |

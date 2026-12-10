@@ -16,6 +16,26 @@ Contract kept identical to the old server, so nothing upstream changes:
   GET  /v1/models       -> [{"id": "eg2-512"}]
   GET  /health          -> {"status": "ok", "dim": 512, ...}
 
+Multimodal input (single unified port; every modality lands in the same 512-dim space):
+  input may be a string, a content object {"content": [part, ...]}, or an array
+  mixing both. Supported part types, matching what llama.cpp embeddinggemma-2
+  accepts on the backend through its mmproj (vision gemma4v + audio gemma4a):
+
+    {"type": "text",        "text": "..."}
+    {"type": "image_url",   "image_url": {"url": "data:image/png;base64,..." | "http(s)://..."}}
+    {"type": "input_audio", "input_audio": {"data": "<base64>", "format": "wav"} | {"url": "..."}}
+    {"type": "video_url",   "video_url": {"url": "..."}}   # forwarded, see note
+
+  Notes that cost real debugging time:
+    * the audio key MUST be "input_audio"; llama.cpp answers 400
+      "unsupported content[].type" for "audio_url" or "audio".
+    * the EG2 instruction prefix is applied to text parts only. Media vectors are
+      forwarded untouched, otherwise "title:  | text: " would pollute them.
+    * a pure-text batch is still sent to the backend as a plain list[str], so the
+      512-dim vectors already stored stay bit-for-bit identical (verified by md5).
+    * "video_url" is forwarded but NOT guaranteed: the mmproj carries no video
+      encoder, llama.cpp can only try to sample frames through the vision tower.
+
 Env:
   LLAMA_EMBED_BACKEND   backend base URL          (default http://127.0.0.1:8899)
   LLAMA_EMBED_PORT      listen port              (default 8890)
@@ -155,11 +175,107 @@ async def _activity():
         "waking": _STATE["waking"],
     }
 
+ALLOWED_TYPES = ("text", "image_url", "input_audio", "video_url")
+
+
 def prefix(text: str) -> str:
     """Mirror eg2_embedding_server.prefix(text, 'document')."""
     if text.startswith(QUERY_PREFIX) or text.startswith(DOC_PREFIX):
         return text
     return DOC_PREFIX + "" + DOC_INFIX + text
+
+
+def _as_content_item(x):
+    """Normalise one input element into a wrapped content dict, or None."""
+    if isinstance(x, str):
+        return {"content": [{"type": "text", "text": x}]}
+    if isinstance(x, dict):
+        if isinstance(x.get("content"), list):
+            return x
+        if x.get("type") in ALLOWED_TYPES:          # bare content part
+            return {"content": [x]}
+        if isinstance(x.get("text"), str):          # legacy {"text": ...}
+            return {"content": [{"type": "text", "text": x["text"]}]}
+    return None
+
+
+def normalize_input(raw):
+    """-> (items, error). items: list of {"content": [part, ...]}"""
+    if isinstance(raw, (str, dict)):
+        seq = [raw]
+    elif isinstance(raw, list):
+        seq = list(raw)
+    else:
+        return None, "input must be a string, an object with a content array, or an array of those"
+    if not seq:
+        return None, "input must be a non-empty string or array"
+    items = []
+    for idx, elem in enumerate(seq):
+        item = _as_content_item(elem)
+        if item is None:
+            return None, f"input[{idx}] must be a string or an object with a content array"
+        parts = item["content"]
+        if not parts:
+            return None, f"input[{idx}].content must be a non-empty array"
+        for part in parts:
+            if not isinstance(part, dict) or part.get("type") not in ALLOWED_TYPES:
+                bad = part.get("type") if isinstance(part, dict) else type(part).__name__
+                return None, (
+                    f"input[{idx}].content[].type {bad!r} is not supported; allowed: "
+                    + ", ".join(ALLOWED_TYPES)
+                )
+            if part["type"] == "input_audio":
+                ia = part.get("input_audio")
+                if not isinstance(ia, dict) or not (ia.get("data") or ia.get("url")):
+                    return None, (
+                        f"input[{idx}].content[].input_audio must carry "
+                        "{data, format} or {url}; note llama.cpp rejects "
+                        "'audio_url'/'audio', the key must be 'input_audio'"
+                    )
+        items.append({"content": parts})
+    return items, None
+
+
+def prefix_item(item: dict) -> dict:
+    """EG2 instruction prefix applies to text parts only.
+
+    Media vectors stay clean: prefixing an image or audio vector with
+    "title: | text: " would pollute its semantics. Items made only of media
+    parts are forwarded untouched.
+    """
+    parts = []
+    for part in item["content"]:
+        if part.get("type") == "text" and isinstance(part.get("text"), str):
+            parts.append({"type": "text", "text": prefix(part["text"])})
+        else:
+            parts.append(part)
+    return {"content": parts}
+
+
+def modal_counts(items) -> dict:
+    c = {t: 0 for t in ALLOWED_TYPES}
+    for it in items:
+        for part in it["content"]:
+            t = part.get("type")
+            if t in c:
+                c[t] += 1
+    return c
+
+
+def to_backend_input(items):
+    """Legacy-identical path for pure text; wrapped content arrays for media.
+
+    A pure-text batch is sent as a plain list[str] exactly as before the
+    multimodal change, so existing 512-dim vectors stay bit-for-bit identical.
+    Any batch carrying media is sent as wrapped content arrays.
+    """
+    plain = all(
+        len(it["content"]) == 1 and it["content"][0].get("type") == "text"
+        for it in items
+    )
+    if plain:
+        return [it["content"][0].get("text", "") for it in items]
+    return items
 
 
 def truncate_norm(vec: list[float]) -> list[float]:
@@ -171,8 +287,8 @@ def truncate_norm(vec: list[float]) -> list[float]:
     return [x / n for x in v]
 
 
-def backend_embed(texts: list[str]) -> tuple[list[list[float]], dict]:
-    payload = json.dumps({"model": BACKEND_MODEL, "input": texts}).encode("utf-8")
+def backend_embed(items: list) -> tuple[list[list[float]], dict]:
+    payload = json.dumps({"model": BACKEND_MODEL, "input": to_backend_input(items)}).encode("utf-8")
     req = urllib.request.Request(
         BACKEND + "/v1/embeddings",
         data=payload,
@@ -198,12 +314,11 @@ async def embeddings(req: dict):
 
 async def _embeddings(req: dict):
     _touch()
-    raw = req.get("input", "")
-    texts = [raw] if isinstance(raw, str) else list(raw)
-    if not texts:
+    items, err = normalize_input(req.get("input", ""))
+    if err:
         return JSONResponse(
             status_code=400,
-            content={"error": {"message": "input must be a non-empty string or array"}},
+            content={"error": {"message": err}},
         )
     # Everything below blocks on HTTP; run it off the event loop so /_activity, /health and the
     # console's polling still answer while a batch is being embedded (or a wake is in progress).
@@ -214,17 +329,41 @@ async def _embeddings(req: dict):
                 content={"error": {"message": f"embedding backend asleep and could not be woken at {BACKEND}"}},
             )
     try:
-        vectors, usage = await asyncio.to_thread(backend_embed, [prefix(t) for t in texts])
+        vectors, usage = await asyncio.to_thread(
+            backend_embed, [prefix_item(it) for it in items]
+        )
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", "replace")[:800]
+        except Exception:
+            pass
+        return JSONResponse(
+            status_code=502,
+            content={"error": {"message": f"llama.cpp backend rejected the input ({exc.code}): {body}"}},
+        )
     except urllib.error.URLError as exc:
         return JSONResponse(
             status_code=503,
             content={"error": {"message": f"llama.cpp backend unreachable at {BACKEND}: {exc}"}},
         )
-    if len(vectors) != len(texts):
+    if len(vectors) != len(items):
         return JSONResponse(
             status_code=502,
-            content={"error": {"message": f"backend returned {len(vectors)} vectors for {len(texts)} inputs"}},
+            content={"error": {"message": f"backend returned {len(vectors)} vectors for {len(items)} inputs"}},
         )
+    short = [i for i, v in enumerate(vectors) if len(v) < TARGET_DIM]
+    if short:
+        return JSONResponse(
+            status_code=502,
+            content={"error": {"message": f"backend returned vectors shorter than {TARGET_DIM} dims at index {short[:5]}"}},
+        )
+    usage = dict(usage or {})
+    usage.setdefault("prompt_tokens", 0)
+    usage.setdefault("total_tokens", 0)
+    mods = modal_counts(items)
+    if any(k != "text" and v for k, v in mods.items()):
+        usage["input_modalities"] = mods
     return {
         "object": "list",
         "model": req.get("model", SERVED_MODEL),
@@ -232,7 +371,7 @@ async def _embeddings(req: dict):
             {"object": "embedding", "index": i, "embedding": truncate_norm(v)}
             for i, v in enumerate(vectors)
         ],
-        "usage": usage or {"prompt_tokens": 0, "total_tokens": 0},
+        "usage": usage,
     }
 
 

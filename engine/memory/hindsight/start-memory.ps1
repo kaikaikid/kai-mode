@@ -62,6 +62,9 @@ $LlamaArgs = @(
     '-m', 'models\embeddinggemma-2-Q8_0.gguf',
     '--mmproj', 'models\mmproj-embeddinggemma-2-Q8_0.gguf',
     '--embeddings', '--pooling', 'mean', '--embd-normalize', '2',
+    # -b/-ub 2048: multimodal batches carry image/audio tokens; the 2048 default batch
+    # keeps a single media item inside one ubatch so the mmproj embeddings stay aligned.
+    '-b', '2048', '-ub', '2048',
     '-c', '4096', '-ngl', '99',
     '--host', '127.0.0.1', '--port', '8899'
 )
