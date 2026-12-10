@@ -15,6 +15,7 @@
 
 第五轮外部只读审查（对象 HEAD `b503a9f`）判 return：1 MAJOR＋6 MINOR＋1 INFO，逐条处置。MAJOR `docs/jobs.md` 把已成功的实跑写成「尚未实跑」——据 `state/jobs/keep-fit-weekly.status.json`（`status=success`／`exit_code=0`／`finished_at=2026-12-10T09:00:23+08:00`）改正为「四个 job 均已验证，前三项手工 `--force` exit=0，`keep-fit-weekly` 2026-12-10 09:00 定点实跑成功（rc=0）」。MINOR 回写：`_allow_limit()` 的 `int(text)` 外包 `try/except ValueError`，超长数字串（CPython 3.11+ 超 4300 位）按坏条目判红，并补 `{"count": "9" * 5000}` 用例；新增 `test_ratchet_str_and_float_count_limits_are_enforced`（`"2"`／`2.0` 改写后仍报「基线 2 处 → 现 3 处」，证明不是只放行）；`whitelist.md` 类数 6→W1–W8 共 8 类；README 装机技能数 26→37，与 8 插件 37 技能一致；`jobs.md` 超时行改为「原三个 job 均为 1800，`keep-fit-weekly` 为 900」；`docs/method-pointers.md` 小节计数 20→21。INFO：`totals{…}` 行内 code 反引号补齐，S7 口径说明移出 code span。
 收口后复测（2026-12-10 14:52）：`doctor.py --tests none --json` 53 项｜绿 51｜红 0｜跳过 2｜rc=0，棘轮 detail 仍为「安装面 61 件／规则 482 条／重复指纹 8 条（基线内 8，基线外 0）」；keep-fit 三套 42 passed；全量 `pytest -q` 782 passed／2 warnings（159.91s）。
+第六轮外部只读审查（对象 HEAD `6c5331d`）判 accept：第五轮 1 MAJOR＋6 MINOR 逐条落到实处，触及范围内无 Blocker／High／Medium／Minor 回归；所报 MAJOR 经复核不成立（`keep-fit-weekly` 的 success 依 `jobs/skill-drift.json` 的 `ignore_exit_code`，状态文件已明写 `status=success`），无追加动作，keep-fit 棘轮判据收口结项。
 
 ## 0.56.0 — 2026-12-09
 
