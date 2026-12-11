@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_aabaae71effd11f1a20652540072b1e8
-    ReservedCode1: XoEaRtABJSuAU1nanNB1hPU6AfC4b3Gd6m2vYlU9C3Wfn9Lc9GEI3w1eJKE3y5u70RoydKIuMWNInx4g5/6MeUzVSpqqfzntYFuqkWr3FMzHdu0zWvpEn8TeOnIwPfsQl34alkWru/jpvJ4H+6FFOXQ5iVV9DdqwnGACDU1fnPtLIZQJzdqwwRRPryI=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_aabaae71effd11f1a20652540072b1e8
-    ReservedCode2: XoEaRtABJSuAU1nanNB1hPU6AfC4b3Gd6m2vYlU9C3Wfn9Lc9GEI3w1eJKE3y5u70RoydKIuMWNInx4g5/6MeUzVSpqqfzntYFuqkWr3FMzHdu0zWvpEn8TeOnIwPfsQl34alkWru/jpvJ4H+6FFOXQ5iVV9DdqwnGACDU1fnPtLIZQJzdqwwRRPryI=
----
-
 # 输出结构覆盖（wrathion，黑龙王子）
 
 > 2026-12-05 团长定：黑龙王子不常与用户对话，只按最基础格式交判断，不追灵活文风。本节替代全局 output-contract.md 的四段固定结构与三槽总结；预算 0–4、载体选型、证据与红线仍按全局执行。

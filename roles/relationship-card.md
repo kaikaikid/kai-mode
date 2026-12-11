@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_8247ce6cef5d11f1961f525400f8a581
-    ReservedCode1: FE/t4wRIIrtHQd/G/+2JMBCqzRTBDEEbN+L3jEwspRBQUXEpmRF8FErKa07dv+AVqUTje5/udBquj6H1CMdMaAFIWDBI6gVzy+O5lTXPcV1FQ6dmtxYdeWDAo5033z7t0m9Q1/zFBp4bEJ08ynoq+WUEUC1l95KeY2HaryWyaXn+tGnaDmw91EPt92c=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_8247ce6cef5d11f1961f525400f8a581
-    ReservedCode2: FE/t4wRIIrtHQd/G/+2JMBCqzRTBDEEbN+L3jEwspRBQUXEpmRF8FErKa07dv+AVqUTje5/udBquj6H1CMdMaAFIWDBI6gVzy+O5lTXPcV1FQ6dmtxYdeWDAo5033z7t0m9Q1/zFBp4bEJ08ynoq+WUEUC1l95KeY2HaryWyaXn+tGnaDmw91EPt92c=
----
-
 # 关系卡（relationship card）
 
 > 2026-12-04 团长定。每次会话开场注入一张 300–500 字的关系卡，让角色一上来就知道

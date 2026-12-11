@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_96d00f96f05f11f1961f525400f8a581
-    ReservedCode1: l7wF/ZJzA8dSQEbrI+xY7/awYvd8TmBkUKdjlC3SZoKS51qoJS53JlWwoxsrJt0yTcwhZu73LAk6fUvhnJFpMBqcvHj2VaVsRcXPKcM7W/M0rGalTXlWLtUYJMs+ivdN9d/ycZspgRwhGfrunO8eXgPktd+O68Zbjj+EGu+G9KVG33WJROjhpsMSwvw=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_96d00f96f05f11f1961f525400f8a581
-    ReservedCode2: l7wF/ZJzA8dSQEbrI+xY7/awYvd8TmBkUKdjlC3SZoKS51qoJS53JlWwoxsrJt0yTcwhZu73LAk6fUvhnJFpMBqcvHj2VaVsRcXPKcM7W/M0rGalTXlWLtUYJMs+ivdN9d/ycZspgRwhGfrunO8eXgPktd+O68Zbjj+EGu+G9KVG33WJROjhpsMSwvw=
----
-
 # 0051 Framework repo 升格为统管：一个仓、两条职责
 
 ## Status

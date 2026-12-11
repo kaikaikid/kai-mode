@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_6ae9fd79f25611f189f7525400f8a581
-    ReservedCode1: wYD9N5YBi7HSRg89O0JXdy20c002bEKJurcEcogTlujsvQlXccBm1D6pxJ3V9OEcwFnwMM9CcNUnOrTMr2c0efv34O3vLT6sQahoskVT62tF3KPbCNsSOaxoTmto2Ihkw3TbzJUP5GGkkYqRa5hMLvmIH1ETGooBJjEbx83Jaxp5IcPtM7nztGOGd20=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_6ae9fd79f25611f189f7525400f8a581
-    ReservedCode2: wYD9N5YBi7HSRg89O0JXdy20c002bEKJurcEcogTlujsvQlXccBm1D6pxJ3V9OEcwFnwMM9CcNUnOrTMr2c0efv34O3vLT6sQahoskVT62tF3KPbCNsSOaxoTmto2Ihkw3TbzJUP5GGkkYqRa5hMLvmIH1ETGooBJjEbx83Jaxp5IcPtM7nztGOGd20=
----
-
 # Kai-mode v8 收尾交接单（死代码与旧口径清理）
 
 > 交接人：matt　｜　日期：2026-12-07　｜　仓：`D:/kaikaikid/tools/kai-mode`（分支 `main`）

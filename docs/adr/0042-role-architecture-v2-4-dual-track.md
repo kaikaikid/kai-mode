@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_2d24fc60edb311f1a20652540072b1e8
-    ReservedCode1: NcUSQUOhFOYLoMZgzqUFrmWcy4sXycs1A6Sxqwu8PhaNO2ptIJBQWmeiRAWYcCgr3usQ2EsGBcL6fP3P7ATroKVE8RXRtRLcvHSWgaLBrH0hFaEckDkxakABS/+bqwQoHU82rAVqhmLQs2TnrasTTFZvcbAnxMddOnQ73xWnQaLbnfUTMK1z8JZlqF8=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_2d24fc60edb311f1a20652540072b1e8
-    ReservedCode2: NcUSQUOhFOYLoMZgzqUFrmWcy4sXycs1A6Sxqwu8PhaNO2ptIJBQWmeiRAWYcCgr3usQ2EsGBcL6fP3P7ATroKVE8RXRtRLcvHSWgaLBrH0hFaEckDkxakABS/+bqwQoHU82rAVqhmLQs2TnrasTTFZvcbAnxMddOnQ73xWnQaLbnfUTMK1z8JZlqF8=
----
-
 # 0042 角色架构 v2.4：双轨产品形态与单人格裁剪
 
 > **演变注（2026-12-07，[ADR-0053](0053-role-architecture-v7.md)）**：本文整体被 ADR-0053 取代——职能正本由「`set-kai-mode/agents/` 七份」改为「工服（role key）」，bot/非 bot 双形态由「注册角色＝bot」承载。本文历史决策文字与 Status 保持原样，不再按原文验收架构口径。

@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_1da7de77f06e11f1a20652540072b1e8
-    ReservedCode1: opbtQoipSW/mIafGh4pxM2K/wvQl+Z4M8nWZvsrej2wKa+WBEUvj/MoccJUu/cyaKj5SkoI00CEuIAkDTUEk6wbTv7ocSBHtR2n8SW8/TivgzbbIcE0uBx8YaZjV6vxWIFCCevTonOnpbd/0RrbGsI5Q6ib+l+oTehnn6z7dp4PaglPpoephBl3CM5E=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_1da7de77f06e11f1a20652540072b1e8
-    ReservedCode2: opbtQoipSW/mIafGh4pxM2K/wvQl+Z4M8nWZvsrej2wKa+WBEUvj/MoccJUu/cyaKj5SkoI00CEuIAkDTUEk6wbTv7ocSBHtR2n8SW8/TivgzbbIcE0uBx8YaZjV6vxWIFCCevTonOnpbd/0RrbGsI5Q6ib+l+oTehnn6z7dp4PaglPpoephBl3CM5E=
----
-
 # 登记件：ADR-0036 落地现状对账
 
 > **本文件是登记件，不是定义件。** 规则正本仍是 `docs/adr/0036-role-core-specialist-and-preset.md`（2026-12-05 已转 accepted）。

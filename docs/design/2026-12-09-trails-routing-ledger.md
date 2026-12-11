@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_f8c16762f38a11f1829952540072b1e8
-    ReservedCode1: V5UUrG/OFKGVVSdgPOjjeUNHnc8Upn6le7cyUeo1TsLGCXcsWn5SZ6Kq6yjAlB60AgncmXgCUP9aHVzH5gxxuwWtFG9Whn5A+cg/aSR8v5qsQAWfUDjVedIIZRe9A/ND/+QLjg8drHV6hasrUzt1oS3K2hHdZNWkIWIW1ROO3ozyhDmwk3hyRfG3sEQ=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_f8c16762f38a11f1829952540072b1e8
-    ReservedCode2: V5UUrG/OFKGVVSdgPOjjeUNHnc8Upn6le7cyUeo1TsLGCXcsWn5SZ6Kq6yjAlB60AgncmXgCUP9aHVzH5gxxuwWtFG9Whn5A+cg/aSR8v5qsQAWfUDjVedIIZRe9A/ND/+QLjg8drHV6hasrUzt1oS3K2hHdZNWkIWIW1ROO3ozyhDmwk3hyRfG3sEQ=
----
-
 # trails 机制落地实施方案
 
 日期：2026-12-09

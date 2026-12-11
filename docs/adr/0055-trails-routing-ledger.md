@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_eed50d63f3ae11f1b65e52540072b1e8
-    ReservedCode1: q456SwI0Enod0H5KgmRUDmhPlq9phPs0iJlOa8CE6BdztGdAAcitQ7dVpV1hu44Q2tpusT/mktUw8+0IH1pmU9Eh4TMSMCfxz6P0UO0OIpm4WGg67NS00uNIN0007kNdOnK1UkUXLoqQiuvh0OmMoNvOHDucm7umTFhN5MAjm8NdKb/RBFY6TQ7fY/c=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_eed50d63f3ae11f1b65e52540072b1e8
-    ReservedCode2: q456SwI0Enod0H5KgmRUDmhPlq9phPs0iJlOa8CE6BdztGdAAcitQ7dVpV1hu44Q2tpusT/mktUw8+0IH1pmU9Eh4TMSMCfxz6P0UO0OIpm4WGg67NS00uNIN0007kNdOnK1UkUXLoqQiuvh0OmMoNvOHDucm7umTFhN5MAjm8NdKb/RBFY6TQ7fY/c=
----
-
 # 0055 trails 路由账本接线：五层落地与 rejected[] 不回填
 
 ## Status

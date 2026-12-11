@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_8dca3599f06411f1961f525400f8a581
-    ReservedCode1: uLEFRF7mG2fdgiyOsmuRilMpIgj/YBbCoeaaak9sGIUw5ONJijxjPv8NMtfAna0XobCxEoho92qjlC2at25p0ezgD5GaNcCc5hv/Bkmue/Y3mxEr1JQM6xYzOg/ZHJ+jpDPK32wpmLZ6VwkZCZxbBDLbWOfgOsmJcz20E0FShyYb+wUaKLsjk+JkLvM=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_8dca3599f06411f1961f525400f8a581
-    ReservedCode2: uLEFRF7mG2fdgiyOsmuRilMpIgj/YBbCoeaaak9sGIUw5ONJijxjPv8NMtfAna0XobCxEoho92qjlC2at25p0ezgD5GaNcCc5hv/Bkmue/Y3mxEr1JQM6xYzOg/ZHJ+jpDPK32wpmLZ6VwkZCZxbBDLbWOfgOsmJcz20E0FShyYb+wUaKLsjk+JkLvM=
----
-
 # 规范归属清单（登记件）
 
 本页是**登记件，不是定义件**：只登记仓内每个规范件的家在哪，**不复述任何判据正文**。

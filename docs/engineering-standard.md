@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_364c4eb3f38411f1829952540072b1e8
-    ReservedCode1: x2KIXH+rkpZSy7b47z8NA/mgTdxEW1oi/71ealtdddNxwu7610O7XeKzk1sLuVmSVipU/EUlYwkTdknWD52IgUjouJXQADCg1fhWQ8KqL31zQWffZXLqKeCrD19tq5ZpSaqh5Tw7qd5J+xUbOlNSLbSdDrwtaR+Yh2C4vBI7tKyQALLbQLvA/POfufM=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_364c4eb3f38411f1829952540072b1e8
-    ReservedCode2: x2KIXH+rkpZSy7b47z8NA/mgTdxEW1oi/71ealtdddNxwu7610O7XeKzk1sLuVmSVipU/EUlYwkTdknWD52IgUjouJXQADCg1fhWQ8KqL31zQWffZXLqKeCrD19tq5ZpSaqh5Tw7qd5J+xUbOlNSLbSdDrwtaR+Yh2C4vBI7tKyQALLbQLvA/POfufM=
----
-
 # 工程规范（代码与质量面）
 
 > 本文件是**代码形状、可观测性、测试工程、静态检查、依赖、门禁治理、提交纪律**这七类规则的唯一家。

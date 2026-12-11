@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_1f1e4a1cedf311f1961f525400f8a581
-    ReservedCode1: bEuMSTh2kk0plgqlrBUruV1rywcbyvLzXmrqLs6kNH5iyIimWukDze9ahMWuSvBLejDuraNhVOp7pDzXWbVgccwAUDmr7WQbSWT56Bj1ssX/n9E24Pm+IOk0vVkcuDaa4U1jFyBNnMbfArqUvQDUzHsE3op/6VA1QSqaCBrvuie9Tmhuk1+v9mQk+J0=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_1f1e4a1cedf311f1961f525400f8a581
-    ReservedCode2: bEuMSTh2kk0plgqlrBUruV1rywcbyvLzXmrqLs6kNH5iyIimWukDze9ahMWuSvBLejDuraNhVOp7pDzXWbVgccwAUDmr7WQbSWT56Bj1ssX/n9E24Pm+IOk0vVkcuDaa4U1jFyBNnMbfArqUvQDUzHsE3op/6VA1QSqaCBrvuie9Tmhuk1+v9mQk+J0=
----
-
 # 记忆 bank 划分口径（唯一家）
 
 > 本文件是 Hindsight bank 归属与写入判据的唯一正本。

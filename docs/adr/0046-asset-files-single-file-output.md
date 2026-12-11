@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_9b073c72ee3011f1961f525400f8a581
-    ReservedCode1: GYZ5/NB0fWhZhoNF1JUbCOuubyS4lh+xeLf/XfQSIuJCq6Q5+OxGX5kVvi8b+AzMggARq+A9n1Zj6v/+5GHD8SH19PncmOlUCNbx5YwAk5Z793A88Yiqam3OFhtUwe3myG/yCds09pxV542qnZ2ZA1gLleVrMcLI/oO84COIhpdicIoIbmQOs/ytyhw=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_9b073c72ee3011f1961f525400f8a581
-    ReservedCode2: GYZ5/NB0fWhZhoNF1JUbCOuubyS4lh+xeLf/XfQSIuJCq6Q5+OxGX5kVvi8b+AzMggARq+A9n1Zj6v/+5GHD8SH19PncmOlUCNbx5YwAk5Z793A88Yiqam3OFhtUwe3myG/yCds09pxV542qnZ2ZA1gLleVrMcLI/oO84COIhpdicIoIbmQOs/ytyhw=
----
-
 # ADR-0046：看板样式/脚本拆成源文件，产物保持单文件自包含
 
 - 状态：Accepted

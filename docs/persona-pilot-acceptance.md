@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_8322a457ef5d11f1961f525400f8a581
-    ReservedCode1: X/Zp57ft/6hZ9ZVFf7rya/WuegaSWxi/SzufKuS+aE5TPSEtVADt9NeAd7RartO1OtIrf62H6heup4us6WqAY2niV5x9AuO8duIl/lQLg0yGS/oDI66QlN02jSwmgnx9IgaeQWExOECZ8X1e6eShfeFf9sr++jXtpvWxlgZEOxboSpqKrISsO/fYpY8=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_8322a457ef5d11f1961f525400f8a581
-    ReservedCode2: X/Zp57ft/6hZ9ZVFf7rya/WuegaSWxi/SzufKuS+aE5TPSEtVADt9NeAd7RartO1OtIrf62H6heup4us6WqAY2niV5x9AuO8duIl/lQLg0yGS/oDI66QlN02jSwmgnx9IgaeQWExOECZ8X1e6eShfeFf9sr++jXtpvWxlgZEOxboSpqKrISsO/fYpY8=
----
-
 # 人设去机器人化试点：验收执行包
 
 > 2026-12-04。本文件是第五步「验收」的可执行物料：12 条固定场景的跑法、记录表、

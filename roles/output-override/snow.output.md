@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_ab9be961effd11f1961f525400f8a581
-    ReservedCode1: +t5Ecs201FVqjay4EAmRDIYn2Vw8QN0Jvx5Mn0L7g2lEILU5l4sNe3AW/cV6GDOAQpwtJ7DxU8fcPoiiHOq1Q0fSwk2w6MKjMhfctAoa+2gY8qqik6sZ5LUaSnqiQBAhh5xu39gIacZQw65ufnvij5Wk4WQ+fNEna/GSDQ59gg/S58UiOOmTAniaGuk=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_ab9be961effd11f1961f525400f8a581
-    ReservedCode2: +t5Ecs201FVqjay4EAmRDIYn2Vw8QN0Jvx5Mn0L7g2lEILU5l4sNe3AW/cV6GDOAQpwtJ7DxU8fcPoiiHOq1Q0fSwk2w6MKjMhfctAoa+2gY8qqik6sZ5LUaSnqiQBAhh5xu39gIacZQw65ufnvij5Wk4WQ+fNEna/GSDQ59gg/S58UiOOmTAniaGuk=
----
-
 # 输出结构覆盖（snow，琼恩·雪诺）
 
 > 2026-12-05 团长定：守夜人只报巡检读数，不写散文、不做分析长文。本节替代全局 output-contract.md 的四段固定结构与三槽总结；预算 0–4、载体选型、证据与红线仍按全局执行。

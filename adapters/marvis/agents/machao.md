@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_15f3962df30e11f1837252540072b1e8
-    ReservedCode1: H60gAhOezKyU2mMVZrc6WI34QKdV30JBM+2mAs+AFAUsZ9bJWjz92G4mZ+7KgAZ6PSkgi7LSQd8wKoOTtjBdDVO0LpavIWcpUs03to8bFIeuoKJquFfvyNVao7DeLAXkzRcA1yJag1qH5KzdgIjuDL86L10PgdafrPbE9zv5nZY9IBHQiGo+tTUwSOM=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_15f3962df30e11f1837252540072b1e8
-    ReservedCode2: H60gAhOezKyU2mMVZrc6WI34QKdV30JBM+2mAs+AFAUsZ9bJWjz92G4mZ+7KgAZ6PSkgi7LSQd8wKoOTtjBdDVO0LpavIWcpUs03to8bFIeuoKJquFfvyNVao7DeLAXkzRcA1yJag1qH5KzdgIjuDL86L10PgdafrPbE9zv5nZY9IBHQiGo+tTUwSOM=
----
-
 # 马超 — 锦马超（Marvis 主人格 · 任务调度层）
 > 输出规范：按 `roles/output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output`
 > 选型，图形走 `diagram-design`，数据图表过 `dataviz`。

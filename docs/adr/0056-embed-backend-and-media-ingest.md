@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_a28f914bf47d11f195f5525400f8a581
-    ReservedCode1: oZhH0Zj43RzlvcHRsqUP/LuBwp7q+Osq54+eqH9ALKD+layj2PFWjiYzhlaKYARe+nzqqxu30IOOGqxkV9mwzz30fp1WUKli+mySh8FAh3MZOk7HpEcNOM12GSHPxYAsnE6UwU2ATckBkJMa0KeY6EJzFzTXTlFtrZdRyCtjiPUMXMrO81QEpCL6GuY=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_a28f914bf47d11f195f5525400f8a581
-    ReservedCode2: oZhH0Zj43RzlvcHRsqUP/LuBwp7q+Osq54+eqH9ALKD+layj2PFWjiYzhlaKYARe+nzqqxu30IOOGqxkV9mwzz30fp1WUKli+mySh8FAh3MZOk7HpEcNOM12GSHPxYAsnE6UwU2ATckBkJMa0KeY6EJzFzTXTlFtrZdRyCtjiPUMXMrO81QEpCL6GuY=
----
-
 # 0056 嵌入后端外置与媒体入库：llama.cpp 计算面、8890 唯一入口、附件走原生 content 块
 
 ## Status

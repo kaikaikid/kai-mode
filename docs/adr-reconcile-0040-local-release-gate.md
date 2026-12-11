@@ -1,16 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_053ff6c5f07511f1a20652540072b1e8
-    ReservedCode1: mUl2WCVLg7LUOl1bLVDTxaaLF8wxWaYu5pU1ipRMOcP0YDRNC9RYeV0EhJEDVz+ci11yWWBe4G6/taRTk8v3svlVEgRm2ULOFa3ZhWaXsomIFPXELgTr4zAHU1m16dJ+MNNCK2rP2L9yEzTPZ2mYUUXiuEj1/tSBqVkpDx/E/hwH2xhsLrxBmhdUseo=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_053ff6c5f07511f1a20652540072b1e8
-    ReservedCode2: mUl2WCVLg7LUOl1bLVDTxaaLF8wxWaYu5pU1ipRMOcP0YDRNC9RYeV0EhJEDVz+ci11yWWBe4G6/taRTk8v3svlVEgRm2ULOFa3ZhWaXsomIFPXELgTr4zAHU1m16dJ+MNNCK2rP2L9yEzTPZ2mYUUXiuEj1/tSBqVkpDx/E/hwH2xhsLrxBmhdUseo=
----
-
-
-
 # 登记件：ADR-0040 决策与实现现状对账
 
 > **本文件是登记件，不是定义件。** 规则正本仍是 `docs/adr/0040-local-first-release-gate.md`（proposed）。

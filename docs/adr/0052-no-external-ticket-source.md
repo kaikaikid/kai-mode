@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_3eb40609f06911f1a20652540072b1e8
-    ReservedCode1: 8Hup7PKun1erakcio0QanfRe+MFNNPEO1vOC1Chx/jrxC5QbZukQeWNIzEwVbTBlHmWRtU/VzdN0i+CujaHSgxiqGHf0Kj4DqgAEqm2eqTqXCc+etEy1FEKCUgLeP0p06Z26UHQ3R+ZxUwnaFglWoVpyC56dZ53l6a4zAYQeIEvzZoAu4W/qyGFUG5U=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_3eb40609f06911f1a20652540072b1e8
-    ReservedCode2: 8Hup7PKun1erakcio0QanfRe+MFNNPEO1vOC1Chx/jrxC5QbZukQeWNIzEwVbTBlHmWRtU/VzdN0i+CujaHSgxiqGHf0Kj4DqgAEqm2eqTqXCc+etEy1FEKCUgLeP0p06Z26UHQ3R+ZxUwnaFglWoVpyC56dZ53l6a4zAYQeIEvzZoAu4W/qyGFUG5U=
----
-
 # 0052 无外部票源：票状态正本归于看板卡片 id
 
 ## Status

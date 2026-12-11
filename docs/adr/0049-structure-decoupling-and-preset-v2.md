@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_ae3dc9bdefbe11f1a20652540072b1e8
-    ReservedCode1: pWkROX5L+nG5qzhvCMU8fa76cm+CDajrjmE1sI2vMbR8NOYZYSBcApD32jFTcKfS1We6gRpJZfD8GpEMSznrHfq81gmFyrBo4EC3kStCc+y/bFB/4Vxoh/vHwSt0QnuwcqL34Wt6f1S3SQClaKQwGuuNqSuccdY0gXxNXE1jo5RFWq0cSnNkKUiCnlE=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_ae3dc9bdefbe11f1a20652540072b1e8
-    ReservedCode2: pWkROX5L+nG5qzhvCMU8fa76cm+CDajrjmE1sI2vMbR8NOYZYSBcApD32jFTcKfS1We6gRpJZfD8GpEMSznrHfq81gmFyrBo4EC3kStCc+y/bFB/4Vxoh/vHwSt0QnuwcqL34Wt6f1S3SQClaKQwGuuNqSuccdY0gXxNXE1jo5RFWq0cSnNkKUiCnlE=
----
-
 # 0049 结构解耦落地：术语归位、preset 升 /2、装备准入与记忆窄口
 
 ## Status

@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_9ed06312ee2311f1a20652540072b1e8
-    ReservedCode1: Uwk04aznJdnQGPcvNmPqH4EVLj9QD9tmHGf6uJ88+hS354l5oVUxABCBnVgHuyOm8YBgcXsc628b46tRnU7HVDttXuxwsOYzpMUqhVs83ur38f8tvbuHvAabTXFXDO7o+HEg8ZkC6ZEsUVS2iaa7LzrBnMmkIsnUhayBkqdbUuQUfU0gvh6ntlDctIk=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_9ed06312ee2311f1a20652540072b1e8
-    ReservedCode2: Uwk04aznJdnQGPcvNmPqH4EVLj9QD9tmHGf6uJ88+hS354l5oVUxABCBnVgHuyOm8YBgcXsc628b46tRnU7HVDttXuxwsOYzpMUqhVs83ur38f8tvbuHvAabTXFXDO7o+HEg8ZkC6ZEsUVS2iaa7LzrBnMmkIsnUhayBkqdbUuQUfU0gvh6ntlDctIk=
----
-
 # 0044 doctor 判据按域分文件：单文件拆成 doctorlib 包
 
 ## Status

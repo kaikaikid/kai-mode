@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_896fa6b9ee4511f1961f525400f8a581
-    ReservedCode1: UWPEDBhhzfufO00uHezQN87uYs6Wl3V1J5LqizsqLiZNhGQ+piWbeQXMRMywgL+nZBOiDH617UNr3yjrsmSTjbnmmDZxl1OA1cpcjjgqO6hehESsTwNtN0FTvoiDuNfGMSjffx/2XMCev5gjqV/ganvCx8v+tuBKrGafqoGcoyn0eL9dfn5uX64LXqw=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_896fa6b9ee4511f1961f525400f8a581
-    ReservedCode2: UWPEDBhhzfufO00uHezQN87uYs6Wl3V1J5LqizsqLiZNhGQ+piWbeQXMRMywgL+nZBOiDH617UNr3yjrsmSTjbnmmDZxl1OA1cpcjjgqO6hehESsTwNtN0FTvoiDuNfGMSjffx/2XMCev5gjqV/ganvCx8v+tuBKrGafqoGcoyn0eL9dfn5uX64LXqw=
----
-
 ## Status
 
 **accepted** —— 2026-12-05 补登本段；实现已落 `engine/memory/hindsight/adapt/adapters/wikitrace.py`（294 行，按适配层插件约定 `register(registry)` 自动发现，两个工具名 `memory_wikitrace_link` / `memory_wikitrace_trace` 已定）。

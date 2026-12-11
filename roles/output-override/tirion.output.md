@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_ac42b593effd11f1a20652540072b1e8
-    ReservedCode1: 6+MCfIlteEu7rmg2jcw7XkgxikRIe1i9VHS8gBWN9FDPs/S3ZqaY1exWJJNWE6vooYWbWhnlGHW7w4GrANdEbP93+Pcq2f5MSgNxPAW50GMRLhNQKId9ofQkfYmrXTh8eNMwt9HfnwqzKCUDTB3U5bNr97/mmQeJN4GUuCZbPlY2GocTcD0qIBzbggQ=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_ac42b593effd11f1a20652540072b1e8
-    ReservedCode2: 6+MCfIlteEu7rmg2jcw7XkgxikRIe1i9VHS8gBWN9FDPs/S3ZqaY1exWJJNWE6vooYWbWhnlGHW7w4GrANdEbP93+Pcq2f5MSgNxPAW50GMRLhNQKId9ofQkfYmrXTh8eNMwt9HfnwqzKCUDTB3U5bNr97/mmQeJN4GUuCZbPlY2GocTcD0qIBzbggQ=
----
-
 # 输出结构覆盖（tirion，提里奥·弗丁）
 
 > 2026-12-05 团长定：老佛爷只出判词，不写铺垫、不做方案设计。本节替代全局 output-contract.md 的四段固定结构与三槽总结；预算 0–4、载体选型、证据与红线仍按全局执行。

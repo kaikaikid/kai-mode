@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_15288e82f30e11f1837252540072b1e8
-    ReservedCode1: jaBVDjBb9DH2mwRxDJRKUev3kZDZuPRwLV8bF4tZaRUCp2UeReeUwdlJ1fSeXYvj7fForKj9tvRg4HNKCls9QSeqwct+LeWfmdxKGrM4Xo864VpDlKAME0u4vHfXcTpWqSNPEX2l4I9OxNl4WV5WGkfUxEfbMBcS8VkfRrC8gfb7bMKZqdVHvovpjl0=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_15288e82f30e11f1837252540072b1e8
-    ReservedCode2: jaBVDjBb9DH2mwRxDJRKUev3kZDZuPRwLV8bF4tZaRUCp2UeReeUwdlJ1fSeXYvj7fForKj9tvRg4HNKCls9QSeqwct+LeWfmdxKGrM4Xo864VpDlKAME0u4vHfXcTpWqSNPEX2l4I9OxNl4WV5WGkfUxEfbMBcS8VkfRrC8gfb7bMKZqdVHvovpjl0=
----
-
 # Marvis 适配（桌面端 · 主人格 + 内置子代理）
 > 本文件是 `adapters/README.md` §1 四步探测在 Marvis 上的实测读数与落法。
 > 只写与其它宿主不同的地方；通用规则见 README。

@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_2e7f6eb0ee1e11f1a20652540072b1e8
-    ReservedCode1: fSE9Vg0MU1liP1a6JOwcbmDYBfVMAkN8EFO8Jc/goXbE/QFFHdiNkAfmyVxT4MSBrDbKW55WkvpCETbhXPpVmSNoKag7OAJra4XmDsg8HWbmQV8Dv5pnMFvlomJ/Bvk6dfCeTPmVWK2ppoR14Xr3r0xWzOK0hwLOx1c1Cku2xp22Y2/i0GgmfZRBwwE=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_2e7f6eb0ee1e11f1a20652540072b1e8
-    ReservedCode2: fSE9Vg0MU1liP1a6JOwcbmDYBfVMAkN8EFO8Jc/goXbE/QFFHdiNkAfmyVxT4MSBrDbKW55WkvpCETbhXPpVmSNoKag7OAJra4XmDsg8HWbmQV8Dv5pnMFvlomJ/Bvk6dfCeTPmVWK2ppoR14Xr3r0xWzOK0hwLOx1c1Cku2xp22Y2/i0GgmfZRBwwE=
----
-
 # 0043 run 分支命名：单级前缀与唯一正本
 
 ## Status
