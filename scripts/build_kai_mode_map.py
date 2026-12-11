@@ -29,6 +29,13 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DEFAULT = os.path.dirname(_HERE)            # 本脚本在 <repo>/scripts/ 下，默认取上一级为仓根
 OUT_DEFAULT = os.path.join(REPO_DEFAULT, "kai-mode-structure-flow.html")
 
+# 排障手册的 artifact 地址：本页只放「去排障」的出口，排障正文不在这里写。
+# 换机器/换端口时用环境变量覆盖，不把地址散落在正文里。
+TROUBLESHOOT_URL = os.environ.get(
+    "KAI_TROUBLESHOOT_URL",
+    "http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/",
+)
+
 SOURCES: list[dict] = []   # 源文件台账
 
 
@@ -608,6 +615,12 @@ opacity:0;transform:translate(-50%,10px);transition:.18s;pointer-events:none}
 
 
 # ===== 交互层脚本：目录导航 / 文件名悬停 / 阅读器 / 右键菜单 =====
+SCOPE_CSS = """
+.scope{margin:22px 0 26px;padding:13px 16px;border-left:3px solid var(--l0);background:#14202f;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.75;color:var(--txt)}
+.scope b{color:#cfe3ff}
+.scope a{color:var(--l0);text-decoration:none;border-bottom:1px solid currentColor}
+"""
+
 NAV_JS = r"""
 (() => {
   const LD = (() => {
@@ -1584,6 +1597,7 @@ window.__LINKMAP = {{}};
     # footer
     p.append(f"""<footer>
 <span>全部数据由 build_kai_mode_map.py 现场读取 {len(SOURCES)-1} 份源文件生成 · 无外部资讯引用</span>
+<span>本页只讲结构与数据流；出问题怎么处置，看 <a href="{esc(TROUBLESHOOT_URL)}">排障手册 →</a></span>
 <span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])} · source_commit {esc(D["source_commit"])}</span>
 </footer>""")
 
@@ -1591,8 +1605,10 @@ window.__LINKMAP = {{}};
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="kai-source-commit" content="{esc(D["source_commit"])}">
 <meta name="kai-generated" content="{esc(D["generated"])}">
-<title>kai-mode 结构与数据流转</title><style>{CSS}{NAV_CSS}</style></head>
-<body><div class="wrap">{''.join(p)}</div>
+<meta name="kai-page-role" content="structure">
+<meta name="kai-peer" content="{esc(TROUBLESHOOT_URL)}">
+<title>kai-mode 结构与数据流转</title><style>{CSS}{NAV_CSS}{SCOPE_CSS}</style></head>
+<body><div class="wrap"><div class="scope"><b>本页边界</b>：这页只讲仓库里有什么、数据怎么流；出问题怎么认、怎么处置，看 <a href="{esc(TROUBLESHOOT_URL)}">排障手册</a>，两边不重复写。</div>{''.join(p)}</div>
 <script>
 (async () => {{
   const btn = document.getElementById('chkBtn');
