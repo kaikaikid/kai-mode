@@ -318,15 +318,18 @@ SUB_FAMILIES = {
     "C1": "method-name",
     "C2": "version-literal",
     "C3": "threshold-literal",
+    # 只含强制词、给不出可测对象的行：出路②「登记 rulebook 人工评审」的落点。
+    # 归族不等于放过——check 会把这批单列进 oath 清单，报告第四节之二必须露脸，
+    # 由 rulebook 定的季度复评去追，不许静默沉底。
+    "undecided": "oath-line",
 }
+
+# 只能靠人工评审兜的族：进 covered 计数，但必须在报告里单列待复评
+OATH_FAMILIES = {"oath-line"}
 
 
 def _family_of(rule) -> str:
-    """箱内细分档 → 规则族名。族名以 rulebook 为准，判据只有一份。
-
-    `undecided` 不映射：只含强制词、给不出可测对象的行，哪个族都进不去，
-    必须留在「未兜住」里逼人二选一，不许被顺手归进 B 箱糊过去。
-    """
+    """箱内细分档 → 规则族名。族名以 rulebook 为准，判据只有一份。"""
     return SUB_FAMILIES.get(rule.get("sub") or "", "")
 
 
@@ -349,12 +352,14 @@ def _check(root: Path, args):
     slugs = doctor_slugs(root)
     families = rulebook_families(root)
     box_b = [rule for rule in rules if rule["candidate"] == "B"]
-    covered, uncovered = [], []
+    covered, uncovered, oath = [], [], []
     for rule in box_b:
         tag = _covered_by(rule["text"], slugs, families, _family_of(rule))
         item = {"target": "%s:%d" % (rule["path"], rule["line"]), "text": rule["text"][:120]}
         if tag:
             covered.append(dict(item, tag=tag))
+            if tag.split(":", 1)[-1] in OATH_FAMILIES:
+                oath.append(dict(item, tag=tag))
         else:
             uncovered.append(item)
     payload = {
@@ -364,6 +369,7 @@ def _check(root: Path, args):
         "b_total": len(box_b),
         "covered": covered,
         "uncovered": uncovered,
+        "oath": oath,
         "known_slugs": len(slugs),
         "known_families": len(families),
         "advice": "未兜住的 B 箱二选一：升 doctor 检查（过 §112 三条准入）或写进 rulebook.md 标人工评审",
@@ -578,6 +584,16 @@ def _report(root: Path, args):
             lines.append("- 其余 %d 条见 check --json" % (len(payload_check["uncovered"]) - 20))
     else:
         lines.append("无：B 箱全部已有门禁或 rulebook 兜着。")
+    lines += ["", "## 四之二、oath-line 人工评审待复评", ""]
+    if payload_check.get("oath"):
+        lines.append("共 %d 条：只含强制词、给不出可测对象，按 rulebook `oath-line` 族登记人工评审，季度复评。" % len(payload_check["oath"]))
+        lines.append("")
+        for item in payload_check["oath"][:20]:
+            lines.append("- `%s` %s" % (item["target"], item["text"]))
+        if len(payload_check["oath"]) > 20:
+            lines.append("- 其余 %d 条见 check --json 的 oath 字段" % (len(payload_check["oath"]) - 20))
+    else:
+        lines.append("无。")
     lines += ["", "## 五、收口行数", ""]
     if summary.get("readable"):
         counts = summary.get("counts", {})
@@ -596,6 +612,7 @@ def _report(root: Path, args):
         "files": len(files),
         "rules": len(rules),
         "uncovered": len(payload_check["uncovered"]),
+        "oath": len(payload_check.get("oath") or []),
         "ledger": summary,
         "path": "",
     }
@@ -648,8 +665,9 @@ def _human(command: str, payload: dict) -> str:
     if payload.get("error"):
         return "%s：%s" % (command, payload["error"])
     if command == "check":
-        return "B 箱 %d 条：已兜住 %d 条，未兜住 %d 条（%s）" % (
-            payload["b_total"], len(payload["covered"]), len(payload["uncovered"]), payload["advice"])
+        return "B 箱 %d 条：已兜住 %d 条（其中 oath-line 人工评审 %d 条），未兜住 %d 条（%s）" % (
+            payload["b_total"], len(payload["covered"]), len(payload.get("oath") or []),
+            len(payload["uncovered"]), payload["advice"])
     if command == "baseline":
         totals = payload["totals"]
         return "基线：文件 %d／规则 %d／重复指纹 %d 条%s" % (
@@ -657,8 +675,9 @@ def _human(command: str, payload: dict) -> str:
             "（已写盘）" if payload["written"] else "（dry-run，加 --write 才落盘）")
     if command == "apply":
         return "apply %s：%s" % (payload["target"], "已写盘" if payload["written"] else "dry-run 未写")
-    return "报告：A %d／B %d／C %d；未兜住 %d 条%s" % (
+    return "报告：A %d／B %d／C %d；未兜住 %d 条；oath-line 待复评 %d 条%s" % (
         payload["boxes"]["A"], payload["boxes"]["B"], payload["boxes"]["C"], payload["uncovered"],
+        payload.get("oath", 0),
         "；已写 %s" % payload["path"] if payload["path"] else "")
 
 

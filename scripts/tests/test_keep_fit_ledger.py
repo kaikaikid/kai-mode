@@ -139,9 +139,18 @@ def test_check_lists_uncovered_b_and_strict_reds(repo):
     assert code == 0, out
     assert payload["schema"] == "kai-mode-keep-fit-check/1"
     assert payload["b_total"] >= 1
-    assert any(B_LINE[:8] in item["text"] for item in payload["uncovered"])
+    # rulebook 已登记 oath-line：只含强制词的 B 行按「人工评审」兜住，但必须进 oath 单列，
+    # 不许静默沉进 covered 里算完事
+    assert any(B_LINE[:8] in item["text"] for item in payload["oath"]), payload["oath"]
+    assert payload["uncovered"] == [], payload["uncovered"]
+    # 抹掉 oath-line 登记，同一行必须掉回未兜住、strict 判红：
+    # 兜住是 rulebook 给的，不是代码惯着的
+    rb = repo / "keepfit/skills/keep-fit/references/rulebook.md"
+    kept = [line for line in rb.read_text(encoding="utf-8").splitlines() if "oath-line" not in line]
+    rb.write_text("\n".join(kept) + "\n", encoding="utf-8")
     code, payload, out = _run(repo, "check", "--strict", "--json")
     assert code == 1, out
+    assert any(B_LINE[:8] in item["text"] for item in payload["uncovered"]), payload["uncovered"]
 
 
 def test_apply_dry_run_touches_nothing(repo):

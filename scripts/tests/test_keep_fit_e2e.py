@@ -431,12 +431,24 @@ def test_ledger_rotates_at_line_cap(tmp_path):
 
 
 def test_check_strict_and_report_write(tmp_path):
-    """B 箱未兜住就 rc=1；report --write 落五节报告并读得出账本摘要。"""
+    """B 箱归族／未兜住两态都对；report --write 落报告并读得出账本摘要。"""
     repo, rel_a, _b = _dup_kit(tmp_path)
-    rel_b = _skill(repo, "delta", "four", "# four\n\n%s\n" % B_LINE)
+    # 纯口号行：有强制词、无任何可测对象 —— 只能靠 rulebook 的 oath-line 人工评审兜
+    oath_line = "- 表述必须克制，不许堆形容。"
+    rel_b = _skill(repo, "delta", "four", "# four\n\n%s\n" % oath_line)
     data = tmp_path / "data"
     _run(repo, "baseline", "--write", data=data)
 
+    # rulebook 登记了 oath-line：只含强制词的 B 行算兜住，但必须进 oath 单列，strict 不判红
+    rc, payload, _err = _run(repo, "check", "--strict", data=data)
+    assert rc == 0 and payload["b_total"] >= 1
+    assert any(item["target"] == "%s:3" % rel_b for item in payload["oath"]), payload["oath"]
+    assert payload["uncovered"] == []
+
+    # 抹掉 oath-line 登记：同一行必须掉回未兜住，strict 判红 —— 兜住靠 rulebook，不靠代码惯着
+    rb = repo / "keepfit/skills/keep-fit/references/rulebook.md"
+    kept = [line for line in rb.read_text(encoding="utf-8").splitlines() if "oath-line" not in line]
+    rb.write_text("\n".join(kept) + "\n", encoding="utf-8")
     rc, payload, _err = _run(repo, "check", "--strict", data=data)
     assert rc == 1 and payload["b_total"] >= 1 and payload["uncovered"]
     assert any(item["target"] == "%s:3" % rel_b for item in payload["uncovered"])
@@ -450,6 +462,7 @@ def test_check_strict_and_report_write(tmp_path):
     assert out.is_file() and out.parent.name == "keep-fit"
     body = out.read_text(encoding="utf-8")
     for section in ("## 一、实审与跳过", "## 二、底账", "## 三、三箱",
-                    "## 四、未兜住的 B 箱", "## 五、收口行数"):
+                    "## 四、未兜住的 B 箱", "## 四之二、oath-line 人工评审待复评",
+                    "## 五、收口行数"):
         assert section in body
     assert "已收口（`>`）1 行" in body
