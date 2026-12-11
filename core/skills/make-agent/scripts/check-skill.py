@@ -18,6 +18,8 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
 REF = re.compile(r"`((?:references|scripts|templates)/[A-Za-z0-9._\-/]+\.[A-Za-z]+)`")
 ABS = re.compile(r"^([A-Za-z]:[\\/]|\\\\)")
 PLACEHOLDER = re.compile(r"<[^<>\n]{0,20}(占位|TODO|待填|xxx|XX)[^<>\n]{0,20}>")
+# 骨架天然带 TODO，所以只把 .md 里的 TODO 判红；脚本里作正则/注释出现属正常。
+TODO_MARK = re.compile(r"\bTODO\b|待填|FIXME")
 
 
 def read(path):
@@ -65,7 +67,7 @@ def check(root):
                     emoji.append("%s:%d" % (rel, i))
                 if ABS.search(line.strip()):
                     absol.append("%s:%d" % (rel, i))
-                if PLACEHOLDER.search(line):
+                if PLACEHOLDER.search(line) or (fn.endswith(".md") and TODO_MARK.search(line)):
                     holder.append("%s:%d" % (rel, i))
     add("无表情符号", not emoji, ", ".join(emoji[:3]) if emoji else "全清")
     add("无机器绝对路径", not absol, ", ".join(absol[:3]) if absol else "全清")
