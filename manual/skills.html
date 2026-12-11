@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>技能速查 · kai-mode 使用手册</title>
-<meta name="description" content="35 个技能，分五类：插件技能与随仓库自带的外部方法。">
+<meta name="description" content="41 份技能，分五类：康娜与安装、执行内核、武器集、支持能力、方法库。">
 <link rel="stylesheet" href="assets/manual.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
   <main class="page">
     <p class="kicker">参考</p>
     <h1>技能速查</h1>
-    <p class="lede">35 个技能，分五类：康娜与安装、执行内核、武器集、支持能力、方法库。找东西时先输一个词：技能名、口令、或者“开票 / 看板 / 想法”都行。</p>
+    <p class="lede">41 份技能，分五类：康娜与安装、执行内核、武器集、支持能力、方法库。下表列 36 条（另 5 个角色入口随会话带入、不进筛选）；找东西时先输一个词：技能名、口令、或者“开票 / 看板 / 想法”都行。</p>
 
     <label for="skill-filter" class="d-l">筛选</label>
     <input class="search" id="skill-filter" type="search" placeholder="输入技能名、口令或关键词，例如：开票 / 看板 / 想法" autocomplete="off">
@@ -43,11 +43,11 @@
 
     <h2>五类怎么分</h2>
     <div class="cards">
-      <div class="card"><h3>康娜与安装 · 14</h3><p>康娜入口、规划方法、安装、升级、交接、语义体检，外加七条原则。</p></div>
-      <div class="card"><h3>执行内核 · 1</h3><p><code>coding</code>：一个 issue 一个 run，主会话规划验收，物理子会话施工。</p></div>
-      <div class="card"><h3>武器集 · 7</h3><p>共享协议，加企划、主笔、主美、导演、终审、宣发六岗位。</p></div>
-      <div class="card"><h3>支持能力 · 4</h3><p>想法池、事故处置、运维手册、任务看板看板。</p></div>
-      <div class="card"><h3>方法库 · 9</h3><p>fork 自上游的通用方法：kai-tdd、kai-code-review、诊断、领域建模、安全审计、拆票、写 agent 文档。<code>kai-</code> 前缀、随插件安装、可微调。</p></div>
+      <div class="card"><h3>康娜与安装 · 20</h3><p>康娜入口、安装、升级、交接、记录、语义体检、六条原则，加 <code>druid</code> / <code>hunter</code> / <code>paladin</code> / <code>warrior</code> 四个角色入口（随会话带入）。</p></div>
+      <div class="card"><h3>执行内核 · 3</h3><p><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）：一张票一个 run，主会话规划验收，子代理施工；另有 <code>pk</code> 与 <code>cast-route</code>。</p></div>
+      <div class="card"><h3>武器集 · 13</h3><p>共享协议，加企划、主笔、主美、导演、终审、宣发六岗位，及设计评审、可及性审计、原型、营销、安全审查。</p></div>
+      <div class="card"><h3>支持能力 · 4</h3><p>想法池、事故处置、运维手册、任务看板。</p></div>
+      <div class="card"><h3>方法库 · 1</h3><p>只剩 DNA 飞轮 <code>dna-flywheel</code>。通用方法不再 fork 进仓：<code>tdd</code>、<code>code-review</code> 等上游原版按零拷贝指针调用（<code>docs/method-pointers.md</code>，39 项），判据见 ADR-0050。</p></div>
     </div>
 
     <details class="fold">

@@ -46,7 +46,7 @@
     <h2>东西装到哪去了</h2>
     <p>插件是“货”，安装器是“搬运”，中央库是“仓库”，宿主是“你平时用的工具”，项目里只放这个项目自己的配置和交接骨架。</p>
 
-    <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="安装链路：六个插件经安装器写入中央库，再链接到宿主，项目里生成配置与交接骨架">
+    <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="安装链路：七个插件经安装器写入中央库，再链接到宿主，项目里生成配置与交接骨架">
       <defs>
         <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/>
@@ -54,9 +54,9 @@
       </defs>
 
       <rect class="d-box" x="20" y="70" width="150" height="92" rx="10"/>
-      <text class="d-t" x="95" y="100" text-anchor="middle">6 个插件</text>
-      <text class="d-s" x="95" y="122" text-anchor="middle">core · v2 · methods</text>
-      <text class="d-s" x="95" y="140" text-anchor="middle">intake · ops · board</text>
+      <text class="d-t" x="95" y="100" text-anchor="middle">7 个插件</text>
+      <text class="d-s" x="95" y="122" text-anchor="middle">core · engine · dna</text>
+      <text class="d-s" x="95" y="140" text-anchor="middle">studio · intake · ops · board</text>
 
       <rect class="d-box" x="215" y="70" width="140" height="92" rx="10"/>
       <text class="d-t" x="285" y="100" text-anchor="middle">安装器</text>
@@ -112,8 +112,8 @@
       <table>
         <thead><tr><th>档位</th><th>包含</th><th>适合谁</th></tr></thead>
         <tbody>
-          <tr><td><code>core</code></td><td>康娜入口、规划方法、安装、升级、交接与原则，共 14 件</td><td>第一次用，先跑通最小闭环</td></tr>
-          <tr><td><code>full</code></td><td>core ＋ 执行内核、方法库、想法池、看板、事故与运维、武器六岗位，共 34 件自动件</td><td>确认要长期用，想要完整能力</td></tr>
+          <tr><td><code>core</code></td><td>康娜入口、规划方法、安装、升级、交接与原则，共 15 件</td><td>第一次用，先跑通最小闭环</td></tr>
+          <tr><td><code>full</code></td><td>core ＋ 执行内核、方法库、想法池、看板、事故与运维、武器六岗位，共 37 件</td><td>确认要长期用，想要完整能力</td></tr>
           <tr><td>手动</td><td><code>harness-audit</code> 语义体检，不进自动档</td><td>发版前或月度体检时单独装</td></tr>
         </tbody>
       </table>
@@ -129,7 +129,7 @@
       <div class="fold-body">
         <p>安装面由 <code>core/skills/set-kai-mode/scripts/magpie-sync.py</code> 负责：从 <code>.claude-plugin/marketplace.json</code> 派生插件目录，按 <code>manifests/install-profiles.json</code> 选档位，逐字拷贝到 Magpie 中央库，再链到各宿主。漂移判据看内容、落点、注册三面。</p>
         <p>项目骨架由 <code>scripts/init-project.py</code> 的十问生成：项目名、票源、仓库 slug、交接目录、想法目录、ADR 目录、规则目录、宿主、收尾门、想法池汇总票号。生成后可用 <code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code> 对账。</p>
-        <p>框架仓自检：<code>python scripts/doctor.py</code>（28 项）。装机回执里出现 <code>missing: no-timer / no-new-context / soft-permission-only</code> 时，按缺件三格登记，不要猜路径。</p>
+        <p>框架仓自检：<code>python scripts/doctor.py</code>（53 项：50 绿 / 3 跳过，当前无红）。装机回执里出现 <code>missing: no-timer / no-new-context / soft-permission-only</code> 时，按缺件三格登记，不要猜路径。</p>
       </div>
     </details>
 

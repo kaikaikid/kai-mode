@@ -69,8 +69,8 @@
 
     <h2>你会看到什么</h2>
     <ul>
-      <li><strong>Issue 与 run 状态</strong>：票面写验收；<code>.coding/runs/&lt;run&gt;/state.json</code> 写阶段、任务、断点。状态只由 <code>coding</code> 写。</li>
-      <li><strong>run 状态</strong>：谁在跑哪个 run、哪个任务、占哪个槽位；<code>coding status</code> 一眼看完。</li>
+      <li><strong>Issue 与 run 状态</strong>：票面写验收；<code>.coding/runs/&lt;run&gt;/state.json</code> 写阶段、任务、断点。状态只由 <code>fleet</code> 写。</li>
+      <li><strong>run 状态</strong>：谁在跑哪个 run、哪个任务、占哪个槽位；<code>fleet status</code> 一眼看完。</li>
       <li><strong>分支与提交</strong>：代码只在 run 分支里，不在聊天里；康娜发货时才合并、推送。</li>
     </ul>
 
@@ -80,7 +80,7 @@
     <details class="fold">
       <summary>给技术同事：协议与判词</summary>
       <div class="fold-body">
-        <p>执行内核正本：<code>v2/skills/coding/SKILL.md</code>。关键是三段：</p>
+        <p>执行内核正本：<code>engine/skills/fleet/SKILL.md</code>。关键是三段：</p>
         <ul>
           <li>子会话报告固定字段：<code>result/files_changed/verification/open_questions/notes</code>；报告与 diff 必须对得上。</li>
           <li>门卫审查：新上下文只读，逐条对 AC 出 accept / return 与证据；康娜只认这个，不认主会话口头总结。</li>

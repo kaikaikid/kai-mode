@@ -26,7 +26,8 @@
       items: [
         ["skills.html", "技能速查"],
         ["plugins.html", "插件与装配"],
-        ["assets/full-map.html", "完整技术图"],
+        ["http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/", "完整技术图（结构快照）"],
+        ["assets/full-map.html", "完整技术图 · 本地旧版（11/09 已停更）"],
       ],
     },
   ];

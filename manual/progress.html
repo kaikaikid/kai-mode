@@ -20,7 +20,7 @@
   <main class="page">
     <p class="kicker">日常</p>
     <h1>看进度</h1>
-    <p class="lede">不要问“做完了吗”。去看三个地方：Issue 说验收，<code>coding status</code> 说 run 跑到哪，看板把两者画成一张图。</p>
+    <p class="lede">不要问“做完了吗”。去看三个地方：Issue 说验收，<code>fleet status</code> 说 run 跑到哪，看板把两者画成一张图。</p>
 
     <h2>三个地方，各看什么</h2>
     <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="四种记录：Issue 评论、run 状态、项目记录、分支与提交">
@@ -54,11 +54,11 @@
       </div>
       <div class="card">
         <h3>run 状态：谁在跑</h3>
-        <p><code>coding status</code> 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 <code>coding</code> 写，AI 不手改。</p>
+        <p><code>fleet status</code> 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 <code>fleet</code> 写，AI 不手改。旧名 <code>coding</code> 仍作兼容别名。</p>
       </div>
       <div class="card">
         <h3>看板：一眼看全</h3>
-        <p><code>coding status --html</code> 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。</p>
+        <p><code>fleet status --html</code> 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。</p>
       </div>
     </div>
 
@@ -84,7 +84,7 @@
         <p>一块板 ＝ 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。配置在 <code>board.config.json</code>，必填 <code>name</code>、<code>output.root</code>、<code>sources[]</code>、<code>stages[]</code>、<code>stage_rules[]</code>；<code>stage_rules</code> 按顺序取第一条命中，最后必须是 <code>else</code>。</p>
         <p>产物在 <code>&lt;output.root&gt;/&lt;板名&gt;/</code>：<code>board.db</code>、<code>board.json</code>（AI 只读，≤25KB）、<code>index.html</code>（人读）。展示层只读各源，不改票面、不改 run 状态、不写回卡片。</p>
         <p>模块依赖是单向的：<code>db</code> / <code>stage</code> / <code>sources</code> / <code>collect</code> / <code>render</code> / <code>config</code>；加一个源＝在 <code>sources/</code> 放一个模块并在 <code>REGISTRY</code> 加一行。</p>
-        <p>技能正本：<code>board/skills/flight-info/SKILL.md</code>；命令：<code>/refresh</code>。</p>
+        <p>技能正本：<code>board/skills/board/SKILL.md</code>；命令：<code>/refresh</code>。</p>
       </div>
     </details>
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>插件与装配 · kai-mode 使用手册</title>
-<meta name="description" content="6 个插件、28 个技能、三层打包边界、宿主适配与子代理模板。">
+<meta name="description" content="7 个插件、41 份技能、三层打包边界、宿主适配与子代理模板。">
 <link rel="stylesheet" href="assets/manual.css">
 </head>
 <body>
@@ -27,17 +27,17 @@
       <table>
         <thead><tr><th>插件</th><th>显示名</th><th>技能</th><th>命令</th><th>管什么</th></tr></thead>
         <tbody>
-          <tr><td><code>core</code></td><td>康娜与安装</td><td>14</td><td>1 个（<code>/gold</code>（旧名 <code>/bridge</code> 兼容））</td><td>康娜入口、规划方法、安装、升级、交接、语义体检、七条原则</td></tr>
-          <tr><td><code>v2</code></td><td>执行内核</td><td>1</td><td><code>coding</code> 命令</td><td>一个 issue 一个 run；任务图、worktree、验收、发货</td></tr>
-          <tr><td><code>methods</code></td><td>方法库</td><td>9</td><td>技能名即口令</td><td>通用方法：TDD、审查、诊断、领域建模、拆票、写文档、安全审计、对比、技能运维</td></tr>
-          <tr><td><code>studio</code></td><td>武器集</td><td>7</td><td>技能名即口令</td><td>共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发</td></tr>
-          <tr><td><code>intake</code></td><td>想法池</td><td>1</td><td>1 个</td><td>收想法，全文落盘，汇总票只贴简述</td></tr>
-          <tr><td><code>ops</code></td><td>事故与运维</td><td>2</td><td>2 个</td><td>事故分级、时间线、复盘补票；可重复运维步骤</td></tr>
-          <tr><td><code>board</code></td><td>看板</td><td>1</td><td>1 个</td><td>Flight Information：SQLite 落库，出 board.json 与 index.html</td></tr>
+          <tr><td><code>core</code></td><td>酒馆冒险团与安装</td><td>20</td><td>4 个（<code>handoff</code> / <code>set-kai-mode</code> / <code>staff</code> / <code>upgrade-kai-mode</code>）</td><td>康娜入口、安装与升级、交接、记录、六条原则、语义体检</td></tr>
+          <tr><td><code>engine</code></td><td>执行内核</td><td>3</td><td><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）</td><td>一张票一个 run；任务图、worktree、验收、发货；另有 <code>pk</code>、<code>cast-route</code></td></tr>
+          <tr><td><code>dna</code></td><td>DNA 飞轮</td><td>1</td><td>技能名即口令</td><td>把反复出现的活儿沉淀成可复用的飞轮</td></tr>
+          <tr><td><code>studio</code></td><td>武器集</td><td>13</td><td>技能名即口令</td><td>共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查</td></tr>
+          <tr><td><code>intake</code></td><td>想法池</td><td>1</td><td>1 个（<code>/idea</code>）</td><td>收想法，全文落盘，汇总票只贴简述</td></tr>
+          <tr><td><code>ops</code></td><td>事故与运维</td><td>2</td><td>2 个（<code>/incident</code>、<code>/runbook</code>）</td><td>事故分级、时间线、复盘补票；可重复运维步骤</td></tr>
+          <tr><td><code>board</code></td><td>看板</td><td>1</td><td>1 个（<code>/refresh</code>）</td><td>Flight Information：SQLite 落库，出 board.json 与 index.html</td></tr>
         </tbody>
       </table>
     </div>
-    <p>合计 35 个插件技能。逐条清单见 <a href="skills.html">技能速查</a>。</p>
+    <p>合计 41 份插件技能（<code>core</code> 20 + <code>engine</code> 3 + <code>dna</code> 1 + <code>studio</code> 13 + <code>intake</code> 1 + <code>ops</code> 2 + <code>board</code> 1）。逐条清单见 <a href="skills.html">技能速查</a>。</p>
 
     <h2>三层打包边界</h2>
     <div class="cards">
@@ -85,22 +85,22 @@
     <p>四个自建：施工（可写）、审查（只读、新上下文）、裁决（只读、新上下文）、调查（只读）。三个同名覆盖宿主内置：<code>Explore</code>、<code>Plan</code>、<code>general-purpose</code>。</p>
     <p>模板只写模型、工具、轮次上限，一句判据都不写；判据的家在 <code>loop</code> 与 <code>studio</code> 的 references。派生深度固定一层：子代理不再派子代理。</p>
 
-    <h2>七个上游方法</h2>
-    <p><code>kai-tdd</code>、<code>kai-code-review</code>、<code>kai-diagnosing-bugs</code>、<code>kai-domain-modeling</code>、<code>kai-security-audit</code>、<code>kai-to-tickets</code>、<code>kai-writing-for-agents</code>。它们放在 <code>methods/</code>，<code>kai-</code> 前缀、登记为插件技能、随安装走；fork 自上游，可微调，改动记 <code>deltas</code>，上游更新按 30 天对账人工吸纳。</p>
+    <h2>上游方法：零拷贝指针</h2>
+    <p>通用方法不再 fork 进本仓：<code>tdd</code>、<code>code-review</code>、<code>diagnosing-bugs</code>、<code>domain-modeling</code>、<code>security-audit</code>、<code>to-tickets</code>、<code>writing-for-agents</code> 等上游原版从中央库按名调用，本仓只留「什么时候用哪个、用之前补哪条本仓约束」，不存正文（同名技能目录出现在本仓即为违规）。清单正本 <code>docs/method-pointers.md</code>，机器可读拷贝 <code>manifests/method-upstream.json</code>（39 项：28 项逐条给约束、11 项只登记名字、1 项登记不引入），裁决见 ADR-0050。</p>
 
     <details class="fold">
       <summary>给技术同事：文件与门禁</summary>
       <div class="fold-body">
         <p>清单正本：<code>.claude-plugin/marketplace.json</code>；档位：<code>manifests/install-profiles.json</code>；版本锁：<code>manifests/plugins.lock.json</code>；三层边界：<code>manifests/package-layout.json</code> + <code>docs/package-layout.md</code>。</p>
         <p>目录契约：<code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code>，目录名＝frontmatter 的 <code>name</code>；<code>commands/&lt;role&gt;.md</code> 只做“读取并执行哪份技能”，不写长规则。</p>
-        <p>门禁：<code>python scripts/doctor.py</code>（29 项）、<code>python scripts/plugin-check.py</code>（清单与版本锁）、<code>python scripts/source-check.py</code>（外部素材对账）、<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>（配置实例）。</p>
+        <p>门禁：<code>python scripts/doctor.py</code>（53 项：50 绿 / 3 跳过，当前无红）、<code>python scripts/plugin-check.py</code>（清单与版本锁）、<code>python scripts/source-check.py</code>（外部素材对账）、<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>（配置实例）。</p>
         <p>安装面不得出现框架仓 URL、ADR 编号、维护者门禁命令；开发件不进安装面，项目骨架只从清单生成。</p>
       </div>
     </details>
 
     <footer class="page-foot">
       <span>kai-mode 使用手册</span>
-      <span><a href="assets/full-map.html">下一站：完整技术图 →</a></span>
+      <span><a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
     </footer>
   </main>
 </div>
