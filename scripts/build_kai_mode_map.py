@@ -114,6 +114,7 @@ def collect(root: str, run_doctor: bool) -> dict:
             return ""
 
     D["head"] = (git("log", "-1", "--format=%h %s") or "未读取到")
+    D["head_time"] = (git("log", "-1", "--format=%ci") or "未读取到")
     D["branch"] = git("rev-parse", "--abbrev-ref", "HEAD") or "未读取到"
     ahead = git("rev-list", "--count", "@{upstream}..HEAD")
     D["ahead"] = ahead if ahead.isdigit() else "—"
@@ -131,16 +132,21 @@ def collect(root: str, run_doctor: bool) -> dict:
     mk = {"plugins": reg.get("plugins") or (load_json(mp) or {}).get("plugins", [])}
     D["marketplace_src"] = track(root, regp, "插件源")
     plugins = []
+    archived = 0
     for p in mk.get("plugins", []):
         sd = os.path.join(root, (p.get("source") or "").lstrip("./"))
         n = 0
         sk = os.path.join(sd, "skills")
         if os.path.isdir(sk):
-            n = len([d for d in os.listdir(sk) if os.path.isdir(os.path.join(sk, d))])
+            dirs = [d for d in os.listdir(sk) if os.path.isdir(os.path.join(sk, d))]
+            # 有效技能以 SKILL.md 为准：无 SKILL.md 的目录（如 core/skills/.retired 归档区）不计入技能数
+            n = len([d for d in dirs if os.path.exists(os.path.join(sk, d, "SKILL.md"))])
+            archived += len(dirs) - n
         plugins.append({"name": p.get("name"), "display": p.get("displayName"),
                         "desc": p.get("description"), "skills": n})
     D["plugins"] = plugins
     D["skill_total"] = sum(p["skills"] for p in plugins)
+    D["skill_archived"] = archived
 
     # --- roles
     rp = os.path.join(root, "roles")
@@ -307,6 +313,8 @@ def collect(root: str, run_doctor: bool) -> dict:
 
     cli = read(os.path.join(cdir, "cli.py"))
     D["subcommands"] = re.findall(r'add_parser\("([A-Za-z0-9_-]+)"', cli)
+    # rush / jump 走 _add_rush_parser(sub, "<名>") 注册，不经 add_parser，只认 add_parser 会漏
+    D["subcommands"] += re.findall(r'_add_rush_parser\(sub,\s*"([A-Za-z0-9_-]+)"', cli)
     D["coding_files"] = sorted(f for f in os.listdir(cdir) if f.endswith(".py")) if os.path.isdir(cdir) else []
     mdir = os.path.join(root, "engine", "memory")
     D["memory_files"] = sorted(f for f in os.listdir(mdir) if f.endswith(".py")) if os.path.isdir(mdir) else []
@@ -1385,7 +1393,8 @@ window.__LINKMAP = {{}};
     prof_rows = [[f'<code class="i">{esc(k)}</code>', esc(v["desc"]), f'<span class="mono">{len(v["skills"])}</span>',
                   esc(", ".join(v["skills"]))] for k, v in D["profiles"].items()]
     p.append(f"""<h2>三、装备层 · 插件与技能</h2>
-<p class="sub">插件 {len(D["plugins"])} 个、技能 {D["skill_total"]} 份（现场点数，不引用文档口径）。</p>
+<p class="sub">插件 {len(D["plugins"])} 个、有效技能 {D["skill_total"]} 份（现场点数，不引用文档口径）；另有 {D["skill_archived"]} 个无 SKILL.md 的目录（如 core/skills/.retired 归档区）不计入技能数。</p>
+<div class="note">流程件按名引用宿主中央库原版，不在本仓复制正文：<code class="i">leader</code>（开工前任务书）、<code class="i">neat-freak</code>（收尾知识对齐，gold §6.5）、<code class="i">triage</code>（来料分诊）、<code class="i">to-spec</code>（任务转票面）。跨模型派发走 <code class="i">cast-route</code>（engine/skills/cast-route/，本仓自带，只定路由不钉模型）。</div>
 <details class="layer" style="--c:var(--l2)" open><summary><b>插件分发</b><span class="cn">registry.json</span>
 <span class="cnt">{len(D["plugins"])} 插件 · {D["skill_total"]} 技能</span></summary><div class="body">
 {T(pl_rows, ["插件", "显示名", "职责", "技能数"])}
@@ -1436,6 +1445,7 @@ window.__LINKMAP = {{}};
 <div class="note">run 的进行态只有 <span class="state">{esc(active)}</span>；终态 <span class="state t">{esc(term)}</span>。页面里若出现别的 phase 名，即为过期信息。</div>
 <h2 style="font-size:13.5px;margin:14px 0 8px">命令面（{len(D["subcommands"])} 个子命令，现场解析 cli.py）</h2>
 <div class="chips">{sub_chips}</div>
+<div class="note"><code class="i">warp</code> = 开团（无人值守跑到验收门停，等人发货）；<code class="i">rush</code> = 速推（无人值守跑到底并自动过门发货，只在用户明说「速推 / 一把做完」时用）；<code class="i">jump</code> 是 <code class="i">rush</code> 的隐藏兼容别名，不在 help 里宣传。三者共用同一 handler，只差停不停在门口。</div>
 {badge("engine/coding/cli.py")}
 <h2 style="font-size:13.5px;margin:14px 0 8px">模块与 worktree 现状</h2>
 <div class="two"><div>
@@ -1572,7 +1582,7 @@ window.__LINKMAP = {{}};
     # footer
     p.append(f"""<footer>
 <span>全部数据由 build_kai_mode_map.py 现场读取 {len(SOURCES)-1} 份源文件生成 · 无外部资讯引用</span>
-<span>HEAD {esc(D["head"])} · {esc(D["generated"])}</span>
+<span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])}</span>
 </footer>""")
 
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
