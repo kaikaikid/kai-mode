@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "b0696b9a6db6caa3ee2023e9e27e7fb5b2e48173fde6c732b6866f6805bf0925",
+      "digest": "60c410ed35ee3f308d692732b372aa8b054abffb82c8e107ef97d1c1bbc32a61",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -41,6 +41,7 @@
         "kai-handoff": "0.3.6",
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.3.0",
+        "make-agent": "0.1.0",
         "paladin": "0.2.0",
         "principles": "1.2.0",
         "set-kai-mode": "7.0.0",

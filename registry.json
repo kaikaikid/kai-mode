@@ -507,6 +507,17 @@
       "plugin": "core",
       "version": "1.0.0",
       "since": "1.0.0"
+    },
+    {
+      "name": "make-agent",
+      "path": "core/skills/make-agent",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "make-agent",
+      "plugin": "core",
+      "version": "0.1.0",
+      "since": "1.5.0"
     }
   ]
 }
