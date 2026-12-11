@@ -1,6 +1,6 @@
 {
   "name": "keep-fit-weekly",
-  "status": "active",
+  "status": "retired",
   "project": "kai-mode",
   "requested_by": "kaikaikid",
   "created_at": "2026-12-10",
@@ -30,5 +30,5 @@
     ]
   },
   "enabled": true,
-  "notes": "只报告不改正文：report 读安装面 md、跑三箱判据、汇总 keep-fit.log，落 state/keep-fit/report-<日期>.md（state/ 已入 .gitignore）。不写账本、不动任何 SKILL.md，正文写入口只有人工 apply --write --signoff。防新增重复的硬约束由门禁 keep-fit-ratchet（doctor 第 52 项）兜，本 job 只做每周体检留痕。"
+  "notes": "keepfit 插件已退役（2026-12-11），触发词与流程正文并入 core/skills/paladin/references/text-debt.md。"
 }

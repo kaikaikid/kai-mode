@@ -27,23 +27,27 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "f4b1cb7b8b9e95c7817d00dc5d02c19b10b69b813694c2013c9b567de11aee68",
+      "digest": "da08e02b1038b23cbdb2dc35be37a75a6f6b14cce9c9ca41b00b65809e575e32",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
         "dream": "0.5.0",
+        "druid": "0.2.0",
         "elite-team-intake": "1.0.1",
         "gold": "0.9.3",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
+        "hunter": "0.2.0",
         "kai-handoff": "0.3.6",
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.3.0",
+        "paladin": "0.2.0",
         "principles": "1.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
         "staff": "4.2.1",
         "upgrade-kai-mode": "0.2.1",
+        "warrior": "0.2.0",
         "why": "0.1.0"
       },
       "source_url": null,
@@ -64,7 +68,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "7164bb3ffde1d30f077ccf3f4debd8aefef94628b7a059f3e0279d113456d6c4",
+      "digest": "12bfa8da09c8dc97d754174c37b9544c97342a1fe63c9d11087bfca41d093fa0",
       "skills": {
         "fleet": "0.9.1",
         "pk": "0.1.2"
@@ -79,17 +83,6 @@
       "digest": "badc6811c34c19123ae4e46e3c2a8694eab8e0e9f47c591b1442401f13462ce6",
       "skills": {
         "kai-boom-idea-log": "0.1.4"
-      },
-      "source_url": null,
-      "source_ref": null,
-      "source_sha256": null,
-      "audited_on": null
-    },
-    "keepfit": {
-      "version": "0.1.0",
-      "digest": "8cc7e20d7def5191fb92ea4c2d2fce0c3a48cc638369498d82392f78a6e7e02d",
-      "skills": {
-        "keep-fit": "0.1.0"
       },
       "source_url": null,
       "source_ref": null,

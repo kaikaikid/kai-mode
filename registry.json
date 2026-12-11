@@ -54,16 +54,64 @@
       "source": "./dna",
       "version": "0.1.0",
       "description": "视觉 DNA 阅卷的数据工程入口：一个入口七个子命令，v1 实现 validate／evaluate／reflux；只读文件＋算数＋产提案，不写正本。"
-    },
-    {
-      "name": "keepfit",
-      "displayName": "减肥",
-      "source": "./keepfit",
-      "version": "0.1.0",
-      "description": "文档散文治理：出底账、分三箱（复述／规则／指针）、把可判定的规则转成门禁、把复述转成指针；只出候选不删文本，删改须人审签字。"
     }
   ],
   "skills": [
+    {
+      "name": "gold",
+      "path": "core/skills/gold",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "全局默认入口（不绑角色）：委托板＋通用工程流程。收委托→定域→发首票（warrior／druid／hunter／paladin）→交棒；金币招募冒险者干活即本流程隐喻。",
+      "plugin": "core",
+      "version": "1.4.0",
+      "since": "1.4.0"
+    },
+    {
+      "name": "warrior",
+      "path": "core/skills/warrior",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "战士（编程域壳）：规划、施工、自检、交判词；产物是可跑代码或 diff。",
+      "plugin": "core",
+      "version": "0.2.0",
+      "since": "1.6.0"
+    },
+    {
+      "name": "druid",
+      "path": "core/skills/druid",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "德鲁伊（设计域壳）：文字、视觉、分镜、原型四种形态；产物是稿或页，不写业务码。",
+      "plugin": "core",
+      "version": "0.2.0",
+      "since": "1.6.0"
+    },
+    {
+      "name": "hunter",
+      "path": "core/skills/hunter",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "猎人（运维域壳）：止损、读数、写手册；产物是恢复、步骤或体检结论，事故中不改产品码。",
+      "plugin": "core",
+      "version": "0.2.0",
+      "since": "1.6.0"
+    },
+    {
+      "name": "paladin",
+      "path": "core/skills/paladin",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "圣骑士（治理域壳）：底账、四档分档、实测证据、评分卡；只出候选不动刀，附 references/text-debt.md 正本。",
+      "plugin": "core",
+      "version": "0.2.0",
+      "since": "1.6.0"
+    },
     {
       "name": "elite-team-intake",
       "path": "core/skills/elite-team-intake",
@@ -85,17 +133,6 @@
       "plugin": "core",
       "version": "1.0.0",
       "since": "0.47.0"
-    },
-    {
-      "name": "gold",
-      "path": "core/skills/gold",
-      "kind": "framework",
-      "scope": "global",
-      "install": "auto",
-      "summary": "gold",
-      "plugin": "core",
-      "version": "1.4.0",
-      "since": "1.4.0"
     },
     {
       "name": "how",
@@ -459,17 +496,6 @@
       "plugin": "core",
       "version": "1.0.0",
       "since": "1.0.0"
-    },
-    {
-      "name": "keep-fit",
-      "path": "keepfit/skills/keep-fit",
-      "kind": "framework",
-      "scope": "global",
-      "install": "auto",
-      "summary": "散文治理体检：清点出底账、分三箱、对账门禁、收口留指针；删改需签字。",
-      "plugin": "keepfit",
-      "version": "0.1.0",
-      "since": "0.57.0"
     }
   ]
 }

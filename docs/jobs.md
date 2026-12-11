@@ -25,7 +25,7 @@
 | `dream-nightly` | 每日 09:00 | `python scripts/dream.py run --window 24h --cluster-window 7d --json` | 体检通过即成功 | 否（只出候选池） |
 | `memory-audit-weekly` | 每周一 09:00 | `python scripts/memory-audit.py --json` | 扫描跑完即成功 | 否 |
 | `skill-drift` | 每日 09:00 | `python D:\kaikaikid\tools\magpie\scripts\kai-mode-skill-governance.py weekly` | 跑完即成功（`ignore_exit_code`） | 否 |
-| keep-fit-weekly | 每周一 09:00 | `python keepfit/skills/keep-fit/scripts/keep_fit_audit.py report --json --write` | 跑完即成功（只报告） | 否 |
+| ~~keep-fit-weekly~~（已退役） | — | 原 `core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/scripts/keep_fit_audit.py`，keepfit 插件 2026-12-11 退役，脚本归档于 `core/skills/.retired/keepfit-20261211-插件退役/` | — | — |
 
 ### 2.1 dream-nightly 做的事
 

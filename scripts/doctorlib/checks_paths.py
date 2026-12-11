@@ -219,7 +219,7 @@ def chk_decoupling(root, ms):
     hits, scanned = [], 0
     for base in bases:
         for b, dirs, files in os.walk(base):
-            dirs[:] = [x for x in dirs if x not in ("__pycache__", ".pytest_cache")]
+            dirs[:] = [x for x in dirs if x not in ("__pycache__", ".pytest_cache", ".retired")]
             for fn in sorted(files):
                 if not fn.lower().endswith(DECOUPLE_EXT):
                     continue
@@ -381,7 +381,7 @@ def chk_machine_path(root, ms):
     scan_files = []
     for skills_dir in scan_roots:
         for base, dirs, files in os.walk(skills_dir):
-            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            dirs[:] = [d for d in dirs if d not in ("__pycache__", ".retired")]
             scan_files.extend(os.path.join(base, fn) for fn in files if fn.lower().endswith(TEXT_EXT))
     hits, exempt = [], []
     for p in scan_files:
@@ -446,7 +446,7 @@ def chk_pointer_targets(root, ms):
             files.append(p)
         elif os.path.isdir(p):
             for dirpath, dirs, names in os.walk(p):
-                dirs[:] = [x for x in dirs if x not in ("__pycache__", ".pytest_cache")]
+                dirs[:] = [x for x in dirs if x not in ("__pycache__", ".pytest_cache", ".retired")]
                 files.extend(os.path.join(dirpath, fn) for fn in names if fn.endswith(".md"))
     missing, scanned, runtime_hits = [], 0, 0
     for fp in files:

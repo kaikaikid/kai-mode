@@ -27,7 +27,7 @@ kai-mode 是「一句话需求 → 判断 → 票 → run → 施工 → 审查 
 
 | 角色 | 口令 | 只负责 | 绝不做 |
 |---|---|---|---|
-| **鲨鱼妹**（默认 bot／人格） | 未点名时默认；按 `/gold` 通用工程流程干活 | 听懂、判断、开票、开 run、清场（脏文件分类与安全收起）、发货、白话回报 | 写产品代码、替用户做产品取舍 |
+| **鲨鱼妹**（默认 bot／人格） | 未点名时默认；按 `/gold` 全局入口接单，再落到 warrior／druid／hunter／paladin 四域壳干活 | 听懂、判断、开票、开 run、清场（脏文件分类与安全收起）、发货、白话回报 | 写产品代码、替用户做产品取舍 |
 | staff 参谋部 | `/staff`（或由侍从长调用） | 需求大、方向未定时，由侍从长调用：拷问 → 定稿 → 拆票草案 → 规划表 | 开票、施工、发货 |
 | set-kai-mode 装配 | `/set-kai-mode` | 安装、默认入口、环境自检、doctor、缺件登记 | 日常施工 |
 | upgrade-kai-mode 升级 | `/upgrade-kai-mode` | 读回执与漂移表出升级清单、备份、回写、迁移、验收、回滚 | 首次安装、碰项目数据 |
@@ -95,7 +95,7 @@ CHANGELOG.md  版本变更记录
 
 1. 项目根写 `.ai/kai-mode.project.json`（从 `templates/` 复制），填运行时**发现方式**与收尾门；机器绝对路径不入库。
 2. `/set-kai-mode` 装 `gold`、`staff`、`fleet` 与自有方法件 `pk`；通用方法不随装，按名用宿主中央库原版；按 `core`／`full` 档位（`manifests/install-profiles.json`），缺件如实登记。
-3. 在项目 `CLAUDE.md` / `AGENTS.md` 写「默认人格＝鲨鱼妹，流程＝gold」，见 set-kai-mode 第 3 步。
+3. 在项目 `CLAUDE.md` / `AGENTS.md` 写「默认人格＝鲨鱼妹，入口＝gold（全局，不绑角色）」，见 set-kai-mode 第 3 步。
 4. 用一件真事走通「侍从长 → 开票 → 开团或速推（工程别名 `/warp`、`/jump`）→ 发货」做自证。
 5. 项目专用路径、票号、job id 只进项目配置与本机文件，不进本仓技能正文。
 6. 装提交钩子（本仓自身用，项目仓不装）：`python scripts/install-hooks.py`。它把 `scripts/hooks/` 下的钩子装到 git 真正读取的目录，装一次即可，重复运行结果不变；`--check` 只报状态。

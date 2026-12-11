@@ -1,10 +1,10 @@
-# 技能总索引（人读）
+﻿# 技能总索引（人读）
 
 > 本页只做导览和指针，不承载判据。目录/frontmatter/正文规范唯一家是 [`docs/skill-layout.md`](skill-layout.md)；插件源唯一家是 [`registry.json`](../registry.json)；安装档位在 [`manifests/install-profiles.json`](../manifests/install-profiles.json)。
 
-当前活动技能 37 项，分 8 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
+当前活动技能 40 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
 
-## core · 酒馆冒险团与安装（16）
+## core · 酒馆冒险团与安装（20）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | `card-output` | 对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，。当回复会超过几… | 比较、确认、进度、追问、变更、交互页； | `core/skills/card-output/SKILL.md` |
 | `dream`（已退役） | 旧后台记忆整理入口；能力并入 Hindsight 记忆桥的「深度整理」流程，触发词兼容 | dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来 | `Hindsight 记忆桥` |
 | `elite-team-intake` | 精英团自动接单：用户只说需求时在本人职权内理解、分诊、选工具、执行与回执；越权转接，红线报团长。五席口径 | 需求、要做、开工、帮我弄、自己判断、不要问我、自动接单、少 agent 多 skill | `core/skills/elite-team-intake/SKILL.md` |
-| `gold` | 侍从长（鲨鱼妹，通用职业名「协调调度」）的方法正文与默认入口——不是另一个角色。 金币（gold）是驱动侍从长干活的代价（… | `/gold`（旧名 `/bridge`、曾用 `/guild` 兼容）、 开团 <任务>、速… | `core/skills/gold/SKILL.md` |
+| `gold` | 侍从长（鲨鱼妹，通用职业名「协调调度」）的方法正文与默认入口——不是另一个角色。 金币（gold）是驱动侍从长干活的代价（… | `/gold`、 开团 <任务>、速… | `core/skills/gold/SKILL.md` |
 | `harness-audit` | 语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merg… | 发版前、月度体检、发现同一判据有两个家、或 doctor 全绿但怀疑正本已漂 | `core/skills/harness-audit/SKILL.md` |
 | `how` | 只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。 不写代码、不改设计、不开票、不自动写记忆 | /how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」 | `core/skills/how/SKILL.md` |
 | `kai-handoff` | 把当前会话压缩成一份交接文档落 `handoff/`，供下一个 agent 续接；跨 agent 派活走项目自己的派活面（有 … | 「写交接」「handoff」「交接文档」「下一棒」。（「派活」是 loop 的子代理语义、「认… | `core/skills/kai-handoff/SKILL.md` |
@@ -75,11 +75,6 @@
 |---|---|---|---|
 | `dna-flywheel` | DNA 飞轮：视觉 DNA 阅卷的数据工程入口。一个入口七个子命令，v1 只实现 validate（规则校验）／evaluat… | 说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」 | `dna/skills/dna-flywheel/SKILL.md` |
 
-## keepfit · 文档散文治理（1）
-
-| 技能 | 干什么 | 触发 | 正本 |
-|---|---|---|---|
-| `keep-fit` | 文档散文治理（减肥）：出底账、分三箱（复述／规则／指针）、把可判定规则转成门禁、把复述转成指针；只出候选不删文本，删改须人审签字。 | 散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、/keep-fit | `keepfit/skills/keep-fit/SKILL.md` |
 
 ## 校验入口
 
