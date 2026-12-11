@@ -35,8 +35,13 @@ SYMBOL_TAGS = {
 }
 LEDGER_COMMANDS = ("check", "baseline", "apply", "report")
 BASELINE_REL = "manifests/keep-fit-baseline.json"
-RULEBOOK_REL = "keepfit/skills/keep-fit/references/rulebook.md"
-WHITELIST_REL = "keepfit/skills/keep-fit/references/whitelist.md"
+REFERENCES_REL = "keepfit/skills/keep-fit/references"
+# keep-fit 插件 2026-12-11 退役，判据正本归档进 .retired；check 仍要按归档件读，
+# 否则族名一个也读不到，B 箱会全数被判「未兜住」。与 doctor _keep_fit_module 同口径双路径。
+RETIRED_REFERENCES_REL = ("core/skills/.retired/keepfit-20261211-插件退役"
+                          "/skills/keep-fit/references")
+RULEBOOK_REL = REFERENCES_REL + "/rulebook.md"
+WHITELIST_REL = REFERENCES_REL + "/whitelist.md"
 DOCTOR_INIT_REL = "scripts/doctorlib/__init__.py"
 C_POINTERS = {
     "C1": "docs/method-pointers.md",
@@ -267,13 +272,33 @@ def doctor_slugs(root: Path) -> list:
     return slugs
 
 
+def _references_path(root: Path, name: str) -> Path:
+    """判据正本按双路径找：插件在位走原路径，退役后读 .retired 归档件。
+
+    两处都没有就回原路径 —— 读不到由调用方当缺件处理，不在这里吞成空表。
+    """
+    for base in (REFERENCES_REL, RETIRED_REFERENCES_REL):
+        path = root / base / name
+        if path.is_file():
+            return path
+    return root / REFERENCES_REL / name
+
+
 def rulebook_families(root: Path) -> list:
-    path = root / RULEBOOK_REL
+    path = _references_path(root, "rulebook.md")
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
-    return [part for part in re.findall(r"^\| `([a-z0-9-]+)`", text, re.M) if part]
+    families = []
+    for line in text.splitlines():
+        body = line.strip()
+        # 两种写法都认：表格行 `| `family` |`，列表行 `- `family`: ...`／`- family: ...`
+        match = (re.match(r"^\|\s*`([a-z0-9-]+)`", body)
+                 or re.match(r"^[-*]\s*`?([a-z0-9-]+)`?\s*[:：]", body))
+        if match and match.group(1) not in families:
+            families.append(match.group(1))
+    return families
 
 
 def _audit_rules(root: Path):
@@ -284,13 +309,38 @@ def _audit_rules(root: Path):
     return mod, files, mod._mark_duplicates(rules)
 
 
-def _covered_by(text: str, slugs: list, families: list) -> str:
+SUB_FAMILIES = {
+    "A1": "dup-fingerprint",
+    "A2": "procedural-prose",
+    "A3": "slop-wordlist",
+    "A4": "slop-shortline",
+    "B": "must-with-object",
+    "C1": "method-name",
+    "C2": "version-literal",
+    "C3": "threshold-literal",
+}
+
+
+def _family_of(rule) -> str:
+    """箱内细分档 → 规则族名。族名以 rulebook 为准，判据只有一份。
+
+    `undecided` 不映射：只含强制词、给不出可测对象的行，哪个族都进不去，
+    必须留在「未兜住」里逼人二选一，不许被顺手归进 B 箱糊过去。
+    """
+    return SUB_FAMILIES.get(rule.get("sub") or "", "")
+
+
+def _covered_by(text: str, slugs: list, families: list, family: str = "") -> str:
+    # ① 正文自己点名了门禁 slug 或族名：该行自带去向，最硬
     for slug in slugs:
         if slug and slug in text:
             return "check:%s" % slug
-    for family in families:
-        if family and family in text:
-            return "rulebook:%s" % family
+    for item in families:
+        if item and item in text:
+            return "rulebook:%s" % item
+    # ② 分类器已给出细分档，且该族在 rulebook 登记过（族级登记＝兜住，不必逐行抄族名）
+    if family and family in families:
+        return "rulebook:%s" % family
     return ""
 
 
@@ -301,7 +351,7 @@ def _check(root: Path, args):
     box_b = [rule for rule in rules if rule["candidate"] == "B"]
     covered, uncovered = [], []
     for rule in box_b:
-        tag = _covered_by(rule["text"], slugs, families)
+        tag = _covered_by(rule["text"], slugs, families, _family_of(rule))
         item = {"target": "%s:%d" % (rule["path"], rule["line"]), "text": rule["text"][:120]}
         if tag:
             covered.append(dict(item, tag=tag))
@@ -353,7 +403,7 @@ def baseline_payload(root: Path) -> dict:
         "schema": SCHEMA_BASELINE,
         "frozen_at": _now_iso(),
         "scope": "install",
-        "rulebook_version": _file_sha(root / RULEBOOK_REL),
+        "rulebook_version": _file_sha(_references_path(root, "rulebook.md")),
         "tool_fingerprint": tool_fp,
         "totals": {
             "files": len(files),
