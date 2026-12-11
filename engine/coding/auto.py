@@ -1,6 +1,6 @@
 """自动接上：把 claim→派活→report→审查→verdict 的循环在控制面里自己走完。
 
-设计裁决（2026-11-05）：侍从长说一次 `/jump` 之后不再逐条敲命令。循环必须住在
+设计裁决（2026-11-05）：侍从长说一次 `/rush` 之后不再逐条敲命令。循环必须住在
 能跨会话的东西里——内核，不是侍从长的技能文本。执行仍走宿主原生子代理；
 内核不 import 任何 CLI SDK，只通过「宿主命令」拉起一次性会话（命令从 TRAVEL_WORKER_CMD 环境变量读）。
 状态推进仍只由现有命令写 state.json，本模块不自己改状态。
@@ -104,7 +104,7 @@ def drive(run_id: str, worker_cmd: str = DEFAULT_WORKER, reviewer_cmd: str = DEF
     `executor` 缺省（None）保持旧行为：直接走 `_spawn_worker`（配了宿主命令跑命令，
     没配就报子代理缺件）。显式给 `native|host-cmd|message` 时改走 executor 抽象
     （ADR-0035 D6）；审查腿不变，仍是 `_spawn_reviewer`。
-    `root` 缺省为进程仓根；warp/jump 经 dispatch 传 ctx.root，保证 state 与
+    `root` 缺省为进程仓根；warp/rush 经 dispatch 传 ctx.root，保证 state 与
     派生的 fleet 子进程落在同一仓（R1），而不是 cwd 碰巧的仓。
     """
     from . import state as st

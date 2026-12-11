@@ -465,6 +465,17 @@
       "since": "0.6.0"
     },
     {
+      "name": "cast-route",
+      "path": "engine/skills/cast-route",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "按四域（warrior／druid／hunter／paladin）把任务派给本机已装的另一个 AI 助手：票、run、门、判词用本仓口径，本体是中央库 agent-cast，本仓只放成员映射、场景卡与薄封装。",
+      "plugin": "engine",
+      "version": "0.1.0",
+      "since": "0.1.0"
+    },
+    {
       "name": "pk",
       "path": "engine/skills/pk",
       "kind": "framework",

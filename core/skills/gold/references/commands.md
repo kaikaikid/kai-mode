@@ -5,7 +5,7 @@
 | 命令 | 作用 |
 |---|---|
 | 开团 `fleet warp <任务> [--ships 1-3] [--no-auto]`（工程别名，正文只说**开团**） | 开工到验收门（不发货） |
-| 速推 `fleet jump <任务> [--ships 1-3] [--no-auto]`（工程别名，正文只说**速推**） | 加急 ＋ 自动验收发货 |
+| 速推 `fleet rush <任务> [--ships 1-3] [--no-auto]`（工程别名，正文只说**速推**） | 加急 ＋ 自动验收发货 |
 | `fleet auto <run>` | 无人值守循环：claim → report → 审查 → verdict，不等人敲命令 |
 | `fleet status [--html]` | 现在有哪些 run、到哪一步 |
 | `fleet resume <run>` | 从断点续跑 |

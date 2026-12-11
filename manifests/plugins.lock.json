@@ -27,14 +27,14 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "da08e02b1038b23cbdb2dc35be37a75a6f6b14cce9c9ca41b00b65809e575e32",
+      "digest": "6d6378d0ec9533a727dd08a79ccaff0b2eaa4569e4ebbf1a0df4ebf8ada5236d",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
         "dream": "0.5.0",
         "druid": "0.2.0",
         "elite-team-intake": "1.0.1",
-        "gold": "0.9.3",
+        "gold": "0.9.4",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
         "hunter": "0.2.0",
@@ -68,8 +68,9 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "12bfa8da09c8dc97d754174c37b9544c97342a1fe63c9d11087bfca41d093fa0",
+      "digest": "785f53d71e2db0f893d575a952679872d7a8e744f9a2daa3634bb0471ab44d52",
       "skills": {
+        "cast-route": "0.1.0",
         "fleet": "0.9.1",
         "pk": "0.1.2"
       },

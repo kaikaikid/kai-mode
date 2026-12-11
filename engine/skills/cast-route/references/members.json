@@ -1,0 +1,50 @@
+{
+  "schema": "kai-mode-cast-members/1",
+  "observed_at": "2026-12-11",
+  "observed_by": "cast.py show（本机已识别成员）",
+  "note": "只列本机已装的成员；不在 installed 里的一律不路由。模型留空＝用该成员在 cast.py 里配置的默认模型，钉模型前先跑 cast.py models <成员> 看可选清单。",
+  "installed": [
+    "codex",
+    "opencode",
+    "hermes",
+    "openclaw",
+    "dsh"
+  ],
+  "effort": {
+    "default": "high",
+    "plan": "high",
+    "check": "high",
+    "work": "high",
+    "review": "high",
+    "ask": ""
+  },
+  "models": {
+    "codex": "",
+    "opencode": "",
+    "hermes": "",
+    "openclaw": "",
+    "dsh": ""
+  },
+  "domains": {
+    "warrior": {
+      "why": "写码、修 bug、重构、加测试",
+      "scenes": ["plan", "work"],
+      "members": ["codex", "opencode"]
+    },
+    "druid": {
+      "why": "界面、文案、分镜、原型的第二意见",
+      "scenes": ["plan", "check"],
+      "members": ["opencode", "dsh"]
+    },
+    "hunter": {
+      "why": "救火判断、发布回滚、运维手册对照",
+      "scenes": ["check"],
+      "members": ["hermes", "codex"]
+    },
+    "paladin": {
+      "why": "治理收敛、术语对账、文本债务复核",
+      "scenes": ["check", "review"],
+      "members": ["openclaw", "codex"]
+    }
+  }
+}

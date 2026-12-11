@@ -3,8 +3,8 @@
 
 - root/save：dispatch 的 timeout 路径必须在同一个 root 上 load→mutate→save；
   自定义 root（A 仓）不能把 state 写回 cwd（B 仓）。
-- 锁策略：warp/jump 的 contract 必须声明 post-lock auto，dispatch 不能在持外层锁
-  时跑 handler（否则 auto 派生的 fleet 子进程抢同一把锁自锁）。
+- 锁策略：warp/rush（含兼容别名 jump）的 contract 必须声明 post-lock auto，
+  dispatch 不能在持外层锁时跑 handler（否则 auto 派生的 fleet 子进程抢同一把锁自锁）。
 - 分类：实际写盘的 park/unpark/gc/assimilate 必须是 write＋持锁。
 """
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import dataclasses
 import json
 import sys
 import time
@@ -70,24 +71,51 @@ def test_timeout_reuses_loaded_state_and_saves_to_same_root(tmp_path, monkeypatc
     assert not (repo_b / ".coding").exists()
 
 
-def test_warp_jump_do_not_hold_outer_lock_for_post_auto(tmp_path):
-    """warp/jump 跑 auto 编排：dispatch 不能持外层锁进 handler。"""
-    for name in ("warp", "jump"):
+def test_warp_rush_do_not_hold_outer_lock_for_post_auto(tmp_path):
+    """warp/rush 跑 auto 编排：dispatch 不能持外层锁进 handler。
+
+    jump 保留为 rush 的隐藏兼容别名，contract 必须与 rush 逐字相同。
+    """
+    for name in ("warp", "rush", "jump"):
         c = command.contract_of(name)
         assert c.write is True, name
         assert c.hold_lock is False, f"{name} must not hold outer lock (auto contends it)"
         assert c.post_auto is True, name
         assert "lock" not in c.needs, name
 
+    assert dataclasses.replace(
+        command.contract_of("jump"), command="rush"
+    ) == command.contract_of("rush")
+
     seen = {}
 
     def handler(args, ctx):
         seen["locked_during_handler"] = ctx._locked
 
-    for name in ("warp", "jump"):
+    for name in ("warp", "rush", "jump"):
         seen.clear()
         command.dispatch(argparse.Namespace(cmd=name, func=handler), tmp_path)
         assert seen["locked_during_handler"] is False, name
+
+
+def test_rush_is_public_command_and_jump_is_hidden_alias():
+    """rush 是正式命令名，jump 只作隐藏别名：同一 handler，help 里不再宣传 jump。"""
+    parser = cli.build_parser()
+    rush_args = parser.parse_args(["rush", "issue-1"])
+    assert rush_args.cmd == "rush"
+    assert rush_args.func is cli.cmd_rush
+
+    jump_args = parser.parse_args(["jump", "issue-1"])
+    assert jump_args.cmd == "jump"  # 旧脚本照常可用
+    assert jump_args.func is cli.cmd_rush
+
+    sub_action = next(
+        a for a in parser._actions if isinstance(a, argparse._SubParsersAction)  # noqa: SLF001
+    )
+    pseudo = {ca.dest: ca.help for ca in sub_action._choices_actions}  # noqa: SLF001
+    assert pseudo["rush"] == "urgent autopilot run (ships)"  # rush 在 help 里带说明
+    assert "jump" not in pseudo  # jump 不占 help 描述行（隐藏别名）
+    assert parser.format_help().count("urgent autopilot run (ships)") == 1
 
 
 def test_write_classification_covers_disk_mutating_commands():

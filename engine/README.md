@@ -1,6 +1,6 @@
 # 执行内核（fleet）
 
-> 无人值守：速推（工程别名 `fleet jump "<任务>" --tasks f.json`）一条命令跑完
+> 无人值守：速推（工程别名 `fleet rush "<任务>" --tasks f.json`）一条命令跑完
 > claim → 宿主子会话 → report → 审查 → verdict → 发货。宿主命令从
 > `.coding/config.json` 的 `worker_cmd` / `reviewer_cmd`（或同名环境变量）读（如 `claude -p {brief} ...`），不配则如实报缺件。
 
@@ -40,7 +40,7 @@ export PATH="$PWD/engine/bin:$PATH"
 | `fleet accept\|return\|reopen <run> <task>` | 验收 |
 | `fleet resume <run>` | 从 state.json 续跑 |
 | 开团（工程别名 `fleet warp <issue> [--ships 1-3] [--tasks f.json]`） | 自动批门 + 施工，**不发货**（停在验收门） |
-| 速推（工程别名 `fleet jump <issue> [--ships 1-3]`） | 加急 + 自动验收发货，唯一有发货权的全自动入口 |
+| 速推（工程别名 `fleet rush <issue> [--ships 1-3]`） | 加急 + 自动验收发货，唯一有发货权的全自动入口 |
 | `fleet status [--html]` | 看板 |
 | `fleet context <run>` | Context Manifest（任务/门/预算/事件/追踪清单；Token 未回传时如实标未采集） |
 | `fleet usage <run> '<json>'` | 追加宿主回传的 usage 行并累计 `used_tokens`（不估算） |

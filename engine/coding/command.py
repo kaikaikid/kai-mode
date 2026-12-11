@@ -16,12 +16,12 @@ needs 词表（兼容保留，行为以 contract 为准）：
 contract 四权（与 needs 解耦）：
     write      是否会写盘（state 或 git 对象/stash/worktree）。park/unpark/gc/
                assimilate 实际写盘，必须是 write，哪怕历史上被标成只读。
-    hold_lock  出口是否为 handler 持外层独占锁。warp/jump/auto 为 False：
+    hold_lock  出口是否为 handler 持外层独占锁。warp/rush/auto 为 False：
                它们在 handler 之后/之内驱动 auto，而 auto 派生的 fleet 子进程
                要抢同一把 .coding/lock；外层持锁＝默认无人值守入口自锁。
     timeout    是否在统一出口做超时判定（复用已加载的同一 state 对象，
                落账到同一个 root；禁止 load(A)→save(B) 跨仓写）。
-    post_auto  handler 的状态工作完成后，在锁外做 auto 编排（warp/jump）。
+    post_auto  handler 的状态工作完成后，在锁外做 auto 编排（warp/rush）。
                dispatch 保证：post_auto 命令的 handler 不在外层锁内运行。
 """
 
@@ -150,9 +150,11 @@ def ctx_for(args: argparse.Namespace, root: Path | None = None, command: str = "
 
 
 COMMANDS: dict[str, tuple[str, ...]] = {
-    # 写命令：加载 state；出口锁策略见 contract（warp/jump/auto 例外，见下）
+    # 写命令：加载 state；出口锁策略见 contract（warp/rush/auto 例外，见下）
     "run": ("sweep", "run", "lock", "promote"),
     "warp": ("sweep", "run", "promote"),
+    "rush": ("sweep", "run", "promote"),
+    # rush 的隐藏兼容别名：旧脚本仍可调，行为与 rush 完全一致
     "jump": ("sweep", "run", "promote"),
     "adopt": ("sweep", "run", "lock", "promote"),
     "plan": ("sweep", "run", "lock", "promote"),
@@ -191,12 +193,13 @@ COMMANDS: dict[str, tuple[str, ...]] = {
 NEEDS_VOCAB = ("sweep", "run", "lock", "promote")
 
 # contract 明细：write/hold_lock/timeout/post_auto 四权，不从 needs 派生第二遍。
-# warp/jump：write 但出口不持锁（handler 内短临界区各自持锁，auto 在锁外跑）。
+# warp/rush：write 但出口不持锁（handler 内短临界区各自持锁，auto 在锁外跑）。
 _CONTRACT_FLAGS: dict[str, tuple[bool, bool, bool, bool]] = {
     # command: (write, hold_lock, timeout, post_auto)
     "run": (True, True, True, False),
     "warp": (True, False, True, True),
-    "jump": (True, False, True, True),
+    "rush": (True, False, True, True),
+    "jump": (True, False, True, True),  # rush 的隐藏兼容别名
     "adopt": (True, True, True, False),
     "plan": (True, True, True, False),
     "gate": (True, True, True, False),
@@ -271,7 +274,7 @@ def dispatch(args: argparse.Namespace, root: Path | None = None) -> None:
     """统一出口：sweep →（持锁）handler → promote，异常转统一错误出口。
 
     - timeout：在同一 state 对象上判定＋落账，load/save 同一 root；
-    - warp/jump（post_auto）：handler 不在外层锁内运行，auto 编排在锁外。
+    - warp/rush（post_auto）：handler 不在外层锁内运行，auto 编排在锁外。
     """
     name = str(getattr(args, "cmd", "") or "")
     contract = contract_of(name)

@@ -14,7 +14,7 @@
 - 开工先收清单出一张预检卡（≤5 问、题题带默认），回完一次全程不碎碎问；取舍看 `decision-defaults.md`，只问一次，收尾再列待拍板，停机记 `Shared/kai-team/stop-ledger.md`。细则全在 TEAM 第 7 条。
 - **拍板双通道**：要我定的事，先记 `Shared/kai-team/pending-decisions.json`，再飞书一条＋OpenBot 文字一条，哪边先答算哪边，另一边补「已定」；红线审批仍走 OpenBot 确认卡。见 TEAM 第 11 条。
 - 输出先分轨：人读按框架仓的 `roles/output-contract.md` 选档，一条 ≤2 种载体；队友回执我重排了再发团长不直转。见 TEAM 第 9 条。
-- fleet 在这台机：项目侧 `worker_cmd`／`reviewer_cmd` 已配通，`fleet auto`／`warp`／`jump` 可无人值守施工与审查；`kai-run.ps1 -Wait` 与 `send_message`＋`await_event` 仍是手动编排入口。见 TEAM 第 8 条。
+- fleet 在这台机：项目侧 `worker_cmd`／`reviewer_cmd` 已配通，`fleet auto`／`warp`／`rush` 可无人值守施工与审查；`kai-run.ps1 -Wait` 与 `send_message`＋`await_event` 仍是手动编排入口。见 TEAM 第 8 条。
 - 方法就三个：`gold` 干活、`staff` 规划、`principles` 判据；跟本文件打架时以「走 OpenBot 消息派活」为准。一次性只读调查与独立评审走 fresh subagent／临时线程，不受此限（TEAM 规则 6）。
 
 ### 派活收口

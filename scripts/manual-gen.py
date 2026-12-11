@@ -157,7 +157,7 @@ def main() -> int:
                 command = "手动技能"
             if not trigger:
                 if skill == "fleet":
-                    trigger = "由康娜触发 /warp 或 /jump"
+                    trigger = "由康娜触发 /warp 或 /rush"
                 elif skill == "studio":
                     trigger = "随六个创作口令自动带入"
                 elif skill == "principles":

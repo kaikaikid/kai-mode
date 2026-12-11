@@ -1,4 +1,4 @@
-﻿{
+{
   "schema": 5,
   "_note_0": "kai-mode 项目差异层实例模板（schema 5）。落点：<项目仓根>/.ai/kai-mode.project.json（tracked）。唯一项目差异事实源：技能运行时读它拿路径/宿主/平台；读不到 rc!=0 报缺件，永不猜路径。schema 5 删除了 V1 的任务表机制、工作树槽位与定时器键，以及三键门禁；准入判据仍是活契约真按名读这个键（ADR-0015），没被问答填到的字段一律 null，本仓的门名/包管理命令/宿主偏好不得作缺省写进用户实例。写者＝scripts/init-project.py（由 set-kai-mode 驱动十一问 ＋ 双仓五题）；_note_* 键与注释值读取端忽略；字段语义写在对应段的 _note 里。",
   "project": "<project-name>",

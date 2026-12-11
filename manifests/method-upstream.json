@@ -7,8 +7,14 @@
     "checked": "2026-12-05"
   },
   "pointer_doc": "docs/method-pointers.md",
-  "constraint_required": ["engineering", "productivity"],
-  "name_only": ["in-progress", "misc"],
+  "constraint_required": [
+    "engineering",
+    "productivity"
+  ],
+  "name_only": [
+    "in-progress",
+    "misc"
+  ],
   "categories": {
     "engineering": [
       "ask-matt",
@@ -30,7 +36,8 @@
       "to-tickets",
       "triage",
       "wayfinder",
-      "wizard"
+      "wizard",
+      "writing-plans"
     ],
     "productivity": [
       "grill-me",

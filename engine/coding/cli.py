@@ -337,7 +337,7 @@ def cmd_run(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
 
 def cmd_warp(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
     """开团：无人值守自动挡（不发货）。autopilot=True，施工+门由门卫代理自批，只在红线/异常时停。
-    发货权只归速推（jump / --urgent）：普通开团停在验收门，由侍从长或人工 gate g2 发货。"""
+    发货权只归速推（rush / --urgent）：普通开团停在验收门，由侍从长或人工 gate g2 发货。"""
     ctx = ctx or command.ctx_for(args, _root())
     # 复用 cmd_run 的建 run 逻辑，但强制 autopilot
     args.autopilot = True
@@ -369,8 +369,11 @@ def cmd_warp(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
             auto.drive(rid, root=ctx.root)
 
 
-def cmd_jump(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
-    """速推：加急无人值守，有发货权。默认无人值守跑到底；--no-auto 才退回手动逐条推。"""
+def cmd_rush(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None:
+    """速推：加急无人值守，有发货权。默认无人值守跑到底；--no-auto 才退回手动逐条推。
+
+    正式命令名是 rush；jump 只是隐藏兼容别名，指向同一个 handler。
+    """
     ctx = ctx or command.ctx_for(args, _root())
     args.urgent = True
     args.autopilot = True
@@ -1420,6 +1423,26 @@ def cmd_auto(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
     auto.cmd_auto(args, root=ctx.root)
 
 
+def _add_rush_parser(sub: argparse._SubParsersAction, name: str, help_text: str | None) -> None:
+    """速推的参数表只留一份：rush 是正式命令名，jump 是隐藏兼容别名，二者共用同一 handler。
+
+    help_text 为 None 时不传 help：argparse 以 “help 是否出现在 kwargs 里” 决定要不要生成
+    命令说明行，因此隐藏别名必须连这个键都不给。
+    """
+    extra = {"help": help_text} if help_text else {}
+    rp = sub.add_parser(name, **extra)
+    rp.add_argument("--fleet", default=None, help="fleet id; slots are per-fleet")
+    rp.add_argument("--ships", type=int, default=None, help="run count 1-3 (default 1)")
+    rp.add_argument("--crew", type=int, default=None, help="concurrent subagents 1-5 (default 5)")
+    rp.add_argument("issue")
+    rp.add_argument("--base")
+    rp.add_argument("--depends", nargs="*", default=[])
+    rp.add_argument("--tasks", help="task graph JSON file; plan immediately")
+    rp.add_argument("--no-auto", action="store_true",
+                    help="manual: print the plan and stop; drive claim/report/review yourself")
+    rp.set_defaults(func=cmd_rush)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="fleet", description="fleet execution kernel control plane")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1571,17 +1594,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help="manual: print the plan and stop; drive claim/report/review yourself")
     wp.set_defaults(func=cmd_warp)
 
-    jp = sub.add_parser("jump", help="urgent autopilot run (ships)")
-    jp.add_argument("--fleet", default=None, help="fleet id; slots are per-fleet")
-    jp.add_argument("--ships", type=int, default=None, help="run count 1-3 (default 1)")
-    jp.add_argument("--crew", type=int, default=None, help="concurrent subagents 1-5 (default 5)")
-    jp.add_argument("issue")
-    jp.add_argument("--base")
-    jp.add_argument("--depends", nargs="*", default=[])
-    jp.add_argument("--tasks", help="task graph JSON file; plan immediately")
-    jp.add_argument("--no-auto", action="store_true",
-                    help="manual: print the plan and stop; drive claim/report/review yourself")
-    jp.set_defaults(func=cmd_jump)
+    _add_rush_parser(sub, "rush", "urgent autopilot run (ships)")
+    # 兼容：jump 是隐藏别名（不给 help，因此不出现在命令说明列表里），旧脚本继续可用。
+    _add_rush_parser(sub, "jump", None)
 
     ap = sub.add_parser("auto", help="unattended drive: claim→subagent→report→review→verdict loop")
     ap.add_argument("run_id")
