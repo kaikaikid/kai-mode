@@ -5,37 +5,17 @@
   "rulebook_version": "sha:e3029d1ad25f",
   "tool_fingerprint": "64ed41df13d7eebcb417cbf8eaacd934",
   "totals": {
-    "files": 61,
-    "rules": 482,
-    "unique_fingerprints": 368,
-    "dup_fingerprints": 8,
-    "dup_occurrences": 122
+    "files": 75,
+    "rules": 373,
+    "unique_fingerprints": 369,
+    "dup_fingerprints": 4,
+    "dup_occurrences": 8
   },
   "allow": {
-    "84ff58df538d6cce": {
-      "path": "board/skills/board/SKILL.md",
-      "line": 4,
-      "count": 37
-    },
-    "28d7c22c1f10ef9e": {
-      "path": "board/skills/board/SKILL.md",
-      "line": 5,
-      "count": 37
-    },
-    "15e8a35849c4ef3e": {
-      "path": "board/skills/board/SKILL.md",
-      "line": 19,
-      "count": 37
-    },
     "13b668d00dbd1773": {
       "path": "core/skills/gold/references/commands.md",
       "line": 25,
       "count": 2
-    },
-    "e1d0a41334595e47": {
-      "path": "core/skills/how/SKILL.md",
-      "line": 7,
-      "count": 3
     },
     "9bb2f8d16ea08c79": {
       "path": "core/skills/set-kai-mode/SKILL.md",

@@ -55,7 +55,7 @@
 ### keep-fit-weekly 做的事
 每周跑一次 keep-fit 的 report 子命令：扫安装面 61 件 md（`*/skills/*/SKILL.md` 与 `*/skills/*/references/**/*.md`，与 payload-budget 第 3、4 层同一集合）出底账，按 A/B/C 三箱归类，汇总 `$KAI_AGENT_DATA_ROOT/kai-mode/keep-fit.log` 的收口行数，落 `state/keep-fit/report-<日期>.md`。
 **只报告不改正文**：report 不写账本、不动任何 SKILL.md。正文写入口只有人工 `apply --write --signoff <who>`，缺签字 rc=4；白名单（frontmatter／围栏代码块／密钥类）命中即拦并记 `!` 行。
-防新增重复的硬约束不靠本 job，靠门禁 `keep-fit-ratchet`（doctor 第 52 项，插在 adr-index 与 host-root-links 之间）：基线外的同指纹重复 ≥2 处即红；基线内已冻结的指纹处数上涨（扩散）同样红；基线 allow 条目缺处数上限（count／occurrences 双缺、null、0、非正整数）也判红，不许当作「不限制」放过。修法是把新增处改成指针，或改 rulebook 后重新冻结基线。
+防新增重复的硬约束不靠本 job，靠门禁 `keep-fit-ratchet`（doctor 第 52 项，插在 adr-index 与 host-root-links 之间）：基线外的同指纹重复 ≥2 处即红；基线内已冻结的指纹处数上涨（扩散）同样红；基线 allow 条目缺处数上限（count／occurrences 双缺、null、0、非正整数）也判红，不许当作「不限制」放过。`frontmatter` 里的 `version`／`approved`／`approved_by` 属 W6 结构行：每个技能必有一份，技能数涨它就涨，不是散文抄写扩散，**不计入棘轮**（计入只会逼人每加一个技能就刷一次基线）；这类行的删除归白名单管，棘轮只管散文扩散。修法是把新增处改成指针，或改 rulebook 后重新冻结基线。
 
 ## 3. 调度语义：「09:00 或 09:00 之后首次打开应用」
 

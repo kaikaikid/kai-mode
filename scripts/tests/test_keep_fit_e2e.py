@@ -23,6 +23,12 @@ if str(SCRIPTS) not in sys.path:
 
 from doctorlib.checks_skills import _keep_fit_module, chk_keep_fit_ratchet  # noqa: E402
 
+# keep-fit 插件 2026-12-11 退役，插件整体归档进 .retired；测例继续拷归档里的真实判据实现。
+PLUGIN_ROOT = REPO / "keepfit"
+if not PLUGIN_ROOT.is_dir():
+    PLUGIN_ROOT = (REPO / "core" / "skills" / ".retired"
+                   / "keepfit-20261211-插件退役")
+
 AUDIT_REL = "keepfit/skills/keep-fit/scripts/keep_fit_audit.py"
 A2_LINE = "- 先看证据链再收口 → 归档时对齐正本"
 C2_LINE = "- 当前口径版本 1.7.0 已冻结"
@@ -34,7 +40,7 @@ FRONT_LINE = "approved_by: human:kaikaikid"
 def _kit(tmp_path) -> Path:
     """临时仓：真实 keepfit 插件原样拷过去，判据与被判对象同一份实现。"""
     repo = tmp_path / "repo"
-    shutil.copytree(REPO / "keepfit", repo / "keepfit")
+    shutil.copytree(PLUGIN_ROOT, repo / "keepfit")
     return repo
 
 

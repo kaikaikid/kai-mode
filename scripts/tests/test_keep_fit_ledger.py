@@ -14,7 +14,12 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SKILL_DIR = REPO / "keepfit/skills/keep-fit"
+# keep-fit 插件 2026-12-11 退役，脚本与判据归档进 .retired；测例继续跑归档里的真实实现。
+_PLUGIN_ROOT = REPO / "keepfit"
+if not _PLUGIN_ROOT.is_dir():
+    _PLUGIN_ROOT = (REPO / "core" / "skills" / ".retired"
+                    / "keepfit-20261211-插件退役")
+SKILL_DIR = _PLUGIN_ROOT / "skills/keep-fit"
 SCRIPT_DIR = SKILL_DIR / "scripts"
 AUDIT = SCRIPT_DIR / "keep_fit_audit.py"
 LEDGER = SCRIPT_DIR / "keep_fit_ledger.py"

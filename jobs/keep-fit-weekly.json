@@ -29,6 +29,6 @@
       1800
     ]
   },
-  "enabled": true,
+  "enabled": false,
   "notes": "keepfit 插件已退役（2026-12-11），触发词与流程正文并入 core/skills/paladin/references/text-debt.md。"
 }

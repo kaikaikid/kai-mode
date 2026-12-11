@@ -650,8 +650,15 @@ def _keep_fit_module(root):
     import importlib.util
     from pathlib import Path
 
-    script = os.path.join(root, "keepfit", "skills", "keep-fit", "scripts", "keep_fit_audit.py")
-    if not os.path.isfile(script):
+    # keep-fit 插件 2026-12-11 退役，判据脚本归档进 .retired；但棘轮仍是防新增重复的硬约束
+    # （docs/jobs.md「keep-fit-weekly 做的事」），判据只有一份实现，继续按归档路径加载，不复制正文。
+    candidates = [
+        os.path.join(root, "keepfit", "skills", "keep-fit", "scripts", "keep_fit_audit.py"),
+        os.path.join(root, "core", "skills", ".retired", "keepfit-20261211-插件退役",
+                     "skills", "keep-fit", "scripts", "keep_fit_audit.py"),
+    ]
+    script = next((p for p in candidates if os.path.isfile(p)), None)
+    if script is None:
         return None, None
     spec = importlib.util.spec_from_file_location("keep_fit_audit_doctor", script)
     mod = importlib.util.module_from_spec(spec)
@@ -692,6 +699,27 @@ def _allow_limit(entry):
     return None
 
 
+def _frontmatter_lines(mod, data):
+    """该文件 frontmatter 区（首行 --- 到闭合 ---）的 1-based 行号集合。
+
+    version／approved／approved_by 这类字段每个技能都有一份，技能数涨它就涨，
+    属结构性必增，不是散文抄写扩散 —— 不进棘轮计数，交给 W6 白名单管删除。
+    """
+    decode = getattr(mod, "_decode", None)
+    if not callable(decode) or data is None:
+        return set()
+    try:
+        lines = decode(data).splitlines()
+    except Exception:      # 解不出来就当没有 frontmatter：宁可少排除，不可错排除
+        return set()
+    if not lines or lines[0].strip() != "---":
+        return set()
+    for index in range(1, len(lines)):
+        if lines[index].strip() in ("---", "..."):
+            return set(range(1, index + 2))
+    return set()
+
+
 def chk_keep_fit_ratchet(root, ms):
     """散文棘轮：基线外不得新增重复，基线内不得扩散（keep-fit 方案 §6.2）。
 
@@ -700,8 +728,9 @@ def chk_keep_fit_ratchet(root, ms):
     ② 基线外出现新重复指纹（同指纹 ≥2 处）；
     ③ allow 条目取不到合法处数上限（双缺／null／0／布尔／小数），判红不判绿 ——
        坏条目要是被容错成「不限制」，棘轮等于没有。
-    基线里冻结的是处数，不是「可以随便再抄」；位置类命中（frontmatter 等 W6）也在
-    基线里躺着，靠白名单挡删除而不是靠棘轮。
+    基线里冻结的是处数，不是「可以随便再抄」；但 frontmatter 的 version／approved／
+    approved_by 这类 W6 结构行不进计数 —— 每个技能必有一份，技能数涨它就涨，
+    不是散文扩散，删除由白名单管，棘轮只管抄写扩散。
     """
     baseline_path = os.path.join(root, "manifests", "keep-fit-baseline.json")
     try:
@@ -727,9 +756,22 @@ def chk_keep_fit_ratchet(root, ms):
     try:
         scope = mod._scope_paths(root_path, "install")
         files, blobs = mod._collect(root_path, scope)
-        rules = mod._mark_duplicates(mod._rules_for(root_path, files, blobs))
+        laid = mod._rules_for(root_path, files, blobs)
     except Exception as exc:
         return "fail", f"keep-fit 体检跑不完：{exc!r}"
+    # W6 结构行先剔再判：frontmatter 的 version／approved／approved_by 每加一个技能就
+    # 多一份，刷基线只是把 37 改成 42，下轮加技能再红 —— 治不了本，只能排除。
+    fm_cache = {}
+
+    def _structural(rule):
+        rel = rule["path"]
+        if rel not in fm_cache:
+            fm_cache[rel] = _frontmatter_lines(mod, blobs.get(rel))
+        return rule["line"] in fm_cache[rel]
+
+    rules = [rule for rule in laid if not _structural(rule)]
+    structural = len(laid) - len(rules)
+    rules = mod._mark_duplicates(rules)
     try:
         current_fp = mod._tool_fingerprint(root_path)
     except Exception:  # 指纹取不到不影响判据结论，最多是少一条「基线过期」提示
@@ -792,4 +834,6 @@ def chk_keep_fit_ratchet(root, ms):
     if current_fp and baseline.get("tool_fingerprint") and current_fp != baseline["tool_fingerprint"]:
         drift = "；判据脚本已变（tool_fingerprint 与基线不一致），基线需重新冻结"
     return "ok", (f"安装面 {len(files)} 件／规则 {len(rules)} 条／重复指纹 {len(dup)} 条"
-                  f"（基线内 {len(dup & set(allow))}，基线外 0）" + note + drift)
+                  f"（基线内 {len(dup & set(allow))}，基线外 0）"
+                  f"；结构行 {structural} 条按 W6 排除（frontmatter，不进棘轮）"
+                  + note + drift)

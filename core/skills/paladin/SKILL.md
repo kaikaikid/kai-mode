@@ -4,7 +4,7 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-12-11
 sources: [core/skills/gold/SKILL.md, core/skills/harness-audit/SKILL.md, core/skills/principles/SKILL.md]
-description: 圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。触发（酒馆）：守誓、查律、清点行囊、验一验规矩；（通用）治理、体检、收敛、对账、文本债务、查重、audit、govern、cleanup、debt。不做：删正文、改正本、自己签字放行。
+description: 圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。触发（酒馆）：守誓、查律、清点行囊、验一验规矩；（通用）治理、体检、收敛、对账、文本债务、查重、audit、govern、cleanup、debt；（散文治理，承 keep-fit 退役遗产）散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、减肥、keep-fit。不做：删正文、改正本、自己签字放行。
 version: 0.2.0
 updated: 2026-12-11
 allowed-tools: Read Grep
