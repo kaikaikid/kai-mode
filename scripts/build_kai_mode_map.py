@@ -115,6 +115,8 @@ def collect(root: str, run_doctor: bool) -> dict:
 
     D["head"] = (git("log", "-1", "--format=%h %s") or "未读取到")
     D["head_time"] = (git("log", "-1", "--format=%ci") or "未读取到")
+    # 快照来源提交：唯一可对外引用的版本锚点（版本号由服务端自增，追号无意义）
+    D["source_commit"] = (git("rev-parse", "--short", "HEAD") or "未读取到")
     D["branch"] = git("rev-parse", "--abbrev-ref", "HEAD") or "未读取到"
     ahead = git("rev-list", "--count", "@{upstream}..HEAD")
     D["ahead"] = ahead if ahead.isdigit() else "—"
@@ -1582,11 +1584,13 @@ window.__LINKMAP = {{}};
     # footer
     p.append(f"""<footer>
 <span>全部数据由 build_kai_mode_map.py 现场读取 {len(SOURCES)-1} 份源文件生成 · 无外部资讯引用</span>
-<span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])}</span>
+<span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])} · source_commit {esc(D["source_commit"])}</span>
 </footer>""")
 
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="kai-source-commit" content="{esc(D["source_commit"])}">
+<meta name="kai-generated" content="{esc(D["generated"])}">
 <title>kai-mode 结构与数据流转</title><style>{CSS}{NAV_CSS}</style></head>
 <body><div class="wrap">{''.join(p)}</div>
 <script>
