@@ -64,6 +64,7 @@ metadata:
 |---|---|
 | 人只有模糊想法，要问成岗位 | [`references/playbook-interview.md`](references/playbook-interview.md) |
 | 要从历史对话、提交里挖真实惯例 | [`references/playbook-mine-history.md`](references/playbook-mine-history.md) |
+| 想看挖历史跑出来的真实读数与丢弃项 | [`references/mined-habits.md`](references/mined-habits.md) |
 | 已有素材，要起草文件 | [`references/playbook-draft.md`](references/playbook-draft.md) |
 | 稿子写完要验收 | [`references/playbook-verify.md`](references/playbook-verify.md) |
 | 不确定该做技能、提示词还是页面 | [`references/carrier-choice.md`](references/carrier-choice.md) |
@@ -88,6 +89,7 @@ Read <本技能目录>/worker.md before anything else.
 | 声称完成之前要证据 | 「能测就别问」 |
 | 同一句话写第二遍 | 「一个语义一个家」 |
 | 同一前提的两次修法都失败 | `../sharpen/SKILL.md` 的抬层判断 |
+| 改完要不要推远端 | `../gold/SKILL.md`「不 push 不算发货」 |
 
 ## 交差格式（固定三行）
 
