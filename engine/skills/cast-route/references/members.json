@@ -2,7 +2,7 @@
   "schema": "kai-mode-cast-members/1",
   "observed_at": "2026-12-11",
   "observed_by": "cast.py show（本机已识别成员）",
-  "note": "只列本机已装的成员；不在 installed 里的一律不路由。模型留空＝用该成员在 cast.py 里配置的默认模型，钉模型前先跑 cast.py models <成员> 看可选清单。",
+  "note": "只列本机已装的成员；不在 installed 里的一律不路由。本仓不钉模型，models 恒留空；要钉须团长点名且先查清单。",
   "installed": [
     "codex",
     "opencode",

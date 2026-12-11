@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("workdir", nargs="?", help="对方动手的目录（work 场景须是干净副本）")
     parser.add_argument("task", nargs="?", help="任务正文；给的是文件路径时读文件")
     parser.add_argument("--to", dest="member", help="指定成员，跳过按域选人")
-    parser.add_argument("--model", help="钉模型（先跑 cast.py models <成员> 看可选清单）")
+    parser.add_argument("--model", help="本仓不钉模型，默认不传（走 cast.py 里配的默认）；只有团长点名时才传，且先跑 cast.py models <成员> 取清单确认，禁止自猜型号")
     parser.add_argument("--effort", help="思考强度 low/medium/high")
     parser.add_argument("--diff", action="store_true", help="审改动时附未提交变更")
     parser.add_argument("--cast", help="cast.py 路径（默认按环境变量解析）")
