@@ -80,7 +80,7 @@ AIGC:
 | --- | --- | --- | --- | --- |
 | 设计角色 | 谁+脾气+记忆+权限，只持 `domain_ids` | `playbook-role.md` | `roles/role-instructions/` | 无职责正文 |
 | 设计领域 | 流程+判据+门禁+禁止项 | `playbook-domain.md` | `core/skills/<domain>/` | SKILL.md ≤60 行 |
-| 设计场景 | call/prefer/absorbs 路由 | `playbook-scene.md` | `roles/scenes/` | 8 键齐且首键为 `seq` |
+| 设计场景 | call/prefer/absorbs 路由 | `playbook-scene.md` | `roles/scenes/` | 十键齐且首键为 `seq`；正文卡 `<scene>.task.md` 按读取者需不需要再建 |
 | 设计工具 | 技能/命令/脚本，可跑可检 | `playbook-tool.md` | `core/skills/<tool>/` | `check-skill.py` 通过 |
 
 四能力共用一道门：`check-skill.py` + 新增 `scripts/check-registry.py`。**无脚本不算交付**。
@@ -93,9 +93,10 @@ AIGC:
 
 ### D5 死数据与幽灵声明清理
 1. `roles/scenes/` 首键 `no` 改 `seq`（避开 YAML 1.1 布尔解析），并接上真实读取者；未接上读取者之前，该目录不算生效。
-2. `engine/skills/cast-route/references/scenes/` 5 张同名卡**删除**，正本唯一归 `roles/scenes/`。
-3. 6 条硬缺逐条处置：三个幽灵脚本（`ready.py`/`env-doctor.py`/`framework-gate.py`）二选一——要么补实现，要么从 `env-and-gates.md` 删除引用；其余 3 条悬空指针改指真实落点或删除。
-4. `docs/prompt-spec.md` 与 `docs/output-renderers.md` 的输出契约双正本合一，正本归 `roles/output-contract.md`。
+2. 场景卡拆两件，一个语义一个家：`roles/scenes/<scene>.md` 只存十键元数据（这一趟走哪条路），`roles/scenes/<scene>.task.md` 存正文（怎么干，进提示词）。前者的读取者是注册表 `scene` 字段与路由的 `call` 交叉校验；后者只给真会拼进提示词的场景建，没有读取者的正文卡不建。
+3. `engine/skills/cast-route/references/scenes/` 5 张同名卡**删除**，正文逐字迁入 `roles/scenes/<scene>.task.md`，`route.py` 改读正文卡；正本唯一归 `roles/scenes/`。
+4. 6 条硬缺逐条处置：三个幽灵脚本（`ready.py`/`env-doctor.py`/`framework-gate.py`）二选一——要么补实现，要么从 `env-and-gates.md` 删除引用；其余 3 条悬空指针改指真实落点或删除。
+5. `docs/prompt-spec.md` 与 `docs/output-renderers.md` 的输出契约双正本合一，正本归 `roles/output-contract.md`。
 
 ## 任务表
 
@@ -105,7 +106,7 @@ AIGC:
 | T1 | 建 `manifests/capability-registry.json` | 覆盖 `core/skills/*` 全部技能 + `core/commands/*` + `scripts/*.py`；每件七字段齐；`owns` 全册无重复 | — |
 | T2 | 写 `scripts/check-registry.py` | 六项校验：path 存在、id 唯一、owns 唯一、domain 合法、load 合法、registry 与实体双向无遗漏；rc=0 | T1 |
 | T3 | 职责正文搬空 | 6 组 22 处职责正文从 `role-instructions` 移出或改为指针；`doctor` 全绿 | T1 |
-| T4 | 场景卡修正 | 首键改 `seq`；`cast-route/references/scenes/` 5 卡删除；7 卡有真实读取者 | T1 |
+| T4 | 场景卡修正 | 首键改 `seq`；`cast-route/references/scenes/` 5 卡删除，正文逐字迁入 `roles/scenes/<scene>.task.md`（一卡两件，无读取者的正文卡不建）；`route.py` 改读正文卡；7 张元数据卡有真实读取者（注册表 `scene` 字段与路由 `call` 校验） | T1 |
 | T5 | ADR 口径统一 | `GLOSSARY.md:46` 职业条删除；0058 加「取代 0038 leader 部分」声明；无残留「职业层」表述 | — |
 | T6 | 四 playbook 落地 | 4 文件存在且各 ≤120 行；`playbook-*.md` 均被 SKILL.md 路由表引用 | — |
 | T7 | 幽灵声明清理 | 6 条硬缺逐条给出「补实现/删引用」结论；`env-and-gates.md` 不再引用不存在脚本 | — |
