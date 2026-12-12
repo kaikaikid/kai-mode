@@ -18,13 +18,40 @@
   </aside>
 
   <main class="page">
-    <p class="kicker">上手</p>
-    <h1>一句话，变成一张有人负责的票</h1>
-    <p class="lede">kai-mode 是一套“接活、任务表、施工、审查、发货”的分工办法。你只需要说清楚想要什么；谁来做、谁来查、什么时候该你拍板，它都写好了。</p>
+    <p class="kicker">上手 · 第一页</p>
+    <h1>kai-mode 是什么</h1>
+    <p class="lede">一句话说清你想要什么。kai-mode 把它变成一张<span class="term" tabindex="0" data-tip="票 = 一张写明目标、验收标准、允许改什么、禁止改什么、怎么验证的工单">票</span>，派给固定的角色去做、去查，做完留记录。你不用记角色，也不用懂代码。</p>
+
+    <div class="start-here">
+      <a href="install.html">
+        <span class="ask">我第一次来</span>
+        <strong>先装好它</strong>
+        <span class="what">把一句安装的话发给 AI，它自己扫缺什么、只装缺的。</span>
+        <span class="go">去安装 →</span>
+      </a>
+      <a href="tickets.html">
+        <span class="ask">我要让它干活</span>
+        <strong>开一张票</strong>
+        <span class="what">开票 → 施工 → 审查 → 发货，一条线走完的最小例子。</span>
+        <span class="go">看怎么开票 →</span>
+      </a>
+      <a href="others.html">
+        <span class="ask">我想知道它能干什么</span>
+        <strong>看能力清单</strong>
+        <span class="what">执行内核、武器集、想法池、看板、运维各管一摊。</span>
+        <span class="go">看能力 →</span>
+      </a>
+      <a href="troubleshooting.html">
+        <span class="ask">已经卡住了</span>
+        <strong>遇到问题怎么办</strong>
+        <span class="what">按症状查：装不上、跑不动、门禁红、发布失败。</span>
+        <span class="go">去排障 →</span>
+      </a>
+    </div>
 
     <div class="callout">
-      <span class="label">先说清楚</span>
-      <p>你不需要懂代码，也不需要记住每个角色。你只要会描述想要的东西，并在“要花钱、要对外发布、要删东西”这类红线前停下来问一句。</p>
+      <span class="label">唯一的硬停</span>
+      <p>会花钱、会对外发布、会不可逆改东西、要删别人还没提交的工作——先停下来问人。除了这四条，其余都可以边做边改。</p>
     </div>
 
     <h2>它替你解决三件麻烦事</h2>
@@ -147,6 +174,13 @@
       </div>
     </div>
     <p>结构快照由 <code>scripts/build_kai_mode_map.py</code> 自动重生成，内容随时点变化，非人工维护；手册里的数字若与快照不一致，以快照与仓内实测为准。本地 <a href="assets/full-map.html">assets/full-map.html</a> 是 11/09 旧版，已停更，仅作留档。</p>
+
+    <!-- kai-pager:start -->
+    <nav class="pager" aria-label="上一篇与下一篇">
+    <span class="prev"></span>
+    <a class="next" href="install.html"><span class="dir">下一篇</span>装好它</a>
+    </nav>
+    <!-- kai-pager:end -->
 
     <footer class="page-foot">
       <span>kai-mode 使用手册</span>

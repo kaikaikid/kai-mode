@@ -37,67 +37,12 @@ PEER_LABEL = {
 }
 
 SCOPE_CSS = """
-.scope{margin:0 0 26px;padding:13px 16px;border-left:3px solid #2f6fd0;background:#f2f6fd;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.75;color:#31415c}
-.scope b{color:#1d3557}
-.scope a{color:#2f6fd0;text-decoration:none;border-bottom:1px solid currentColor}
-[data-theme="dark"] .scope{background:#16202e;border-left-color:#5b9bf0;color:#b9c6d8}
-[data-theme="dark"] .scope b{color:#dbe7f7}
-[data-theme="dark"] .scope a{color:#7db2f5}
-.page-foot .meta{display:block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;opacity:.72;word-break:break-all}
+.scope{margin:0 0 26px;padding:13px 16px;border-left:3px solid var(--accent);background:var(--bg-secondary);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.75;color:var(--text-secondary)}
+.scope b{color:var(--text-primary)}
+.scope a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor}
+.page-foot .meta{display:block;margin-top:6px;font-family:var(--mono);font-size:11.5px;opacity:.72;word-break:break-all}
 """
 
-INLINE_JS = """
-(function(){
-  var root = document.documentElement;
-  var KEY = 'kai-manual-theme';
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) root.setAttribute('data-theme', saved);
-  var btn = document.getElementById('theme-btn');
-  function paint(){
-    if (!btn) return;
-    btn.textContent = root.getAttribute('data-theme') === 'dark' ? '浅色' : '深色';
-  }
-  paint();
-  if (btn) {
-    btn.addEventListener('click', function(){
-      var dark = root.getAttribute('data-theme') === 'dark';
-      root.setAttribute('data-theme', dark ? 'light' : 'dark');
-      paint();
-      try { localStorage.setItem(KEY, dark ? 'light' : 'dark'); } catch (e) {}
-    });
-  }
-  var nav = document.getElementById('side-nav');
-  var heads = Array.prototype.slice.call(document.querySelectorAll('main h2'));
-  heads.forEach(function(h, i){ if (!h.id) h.id = 'sec-' + (i + 1); });
-  if (nav && heads.length) {
-    var buf = '<p class="nav-ttl">本页目录</p><ul class="nav-list">';
-    heads.forEach(function(h, i){
-      var no = String(i + 1).padStart(2, '0');
-      buf += '<li><a href="#' + h.id + '"><span class="no">' + no + '</span><span class="tx">' +
-             h.textContent.replace(/[<>&]/g, '') + '</span></a></li>';
-    });
-    buf += '</ul>';
-    nav.innerHTML = buf;
-  }
-  var menu = document.getElementById('menu-btn');
-  if (menu && nav) {
-    menu.addEventListener('click', function(){
-      var open = nav.classList.toggle('open');
-      menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
-})();
-"""
-
-NAV_CSS = """
-.nav-ttl{margin:14px 0 8px;padding-left:8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
-.nav-list{list-style:none;margin:0;padding:0}
-.nav-list a{display:flex;gap:8px;align-items:baseline;padding:6px 9px;border-radius:7px;text-decoration:none;border-left:2px solid transparent}
-.nav-list a:hover{background:rgba(47,111,208,.10);border-left-color:#2f6fd0}
-.nav-list .no{flex:0 0 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;opacity:.55;text-align:right}
-.nav-list .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-"""
 
 
 def git(*args: str) -> str:
@@ -120,16 +65,18 @@ def build(page: Path, role: str, peer: str) -> str:
     assets = page.parent / "assets"
 
     css = read(assets / "manual.css") if (assets / "manual.css").exists() else ""
+    if not (assets / "manual.js").exists():
+        raise SystemExit(f"[红] {page.parent}/assets/manual.js 不存在，单页拿不到交互脚本")
 
     link = '<link rel="stylesheet" href="assets/manual.css">'
     if link not in doc:
         raise SystemExit(f"[红] {page} 里没找到 {link}，页面壳可能已改，先对齐再内联")
-    doc = doc.replace(link, f"<style>\n{css}\n{SCOPE_CSS}\n{NAV_CSS}\n</style>")
+    doc = doc.replace(link, f"<style>\n{css}\n{SCOPE_CSS}\n</style>")
 
     script = '<script src="assets/manual.js"></script>'
     if script not in doc:
         raise SystemExit(f"[红] {page} 里没找到 {script}，页面壳可能已改，先对齐再内联")
-    doc = doc.replace(script, f"<script>{INLINE_JS}</script>")
+    doc = doc.replace(script, "<script>\n" + read(assets / "manual.js") + "\n</script>")
 
     # 侧栏品牌不再指向 index.html（单页无同级页）
     doc = doc.replace('<a class="brand" href="index.html">', '<a class="brand" href="#">')
