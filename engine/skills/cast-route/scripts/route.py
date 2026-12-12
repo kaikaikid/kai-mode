@@ -22,7 +22,8 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
 MEMBERS_REL = Path("references") / "members.json"
-SCENES_REL = Path("references") / "scenes"
+ROLES_SCENES_REL = Path("roles") / "scenes"
+TASK_SUFFIX = ".task.md"
 
 DOMAINS = ("warrior", "druid", "hunter", "paladin")
 SCENES = ("plan", "check", "work", "review", "ask")
@@ -50,8 +51,46 @@ def candidate_members(conf: dict, domain: str) -> list[str]:
     return [m for m in order if m in installed]
 
 
+def scene_dir() -> Path | None:
+    """仓根的 roles/scenes/：从技能目录逐级上溯取第一个存在的，不写死父级层数。"""
+    for base in (SKILL_DIR, *SKILL_DIR.parents):
+        cand = base / ROLES_SCENES_REL
+        if cand.is_dir():
+            return cand
+    return None
+
+
 def scene_card(scene: str) -> Path:
-    return SKILL_DIR / SCENES_REL / f"{scene}.md"
+    """场景元数据卡 roles/scenes/{scene}.md：十键 frontmatter，说这一趟走哪条路。"""
+    root = scene_dir()
+    base = root if root is not None else SKILL_DIR / ROLES_SCENES_REL
+    return base / f"{scene}.md"
+
+
+def scene_task(scene: str) -> Path:
+    """场景正文卡 roles/scenes/{scene}.task.md：怎么干。进 prompt 的只有这张。"""
+    root = scene_dir()
+    base = root if root is not None else SKILL_DIR / ROLES_SCENES_REL
+    return base / f"{scene}{TASK_SUFFIX}"
+
+
+def scene_meta(scene: str) -> dict[str, str]:
+    """只读元数据卡 frontmatter 的顶层 `key: value`；不引 yaml，缺件返回空表。"""
+    card = scene_card(scene)
+    if not card.is_file():
+        return {}
+    meta: dict[str, str] = {}
+    inside = False
+    for line in card.read_text(encoding="utf-8").splitlines():
+        if line.strip() == "---":
+            if inside:
+                break
+            inside = True
+            continue
+        if inside and ":" in line and not line[:1].isspace():
+            key, _, val = line.partition(":")
+            meta[key.strip()] = val.strip()
+    return meta
 
 
 def _library_via_magpie_sync() -> Path | None:
@@ -96,10 +135,10 @@ def cast_candidates(explicit: str | None) -> list[Path]:
 
 
 def build_task(scene: str, task: str) -> tuple[str, Path]:
-    card = scene_card(scene)
-    card_text = card.read_text(encoding="utf-8").strip() if card.exists() else ""
+    tcard = scene_task(scene)
+    card_text = tcard.read_text(encoding="utf-8").strip() if tcard.is_file() else ""
     body = f"{card_text}\n\n=== 本次票面任务 ===\n{task.strip()}\n"
-    return body, card
+    return body, tcard
 
 
 def write_task_file(body: str) -> Path:
@@ -134,7 +173,11 @@ def main(argv: list[str] | None = None) -> int:
             members = candidate_members(conf, domain)
             why = conf.get("domains", {}).get(domain, {}).get("why", "")
             print(f"{domain}\t{why}\t-> {', '.join(members) or '(无可用成员)'}")
-        print(f"scenes\t{', '.join(s for s in SCENES if scene_card(s).exists())}")
+        lanes = []
+        for scene in SCENES:
+            lane = scene_meta(scene).get("call", "-")
+            lanes.append(f"{scene}[{lane}]" + ("" if scene_task(scene).is_file() else "(缺正文)"))
+        print(f"scenes\t{', '.join(lanes)}")
         return 0
 
     missing = [name for name, val in (("domain", args.domain), ("scene", args.scene)) if not val]
@@ -152,8 +195,24 @@ def main(argv: list[str] | None = None) -> int:
         return _fail(f"未知域 `{domain}`", "选域", "调用者改用 " + " / ".join(DOMAINS), 1)
     if scene not in SCENES:
         return _fail(f"未知场景 `{scene}`", "选场景", "调用者改用 " + " / ".join(SCENES), 1)
-    if not scene_card(scene).exists():
-        return _fail(f"场景卡缺失：{scene_card(scene)}", "读场景卡", "维护者补 references/scenes/" + scene + ".md")
+    if scene_dir() is None:
+        return _fail(
+            "找不到 roles/scenes/ 目录",
+            "读场景正文卡",
+            f"维护者确认本技能在仓内（当前技能目录：{SKILL_DIR}）",
+        )
+    if not scene_task(scene).is_file():
+        return _fail(
+            f"场景正文卡缺失：{scene_task(scene)}",
+            "读场景正文卡",
+            "维护者补 roles/scenes/" + scene + TASK_SUFFIX,
+        )
+    meta_call = scene_meta(scene).get("call", "")
+    if meta_call and meta_call != domain:
+        print(
+            f"注意：元数据卡 roles/scenes/{scene}.md 写 call: {meta_call}，本次派的是 {domain}；照命令行执行。",
+            file=sys.stderr,
+        )
 
     members = candidate_members(conf, domain)
     member = args.member or (members[0] if members else "")
@@ -209,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
                 "member": member,
                 "cast": cast_path,
                 "card": str(card),
+                "card_meta": str(scene_card(scene)),
+                "card_task": str(scene_task(scene)),
                 "workdir": workdir,
                 "argv": cmd,
             },

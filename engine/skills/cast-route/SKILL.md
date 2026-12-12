@@ -6,11 +6,11 @@ approved: 2026-12-11
 sources:
   - resource: "references/members.json"
     note: "四域到成员的映射与本机可用名单；路由只落这里列出的成员，不写没装的助手"
-  - resource: "references/scenes/plan.md"
+  - resource: "../../../roles/scenes/plan.task.md"
     note: "出方案场景卡（G0 之前用，产出供流程执行者合方案）"
-  - resource: "references/scenes/work.md"
+  - resource: "../../../roles/scenes/work.task.md"
     note: "派活场景卡（task 执行，产出按 fleet 报告契约写，可直接 fleet report）"
-  - resource: "references/scenes/review.md"
+  - resource: "../../../roles/scenes/review.task.md"
     note: "审改动场景卡（只读，产出是 accept/return/defer 判词，可写 verdict）"
   - resource: "../fleet/SKILL.md"
     note: "本技能只换执行者，不换流程：票、run、门、判词的口径全在 fleet"
@@ -56,7 +56,7 @@ metadata:
 | hunter | 救火判断、发布回滚、运维手册的对照 | check（看方案） | 见配置文件 |
 | paladin | 治理收敛、术语对账、文本债务的复核 | check／review | 见配置文件 |
 
-场景卡与用法：[`references/scenes/`](references/scenes)。命令、参数与失败码：见下节「验证」里的 `--help`。
+场景卡与用法：正文本在仓内 `roles/scenes/<scene>.task.md`（元数据卡是同目录 `<scene>.md`，宪章文本，随仓不随技能安装）。命令、参数与失败码：见下节「验证」里的 `--help`。
 
 ## 硬规则
 
@@ -82,4 +82,4 @@ python -m pytest tests -q                          # 本技能自测（映射与
 
 - 中央库 `agent-cast` 的 `cast.py` 与 `scenes/` —— 成员表、场景机制、防递归与失败冷却的正本，本仓不复制。
 - `references/members.json` —— 本仓的成员映射与可用名单，唯一一份。
-- `references/scenes/*.md` —— 按本仓票、run、门、判词口径重写的场景卡，与上游同名不同文。
+- `roles/scenes/<scene>.task.md` —— 按本仓票、run、门、判词口径重写的场景正文卡，与上游同名不同文；本技能不再自存副本。

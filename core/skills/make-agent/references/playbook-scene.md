@@ -17,8 +17,13 @@ AIGC:
 
 | # | 产出 | 落点 | 上限 |
 |---|---|---|---|
-| 1 | 场景卡 | `roles/scenes/<scene>.md` | 十键齐，正文 ≤20 行 |
-| 2 | 注册表 `scene` 字段回填 | `manifests/capability-registry.json` | 与卡名一致 |
+| 1 | 场景卡（元数据） | `roles/scenes/<scene>.md` | 十键齐，正文 ≤20 行 |
+| 2 | 场景正文卡（仅当有读取者） | `roles/scenes/<scene>.task.md` | 无 frontmatter，只写怎么干；没有读取者的不建 |
+| 3 | 注册表 `scene` 字段回填 | `manifests/capability-registry.json` | 与卡名一致 |
+
+> 一卡两件、一个语义一个家：`.md` 说这一趟走哪条路（元数据，给路由读），`.task.md` 说怎么干（正文，进提示词）。
+> 正文不塞进 `.md`，是因为十键卡的正文上限 20 行，装不下判词口径与回执字段。
+> 正文卡只在确有读取者的场景才建，建了没人读就是幽灵文本，比缺卡更难查。
 
 ## 十键（顺序固定，首键必须是 `seq`）
 
@@ -44,7 +49,7 @@ AIGC:
 ## 验收命令
 
 ```text
-python -c "import glob,yaml;EXP={'seq','name','display','default','call','when','prefer','task','after','absorbs'};bad=[];[bad.append((f,yaml.safe_load(open(f,encoding='utf-8').read().split('---')[1]))) for f in glob.glob('roles/scenes/*.md') if set(yaml.safe_load(open(f,encoding='utf-8').read().split('---')[1]))!=EXP];print('FAIL',bad) if bad else print('PASS 键集一致')"
+python -c "import glob,yaml;EXP={'seq','name','display','default','call','when','prefer','task','after','absorbs'};fs=[f for f in glob.glob('roles/scenes/*.md') if not f.endswith('.task.md')];bad=[];[bad.append((f,yaml.safe_load(open(f,encoding='utf-8').read().split('---')[1]))) for f in fs if set(yaml.safe_load(open(f,encoding='utf-8').read().split('---')[1]))!=EXP];print('FAIL',bad) if bad else print('PASS 键集一致')"
 python scripts/check-registry.py
 ```
 

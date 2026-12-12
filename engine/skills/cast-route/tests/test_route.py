@@ -11,9 +11,11 @@ import sys
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = SKILL_DIR.parents[2]
 ROUTE = SKILL_DIR / "scripts" / "route.py"
 CONF = SKILL_DIR / "references" / "members.json"
-SCENES_DIR = SKILL_DIR / "references" / "scenes"
+SCENES_DIR = REPO_ROOT / "roles" / "scenes"
+TASK_SUFFIX = ".task.md"
 DOMAINS = ("warrior", "druid", "hunter", "paladin")
 SCENES = ("plan", "check", "work", "review", "ask")
 
@@ -59,9 +61,26 @@ def test_models_only_for_installed_members():
 
 def test_all_scene_cards_exist_and_are_not_empty():
     for scene in SCENES:
-        card = SCENES_DIR / f"{scene}.md"
-        assert card.is_file(), f"缺场景卡 {scene}"
-        assert card.read_text(encoding="utf-8").strip(), f"场景卡 {scene} 是空的"
+        card = SCENES_DIR / f"{scene}{TASK_SUFFIX}"
+        assert card.is_file(), f"缺场景正文卡 {scene}"
+        assert card.read_text(encoding="utf-8").strip(), f"场景正文卡 {scene} 是空的"
+
+
+def test_metadata_cards_are_readable():
+    """元数据卡是七张场景卡的正本；route 要能读到 call，check 走默认无卡。"""
+    assert SCENES_DIR.is_dir(), f"缺目录 {SCENES_DIR}"
+    meta_cards = sorted(p.stem for p in SCENES_DIR.glob("*.md") if not p.name.endswith(TASK_SUFFIX))
+    assert meta_cards == ["ask", "design", "govern", "ops", "plan", "review", "work"], meta_cards
+    head = (SCENES_DIR / "ask.md").read_text(encoding="utf-8").split("---")[1].strip().splitlines()[0]
+    assert head.startswith("seq:"), f"元数据卡首键不是 seq：{head}"
+
+
+def test_dry_run_points_at_task_card():
+    r = _run("warrior", "work", ".", "补上边界", "--dry-run")
+    assert r.returncode == 0, r.stderr
+    data = json.loads(r.stdout)
+    assert data["card"].endswith(f"work{TASK_SUFFIX}"), data["card"]
+    assert data["card_meta"].endswith("work.md"), data["card_meta"]
 
 
 def test_list_prints_domains():

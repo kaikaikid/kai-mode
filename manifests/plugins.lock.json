@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "d1a71a42f0812eacd2cc4d3dee49b19aef61be9b2d0fac1799848b2b841b1fcd",
+      "digest": "5a08d9dc4f3817ff3aa3d272140a69890830949bebbcd9290a96a4333be4a5eb",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -69,7 +69,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "af50cdeb0d5a466f7b9a4a9c4c92b7d13dbeae56b489341e6cb874e1818b91be",
+      "digest": "8585fb5be0b29cdbd2ff6b5a966fa99070cf59ff005be05f2e8204fea0b379a4",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",
