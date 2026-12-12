@@ -465,6 +465,7 @@ def chk_skill_tests(root, ms):
     # 会抛 WinError 5，测试根本没跑起来却被记成红。显式给 --basetemp 就不建那条软链，
     # 临时目录也能落在短路径上（长路径同样会 WinError 5）。
     import tempfile as _tempfile
+    import uuid as _uuid
 
     # 所有 basetemp 收在一个父目录下，跑完统一清掉，不在 %TEMP% 留一堆 pytest 残留。
     _tmpbase = _tempfile.mkdtemp(prefix="kai-doctor-pytest-")
@@ -472,8 +473,12 @@ def chk_skill_tests(root, ms):
     def _run(args):
         # 每跑一次单独给一个 basetemp：复用同一个目录时，pytest 要在开头清空它，
         # 前一轮留下的只读/占用文件会让本轮所有用例在 fixture 阶段集体 ERROR。
+        # 只生成路径名、不预建目录：pytest 拿到已存在的 --basetemp 时，其 getbasetemp()
+        # 在部分版本上走 mkdir(exist_ok=False)，会抛 FileExistsError [WinError 183]，
+        # 整批用例在 setup 阶段集体 ERROR——门禁假红的直接成因。
         if "-m" in args and "pytest" in args and "--basetemp" not in args:
-            args = list(args) + ["--basetemp", _tempfile.mkdtemp(dir=_tmpbase, prefix="t-")]
+            args = list(args) + ["--basetemp", os.path.join(
+                _tmpbase, "t-" + _uuid.uuid4().hex[:12])]
         return subprocess.run([_py] + args, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", cwd=root)
 
