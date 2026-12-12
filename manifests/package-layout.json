@@ -14,6 +14,8 @@
     "GLOSSARY.md",
     "core/",
     "board/",
+    "boards/",
+    "board.config.json",
     "intake/",
     "ops/",
     "docs/",
@@ -33,7 +35,7 @@
     "manual/",
     "registry.json",
     "conftest.py",
-  "pyproject.toml",
+    "pyproject.toml",
     "doctor.allowlist.json",
     "kai-mode-manual.html"
   ],

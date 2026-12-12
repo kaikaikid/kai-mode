@@ -98,7 +98,8 @@
     "adapters/openbot/agents",
     "core/skills/.retired",
     "scripts/naming-audit.py",
-    "scripts/tests/test_naming_audit.py"
+    "scripts/tests/test_naming_audit.py",
+    "docs/archive"
   ],
   "canon_text_ext": [
     ".md",
