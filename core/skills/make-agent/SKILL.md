@@ -18,8 +18,7 @@ metadata:
 
 # make-agent —— 把一件事做成 agent 载体
 
-> 一句话：把人脑子里的惯例，变成能触发、能拆件、能校验的容器。
-> 默认只做骨和手；面（表单页）按需另开，不塞进技能目录。
+> 一句话：把人脑子里的惯例，变成能触发、能拆件、能校验的容器；默认只做骨和手，面（表单页）按需另开，不塞进技能目录。
 
 ## 角色定位
 
@@ -73,6 +72,10 @@ metadata:
 | 想看挖历史跑出来的真实读数与丢弃项 | [`references/mined-habits.md`](references/mined-habits.md) |
 | 已有素材，要起草文件 | [`references/playbook-draft.md`](references/playbook-draft.md) |
 | 稿子写完要验收 | [`references/playbook-verify.md`](references/playbook-verify.md) |
+| 要设计角色（谁＋脾气＋记忆＋权限） | [`references/playbook-role.md`](references/playbook-role.md) |
+| 要设计领域（流程＋判据＋门禁＋禁止项） | [`references/playbook-domain.md`](references/playbook-domain.md) |
+| 要设计场景（call／prefer／absorbs 路由） | [`references/playbook-scene.md`](references/playbook-scene.md) |
+| 要设计工具（技能／命令／脚本，可跑可检） | [`references/playbook-tool.md`](references/playbook-tool.md) |
 | 不确定该做技能、提示词还是页面 | [`references/carrier-choice.md`](references/carrier-choice.md) |
 
 ## 派子 agent

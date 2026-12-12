@@ -1,0 +1,1674 @@
+{
+  "schema": "kai-mode-capability-registry/1",
+  "version": 1,
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：core/skills/*/SKILL.md（21）、core/skills/.retired 下退役技能（3，load 记 reference）、core/skills/*/references/*.md 与退役件 references（27，kind=playbook）、core/commands/*.md（8）、scripts/*.py（42）。core/skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "capabilities": [
+    {
+      "id": "skill.BOOK",
+      "kind": "skill",
+      "path": "core/skills/BOOK/SKILL.md",
+      "job": "把团长明确要求保存的叙述按四行格式落本地并出记录卡",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "记录四行回话格式",
+        "记录外发确认门"
+      ],
+      "not_owns": [
+        "不自动记录闲聊",
+        "不建私有记忆库",
+        "不删旧记录"
+      ]
+    },
+    {
+      "id": "skill.card-output",
+      "kind": "skill",
+      "path": "core/skills/card-output/SKILL.md",
+      "job": "按卡型把长文字回复组织成结构化出口并填证据槽",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "结构化出口载体判据",
+        "对话卡片槽位映射"
+      ],
+      "not_owns": [
+        "不碰人读输出契约",
+        "不碰宿主按钮组件定义"
+      ]
+    },
+    {
+      "id": "skill.dream",
+      "kind": "skill",
+      "path": "core/skills/dream/SKILL.md",
+      "job": "把任务痕迹整理成带证据引用的记忆候选并写入统一记忆 API",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "记忆候选整理与去重",
+        "记忆域白名单"
+      ],
+      "not_owns": [
+        "不做热路径写入",
+        "不编造角色经历",
+        "不改身份与权限"
+      ]
+    },
+    {
+      "id": "skill.druid",
+      "kind": "skill",
+      "path": "core/skills/druid/SKILL.md",
+      "job": "把需求做成文字、视觉、分镜或原型之一并交付稿面产物",
+      "domain": "druid",
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "设计域形态选择路由",
+        "稿面产物交付"
+      ],
+      "not_owns": [
+        "不改业务代码",
+        "不自己验收"
+      ]
+    },
+    {
+      "id": "skill.elite-team-intake",
+      "kind": "skill",
+      "path": "core/skills/elite-team-intake/SKILL.md",
+      "job": "用户只说需求时在职权内分诊、读唯一家并按宿主能力转接或执行",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "resident",
+      "owns": [
+        "接单分诊与转接顺序"
+      ],
+      "not_owns": [
+        "不复制权限表",
+        "不复制名单"
+      ]
+    },
+    {
+      "id": "skill.gold",
+      "kind": "skill",
+      "path": "core/skills/gold/SKILL.md",
+      "job": "把一句话需求跑完接单、判断、开票、施工、审查、发货、白话回报七步",
+      "domain": null,
+      "scene": [
+        "ask",
+        "plan",
+        "work",
+        "design",
+        "ops",
+        "govern",
+        "review"
+      ],
+      "load": "reference",
+      "owns": [
+        "通用工程流程七步",
+        "开票与关票动作",
+        "速推与开团入口"
+      ],
+      "not_owns": [
+        "不碰产品代码实现",
+        "不判自己交付的活",
+        "不持有角色职责正文"
+      ]
+    },
+    {
+      "id": "skill.harness-audit",
+      "kind": "skill",
+      "path": "core/skills/harness-audit/SKILL.md",
+      "job": "盘技能、插件、ADR、协议的质量重叠与过期引用并出五类判词",
+      "domain": null,
+      "scene": [
+        "govern"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "语义审计五类判词",
+        "审计重叠与过期判据"
+      ],
+      "not_owns": [
+        "不做 doctor 硬门",
+        "不修代码",
+        "不碰机械门禁校验"
+      ]
+    },
+    {
+      "id": "skill.how",
+      "kind": "skill",
+      "path": "core/skills/how/SKILL.md",
+      "job": "解释一段代码怎么运作、该放哪层、谁拥有它并给可点证据",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "代码调用链解释",
+        "代码归属层判定"
+      ],
+      "not_owns": [
+        "不写代码",
+        "不改设计",
+        "不碰结构与数据流转图"
+      ]
+    },
+    {
+      "id": "skill.hunter",
+      "kind": "skill",
+      "path": "core/skills/hunter/SKILL.md",
+      "job": "线上异常时先止损再给巡检读数或 runbook",
+      "domain": "hunter",
+      "scene": [
+        "ops"
+      ],
+      "load": "resident",
+      "owns": [
+        "运维域止血与读数分流",
+        "事故时间线记录"
+      ],
+      "not_owns": [
+        "事故中不改产品代码",
+        "不猜根因"
+      ]
+    },
+    {
+      "id": "skill.kai-handoff",
+      "kind": "skill",
+      "path": "core/skills/kai-handoff/SKILL.md",
+      "job": "把当前会话压成一份 handoff 交接文档供下一个 agent 续接",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "交接文档落盘规则",
+        "handoff 槽位与字段表"
+      ],
+      "not_owns": [
+        "不复制 issue 与 ADR 正文",
+        "不写机器绝对路径",
+        "不当长期账本"
+      ]
+    },
+    {
+      "id": "skill.kai-mode-sync",
+      "kind": "skill",
+      "path": "core/skills/kai-mode-sync/SKILL.md",
+      "job": "把正本、中央库、宿主落点与 OpenBot 投影四面同步并出回执",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "四面同步顺序",
+        "同步回执产出"
+      ],
+      "not_owns": [
+        "不碰宿主落点判据",
+        "不碰其他宿主与项目流程"
+      ]
+    },
+    {
+      "id": "skill.kai-persona-deep",
+      "kind": "skill",
+      "path": "core/skills/kai-persona-deep/SKILL.md",
+      "job": "深度扮演时从角色正本取语气与来历材料再接话",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "角色正本取材顺序"
+      ],
+      "not_owns": [
+        "不改正本",
+        "不新增事实"
+      ]
+    },
+    {
+      "id": "skill.make-agent",
+      "kind": "skill",
+      "path": "core/skills/make-agent/SKILL.md",
+      "job": "把一件事落成含技能、表单页与校验脚本的 agent 载体",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "agent 载体交付三件套"
+      ],
+      "not_owns": [
+        "不写一次性任务脚本",
+        "不产出无校验脚本的载体"
+      ]
+    },
+    {
+      "id": "skill.paladin",
+      "kind": "skill",
+      "path": "core/skills/paladin/SKILL.md",
+      "job": "对文档与技能出底账、分档、门禁候选与评分卡且不改正文",
+      "domain": "paladin",
+      "scene": [
+        "govern",
+        "review"
+      ],
+      "load": "resident",
+      "owns": [
+        "治理域分档与门禁候选",
+        "评分卡与判词候选"
+      ],
+      "not_owns": [
+        "不删正文",
+        "不改正本",
+        "不自己签字放行"
+      ]
+    },
+    {
+      "id": "skill.principles",
+      "kind": "skill",
+      "path": "core/skills/principles/SKILL.md",
+      "job": "回答沟通与决策该按哪条判据办：一次一问、能测就不问、一个语义一个家",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "reference",
+      "owns": [
+        "一次一问判据",
+        "能测就不问判据",
+        "一个语义一个家判据",
+        "仪式随规模塌缩判据"
+      ],
+      "not_owns": [
+        "不碰具体域的流程步骤"
+      ]
+    },
+    {
+      "id": "skill.set-kai-mode",
+      "kind": "skill",
+      "path": "core/skills/set-kai-mode/SKILL.md",
+      "job": "扫描缺口后只装缺的件把 kai-mode 初始化到目标仓",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "初始化装机缺口扫描",
+        "装机顺序与确认门"
+      ],
+      "not_owns": [
+        "不做日常施工",
+        "不碰升级顺序"
+      ]
+    },
+    {
+      "id": "skill.sharpen",
+      "kind": "skill",
+      "path": "core/skills/sharpen/SKILL.md",
+      "job": "把模糊需求收敛成一页五行锐化卡",
+      "domain": null,
+      "scene": [
+        "plan"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "五行锐化卡产出"
+      ],
+      "not_owns": [
+        "不写代码",
+        "不开票",
+        "不碰一次一问判据"
+      ]
+    },
+    {
+      "id": "skill.staff",
+      "kind": "skill",
+      "path": "core/skills/staff/SKILL.md",
+      "job": "把模糊需求收敛成规划表与拆票草案且不执行施工",
+      "domain": null,
+      "scene": [
+        "plan"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "需求拷问到规划表",
+        "拆票草案产出"
+      ],
+      "not_owns": [
+        "不开票",
+        "不执行施工",
+        "不碰一次一问判据"
+      ]
+    },
+    {
+      "id": "skill.upgrade-kai-mode",
+      "kind": "skill",
+      "path": "core/skills/upgrade-kai-mode/SKILL.md",
+      "job": "把已装配的旧版 kai-mode 升到新版并逐项验收留回滚",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "升级顺序与漂移取舍",
+        "升级验收与回滚留痕"
+      ],
+      "not_owns": [
+        "不碰装机机制正本",
+        "不碰项目数据"
+      ]
+    },
+    {
+      "id": "skill.warrior",
+      "kind": "skill",
+      "path": "core/skills/warrior/SKILL.md",
+      "job": "把票面需求落成可运行代码或 diff 并自检出结果",
+      "domain": "warrior",
+      "scene": [
+        "work"
+      ],
+      "load": "resident",
+      "owns": [
+        "编程域施工路由",
+        "交付前自检"
+      ],
+      "not_owns": [
+        "不出稿面产物",
+        "不判自己交付",
+        "不碰一次一问判据"
+      ]
+    },
+    {
+      "id": "skill.why",
+      "kind": "skill",
+      "path": "core/skills/why/SKILL.md",
+      "job": "回答一段代码或一个决策为什么长这样并逐类盘点七类证据源给置信度",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "决策溯源七类证据源"
+      ],
+      "not_owns": [
+        "不改 issue 与 PR",
+        "不写文件",
+        "不碰代码调用链解释"
+      ]
+    },
+    {
+      "id": "skill.keep-fit",
+      "kind": "skill",
+      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/SKILL.md",
+      "job": "已退役：文档散文三箱分档与把可机械判定规则转成门禁的候选流程",
+      "domain": null,
+      "scene": [
+        "govern"
+      ],
+      "load": "reference",
+      "owns": [
+        "散文治理三箱候选产出"
+      ],
+      "not_owns": [
+        "不碰文本债务四步判据",
+        "不自动删文本",
+        "不改写正文"
+      ]
+    },
+    {
+      "id": "skill.project-lead-capability",
+      "kind": "skill",
+      "path": "core/skills/.retired/project-lead-capability/SKILL.md",
+      "job": "已退役：登记队长（project_lead）能力并入 gold 与 fleet 的去向，不再作为技能加载",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "团长能力退役去向登记"
+      ],
+      "not_owns": [
+        "不碰验收判据",
+        "不碰执行内核"
+      ]
+    },
+    {
+      "id": "skill.role-entry",
+      "kind": "skill",
+      "path": "core/skills/.retired/role-entry/SKILL.md",
+      "job": "已退役：记录按 profiles 逐个加载角色入口这条路走不通的原因",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "角色入口按需加载失败复盘"
+      ],
+      "not_owns": [
+        "不承担装机步骤"
+      ]
+    },
+    {
+      "id": "ref.BOOK.协议",
+      "kind": "playbook",
+      "path": "core/skills/BOOK/references/协议.md",
+      "job": "BOOK 的回话字段白名单、三个出口落点与确认门禁细则",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "记录出口落点与确认门禁",
+        "记录字段白名单"
+      ],
+      "not_owns": [
+        "不碰记录四行回话格式"
+      ]
+    },
+    {
+      "id": "ref.card-output.card-map",
+      "kind": "playbook",
+      "path": "core/skills/card-output/references/card-map.md",
+      "job": "13 类对话卡的逐卡槽位与要点",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "13 卡逐卡槽位表"
+      ],
+      "not_owns": [
+        "不碰结构化出口载体判据"
+      ]
+    },
+    {
+      "id": "ref.gold.change-completeness",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/change-completeness.md",
+      "job": "交付前同一事实改全与照用户用法走一遍的检查清单",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "同一事实改全检查清单"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.gold.commands",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/commands.md",
+      "job": "默认入口常用命令速查表",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "命令速查表"
+      ],
+      "not_owns": [
+        "不抄全量参数"
+      ]
+    },
+    {
+      "id": "ref.gold.dirty-triage",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/dirty-triage.md",
+      "job": "主树脏件五类分类判据与每类唯一处置动作",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "脏件五类分类判据"
+      ],
+      "not_owns": [
+        "不碰执行内核权限边界"
+      ]
+    },
+    {
+      "id": "ref.gold.failure-modes",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/failure-modes.md",
+      "job": "施工失败与停止的八种现象、原因码与对应动作",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "失败停止原因码表"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.gold.output-contract",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/output-contract.md",
+      "job": "只留指针：人读回报硬约束已并入 roles/output-contract.md",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "人读回报硬约束指针"
+      ],
+      "not_owns": [
+        "不碰人读输出契约",
+        "不碰列表条数与时间单位判据"
+      ]
+    },
+    {
+      "id": "ref.gold.permissions",
+      "kind": "playbook",
+      "path": "core/skills/gold/references/permissions.md",
+      "job": "执行内核可做与不可做的权限边界清单",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "执行内核权限边界"
+      ],
+      "not_owns": [
+        "不碰接单分诊顺序"
+      ]
+    },
+    {
+      "id": "ref.kai-handoff.source",
+      "kind": "playbook",
+      "path": "core/skills/kai-handoff/references/source.md",
+      "job": "上游 handoff 源技能的指针与对账入口",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "上游 handoff 源件指针"
+      ],
+      "not_owns": [
+        "不复制源件全文"
+      ]
+    },
+    {
+      "id": "ref.make-agent.carrier-choice",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/carrier-choice.md",
+      "job": "骨、面、手三层载体的取舍判据与落地形态",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "骨面手三层取舍判据"
+      ],
+      "not_owns": [
+        "不碰 agent 载体交付三件套"
+      ]
+    },
+    {
+      "id": "ref.make-agent.mined-habits",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/mined-habits.md",
+      "job": "2026-12-11 首次挖历史流程的取样与命中读数记录",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "挖历史首次取样读数"
+      ],
+      "not_owns": [
+        "不是判据，不承担方法定义"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-draft",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-draft.md",
+      "job": "起草阶段先定名字触发词再写正文的五步顺序",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "起草五步顺序"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.make-agent.playbook-interview",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-interview.md",
+      "job": "三轮内问出 job 等五项的问法与选项规则",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "三轮五项问法"
+      ],
+      "not_owns": [
+        "不碰一次一问判据"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-role",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-role.md",
+      "job": "角色层产出：人格卡七字段与职责正文禁入判定",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "角色层人格卡产出规则"
+      ],
+      "not_owns": [
+        "不写领域流程与判据"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-domain",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-domain.md",
+      "job": "领域层产出：域壳八字段与六十行上限",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "领域层域壳产出规则"
+      ],
+      "not_owns": [
+        "不写谁在干与人格脾气"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-scene",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-scene.md",
+      "job": "场景层产出：十键路由卡与首键 seq 规则",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "场景层路由卡产出规则"
+      ],
+      "not_owns": [
+        "不写域内细则"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-tool",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-tool.md",
+      "job": "工具层产出：九字段入册与双脚本验收",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "工具层入册产出规则"
+      ],
+      "not_owns": [
+        "不抄角色层与领域层文案"
+      ]
+    },
+    {
+      "id": "ref.make-agent.playbook-mine-history",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-mine-history.md",
+      "job": "按时间切片提取真惯例的取样与置信度方法",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "历史切片取样方法"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.make-agent.playbook-verify",
+      "kind": "playbook",
+      "path": "core/skills/make-agent/references/playbook-verify.md",
+      "job": "脚本必跑加人工四条后补的载体验收步骤",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "技能载体验收步骤"
+      ],
+      "not_owns": [
+        "不碰工程规范机械项实测"
+      ]
+    },
+    {
+      "id": "ref.paladin.text-debt",
+      "kind": "playbook",
+      "path": "core/skills/paladin/references/text-debt.md",
+      "job": "文本债务治理的底账、分档、实证、候选四步判据与档位定义",
+      "domain": "paladin",
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "文本债务四步判据",
+        "档位 ABCD 定义"
+      ],
+      "not_owns": [
+        "不自动删文本",
+        "不碰散文治理三箱候选产出"
+      ]
+    },
+    {
+      "id": "ref.set-kai-mode.config-schema",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/config-schema.md",
+      "job": "schema 5 配置实例保留键与读者对照表",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "配置实例 schema 5 键表"
+      ],
+      "not_owns": [
+        "不碰存量实例校验实现"
+      ]
+    },
+    {
+      "id": "ref.set-kai-mode.default-entry",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/default-entry.md",
+      "job": "默认 bot 与默认流程两层的落点与优先级判据",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "默认入口双层落点判据"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.set-kai-mode.env-and-gates",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/env-and-gates.md",
+      "job": "worktree 环境三项自检标准与开票守卫",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "worktree 环境三项自检"
+      ],
+      "not_owns": [
+        "不碰缺口扫描探法"
+      ]
+    },
+    {
+      "id": "ref.set-kai-mode.gap-scan",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/gap-scan.md",
+      "job": "装机前十项缺口扫描的只读探法与判定标准",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "十项缺口扫描探法"
+      ],
+      "not_owns": [
+        "不碰 worktree 环境三项自检"
+      ]
+    },
+    {
+      "id": "ref.set-kai-mode.host-install",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/host-install.md",
+      "job": "技能正本到宿主落点的安装、漂移检查与回写命令",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "宿主落点安装与回写"
+      ],
+      "not_owns": [
+        "不碰四面同步顺序"
+      ]
+    },
+    {
+      "id": "ref.set-kai-mode.setup-qa",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/setup-qa.md",
+      "job": "装到新项目的十二问顺序与每问落点",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "装机十二问"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "ref.set-kai-mode.uninstall-v1",
+      "kind": "playbook",
+      "path": "core/skills/set-kai-mode/references/uninstall-v1.md",
+      "job": "V1 残留探、退、核、回执四步流程与验收位",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "V1 卸载四步流程"
+      ],
+      "not_owns": [
+        "判据住 uninstall-v1.py，不在正文"
+      ]
+    },
+    {
+      "id": "ref.keep-fit.ledger-format",
+      "kind": "playbook",
+      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/ledger-format.md",
+      "job": "仓外账本 append-only 行格式与本地台账格式",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "账本行格式"
+      ],
+      "not_owns": [
+        "不碰禁删白名单"
+      ]
+    },
+    {
+      "id": "ref.keep-fit.rulebook",
+      "kind": "playbook",
+      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/rulebook.md",
+      "job": "三箱边界定义与规则族登记表",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "三箱边界与规则族登记表"
+      ],
+      "not_owns": [
+        "不碰文本债务四步判据"
+      ]
+    },
+    {
+      "id": "ref.keep-fit.whitelist",
+      "kind": "playbook",
+      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/whitelist.md",
+      "job": "永不许自动删的五类范围与理由",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "禁删白名单 W1-W5"
+      ],
+      "not_owns": [
+        "不判断内容好坏"
+      ]
+    },
+    {
+      "id": "ref.project-lead-capability.verification-cases",
+      "kind": "playbook",
+      "path": "core/skills/.retired/project-lead-capability/references/verification-cases.md",
+      "job": "队长的九条验证用例",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "队长九条验证用例"
+      ],
+      "not_owns": [
+        "不碰团长能力退役去向登记"
+      ]
+    },
+    {
+      "id": "cmd.druid",
+      "kind": "command",
+      "path": "core/commands/druid.md",
+      "job": "druid 命令入口：读 druid/SKILL.md 全文并出稿面产物",
+      "domain": "druid",
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "设计域命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.handoff",
+      "kind": "command",
+      "path": "core/commands/handoff.md",
+      "job": "handoff 命令入口：读 kai-handoff/SKILL.md 全文并写交接文档",
+      "domain": null,
+      "scene": [],
+      "load": "resident",
+      "owns": [
+        "交班命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.hunter",
+      "kind": "command",
+      "path": "core/commands/hunter.md",
+      "job": "hunter 命令入口：读 hunter/SKILL.md 全文并按现象执行",
+      "domain": "hunter",
+      "scene": [
+        "ops"
+      ],
+      "load": "resident",
+      "owns": [
+        "运维域命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.paladin",
+      "kind": "command",
+      "path": "core/commands/paladin.md",
+      "job": "paladin 命令入口：读 paladin/SKILL.md 全文并出候选与判词",
+      "domain": "paladin",
+      "scene": [
+        "govern",
+        "review"
+      ],
+      "load": "resident",
+      "owns": [
+        "治理域命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.set-kai-mode",
+      "kind": "command",
+      "path": "core/commands/set-kai-mode.md",
+      "job": "set-kai-mode 命令入口：读 set-kai-mode/SKILL.md 全文并只装缺件",
+      "domain": null,
+      "scene": [],
+      "load": "resident",
+      "owns": [
+        "装机命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.staff",
+      "kind": "command",
+      "path": "core/commands/staff.md",
+      "job": "staff 命令入口：读 staff/SKILL.md 全文并出规划表",
+      "domain": null,
+      "scene": [
+        "plan"
+      ],
+      "load": "resident",
+      "owns": [
+        "规划命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.upgrade-kai-mode",
+      "kind": "command",
+      "path": "core/commands/upgrade-kai-mode.md",
+      "job": "upgrade-kai-mode 命令入口：读 upgrade-kai-mode/SKILL.md 全文并只升漂移项",
+      "domain": null,
+      "scene": [],
+      "load": "resident",
+      "owns": [
+        "升级命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "cmd.warrior",
+      "kind": "command",
+      "path": "core/commands/warrior.md",
+      "job": "warrior 命令入口：读 warrior/SKILL.md 全文并按票面执行",
+      "domain": "warrior",
+      "scene": [
+        "work"
+      ],
+      "load": "resident",
+      "owns": [
+        "编程域命令入口绑定"
+      ],
+      "not_owns": []
+    },
+    {
+      "id": "script.build_kai_mode_map",
+      "kind": "script",
+      "path": "scripts/build_kai_mode_map.py",
+      "job": "kai-mode 结构与数据流转图 —— 源驱动生成器",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "结构与数据流转图生成"
+      ],
+      "not_owns": [
+        "不写死结论于页面"
+      ]
+    },
+    {
+      "id": "script.build_manual_page",
+      "kind": "script",
+      "path": "scripts/build_manual_page.py",
+      "job": "把 manual/ 下的手写手册页内联成自包含单页，供 magpie artifacts 收编",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "手册页内联成自包含单页"
+      ],
+      "not_owns": [
+        "不产出手册正文"
+      ]
+    },
+    {
+      "id": "script.check-instance",
+      "kind": "script",
+      "path": "scripts/check-instance.py",
+      "job": "校验项目仓里那份配置实例（schema 5）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "存量配置实例校验"
+      ],
+      "not_owns": [
+        "不校新生成实例"
+      ]
+    },
+    {
+      "id": "script.check-registry",
+      "kind": "script",
+      "path": "scripts/check-registry.py",
+      "job": "能力登记册门禁：ADR-0059 T2 六项校验，全通过 rc=0，任一失败 rc=1",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "登记册六项校验执行"
+      ],
+      "not_owns": [
+        "不改登记册内容"
+      ]
+    },
+    {
+      "id": "script.code-quality-audit",
+      "kind": "script",
+      "path": "scripts/code-quality-audit.py",
+      "job": "工程规范体检：只读扫描，输出 docs/engineering-standard.md 中可机械判定项的实际值",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "工程规范机械项实测"
+      ],
+      "not_owns": [
+        "不判语义质量"
+      ]
+    },
+    {
+      "id": "script.dispatch_preset",
+      "kind": "script",
+      "path": "scripts/dispatch_preset.py",
+      "job": "派活侧读取 preset 的唯一入口（ADR-0049 D4：preset 必须有消费方）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "preset 读取与过期拒收"
+      ],
+      "not_owns": [
+        "不写 preset"
+      ]
+    },
+    {
+      "id": "script.doctor",
+      "kind": "script",
+      "path": "scripts/doctor.py",
+      "job": "kai-mode 框架仓 doctor（单一校验入口）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "单一校验入口聚合"
+      ],
+      "not_owns": [
+        "不做语义判断"
+      ]
+    },
+    {
+      "id": "script.downstream-sync",
+      "kind": "script",
+      "path": "scripts/downstream-sync.py",
+      "job": "Downstream sync for the kai-mode repo",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "下游钩子同步幂等"
+      ],
+      "not_owns": [
+        "不阻塞 git"
+      ]
+    },
+    {
+      "id": "script.dream",
+      "kind": "script",
+      "path": "scripts/dream.py",
+      "job": "dream —— 记忆整理后台 job 的执行体（stdlib only）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "记忆整理 job 执行体"
+      ],
+      "not_owns": [
+        "不做热路径写入"
+      ]
+    },
+    {
+      "id": "script.eval-check",
+      "kind": "script",
+      "path": "scripts/eval-check.py",
+      "job": "eval-check：固定案例/COM 的确定性检查器（W4.1）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "固定案例确定性检查"
+      ],
+      "not_owns": [
+        "不做人工盲评"
+      ]
+    },
+    {
+      "id": "script.export-role-registry",
+      "kind": "script",
+      "path": "scripts/export-role-registry.py",
+      "job": "角色层只读派生登记导出（ADR-0034 D4/D5 门①）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "角色层派生登记导出"
+      ],
+      "not_owns": [
+        "不改角色正本"
+      ]
+    },
+    {
+      "id": "script.gen-adr-index",
+      "kind": "script",
+      "path": "scripts/gen-adr-index.py",
+      "job": "ADR 索引生成器",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "ADR 索引生成"
+      ],
+      "not_owns": [
+        "不改 ADR 正文"
+      ]
+    },
+    {
+      "id": "script.gen-host-manifests",
+      "kind": "script",
+      "path": "scripts/gen-host-manifests.py",
+      "job": "Generate host manifests from registry.json (ADR-0054 T8).",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "宿主清单生成"
+      ],
+      "not_owns": [
+        "不硬编码宿主路径"
+      ]
+    },
+    {
+      "id": "script.handoff-board",
+      "kind": "script",
+      "path": "scripts/handoff-board.py",
+      "job": "框架仓兼容入口：实现住 `core/skills/kai-handoff/scripts/handoff-board.py`（随技能安装）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "看板兼容入口转发"
+      ],
+      "not_owns": [
+        "不含实现"
+      ]
+    },
+    {
+      "id": "script.init-project",
+      "kind": "script",
+      "path": "scripts/init-project.py",
+      "job": "kai-mode 装到别的项目：QA 初始化",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "目标仓 QA 初始化生成"
+      ],
+      "not_owns": [
+        "不渲染角色提示词"
+      ]
+    },
+    {
+      "id": "script.install-hooks",
+      "kind": "script",
+      "path": "scripts/install-hooks.py",
+      "job": "Install this repo's git hooks (post-commit, post-merge) into the effective hooks dir.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "git 钩子安装"
+      ],
+      "not_owns": [
+        "不改仓库内容"
+      ]
+    },
+    {
+      "id": "script.install_equivalence",
+      "kind": "script",
+      "path": "scripts/install_equivalence.py",
+      "job": "Installation-equivalence shared module (R4).",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "安装等价判定模块"
+      ],
+      "not_owns": [
+        "不做装机流程"
+      ]
+    },
+    {
+      "id": "script.job_runner",
+      "kind": "script",
+      "path": "scripts/job_runner.py",
+      "job": "kai-mode 后台 job 执行器（stdlib only）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "后台 job 执行与状态落盘"
+      ],
+      "not_owns": [
+        "不唤醒 agent 会话"
+      ]
+    },
+    {
+      "id": "script.jobs-dashboard",
+      "kind": "script",
+      "path": "scripts/jobs-dashboard.py",
+      "job": "jobs-dashboard —— 把 state/jobs/*.status.json 渲染成一张自包含状态页（stdlib only）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "job 状态页渲染"
+      ],
+      "not_owns": [
+        "不执行 job"
+      ]
+    },
+    {
+      "id": "script.list-projects",
+      "kind": "script",
+      "path": "scripts/list-projects.py",
+      "job": "项目清单一键读取",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "项目清单读取"
+      ],
+      "not_owns": [
+        "不改项目状态"
+      ]
+    },
+    {
+      "id": "script.local-release-gate-pointer",
+      "kind": "script",
+      "path": "scripts/local-release-gate-pointer.py",
+      "job": "Add or show the local release gate pointer in gold/fleet skill docs.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "发布门禁指针写入"
+      ],
+      "not_owns": [
+        "不改安装库副本"
+      ]
+    },
+    {
+      "id": "script.local-release-gate",
+      "kind": "script",
+      "path": "scripts/local-release-gate.py",
+      "job": "本地发布门禁：把部署检查落在本地，不调用任何云服务",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "本地发布门禁检查"
+      ],
+      "not_owns": [
+        "不调用云服务"
+      ]
+    },
+    {
+      "id": "script.manual-gen",
+      "kind": "script",
+      "path": "scripts/manual-gen.py",
+      "job": "生成使用手册的技能数据",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "手册技能数据生成"
+      ],
+      "not_owns": [
+        "不写手册页面"
+      ]
+    },
+    {
+      "id": "script.map-check",
+      "kind": "script",
+      "path": "scripts/map-check.py",
+      "job": "校验冒险者地图（map.json）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "历史 map.json 校验（已退役）"
+      ],
+      "not_owns": [
+        "不再用于新增登记"
+      ]
+    },
+    {
+      "id": "script.map-write",
+      "kind": "script",
+      "path": "scripts/map-write.py",
+      "job": "Write the untracked kai-mode map atomically.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "历史 map.json 原子写（已退役）"
+      ],
+      "not_owns": [
+        "不再用于新增登记"
+      ]
+    },
+    {
+      "id": "script.memory-audit",
+      "kind": "script",
+      "path": "scripts/memory-audit.py",
+      "job": "memory-audit —— 记忆账本周检（stdlib only，只报告不改库）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "记忆账本周检只读报告"
+      ],
+      "not_owns": [
+        "不改记忆库"
+      ]
+    },
+    {
+      "id": "script.memory_bindings",
+      "kind": "script",
+      "path": "scripts/memory_bindings.py",
+      "job": "Memory bindings integrity validator (R7): one home for binding rules.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "记忆绑定完整性校验"
+      ],
+      "not_owns": [
+        "不写绑定"
+      ]
+    },
+    {
+      "id": "script.mod-zh",
+      "kind": "script",
+      "path": "scripts/mod-zh.py",
+      "job": "把 you-should-know 插件的界面文字与提示词改成中文",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "插件界面文案改中文"
+      ],
+      "not_owns": [
+        "不改插件逻辑"
+      ]
+    },
+    {
+      "id": "script.naming-audit",
+      "kind": "script",
+      "path": "scripts/naming-audit.py",
+      "job": "Naming audit (ADR-0054 T9): old words, AI-role-called-团长, host-private assets.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "旧词与禁用名扫描"
+      ],
+      "not_owns": [
+        "不自动改名"
+      ]
+    },
+    {
+      "id": "script.new-skill",
+      "kind": "script",
+      "path": "scripts/new-skill.py",
+      "job": "新技能脚手架 —— 别手写 frontmatter，跑这个",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "新技能脚手架生成"
+      ],
+      "not_owns": [
+        "不写技能正文判据"
+      ]
+    },
+    {
+      "id": "script.openbot-zero-copy",
+      "kind": "script",
+      "path": "scripts/openbot-zero-copy.py",
+      "job": "OpenBot zero-copy gate (0057): library skills on agent faces must be junctions.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "OpenBot 零拷贝门禁"
+      ],
+      "not_owns": [
+        "不修落点目录"
+      ]
+    },
+    {
+      "id": "script.openbot_plan",
+      "kind": "script",
+      "path": "scripts/openbot_plan.py",
+      "job": "OpenBot projection plan (R6): one shared plan for CLI and doctor.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "OpenBot 投影计划共用源"
+      ],
+      "not_owns": [
+        "不直接渲染"
+      ]
+    },
+    {
+      "id": "script.output-contract",
+      "kind": "script",
+      "path": "scripts/output-contract.py",
+      "job": "G2 output-contract gate: mechanical checks and deterministic carrier routing.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "输出契约机械校验"
+      ],
+      "not_owns": [
+        "不判真伪与美学"
+      ]
+    },
+    {
+      "id": "script.plugin-check",
+      "kind": "script",
+      "path": "scripts/plugin-check.py",
+      "job": "plugin-check —— 插件清单体检（KWP 形态的本地版）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "插件清单体检"
+      ],
+      "not_owns": [
+        "不发布插件"
+      ]
+    },
+    {
+      "id": "script.rename-project",
+      "kind": "script",
+      "path": "scripts/rename-project.py",
+      "job": "项目专名改名批次执行器（ADR-0049 W0 / D9）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "项目专名改名批次执行"
+      ],
+      "not_owns": [
+        "不改历史票号"
+      ]
+    },
+    {
+      "id": "script.render-openbot",
+      "kind": "script",
+      "path": "scripts/render-openbot.py",
+      "job": "render-openbot —— 把 OpenBot agent 的 AGENTS.md 指向 kai-mode 正本",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "OpenBot AGENTS 投影渲染"
+      ],
+      "not_owns": [
+        "不改正本"
+      ]
+    },
+    {
+      "id": "script.render-roles",
+      "kind": "script",
+      "path": "scripts/render-roles.py",
+      "job": "v8 角色层 CLI：validate / profiles / prompt",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "角色层 v8 CLI 三命令"
+      ],
+      "not_owns": [
+        "不判角色内容"
+      ]
+    },
+    {
+      "id": "script.role-memory",
+      "kind": "script",
+      "path": "scripts/role-memory.py",
+      "job": "【DEPRECATED 2026-12-01】旧账本写入工具，仅为历史数据兼容读保留，不再是记忆正路",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "旧账本兼容读（已废弃）"
+      ],
+      "not_owns": [
+        "不再有新写入入口"
+      ]
+    },
+    {
+      "id": "script.rolelib",
+      "kind": "script",
+      "path": "scripts/rolelib.py",
+      "job": "角色正本与皮肤的读取、渲染、指纹与校验",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "角色正本读取与指纹共用库"
+      ],
+      "not_owns": [
+        "不定义角色内容"
+      ]
+    },
+    {
+      "id": "script.skill_demand_match",
+      "kind": "script",
+      "path": "scripts/skill_demand_match.py",
+      "job": "Match recent user messages against on-demand skill rules.",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "按需技能命中匹配"
+      ],
+      "not_owns": [
+        "不落存储"
+      ]
+    },
+    {
+      "id": "script.smoke-solo-projection",
+      "kind": "script",
+      "path": "scripts/smoke-solo-projection.py",
+      "job": "CC 桌面 solo 投影冒烟（只读）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "CC 桌面 solo 投影冒烟"
+      ],
+      "not_owns": [
+        "不改落点"
+      ]
+    },
+    {
+      "id": "script.source-check",
+      "kind": "script",
+      "path": "scripts/source-check.py",
+      "job": "外部素材对账（docs/skill-sources/）—— 源件有没有更新、是不是到了对账日",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "外部素材对账"
+      ],
+      "not_owns": [
+        "不复制源件入库"
+      ]
+    },
+    {
+      "id": "script.trails",
+      "kind": "script",
+      "path": "scripts/trails.py",
+      "job": "trails.py —— 五符号时间衰减路由账本（kai-mode 落地原型）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "五符号时间衰减路由账本"
+      ],
+      "not_owns": [
+        "不加签不写账"
+      ]
+    }
+  ]
+}

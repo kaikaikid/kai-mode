@@ -4,7 +4,7 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-12-11
 sources: [core/skills/gold/SKILL.md, core/skills/staff/SKILL.md, core/skills/how/SKILL.md, studio/skills/final-review/SKILL.md]
-description: 战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。产物是可跑的代码或 diff。触发（酒馆）：下副本、抡刀、刷怪、砍了这个 bug；（通用）写代码、修 bug、实现、重构、加测试、code、fix、implement、build。不做：不出稿、不发版、不自己判自己。
+description: 战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。产物是可跑的代码或 diff。触发（酒馆）：下副本、抡刀、刷怪、砍了这个 bug；（通用）写代码、修 bug、实现、重构、加测试、code、fix、implement、build；（行业）coding agent、agent 工具链、改 pipeline、自动化脚本、LLM 应用接入、代码生成、补测试用例。不做：不出稿、不发版、不自己判自己。
 version: 0.2.0
 updated: 2026-12-11
 allowed-tools: Read Grep Edit Bash

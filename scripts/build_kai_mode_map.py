@@ -163,7 +163,7 @@ def collect(root: str, run_doctor: bool) -> dict:
                               for dp, _, fs in os.walk(rp) for f in fs)
     D["roles_src"] = track(root, os.path.join(rp, "README.md"), "角色层说明")
 
-    # v8：职业正本与人格层的目录采集整段删除——唯一正本是 roles/role-instructions/
+    # v8：职业正本与人格层的目录采集整段删除——唯一正本是 roles/role-instructions/  # canon:allow-retired
     # 与 adapters/profiles.json（见下方 v8 三层）。旧目录已随 canon／skins／persona 退役，
     # 连空键也不再留给下游（2026-12-07）。
 

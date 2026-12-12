@@ -1,0 +1,337 @@
+{
+ "schema": "board/1",
+ "kind": "summary",
+ "name": "kai-mode",
+ "title": "kai-mode 任务看板",
+ "subtitle": "ADR-0058 校准任务全景",
+ "generated_at": "2026-12-12T01:40:16+08:00",
+ "run_id": "20261211T174015Z",
+ "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
+ "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
+ "kpi": {
+  "total": 32,
+  "open": 12,
+  "by_stage": {
+   "assigned": 1,
+   "closed": 20,
+   "queued": 11
+  },
+  "in_flight": 0,
+  "to_ship": 0,
+  "ready": 0,
+  "queued": 11,
+  "hold": 0,
+  "stale": 0,
+  "unresolved": 0,
+  "closed": 20,
+  "open_with_face": 0,
+  "open_no_face": 12,
+  "closed_today": 0,
+  "planned": 1,
+  "ready_plus_queued": 11
+ },
+ "flights": [],
+ "degraded": [
+  {
+   "id": "ship-queue",
+   "status": "skipped",
+   "detail": "项目配置实例缺 paths.state_dir，读不到队列"
+  },
+  {
+   "id": "tower",
+   "status": "skipped",
+   "detail": "项目配置实例缺 paths.state_dir，读不到令牌"
+  },
+  {
+   "id": "issues",
+   "status": "skipped",
+   "detail": "--no-network：跳过票面（不冒充已读取）"
+  }
+ ],
+ "trend": [
+  {
+   "run_id": "20261211T174015Z",
+   "at": "2026-12-12T01:40:16+08:00",
+   "kpi": {
+    "total": 32,
+    "open": 12,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 0,
+    "queued": 11,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 20,
+    "open_with_face": 0,
+    "open_no_face": 12,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 11
+   },
+   "by_stage": {
+    "assigned": 1,
+    "closed": 20,
+    "queued": 11
+   },
+   "degraded": [
+    "ship-queue",
+    "tower",
+    "issues"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
+  }
+ ],
+ "schedules": [],
+ "urgent": {
+  "label": "ace-queue",
+  "lanes": [
+   "ace"
+  ],
+  "rows": [],
+  "tickets": []
+ },
+ "sources": {
+  "cards": {
+   "status": "ok",
+   "rows": 31,
+   "detail": "31 张卡片（1 张读不动已跳过）"
+  },
+  "coding": {
+   "status": "ok",
+   "rows": 2,
+   "detail": "1 个 run"
+  },
+  "worktrees": {
+   "status": "ok",
+   "rows": 0,
+   "detail": "无施工中分支"
+  },
+  "ship-queue": {
+   "status": "skipped",
+   "rows": 0,
+   "detail": "项目配置实例缺 paths.state_dir，读不到队列"
+  },
+  "tower": {
+   "status": "skipped",
+   "rows": 0,
+   "detail": "项目配置实例缺 paths.state_dir，读不到令牌"
+  },
+  "issues": {
+   "status": "skipped",
+   "rows": 0,
+   "detail": "--no-network：跳过票面（不冒充已读取）"
+  }
+ },
+ "runtime": {},
+ "coding": {
+  "fleets": [
+   {
+    "fleet_id": "kaikaikid-6b116e1c3dpn",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   }
+  ],
+  "needs_person": [],
+  "runs": [
+   {
+    "run_id": "r-6b116e1cxldv",
+    "issue": "R1-R14 架构修复全部落盘",
+    "phase": "done",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b116e1c3dpn",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "approved"
+    },
+    "tasks": {
+     "total": 6,
+     "done": 6,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-6304443705",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6305592645",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308056395",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308622688",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308629078",
+      "task_id": "t2-jobs",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6309396733",
+      "task_id": "t2-jobs",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6309402617",
+      "task_id": "t3-board",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310091099",
+      "task_id": "t3-board",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310096392",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310913649",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310919849",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6311503247",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6311508502",
+      "task_id": "t5-roles",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6313664398",
+      "task_id": "t5-roles",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6313679238",
+      "task_id": "t6-governance",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6314187322",
+      "task_id": "t6-governance",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {
+     "ok": true,
+     "message": "shipped",
+     "issue_closed": false,
+     "issue_message": "",
+     "receipt": {
+      "ok": true,
+      "message": "shipped",
+      "steps": {
+       "release_verification": {
+        "decision": "not_applicable",
+        "reason": "no local-deploy config",
+        "repo": "D:\\kaikaikid\\tools\\kai-mode",
+        "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+       },
+       "checked_root": true,
+       "merged": true,
+       "merge_skipped": false,
+       "finished": false,
+       "pushed": true,
+       "issue_closed": false,
+       "cleaned": true
+      },
+      "at": 1796315735.0200915
+     },
+     "release_verification": {
+      "decision": "not_applicable",
+      "reason": "no local-deploy config",
+      "repo": "D:\\kaikaikid\\tools\\kai-mode",
+      "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+     }
+    },
+    "next_action": "done",
+    "updated_at": "2026-12-04T00:35:35",
+    "age_min": 11584,
+    "branch": "run-r-6b116e1cxldv",
+    "worktree": ".coding/worktrees/r-6b116e1cxldv"
+   }
+  ],
+  "counts": {
+   "runs": 1,
+   "blocked": 0,
+   "gate_pending": 0,
+   "urgent": 0,
+   "needs_person": 0,
+   "truncated": false
+  },
+  "trend": [
+   {
+    "at": "2026-12-12T01:40:16+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
+  ]
+ },
+ "blocked": [],
+ "milestones": [
+  {
+   "name": "（无里程碑）",
+   "total": 32,
+   "done": 20
+  }
+ ],
+ "handoffs": [],
+ "counts": {
+  "flights_total": 0,
+  "flights_included": 0,
+  "flights_truncated": false,
+  "open_total": 12
+ }
+}

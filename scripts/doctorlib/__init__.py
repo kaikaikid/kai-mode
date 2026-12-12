@@ -109,7 +109,7 @@ CHECKS = (
     ("payload-refs", "安装面零开发史引用", chk_payload_refs),
     ("decoupling-gate", "解耦门（项目硬路径零残留）", chk_decoupling),
     ("project-aliases", "项目别名桥（专名唯一登记处 / legacy 名与 banks 映射）", chk_project_aliases),
-    ("role-person-candidates", "临时工池（on-call：皮＋职业 canon 一对，池内无在册痕迹）", chk_role_person_candidates),
+    ("role-person-candidates", "临时工池（on-call：皮＋技能包 一对，池内无在册痕迹）", chk_role_person_candidates),
     ("profiles", "Profile 层（独立运行空间：state_dir 不共用／写权不越界／状态与正本一致）", chk_profiles),
     ("core-protocol", "核心协议（全员一份常驻工作契约：八段齐／状态四词封死／体积上限）", chk_core_protocol),
     ("role-instructions", "角色指令（按人一份：职责权限八段齐／待岗模板自报状态）", chk_role_instructions),

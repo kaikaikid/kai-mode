@@ -564,7 +564,7 @@ def chk_role_person_candidates(root: str, ms):
     """临时工池门禁（口径：GLOSSARY「临时工／岗位」，v8 版）。
 
     v7 的池子登记「人物皮 + 职业 canon」一对；v8 里 canon／皮肤都退役了，借皮改成借
-    **技能包**——临时工不再对着某份职业正本，而是对着仓里真实存在的技能。三条硬线不变：
+    **技能包**——临时工不再对着某份职业正本，而是对着仓里真实存在的技能。三条硬线不变：  # canon:allow-retired
     ① 池里任何一条都不许有在册痕迹——openbot_agent_id／badge_file／memory_bank 为 null，
       全文件不许出现 assistant: 库名，出现就是把临时工当团队成员；
     ② status 封闭为 on_call／commissioned／dropped，出现 commissioned 即红

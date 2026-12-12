@@ -66,7 +66,7 @@
 2. `hermes chat --skills gold --help` —— 技能名可解析。
 3. `$env:HERMES_HOME\skills\<name>\SKILL.md` 逐个 `Test-Path` —— 12 项全 True。
 4. `$env:HERMES_HOME\config.yaml` 读 `skills.external_dirs` —— 与所选装法一致（拷贝法应为空）。
-5. 跑一次 `hermes -z "我电脑 C 盘还剩多少"` —— 能走完委托板 → 职业域壳 → 回执，不空转。
+5. 跑一次 `hermes -z "我电脑 C 盘还剩多少"` —— 能走完委托板 → 领域层技能 → 回执，不空转。
 
 缺一项即写进缺件登记，不写「基本可用」。
 

@@ -2,7 +2,7 @@
   "schema": "kai-person-role-candidates/3",
   "version": 3,
   "updated": "2026-12-07",
-  "note": "临时工池（on-call）：只登记「人物皮 + 借哪包技能」这一对，供有单时借用。v8 起 canon 与皮肤退役，借的不再是某份职业正本，而是 core/skills/ 里真实存在的技能包。人事在册正本仍是 adapters/role-person-ids.json，本池不是第二份名单，也不预测编制。共享技能本身可顶岗，无单时不必造人。借用后若要成为团队成员，走 policy.commission_requires 建编制，建完从本池移除。",
+  "note": "临时工池（on-call）：只登记「人物皮 + 借哪包技能」这一对，供有单时借用。v8 起 canon 与皮肤退役，借的不再是某份旧角色正本，而是 core/skills/ 里真实存在的技能包。人事在册正本仍是 adapters/role-person-ids.json，本池不是第二份名单，也不预测编制。共享技能本身可顶岗，无单时不必造人。借用后若要成为团队成员，走 policy.commission_requires 建编制，建完从本池移除。",
   "policy": {
     "engagement": "on_call",
     "occupies_seat": false,

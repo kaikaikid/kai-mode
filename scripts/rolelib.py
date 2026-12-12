@@ -69,11 +69,11 @@ SPECIALIST_IDS = tuple(r for r in ROLE_IDS if KIND_BY_ROLE[r] == "specialist")
 DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
 
 # ── 产品形态分轨（bot / 非 bot）────────────────────────────────────────────
-# 同一套正本，两种装法。区别只在「人格几份」与「职位层装不装」，正本一个字都不改。
+# 同一套正本，两种装法。区别只在「人格几份」与「岗位槽装不装」，正本一个字都不改。
 #   bot    ：多个 agent 各有独立记忆库（role-registry 的 memory.agents），彼此要认得出
-#            对话对象，因此每个人格都要具名 → 用具名皮肤，职位（职业层）在这一侧生效。
+#            对话对象，因此每个人格都要具名 → 用具名皮肤，岗位（在岗角色）在这一侧生效。
 #   非 bot ：只装一个主对话人格 + 若干职能子代理，职能子代理只做契约内的事、
-#            不面向用户说话 → 用通用职业名皮肤，职业层不装，子代理默认不穿人格皮。
+#            不面向用户说话 → 用通用名皮肤，岗位槽不装，子代理默认不穿人格皮。
 TARGETS = ("bot", "nonbot")
 TARGET_SKIN = {"bot": "guild", "nonbot": "generic"}
 # 非 bot 类：可派发角色只出契约内的事，prompt 走 `render_v8_prompt`（角色指令正文，无人格拷贝）。
@@ -832,9 +832,9 @@ def override_path(root: Path, role_id: str, kind: str) -> Path:
 
 
 def override_ids(root: Path) -> tuple[str, ...]:
-    """覆盖层可以按职业模板写，也可以按人物写。
+    """覆盖层可以按角色写，也可以按人物写。
 
-    按职业写＝该职业的渲染产物一起生效；按人物写（`ellen_joe`/`reinhardt` 这类
+    按角色写＝该角色的渲染产物一起生效；按人物写（`ellen_joe`/`reinhardt` 这类
     直接由 OpenBot 承载、没有兼容 role_id 的人）＝只对该 agent 生效。人物 id 从
     映射层现读，新增成员自动可写覆盖层，不用回来改这里。
     """

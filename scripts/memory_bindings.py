@@ -196,7 +196,7 @@ def validate(root) -> list[str]:
         bank_id = b.get("bank_id")
         role_id = b.get("role_id")
         if role_id is not None and role_id not in ROLE_IDS:
-            problems.append(f"{where}: role_id {role_id!r} 不是 canon 职业（人物身份以 person_role_id 为键）")
+            problems.append(f"{where}: role_id {role_id!r} 不是 canon 角色（人物身份以 person_role_id 为键）")
         person = by_agent.get(agent_id)
         if person is None:
             problems.append(f"{where}: 未知人物（openbot_agent_id 不在 {PERSON_ROLE_IDS_FILE} 里）")

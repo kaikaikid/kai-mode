@@ -1,6 +1,6 @@
 # 运行输出契约（v1）
 
-> 正本依据：`C-flywheel-skill-design.md` §4。三个 v1 子命令**必须吐同一形状**。
+> 正本依据：`SKILL.md` 与本节。三个 v1 子命令**必须吐同一形状**。
 
 ## JSON 形状
 
@@ -66,7 +66,7 @@
 
 ## evaluate --round-file 新增指标
 
-`--round-file` 读 `Shared/kai-team/dna-audit/round-exchange-contract.md` 的中间格式，
+`--round-file` 读外置中间格式（`Shared/kai-team/dna-audit/round-exchange-contract.md`，**外置依赖，未随仓分发**，仓内无此目录）的中间格式，
 gold=human 侧、pred=ai 侧；集合级 `micro`／`macro`／`tp`／`fp`／`fn`／`samples` 不变。
 `artifacts[0].metrics.by_subfield` 按 `subfield_key` 给
 `tp / fp / fn / hit_rate / confirmed / rejected / rejected_with_replacement / samples`；

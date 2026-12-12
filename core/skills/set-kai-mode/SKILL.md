@@ -173,10 +173,10 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 
 | 产品形态 | 装什么 | 人设 |
 |---|---|---|
-| `bot`（有 bot 身份，要独立记忆库与职业层） | 七份具名子代理全装 | 完整人设；职责由 `adapters/profiles.json` 的 Profile 给 |
+| `bot`（有 bot 身份，要独立记忆库与在岗角色） | 七份具名子代理全装 | 完整人设；职责由 `adapters/profiles.json` 的 Profile 给 |
 | `nonbot`（普通项目里当助手） | 只装有模板的四份：`researcher`、`Plan`、`implementer`、`reviewer`；`Explore`／`general-purpose`／`adjudicator` 视宿主而定 | 只有主对话人设一份；子代理走无人格契约投影 |
 
-**职业层（职位）只在 `bot` 类生效**：非 bot 不建职位槽，`profession` 只当职能定位。
+**岗位（在岗角色）只在 `bot` 类生效**：非 bot 不建岗位槽，`profession` 只当职能定位。
 
 落点：把 `agents/*.md` 复制到宿主子代理目录（`qoder=.qoder/agents`、`claude=.claude/agents`、
 `copilot=.github/agents`、`cursor=.cursor/agents`、`codex/opencode=.ai/roles`，机器面见 `adapters/role-hosts.json` 的 `dest_dir`）。

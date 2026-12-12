@@ -132,7 +132,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "359c382d03875b55d655270475dbcb742764f99d473e70b40258971a37c7f657",
+      "role_instruction_sha256": "727339efa6e41685d7d2d526400bc56e7f1a0efa462ab899fde1899d46b72279",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -189,7 +189,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "a4523139db7936ad841cd5b036543a8d93e14fe72b58874a6c684408aa739145",
+      "role_instruction_sha256": "d55920aae1cc0ac3a590e034034b8aaf3130b03be07eaa029e0f9ec6caaf278a",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
@@ -244,7 +244,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "8db721525c746368324d84026088f0cc91474e9918c77004a672965742523658",
+      "role_instruction_sha256": "402e005e370d37fd7ea28df6593dd933585bb50bfd310af6039e25533b2f07af",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -301,7 +301,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "f3295eb844e647b96ccf9744c0e8f5d9e52db7748a72e32b282e14a016951093",
+      "role_instruction_sha256": "dd48e2b3bbd673ca7dd9a9a9ff6379b186c18d6cca178efcdebf34ae46a9bd77",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
@@ -349,7 +349,7 @@
       "profile_id": "snow",
       "role": "snow",
       "role_instruction": "roles/role-instructions/snow.md",
-      "role_instruction_sha256": "a640b4bbbd42fb97e4990146df404022d425fde190cf81ae073eb36df8dc1f7f",
+      "role_instruction_sha256": "253479030d6dc31b543b5c616620e9c86d8907a9c63fe757eacbc8d47b76341d",
       "sandbox": {
         "level": "readonly",
         "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。",

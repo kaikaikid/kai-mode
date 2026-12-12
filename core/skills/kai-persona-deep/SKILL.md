@@ -53,7 +53,7 @@ python scripts/render-roles.py prompt --profile kona
 
 输出里带 `core_protocol_sha256` 与 `role_instruction_sha256` 两枚指纹，可用来确认读到的是不是当前版本。
 
-**v8 变更**：v7 的 `roles/persona/<role_id>.json` depth 块与 `roles/canon` 职业正本已退役，`render-roles.py depth` 子命令随之取消；深度材料并进角色指令的「身份」段，别再去找 persona／canon 文件（归档见 `C:/tmp/kai-mode-v7-archive/2026-12-07/`）。
+**v8 变更**：v7 的 `roles/persona/<role_id>.json` depth 块与 `roles/canon` 职业正本已退役，`render-roles.py depth` 子命令随之取消；深度材料并进角色指令的「身份」段，别再去找 persona／canon 文件（归档见 `C:/tmp/kai-mode-v7-archive/2026-12-07/`）。 <!-- canon:allow-retired -->
 
 ## 三条纪律
 

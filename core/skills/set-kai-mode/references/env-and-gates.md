@@ -19,12 +19,13 @@ test -d <前端目录>/node_modules || echo "缺依赖：树内用项目自己�
 - 全量前端腿不在工作树跑：由门卫／侍从长在主树合并后跑。
 - 工作树里的环境假红先回主树复核再定性，别开产品票。
 
-## 5. doctor
+## 5. 门禁
+
+全量体检在维护者侧执行，**不随本技能分发**。随仓可跑的两道：
 
 ```bash
-python scripts/ready.py                  # 快检三合一（脚本在项目仓）
-python scripts/env-doctor.py --hooks     # 钩子与正本同源
-python scripts/framework-gate.py --selftest
+python scripts/check-registry.py           # 能力登记册六项校验（manifests/capability-registry.json）
+python scripts/gen-adr-index.py --check    # ADR 索引与正本一致
 ```
 
 读数**只能出自门**；红就报红，不静默吞错。长期红的门只走基线文件，不在本技能里改判据。

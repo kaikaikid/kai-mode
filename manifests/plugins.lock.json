@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "13c2ffc9e1632f18fd442313a97aa7f68c4b0a2296e6bbdb42e6fb17e5097774",
+      "digest": "d1a71a42f0812eacd2cc4d3dee49b19aef61be9b2d0fac1799848b2b841b1fcd",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -58,7 +58,7 @@
     },
     "dna": {
       "version": "0.1.0",
-      "digest": "78d35205549337ced07ad36bd5fb3c5295a9fdd361fce5ee0ea0de8654856aa6",
+      "digest": "41d3f15cd0dcbcd9afcffb8891f9cc551a46433e4b2b2b3ec0ac439ebe81ea54",
       "skills": {
         "dna-flywheel": "0.1.0"
       },

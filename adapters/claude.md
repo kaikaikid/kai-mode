@@ -64,7 +64,7 @@ claude -p "读取并执行 <项目仓根>/.claude/skills/gold/SKILL.md 全文；
 ## 开票归属钩子（PreToolUse）
 
 `gh` 落在哪仓看 cwd：在项目仓里跑 `gh issue create` 就把票开到项目仓。治法是宿主钩子拒掉缺 `--repo` 的开票命令；
-判据住 `set-kai-mode/scripts/issue-guard.py`，**只在 `set-kai-mode` 第 6 步安装**，本文件只写接法与验收。
+判据住 `core/skills/set-kai-mode/scripts/issue-guard.py`，**只在 `set-kai-mode` 第 6 步安装**，本文件只写接法与验收。
 
 ```json
 {

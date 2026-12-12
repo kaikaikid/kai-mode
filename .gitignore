@@ -46,3 +46,6 @@ __pycache__/
 
 # 结构页是现场快照（含 HEAD/哈希/mtime），每次重跑都变，不入仓；生成器见 scripts/build_kai_mode_map.py
 /kai-mode-structure-flow.html
+
+# 开发期体检脚本与日志（一次性中间产物，不入库）
+/temp/

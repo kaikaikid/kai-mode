@@ -4,7 +4,7 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-12-11
 sources: [core/skills/gold/SKILL.md, ops/skills/incident-response/SKILL.md, ops/skills/runbook/SKILL.md, dna/skills/dna-flywheel/SKILL.md]
-description: 猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。产物是恢复、步骤或读数。触发（酒馆）：出事了、止血、追痕迹、设个陷阱；（通用）救火、线上挂了、巡检、上线、回滚、运维手册、incident、runbook、health、alert。不做：事故中改产品代码、猜根因。
+description: 猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。产物是恢复、步骤或读数。触发（酒馆）：出事了、止血、追痕迹、设个陷阱；（通用）救火、线上挂了、巡检、上线、回滚、运维手册、incident、runbook、health、alert；（行业）模型服务挂了、agent 跑飞、token 超限、评测红、pipeline 卡死、MCP 连不上、推理变慢。不做：事故中改产品代码、猜根因。
 version: 0.2.0
 updated: 2026-12-11
 allowed-tools: Read Grep Bash

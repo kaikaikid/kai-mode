@@ -549,7 +549,7 @@ def chk_memory_quality(root: str, ms):
     for b in sorted(declared - set(banks)):
         bad.append(f"层里声明的 bank {b} 在 banks 里没说明")
 
-    # v8：职业模板层（roles/canon）已退役，bank_id 恒 null 的口径改由角色指令承接。
+    # v8：职业模板层（roles/canon）已退役，bank_id 恒 null 的口径改由角色指令承接。  # canon:allow-retired
     roles_dir = _os.path.join(root, "roles", "role-instructions")
     if _os.path.isdir(roles_dir):
         for name in sorted(_os.listdir(roles_dir)):

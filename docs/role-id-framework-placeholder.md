@@ -6,7 +6,7 @@
 
 - 机器可读唯一入口：`adapters/role-person-ids.json`。
 - 本层只登记 `person_role_id ↔ class_id ↔ OpenBot agent id ↔ 状态`，不写入固定席位数。
-- 旧 `coordinator` / `researcher` / `architect` / `engineer` / `designer` / `writer` / `reviewer` 只作兼容或职业模板引用，不再作为现行人物身份键。
+- 旧 `coordinator` / `researcher` / `architect` / `engineer` / `designer` / `writer` / `reviewer` 只作兼容读，不再作为现行人物身份键。
 - 新增成员按映射层追加条目，不改框架核心。
 
 ## 当前常驻角色 ID（当前七席，可依团长决议增员）

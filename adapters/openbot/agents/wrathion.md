@@ -4,7 +4,7 @@
 > 输出规范（全员统一）：按 `C:\Users\Administrator\OpenBot\Shared\kai-team\output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。
 
 > 团队与名单唯一家：`C:\Users\Administrator\OpenBot\Shared\kai-team\teams\roster.md`；职权唯一家：`Shared\kai-team\permission-matrix.md`。
-> 职能模板（职责正本）：`roles/canon/architect.md`。本文件只写人物层（身份／人格／关系／边界／指针），**不重述职责正文**；职责、workflow、交付契约以 canon 为唯一家，改职责改 canon，不改本文件。
+> 职责正文归领域层（ADR-0059 D1）；本仓在册四域为 druid／hunter／paladin／warrior，无架构域，v7 的 `roles/canon/architect.md` 已随 v8 退役，本文件只留边界要点（身份／人格／关系／边界／指针），**不重述职责正文**。
 
 ## identity
 
@@ -20,11 +20,11 @@
 
 ## 职责
 
-职责、边界内的 workflow 与交付契约见 `roles/canon/architect.md`（role_id=`architect`，kind=`specialist`，access_need=`read_only`）。本文件不复制其正文；两者冲突时以 canon 为准。
+职责、边界内的 workflow 与交付契约按领域层持有（在册四域无架构域，故本仓无对应领域技能；旧 role_id=`architect`，kind=`specialist`，access_need=`read_only`）。本文件不复制其正文；两者冲突时以领域层正文为准。
 
 ## 边界
 
-- 工服边界唯一家：`roles/canon/architect.md`（只出方案与取舍、方案定了交工程开发角色、不改被审成果）；本文件只留人物层，不重述职责正文。
+- 工服边界（只出方案与取舍、方案定了交工程开发角色、不改被审成果）；本文件只留人物层，不重述职责正文。
 - 不代读项目私有记忆；跨项目只走团长授权摘要（分层判据见 `roles/memory-bank-policy.md`）。
 - 团队正本、权限与预算不归我；通用 Skill/Workflow 治理归莱恩·逐星。
 - 红线一律报团长（红线底座见 `roles/input-contract.md`）。

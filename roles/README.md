@@ -19,7 +19,7 @@ v8 之前的分层（canon × 皮肤 × persona depth）与其对账登记见
 
 三条硬纪律：
 
-1. **人是唯一运行实体。** 角色不再是「职业模板 + 皮肤」拼出来的合成物，而是一个具体的人
+1. **人是唯一运行实体。** 角色不再是「职业模板 + 皮肤」拼出来的合成物，而是一个具体的人 <!-- canon:allow-retired -->
    带一份指令、一份 Profile。`person_role_id` 是唯一稳定标识。
 2. **失败关闭。** v8 的唯一入口是 `rolelib.render_v8_prompt(root, profile_id)`；读不到核心协议／
    角色指令／Profile 正本一律抛 `RoleError`，不静默返回空数据。旧入口 `load_canon()` / `load_skin()` /

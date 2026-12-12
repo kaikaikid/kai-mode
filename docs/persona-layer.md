@@ -11,7 +11,7 @@
 > 下面讲的 canon／skin／persona 三层是三者的 v7 形态，**不要再按本文新建目录**。
 
 > 三层分工：**canon**＝职责四块（宿主中立，逐字共用）· **skin**＝名字/身份/性格 · **persona**＝人格分层与记忆接口。
-> 正本住 `roles/persona/<role>.json`，校验器与 `doctor.py` 的 `persona-layer` 机器门已随层一并删除。
+> 正本住 `roles/role-instructions/<person_id>.md`（v8 起人格并入角色指令，`roles/persona/` 已移入隔离区），校验器与 `doctor.py` 的 `persona-layer` 机器门已随层一并删除。
 >
 > **别和「人格层激活」混为一谈**：装配技能里那节（`core/skills/set-kai-mode/references/default-entry.md`）
 > 管的是**把 canon＋skin 渲染成会话提示词**这件装配动作，口语里也简称「人格层」；

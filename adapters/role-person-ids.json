@@ -19,7 +19,7 @@
       "permission_matrix",
       "person_role_id_mapping"
     ],
-    "note_class_id": "class_id 是旧模型遗留的职业模板标注（ADR-0038），与工服层重复；保留仅为历史兼容读，不再承担语义。角色组合由 Profile（`adapters/profiles.json`）与角色指令描述，不是人身上的锁死字段。"
+    "note_class_id": "class_id 是旧模型遗留的角色模板标注（ADR-0038），与工服层重复；保留仅为历史兼容读，不再承担语义。角色组合由 Profile（`adapters/profiles.json`）与角色指令描述，不是人身上的锁死字段。"
   },
   "entries": [
     {

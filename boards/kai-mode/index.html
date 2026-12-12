@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN" data-ui-theme="soft"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>kai-mode 任务看板</title>
+<style>
+/* ── Token：KWP（anthropics/knowledge-work-plugins）看板皮肤。
+      暖白纸底 #faf9f5 · 陶橙强调 #D97757 · 卡片白 · 发丝描边。
+      改皮肤只改这里；使用面禁硬编码色值。暗档由 html[data-theme=dark] 整块覆盖。 ── */
+:root{
+--bg-primary:#faf9f5;--bg-secondary:#F5F4EF;--bg-card:#FFFFFF;
+--text-primary:#141413;--text-secondary:#5c5c5a;--text-muted:#6f6f6b;
+--accent:#D97757;--accent-hover:#c4684a;--accent-text:#B4552F;--accent-strong:#A54E2E;--accent-strong-hover:#8F4325;--warn:#8A6116;--border:#e5e4df;--border-light:#eeeee9;
+--shadow:rgba(20,20,19,.04);--shadow-hover:rgba(20,20,19,.08);
+--positive:#4A7A49;--negative:#B0412B;--info:#3E6675;
+--radius:10px;--radius-lg:14px;--radius-pill:999px;
+--gap:16px;--sidebar-w:216px;
+--font:14px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+html[data-theme="dark"]{
+--bg-primary:#141413;--bg-secondary:#1d1d1b;--bg-card:#242421;
+--text-primary:#f5f4ef;--text-secondary:#a9a9a4;--text-muted:#94948e;
+--accent:#e08c6b;--accent-hover:#eda283;--accent-text:#eda283;--accent-strong:#a9553a;--accent-strong-hover:#8F4325;--warn:#e0a94a;--border:#34342f;--border-light:#2c2c28;
+--shadow:rgba(0,0,0,.3);--shadow-hover:rgba(0,0,0,.45);
+--positive:#8fbc8f;--negative:#e08c7b;--info:#8fb3bf}
+*{box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{
+animation-duration:.01ms!important;animation-iteration-count:1!important;
+transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.skip{position:fixed;left:-9999px;top:0;z-index:100}
+.skip:focus{left:12px;top:12px;background:var(--bg-card);color:var(--text-primary);
+padding:8px 14px;border-radius:8px;border:1px solid var(--border);
+box-shadow:0 2px 8px var(--shadow-hover);font-size:13px;font-weight:600;text-decoration:none}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg-primary);color:var(--text-primary);font:var(--font);
+-webkit-font-smoothing:antialiased}
+a{color:inherit}
+/* 壳：左栏导航 + 主区（KWP dashboard.html 的 header/aside 骨架） */
+.shell{display:flex;gap:var(--gap);padding:12px;align-items:flex-start;min-height:100vh}
+.side{flex:0 0 var(--sidebar-w);width:var(--sidebar-w);background:var(--bg-card);
+border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:16px;
+display:flex;flex-direction:column;gap:16px;position:sticky;top:12px;
+max-height:calc(100vh - 24px);overflow:auto}
+.main{flex:1 1 auto;min-width:0;padding:4px 8px 64px}
+.inner{max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:28px;height:28px;border-radius:8px;background:var(--accent-strong);
+color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px;flex:0 0 auto;
+letter-spacing:.02em}
+.brand b{font-size:15px;font-weight:600}
+.grp-t{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.06em;
+text-transform:uppercase;padding:0 0 4px 6px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;
+border-radius:8px;color:var(--text-secondary);text-decoration:none;font-size:13px;
+font-weight:500;transition:background .12s ease}
+.nav a .c{margin-left:auto;font-size:11px;font-weight:600;color:var(--text-muted);
+background:var(--bg-secondary);border-radius:var(--radius-pill);padding:1px 7px;
+min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.nav a:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.nav a[aria-current=page]{background:var(--bg-secondary);color:var(--text-primary);font-weight:600}
+.nav a[aria-current=page] .c{background:var(--accent-strong);color:#fff}
+.side .foot{margin-top:auto}
+.side .foot summary{font-size:12px;color:var(--text-muted);cursor:pointer;
+padding:6px 4px;list-style:none}
+.side .foot summary::-webkit-details-marker{display:none}
+.side .foot p{margin:0;font-size:12px;line-height:1.7;color:var(--text-secondary)}
+.page-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.page-head .eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;
+text-transform:uppercase;color:var(--accent-text);width:100%;margin-bottom:-6px}
+.page-head h1{margin:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.page-head .read{font-size:12px;color:var(--text-secondary)}
+.page-head .read b{color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.page-head .read.is-warn b{color:var(--text-primary);
+box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--negative) 70%,transparent)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tools .sp{flex:1 1 auto}
+.tbtn{height:30px;min-width:30px;padding:0 12px;border:1px solid var(--border);
+background:var(--bg-card);border-radius:8px;color:var(--text-secondary);
+font:500 13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+transition:all .12s ease}
+.tbtn:hover{border-color:var(--border);color:var(--text-primary);box-shadow:0 1px 3px var(--shadow-hover)}
+.tbtn:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.tbtn.is-primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff;font-weight:600}
+.tbtn.is-primary:hover{background:var(--accent-strong-hover);border-color:var(--accent-strong-hover)}
+.tbtn .k{font-size:11px;color:var(--text-muted);border:1px solid var(--border);
+border-radius:6px;padding:0 4px}
+.viewtoggle{display:flex;gap:4px;background:var(--bg-secondary);padding:3px;border-radius:9px}
+.viewtoggle button{background:transparent;border:none;padding:5px 12px;font-size:13px;
+color:var(--text-muted);border-radius:7px;cursor:pointer;font-weight:500}
+.viewtoggle button:hover{color:var(--text-primary)}
+.viewtoggle button.active{background:var(--bg-card);color:var(--text-primary);
+box-shadow:0 1px 2px var(--shadow)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin:0 0 16px}
+.b2{grid-column:span 2}
+.card{background:var(--bg-card);border:1px solid var(--border-light);
+border-radius:var(--radius);box-shadow:0 1px 3px var(--shadow);padding:16px 18px;min-width:0}
+.card .lab{margin:0 0 4px;font-size:12px;color:var(--text-muted);
+display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.05em}
+.card .lab i{width:6px;height:6px;border-radius:50%;background:var(--text-muted);flex:0 0 auto}
+.card .num{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;
+letter-spacing:-.02em}
+.card .sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.card .num svg{vertical-align:middle;margin-left:8px;opacity:.5;overflow:visible}
+.card.is-warn .lab i{background:var(--negative)}
+.card.is-warn .num{color:var(--negative)}
+.card.is-hot .lab i{background:var(--accent)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:6px}
+.card[role=button]{cursor:pointer;transition:all .15s ease}
+.card[role=button]:hover{box-shadow:0 4px 12px var(--shadow-hover);border-color:var(--border)}
+.card.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.card.dir{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.card.dir p{margin:0;font-size:14px;line-height:1.5}
+.flag{margin:0 0 12px;padding:10px 14px;border:1px solid var(--negative);
+border-left-width:3px;border-radius:var(--radius);
+background:color-mix(in srgb,var(--negative) 7%,transparent);font-size:13px}
+.flag b{color:var(--negative)}
+.sect{background:var(--bg-card);border:1px solid var(--border-light);
+border-radius:var(--radius);box-shadow:0 1px 3px var(--shadow);margin:0 0 12px}
+.sect>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;
+padding:14px 18px}
+.sect>summary::-webkit-details-marker{display:none}
+.sect>summary h2{margin:0;font-size:15px;font-weight:600}
+.sect>summary .hint{font-size:12px;color:var(--text-muted)}
+.sect>summary .arw{margin-left:auto;font-size:12px;color:var(--text-muted)}
+.sect-body{padding:0 18px 16px}
+.sect.urgent{border-left:3px solid var(--accent)}
+.sect.urgent .hint.is-over{color:var(--negative);font-weight:600}
+.urgent-box{background:var(--bg-secondary);border-radius:var(--radius);
+padding:12px 16px}
+.urgent-box .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.urgent-box .hd b{font-size:13px;font-weight:600}
+.urgent-box .hd span{margin-left:auto;font-size:12px;color:var(--text-muted)}
+.urgent-box ol{margin:0;padding:0;list-style:none}
+.urgent-box li{padding:6px 0;font-size:13px}
+.urgent-box li+li{border-top:1px solid var(--border-light)}
+.urgent-box li em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-style:normal;font-size:12px;
+color:var(--text-muted);margin-top:2px}
+.sect .empty code,.urgent-box code{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.shift{background:var(--bg-secondary);border-radius:var(--radius);padding:12px 16px}
+.shift .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.shift .hd b{font-size:13px;font-weight:600}
+.shift .hd span{margin-left:auto;font-size:12px;color:var(--text-muted)}
+.shift ol{margin:0;padding:0;list-style:none}
+.shift li{padding:6px 0;font-size:13px}
+.shift li+li{border-top:1px solid var(--border-light)}
+.shift li a{font-size:12px;font-weight:600;text-decoration:none;color:var(--text-secondary);
+margin-right:6px}
+.shift li a:hover{color:var(--accent-text)}
+.shift li em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-style:normal;font-size:12px;color:var(--text-muted);
+line-height:1.5;margin-top:2px}
+.shift .zero{font-size:12px;color:var(--text-muted)}
+.qrow{display:flex;align-items:baseline;gap:10px;padding:7px 0;font-size:13px}
+.qrow+.qrow{border-top:1px solid var(--border-light)}
+.qrow .tk{font-size:12px;font-weight:600;color:var(--text-secondary);min-width:56px}
+.qrow .ac{font-size:12px;color:var(--text-muted);min-width:52px;
+font-variant-numeric:tabular-nums}
+.qrow .sha{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--text-muted)}
+.qrow .br{color:var(--text-secondary);font-size:12px}
+.qrow .held{margin-left:auto;font-size:11px;font-weight:600;color:var(--negative)}
+.board{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 16px;align-items:flex-start;scroll-snap-type:x proximity;scrollbar-gutter:stable}
+.col{background:var(--bg-secondary);border-radius:12px;min-width:280px;max-width:340px;
+flex:0 0 300px;display:flex;flex-direction:column;max-height:clamp(360px,60vh,760px);scroll-snap-align:start}
+.colhead{padding:12px 14px;font-weight:600;font-size:12px;text-transform:uppercase;
+letter-spacing:.05em;color:var(--text-secondary);display:flex;
+justify-content:space-between;align-items:center}
+.colhead .cnt{background:var(--bg-card);padding:2px 9px;border-radius:var(--radius-pill);
+font-size:11px;font-weight:500;color:var(--text-muted)}
+.colcards{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;min-height:60px;scrollbar-gutter:stable}
+.kcard{background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius);
+padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px var(--shadow);
+transition:box-shadow .15s ease,border-color .15s ease}
+.kcard:hover{box-shadow:0 4px 12px var(--shadow-hover);border-color:var(--border)}
+.kcard:hover .kt a.no,.kcard:focus-within .kt a.no{color:var(--accent-text)}
+.kcard:focus-within{border-color:var(--accent-text)}
+.kcard .kt{font-size:13px;font-weight:500;line-height:1.45}
+.kcard .kt .no{font-size:12px;font-weight:600;margin-right:6px}
+.kcard .km{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.kcard .kw{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.45}
+.kcard .kage{margin-left:auto;font-size:11px;color:var(--text-muted);
+font-variant-numeric:tabular-nums}
+.board-empty{font-size:12px;color:var(--text-muted);padding:8px 4px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--text-muted);
+padding:8px 12px 8px 0;white-space:nowrap;letter-spacing:.02em}
+th:first-child{padding-left:8px}
+th.fixed{cursor:default}
+td{padding:12px 12px 12px 0;vertical-align:top}
+td:first-child{padding-left:8px}
+tr.flight>td{border-top:1px solid var(--border-light)}
+tr.flight{cursor:pointer}
+tr.flight:hover>td{background:var(--bg-secondary)}
+tr.flight:focus-visible>td{background:var(--bg-secondary)}
+.no{font-size:12px;font-weight:600;text-decoration:none;color:var(--text-secondary);
+white-space:nowrap}
+.no:hover{color:var(--accent-text);text-decoration:underline}
+.msl{font-size:12px;color:var(--text-muted);margin-top:2px}
+.ttl{font-size:13px;font-weight:500;line-height:1.4}
+.ttl .why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;font-weight:400;color:var(--text-muted);
+line-height:1.5;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;margin-left:6px;
+border-radius:var(--radius-pill);color:var(--text-secondary);background:var(--bg-secondary);
+vertical-align:1px;white-space:nowrap}
+.tag.hi{color:var(--negative);background:color-mix(in srgb,var(--negative) 12%,transparent)}
+.chain{display:flex;gap:3px;margin-bottom:5px}
+.chain i{width:14px;height:4px;border-radius:var(--radius-pill);background:var(--border)}
+.chain i.on{background:var(--accent)}
+.chain i.e{background:var(--negative)}
+.chain i.d{background:var(--text-muted)}
+.stg{font-size:12px;color:var(--text-muted);white-space:nowrap}
+.own{display:inline-block;font-size:11px;font-weight:600;border-radius:var(--radius-pill);
+padding:2px 8px;color:var(--text-secondary);background:var(--bg-secondary);margin-top:4px;
+white-space:nowrap}
+.own.dash{background:transparent;color:var(--text-muted)}
+.infer{margin-left:4px;font-size:10px;font-weight:700;color:var(--info)}
+.upd{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums;
+white-space:nowrap}
+.upd.s{color:var(--text-primary);font-weight:600}
+.upd.s::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+background:var(--negative);margin-right:5px;vertical-align:1px}
+tr.grp>td{background:var(--bg-secondary);padding:7px 12px;font-size:12px;
+color:var(--text-muted)}
+tr.grp b{color:var(--text-primary);font-weight:600;font-size:12px;margin-right:6px}
+tr.grp .gbar{display:inline-block;width:72px;height:4px;background:var(--bg-card);
+border-radius:var(--radius-pill);overflow:hidden;vertical-align:middle;margin-right:8px}
+tr.grp .gbar i{display:block;height:100%;background:var(--accent)}
+tr.det{display:none}
+tr.det.open{display:table-row}
+tr.det>td{background:var(--bg-secondary);padding:12px 16px;border-top:1px solid var(--border-light)}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:4px 12px;font-size:13px;line-height:1.6}
+.kv .k{font-size:12px;color:var(--text-muted)}
+.kv .v{color:var(--text-secondary);word-break:break-word}
+.empty{padding:32px;text-align:center;color:var(--text-muted);font-size:13px}
+.miles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mile{background:var(--bg-secondary);border-radius:var(--radius);padding:12px 16px}
+.mile .r{display:flex;align-items:baseline;gap:8px;font-size:12px}
+.mile .r b{font-size:13px;font-weight:600}
+.mile .r span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.mile .bar{height:4px;background:var(--bg-card);border-radius:var(--radius-pill);
+margin-top:8px;overflow:hidden}
+.mile .bar i{display:block;height:100%;background:var(--accent)}
+.hands{display:flex;flex-direction:column}
+.hands a{display:flex;gap:12px;padding:7px 0;text-decoration:none;font-size:12px;
+color:var(--text-secondary)}
+.hands a+a{border-top:1px solid var(--border-light)}
+.hands a:hover{color:var(--accent-text)}
+.hands .dt{flex:0 0 84px;font-size:12px;color:var(--text-muted);
+font-variant-numeric:tabular-nums}
+.hands .ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.statusbar{position:fixed;left:calc(var(--sidebar-w) + 40px);right:24px;bottom:10px;z-index:8;
+height:30px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:12px;
+color:var(--text-secondary);border:1px solid var(--border-light);border-radius:var(--radius-pill);
+background:color-mix(in srgb,var(--bg-card) 88%,transparent);
+backdrop-filter:blur(12px) saturate(1.1);box-shadow:0 2px 8px var(--shadow)}
+.statusbar .lamp{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.statusbar .lamp i{width:6px;height:6px;border-radius:50%;background:var(--text-muted)}
+.statusbar .lamp.ok i{background:var(--positive)}
+.statusbar .lamp.bad i{background:var(--negative)}
+.statusbar .sp{margin-left:auto}
+.ov{position:fixed;inset:0;display:none;z-index:50;align-items:flex-start;
+justify-content:center;padding-top:14vh;background:rgba(20,20,19,.28)}
+.ov.open{display:flex}
+.pal{width:min(560px,92vw);background:var(--bg-card);border-radius:var(--radius-lg);
+box-shadow:0 12px 32px rgba(20,20,19,.18);padding:16px;border:1px solid var(--border)}
+.pal input{width:100%;height:38px;border:1px solid var(--border);background:var(--bg-primary);
+border-radius:9px;padding:0 14px;font:14px inherit;color:var(--text-primary);outline:none}
+.pal input:focus{border-color:var(--accent-text)}
+.pal .tip{margin:10px 0 0;font-size:12px;color:var(--text-muted);
+display:flex;align-items:center;gap:8px}
+.pal .tip b{color:var(--text-primary);font-weight:600;font-variant-numeric:tabular-nums}
+body.ov-open{overflow:hidden}
+@media(max-width:1080px){.bento{grid-template-columns:repeat(2,1fr)}.miles{grid-template-columns:1fr}}
+@media(max-width:860px){.shell{flex-direction:column}
+.side{position:sticky;top:0;z-index:6;flex:none;width:auto;max-height:none;flex-direction:row;flex-wrap:wrap;
+align-items:center;gap:6px 12px;padding:10px 12px;box-shadow:0 1px 0 var(--border-light)}
+.side>div{display:contents}.grp-t{display:none}
+.nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+.side .foot{display:none}
+.main{padding:8px 4px 64px}
+.statusbar{left:12px}
+.shifts{grid-template-columns:1fr}}
+@media(max-width:560px){.bento{grid-template-columns:repeat(2,1fr)}
+.tools{gap:6px}.tbtn{padding:0 10px;font-size:12px}
+.page-head .read{width:100%}.page-head .eyebrow{margin-bottom:0}
+.side{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}.side>div{flex:0 0 auto}
+.nav{flex-wrap:nowrap}.nav a{white-space:nowrap}.brand b{display:none}
+.sect-body{overflow-x:auto;scrollbar-width:none}
+.sect-body::-webkit-scrollbar{display:none}table{min-width:520px}
+.page-head h1{font-size:20px}}
+.pstamp{display:none}
+@media print{.side,.tools,.statusbar,.ov{display:none}
+.pstamp{display:block;margin:0 0 12px;font-size:12px;color:var(--text-muted)}
+.pstamp b{color:var(--text-primary)}
+.shell{display:block;padding:0}
+.main{background:transparent}.sect{box-shadow:none}
+tr.det{display:table-row}
+.col{max-height:none}.board{overflow:visible;flex-wrap:wrap}
+.colcards{overflow:visible}.skip{display:none}}
+
+/* ── C3 阶段语义：色族 + 字形 + 文字 三重编码。
+      色只分四族（中性/进行/行动/告警），避免彩虹；字形与左栏导航图标同源；
+      文字永远在——色盲、灰度打印、高对比度模式下任一通道单独成立。 ── */
+.tag[data-s]{--stg:var(--text-muted);--g:"\00B7";color:var(--stg);
+background:color-mix(in srgb,var(--stg) 10%,transparent);
+border:1px solid color-mix(in srgb,var(--stg) 32%,transparent)}
+.tag[data-s]::before{content:var(--g);font-weight:700;margin-right:4px}
+.tag[data-s="flying"]{--stg:var(--info);--g:"\25C9"}
+.tag[data-s="to_ship"]{--stg:var(--accent-text);--g:"\25B6"}
+.tag[data-s="stale"]{--stg:var(--warn);--g:"\25B2"}
+.tag[data-s="hold"]{--stg:var(--negative);--g:"\25A0"}
+.tag[data-s="ready"]{--stg:var(--positive);--g:"\25C7"}
+.tag[data-s="closed"]{--stg:var(--positive);--g:"\2713"}
+.tag[data-s="queued"]{--g:"\00B7"}
+.tag[data-s="assigned"]{--g:"\25CB"}
+.tag[data-s="unresolved"]{--g:"\00D7"}
+/* 看板卡片：左侧色条＝阶段，不读文字也能扫出告警列 */
+.kcard{border-left:3px solid var(--border)}
+.kcard[data-stage="flying"]{border-left-color:var(--info)}
+.kcard[data-stage="to_ship"]{border-left-color:var(--accent)}
+.kcard[data-stage="stale"]{border-left-color:var(--warn)}
+.kcard[data-stage="hold"]{border-left-color:var(--negative)}
+.kcard[data-stage="ready"]{border-left-color:var(--positive)}
+.kcard[data-stage="unresolved"]{border-left-color:var(--text-muted);border-left-style:dashed}
+/* 列表：阶段名加粗配色，与色条同源 */
+tr.flight[data-stage="to_ship"] .stg{color:var(--accent-text);font-weight:600}
+tr.flight[data-stage="stale"] .stg{color:var(--warn);font-weight:600}
+tr.flight[data-stage="hold"] .stg{color:var(--negative);font-weight:600}
+tr.flight[data-stage="flying"] .stg{color:var(--info);font-weight:600}
+/* 执行内核面：需要人优先；run 卡片只读，不参与拖拽 */
+.coding-needs{background:var(--bg-secondary);border-radius:var(--radius);padding:10px 14px;
+margin-bottom:10px;border-left:3px solid var(--negative)}
+.coding-needs .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.coding-needs .hd b{font-size:13px;font-weight:600}
+.coding-needs .hd span{margin-left:auto;font-size:12px;color:var(--text-muted)}
+.coding-needs ol{margin:0;padding:0;list-style:none}
+.coding-needs li{padding:6px 0;font-size:13px;line-height:1.5}
+.coding-needs li+li{border-top:1px solid var(--border-light)}
+.coding-needs li em{display:block;font-style:normal;font-size:12px;color:var(--text-muted);margin-top:2px}
+.coding-fleets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.coding-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.coding-card{background:var(--bg-secondary);border-radius:var(--radius);padding:10px 12px;
+border-left:3px solid var(--border)}
+.coding-card.needs{border-left-color:var(--negative)}
+.coding-card .chd{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600;
+line-height:1.4}
+.coding-card .chd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coding-card .chd .rid{margin-left:auto;font-family:ui-monospace,Consolas,monospace;
+font-size:11px;font-weight:400;color:var(--text-muted);white-space:nowrap}
+.coding-card .cmeta{font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.5}
+.coding-card .cbar{height:4px;background:var(--bg-card);border-radius:var(--radius-pill);
+margin-top:7px;overflow:hidden}
+.coding-card .cbar i{display:block;height:100%;background:var(--accent)}
+.coding-trend{display:flex;align-items:center;gap:6px;margin:0 0 10px;
+font-size:11px;color:var(--text-muted);flex-wrap:wrap}
+.coding-trend .ct-l{white-space:nowrap}
+.coding-trend .ct-b{letter-spacing:2px;font-size:10px;line-height:1;white-space:nowrap}
+</style></head><body>
+<a class="skip" href="#s-board">跳到任务看板</a>
+<div class="shell">
+<aside class="side"><div class="brand"><span class="mark" aria-hidden="true">FC</span><b>kai-mode 任务看板</b></div><div><div class="grp-t">段</div><nav class="nav" id="nav"><a href="#s-coding" data-sec="s-coding"><span class="ic" aria-hidden="true">⏱</span>执行内核<span class="c">1</span></a><a href="#s-urgent" data-sec="s-urgent"><span class="ic" aria-hidden="true">▲</span>紧急任务<span class="c">0</span></a><a href="#s-shift" data-sec="s-shift"><span class="ic" aria-hidden="true">▤</span>任务表<span class="c">0</span></a><a href="#s-board" data-sec="s-board"><span class="ic" aria-hidden="true">✈</span>任务看板<span class="c">12</span></a><a href="#s-mile" data-sec="s-mile"><span class="ic" aria-hidden="true">◎</span>里程碑<span class="c">1</span></a><a href="#s-hand" data-sec="s-hand"><span class="ic" aria-hidden="true">▥</span>交接日报<span class="c">0</span></a></nav></div><div><div class="grp-t">按阶段筛</div><nav class="nav" id="stages"><a href="#s-board" data-stage="all"><span class="ic" aria-hidden="true">○</span>全部<span class="c">12</span></a><a href="#s-board" data-stage="queued"><span class="ic" aria-hidden="true">·</span>排队<span class="c">11</span></a></nav></div><details class="foot"><summary>口径与数据源</summary><p>施工中＝任务表施工中段 或 分支近期有提交；有指派人／只有残留分支<b>不算施工中</b>。<br>停滞＝施工中证据超过阈值没动（阈值按阶段分档，写在板配置里）。<br>负责角色带「推」＝按协议推断，不是有人认领。<br>库 board.db · 人面未收尾全量不截断。<br>未收尾＝有票面（能在 GitHub 对上）＋无票面（残留分支、无票热修）⇒ 它会比 GitHub 的 open 数大，差额是本地施工中的残留，不是漏抓。</p></details></aside>
+<main class="main"><div class="inner">
+  <p class="pstamp">打印件 · 快照 <b>2026-12-12 01:40</b> · run 20261211T174015Z ·
+    未收尾 12 张（屏上可交互，纸上是死数）</p>
+  <header class="page-head">
+    <span class="eyebrow">RUN · ADR-0058 校准任务全景</span>
+    <h1>kai-mode 任务看板</h1>
+    <span class="read" id="stamp">快照 <b>2026-12-12 01:40</b> ·
+      <span id="age" data-ts="1797010816000">刚刚</span></span>
+    <span class="read"><b>12</b> 张未收尾
+      （有票面 0 · 无票面 12）·
+      <b>20</b> 张已收尾</span>
+  </header>
+  <div class="tools">
+    <button class="tbtn" id="qbtn" title="搜索（Ctrl+K）">搜索<span class="k">Ctrl K</span></button>
+    <div class="viewtoggle" id="viewtoggle">
+      <button id="boardBtn" class="active" type="button">看板</button>
+      <button id="listBtn" type="button">列表</button>
+    </div>
+    <button class="tbtn" id="expand" title="展开或收起全部行细节">展开细节</button>
+    <button class="tbtn" id="theme" title="切换亮暗">◐ 外观</button>
+    <span class="sp"></span>
+    <button class="tbtn is-primary" id="refresh"
+      title="重读磁盘上最新的板；要立刻重建请双击板目录的 refresh.vbs">刷新</button>
+  </div>
+  <div class="flag" role="alert">源未全绿 ⇒ 板上的数可能偏少：<b>ship-queue</b>（skipped） 项目配置实例缺 paths.state_dir，读不到队列；<b>tower</b>（skipped） 项目配置实例缺 paths.state_dir，读不到令牌；<b>issues</b>（skipped） --no-network：跳过票面（不冒充已读取）。</div>
+  <div class="bento"><div class="card b1"><p class="lab"><i aria-hidden="true"></i>未收尾</p><div class="num" title="近 24 轮未收尾趋势">12</div><div class="sub">有票面 0 · 无票面 12</div></div><div class="card b1 is-hot" data-stage="to_ship" role="button" tabindex="0"><p class="lab"><i aria-hidden="true"></i>待发货</p><div class="num" title="近 24 轮待发货趋势">0</div><div class="sub">康娜合并推送</div></div><div class="card b1 is-warn" data-stage="stale" role="button" tabindex="0"><p class="lab"><i aria-hidden="true"></i>停滞</p><div class="num" title="近 24 轮停滞趋势">0</div><div class="sub">超阈值没动</div></div><div class="card b1 is-warn" data-stage="hold" role="button" tabindex="0"><p class="lab"><i aria-hidden="true"></i>卡点</p><div class="num">0</div><div class="sub">等解</div></div><div class="card b1 " data-stage="flying" role="button" tabindex="0"><p class="lab"><i aria-hidden="true"></i>施工中</p><div class="num">0</div><div class="sub">有活证据</div></div><div class="card b1"><p class="lab"><i aria-hidden="true"></i>今日任务表</p><div class="num">0<span style="font-size:14px;font-weight:500;color:var(--text-muted)"> 行 · 任务表只由康娜写</span></div><div class="sub">今天还没有任务表</div></div><div class="card b2 dir"><p class="lab"><i aria-hidden="true"></i>下一轮方向</p><p>当前没有待发货；施工中 0 张，按审查判词推进。</p></div></div>
+  <details class="sect" id="s-coding" open><summary><h2>执行内核</h2><span class="hint">1 个 run · 需要人 0 · 等门 0 · 加急 0</span><span class="arw" aria-hidden="true">收起</span></summary><div class="sect-body"><div class="coding-fleets"><span class="tag">kaikaikid-6b116e1c3dpn · run 0 · 队员 0/5</span></div><div class="coding-grid"><div class="coding-card"><div class="chd"><span class="tag" data-s="closed">完成</span><b>R1-R14 架构修复全部落盘</b><span class="rid">r-6b116e1cxldv</span></div><div class="cmeta">任务 6/6 · 在跑 0 · 挡住 0 · kaikaikid-6b116e1c3dpn</div><div class="cbar"><i style="width:100%"></i></div><div class="cmeta">done</div><div class="cmeta">8 天前</div></div></div></div></details>
+  <details class="sect urgent" id="s-urgent" open><summary><h2>紧急任务</h2><span class="hint">加急委托 · 用户直连加急通道 · 协议同刻只许 1 张</span><span class="arw" aria-hidden="true">收起</span></summary><div class="sect-body"><p class="empty">当前没有加急任务。<br>亮起方式（任一即可）：① 给票打 <code>ace-queue</code> 标签；② 或落加急委托任务表 <code>&lt;任务表目录&gt;/&lt;日期&gt;-ace.md</code>（该表只由加急委托写）。</p></div></details>
+  <details class="sect" id="s-shift" open><summary><h2>任务表</h2><span class="hint">置顶 · 先看今天谁干什么 · 任务表只由康娜写</span><span class="arw" aria-hidden="true">收起</span></summary><div class="sect-body"><div class="shifts"><div class="shift"><div class="hd"><b>engineer</b><span>0 行 · —</span></div><ol><li>今天没有任务行</li></ol></div></div></div></details>
+  <details class="sect" id="s-queue"><summary><h2>待发货队列</h2><span class="hint">未接 ship-queue 源</span><span class="arw" aria-hidden="true">展开</span></summary></details>
+  <details class="sect" id="s-board" open>
+    <summary><h2>任务看板</h2><span class="hint" id="crumb" aria-live="polite">12 张未收尾 · 看板按阶段分列</span>
+      <span class="arw" aria-hidden="true">收起</span></summary>
+    <div class="sect-body">
+      <div id="boardView"><div class="board" id="board"><section class="col" data-col="queued"><div class="colhead">排队<span class="cnt">11</span></div><div class="colcards"><div class="kcard" data-stage="queued" data-search=" t0 对账登记：3 个已落提交补记来源与结论  archivist   "><div class="kt"><span class="no">-</span>T0 对账登记：3 个已落提交补记来源与结论</div><div class="km"><span class="own">archivist</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t1 任务看板发布为 magpie artifact  engineer   "><div class="kt"><span class="no">-</span>T1 任务看板发布为 magpie artifact</div><div class="km"><span class="own">engineer</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t2 术语表清退：98 行退役标记三分类  archivist   "><div class="kt"><span class="no">-</span>T2 术语表清退：98 行退役标记三分类</div><div class="km"><span class="own">archivist</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t3 四域补 ai 行业通用触发词  architect   "><div class="kt"><span class="no">-</span>T3 四域补 AI 行业通用触发词</div><div class="km"><span class="own">architect</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t4 七场景落地 roles/scenes  architect   "><div class="kt"><span class="no">-</span>T4 七场景落地 roles/scenes</div><div class="km"><span class="own">architect</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t5 审查接入 open-code-review mcp  reviewer   "><div class="kt"><span class="no">-</span>T5 审查接入 open-code-review MCP</div><div class="km"><span class="own">reviewer</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t6 四域命令入口注册  engineer   "><div class="kt"><span class="no">-</span>T6 四域命令入口注册</div><div class="km"><span class="own">engineer</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" t7 adr 索引收口与推送  coordinator   "><div class="kt"><span class="no">-</span>T7 ADR 索引收口与推送</div><div class="km"><span class="own">coordinator</span><span class="tag" data-s="queued">排队</span><span class="kage">今天</span></div></div><div class="kcard" data-stage="queued" data-search=" b3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚  architect   "><div class="kt"><span class="no">-</span>B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚</div><div class="km"><span class="own">architect</span><span class="tag" data-s="queued">排队</span><span class="kage">2 天前</span></div></div><div class="kcard" data-stage="queued" data-search=" b3-4 ai 职责边界文档：单一正本，写清 ai 可做/须问/禁做三档，其余技能改指针  architect   "><div class="kt"><span class="no">-</span>B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针</div><div class="km"><span class="own">architect</span><span class="tag" data-s="queued">排队</span><span class="kage">2 天前</span></div></div><div class="kcard" data-stage="queued" data-search=" 0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）  engineer   "><div class="kt"><span class="no">-</span>0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）</div><div class="km"><span class="own">engineer</span><span class="tag" data-s="queued">排队</span><span class="kage">3 天前</span></div></div></div></section><section class="col" data-col="flying"><div class="colhead">施工中<span class="cnt">0</span></div><div class="colcards"><p class="board-empty">空</p></div></section><section class="col" data-col="review"><div class="colhead">审查<span class="cnt">0</span></div><div class="colcards"><p class="board-empty">空</p></div></section><section class="col" data-col="to_ship"><div class="colhead">待发货<span class="cnt">0</span></div><div class="colcards"><p class="board-empty">空</p></div></section><section class="col" data-col="closed"><div class="colhead">已收尾<span class="cnt">0</span></div><div class="colcards"><p class="board-empty">空</p></div></section><section class="col" data-col="assigned"><div class="colhead">已派未动<span class="cnt">1</span></div><div class="colcards"><div class="kcard" data-stage="assigned" data-search=" b2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 i1/i4 证据前置，无降幅即回滚删文件）  architect 已指派 agent（无施工中证据）  "><div class="kt"><span class="no">-</span>B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）</div><div class="km"><span class="own">architect</span><span class="tag" data-s="assigned">已派未动</span><span class="kage">2 天前</span></div><div class="kw">已指派 agent（无施工中证据）</div></div></div></section></div></div>
+      <div id="listView" hidden>
+      <table><thead><tr>
+        <th class="fixed" scope="col" style="width:132px">票号 / 里程碑</th>
+        <th class="fixed" scope="col">内容 · 徽章 · 判据</th>
+        <th class="fixed" scope="col" style="width:152px">阶段 / 负责角色</th>
+        <th class="fixed" scope="col" style="width:76px">距今</th>
+      </tr></thead><tbody id="tbody">
+        <tr class="grp"><td colspan="4"><b>（未挂里程碑）</b>12 张在表<span class="gbar"><i style="width:0%"></i></span>全量 0/12</td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t0 对账登记：3 个已落提交补记来源与结论  archivist   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T0 对账登记：3 个已落提交补记来源与结论</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">archivist</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">archivist</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t1 任务看板发布为 magpie artifact  engineer   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T1 任务看板发布为 magpie artifact</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">engineer</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">engineer</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t2 术语表清退：98 行退役标记三分类  archivist   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T2 术语表清退：98 行退役标记三分类</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">archivist</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">archivist</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t3 四域补 ai 行业通用触发词  architect   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T3 四域补 AI 行业通用触发词</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">architect</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">architect</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t4 七场景落地 roles/scenes  architect   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T4 七场景落地 roles/scenes</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">architect</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">architect</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t5 审查接入 open-code-review mcp  reviewer   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T5 审查接入 open-code-review MCP</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">reviewer</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">reviewer</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t6 四域命令入口注册  engineer   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T6 四域命令入口注册</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">engineer</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">engineer</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" t7 adr 索引收口与推送  coordinator   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">T7 ADR 索引收口与推送</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">coordinator</span></td><td class="upd">今天</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">coordinator</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-12 01:39</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" b3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚  architect   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">architect</span></td><td class="upd">2 天前</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">architect</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-09 15:10</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" b3-4 ai 职责边界文档：单一正本，写清 ai 可做/须问/禁做三档，其余技能改指针  architect   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">architect</span></td><td class="upd">2 天前</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">architect</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-09 15:10</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="queued" data-search=" 0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）  engineer   "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）</span></td><td><span class="chain"><i class=""></i><i></i><i></i><i></i><i></i></span><span class="stg">排队</span><br><span class="own">engineer</span></td><td class="upd">3 天前</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">engineer</span><span class="k">下一步</span><span class="v">等开工</span><span class="k">阶段判据</span><span class="v">—</span><span class="k">更新</span><span class="v">2026-12-08 09:43</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr><tr class="flight" tabindex="0" data-k="-" data-stage="assigned" data-search=" b2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 i1/i4 证据前置，无降幅即回滚删文件）  architect 已指派 agent（无施工中证据）  "><td><span class="no">-</span><div class="msl">（未挂里程碑）</div></td><td><span class="ttl">B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）<span class="why">已指派 agent（无施工中证据）</span></span></td><td><span class="chain"><i class="d"></i><i></i><i></i><i></i><i></i></span><span class="stg">已派未动</span><br><span class="own">architect</span></td><td class="upd">2 天前</td></tr><tr class="det" data-d="-"><td colspan="4"><div class="kv"><span class="k">负责角色</span><span class="v">architect</span><span class="k">下一步</span><span class="v">—</span><span class="k">阶段判据</span><span class="v">已指派 agent（无施工中证据）</span><span class="k">更新</span><span class="v">2026-12-09 15:26</span><span class="k">入口</span><span class="v">无票面（残留分支）</span></div></td></tr>
+      </tbody></table>
+      </div>
+      <p class="empty" id="empty" hidden>没有符合筛选条件的票</p>
+    </div>
+  </details>
+  <details class="sect" id="s-mile" open>
+    <summary><h2>里程碑进度</h2><span class="hint">已收尾 ÷ 全部（全量分母）</span>
+      <span class="arw" aria-hidden="true">收起</span></summary>
+    <div class="sect-body"><div class="miles"><div class="mile"><div class="r"><b>（无里程碑）</b><span>20/32 · 62%</span></div><div class="bar"><i style="width:62%"></i></div></div></div></div>
+  </details>
+  <details class="sect" id="s-hand">
+    <summary><h2>交接日报</h2><span class="hint">索引 · 点开看全文</span>
+      <span class="arw" aria-hidden="true">展开</span></summary>
+    <div class="sect-body"><p class="empty">没有读到交接日报</p></div>
+  </details>
+  
+</div></main>
+</div>
+<div class="statusbar"><span class="lamps"><span class="lamp ok" title="cards ok"><i aria-hidden="true"></i>cards 31 张卡片（1 张读不动已跳过）</span><span class="lamp ok" title="coding ok"><i aria-hidden="true"></i>coding 1 个 run</span><span class="lamp ok" title="worktrees ok"><i aria-hidden="true"></i>worktrees 无施工中分支</span><span class="lamp " title="ship-queue skipped"><i aria-hidden="true"></i>ship-queue 项目配置实例缺 paths.state_dir，读不到队列</span><span class="lamp " title="tower skipped"><i aria-hidden="true"></i>tower 项目配置实例缺 paths.state_dir，读不到令牌</span><span class="lamp " title="issues skipped"><i aria-hidden="true"></i>issues --no-network：跳过票面（不冒充已读取）</span></span><span class="sp"></span><span>board · 只读各源，不写票面与任务表</span></div>
+<div class="ov" id="ov"><div class="pal" role="dialog" aria-modal="true" aria-label="搜索票">
+  <input id="q" type="search" autocomplete="off" placeholder="搜票号 / 标题 / 里程碑 / 负责角色 / 判据" aria-label="搜票">
+  <p class="tip"><span>Esc 关闭 · 再按一次清筛选</span>
+    <span style="margin-left:auto">筛选态写进网址</span></p>
+</div></div>
+<script>
+var STALE=0;
+function RM(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function $(s,p){return (p||document).querySelector(s)}
+function $$(s,p){return [].slice.call((p||document).querySelectorAll(s))}
+var st={stage:"all",q:"",open:{},view:"board"};
+function rows(){return $$("#tbody tr.flight")}
+function kcards(){return $$("#boardView .kcard")}
+function apply(){
+  var shown=0,total=0;
+  rows().forEach(function(tr){
+    var okS=st.stage==="all"||tr.dataset.stage===st.stage;
+    var okQ=!st.q||(tr.dataset.search||"").indexOf(st.q)>-1;
+    var on=okS&&okQ;tr.hidden=!on;total++;
+    var d=document.querySelector('tr.det[data-d="'+tr.dataset.k+'"]');
+    if(d){d.hidden=!on||!st.open[tr.dataset.k];}
+    if(on)shown++;
+  });
+  kcards().forEach(function(c){
+    var okS=st.stage==="all"||c.dataset.stage===st.stage;
+    var okQ=!st.q||(c.dataset.search||"").indexOf(st.q)>-1;
+    c.hidden=!(okS&&okQ);});
+  $$("#boardView .col").forEach(function(col){
+    var n=kcards().filter(function(c){return c.closest(".col")===col&&!c.hidden}).length;
+    var cnt=col.querySelector(".cnt");if(cnt)cnt.textContent=n;
+    col.hidden=n===0&&st.stage!=="all";});
+  $$("#tbody tr.grp").forEach(function(g){
+    var n=0,s=g.nextElementSibling;
+    while(s&&s.classList.contains("flight")){if(!s.hidden)n++;s=s.nextElementSibling}
+    g.hidden=n===0;});
+  $("#crumb").textContent=(st.stage==="all"?"":"阶段＝"+st.stage+" · ")
+    +(st.q?"搜「"+st.q+"」· ":"")+shown+" / "+total+" 张";
+  $$(".card[data-stage]").forEach(function(c){
+    c.classList.toggle("on",c.dataset.stage===st.stage);
+    if(c.hasAttribute("role"))c.setAttribute("aria-pressed",c.dataset.stage===st.stage?"true":"false");});
+  $$("#stages a").forEach(function(a){
+    if(a.dataset.stage===st.stage)a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current")});
+  var q=$("#q");if(q&&q.value!==st.q)q.value=st.q;}
+function hash(){var h=[];if(st.stage!=="all")h.push("stage="+st.stage);
+  if(st.q)h.push("q="+encodeURIComponent(st.q));
+  history.replaceState(null,"",h.length?"#"+h.join("&"):location.pathname);}
+function unhash(){(location.hash||"").replace(/^#/,"").split("&").forEach(function(p){
+  var kv=p.split("=");if(kv[0]==="stage")st.stage=decodeURIComponent(kv[1]||"all");
+  if(kv[0]==="q")st.q=decodeURIComponent(kv[1]||"");});}
+function jump(){var s=$("#s-board");if(s){s.open=true;
+  s.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"});}}
+$$("#stages").length&&$("#stages").addEventListener("click",function(e){
+  var a=e.target.closest("a[data-stage]");if(!a)return;e.preventDefault();
+  st.stage=a.dataset.stage;hash();apply();jump();});
+$$(".card[data-stage]").forEach(function(c){
+  function go(){st.stage=c.dataset.stage;hash();apply();jump();}
+  c.addEventListener("click",go);
+  c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});});
+$("#nav").addEventListener("click",function(e){var a=e.target.closest("a[data-sec]");if(!a)return;
+  e.preventDefault();var s=document.getElementById(a.dataset.sec);if(!s)return;s.open=true;
+  s.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"});
+  $$("#nav a").forEach(function(x){x.removeAttribute("aria-current")});
+  a.setAttribute("aria-current","page");});
+$("#tbody").addEventListener("click",function(e){var tr=e.target.closest("tr.flight");
+  if(!tr||e.target.closest("a"))return;toggle(tr.dataset.k);});
+function setView(v){
+  st.view=v;
+  var bv=$("#boardView"),lv=$("#listView");
+  if(bv)bv.hidden=v!=="board";if(lv)lv.hidden=v!=="list";
+  var bb=$("#boardBtn"),lb2=$("#listBtn");
+  if(bb)bb.classList.toggle("active",v==="board");
+  if(lb2)lb2.classList.toggle("active",v==="list");
+  var ex=$("#expand");if(ex)ex.style.display=v==="list"?"":"none";
+  apply();
+  try{localStorage.setItem("fi-view",v)}catch(e){}
+}
+var _bb=$("#boardBtn"),_lb=$("#listBtn");
+if(_bb)_bb.addEventListener("click",function(){setView("board")});
+if(_lb)_lb.addEventListener("click",function(){setView("list")});
+/* 自刷新：三档。① File System Access 每秒看 index.html 的 lastModified —— 重建后自动重载；
+   ② 不支持 API 时退回 60 秒 location.reload()；③ 手动按钮永远可用。 */
+var _lastMod=0,_watch=null;
+function _startWatch(){
+  if(_watch)clearInterval(_watch);
+  _watch=setInterval(function(){_beat()},30000);
+}
+(function initView(){
+  var v="board";try{v=localStorage.getItem("fi-view")||"board"}catch(e){}
+  setView(v==="list"?"list":"board");
+  _startWatch();
+})();
+$("#tbody").addEventListener("keydown",function(e){var tr=e.target.closest("tr.flight");
+  if(!tr)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(tr.dataset.k);}});
+function toggle(k){var d=document.querySelector('tr.det[data-d="'+k+'"]');if(!d)return;
+  var on=d.classList.toggle("open");d.hidden=!on;st.open[k]=on?1:0;
+  var tr=document.querySelector('tr.flight[data-k="'+k+'"]');
+  if(tr)tr.setAttribute("aria-expanded",on?"true":"false");}
+$("#expand").addEventListener("click",function(){
+  var closed=$$("#tbody tr.det").filter(function(d){return !d.classList.contains("open")});
+  var open=closed.length>0;
+  $$("#tbody tr.det").forEach(function(d){d.classList.toggle("open",open);
+    if(!open)d.hidden=true;st.open[d.dataset.d]=open?1:0;})
+  $$("#tbody tr.flight").forEach(function(t){t.setAttribute("aria-expanded",open?"true":"false")});
+  this.textContent=open?"收起细节":"展开细节";});
+$("#qbtn").addEventListener("click",function(){pal(true)});
+function pal(on){var ov=$("#ov");ov.classList.toggle("open",on);
+  document.body.classList.toggle("ov-open",on);
+  if(on){lastFocus=document.activeElement;setTimeout(function(){$("#q").focus()},30);}
+  else if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+var lastFocus=null;
+$("#ov").addEventListener("keydown",function(e){if(e.key!=="Tab")return;
+  var f=$$("input,button,[tabindex]:not([tabindex='-1'])",this);if(!f.length)return;
+  e.preventDefault();var i=f.indexOf(document.activeElement);
+  var nx=e.shiftKey?(i<=0?f[f.length-1]:f[i-1]):(i>=f.length-1?f[0]:f[i+1]);if(nx)nx.focus();});
+$("#q").addEventListener("input",function(){st.q=this.value.trim().toLowerCase();hash();apply();});
+$("#ov").addEventListener("click",function(e){if(e.target===this)pal(false);});
+$("#refresh").addEventListener("click",function(){
+  if(location.protocol==="file:"){location.reload();return}
+  fetch("board.json?_="+Date.now(),{cache:"no-store"}).then(function(){location.reload()})
+  .catch(function(){location.reload()});});
+/* 重建心跳：页面自己不看文件系统也能知道"盘上已换了一版"——
+   重建时 write_outputs 会写 generated_at；这里每 60 秒取一次 board.json 的
+   generated_at（file:// 下取不到就安静跳过，靠手动刷新）。 */
+var _gen=null;
+/* 一次调度、两条腿：先问 index.html 的 lastModified（重建必然变）；
+   file:// 下拿不到响应头就退回问 board.json 的 generated_at。 */
+function _beat(){
+  if(document.hidden)return;
+  fetch(location.href,{method:"HEAD",cache:"no-store"}).then(function(r){
+    var lm=Date.parse(r.headers.get("last-modified")||"");
+    if(lm&&_lastMod&&lm>_lastMod){location.reload();return}
+    if(lm&&!_lastMod){_lastMod=lm}
+    if(!lm)return _genBeat();
+  }).catch(function(){return _genBeat()});}
+function _genBeat(){
+  return fetch("board.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})
+  .then(function(j){var g=j.generated_at||"";
+    if(_gen===null){_gen=g;return}
+    if(g&&g!==_gen){location.reload()}}).catch(function(){});}
+$("#theme").addEventListener("click",function(){var el=document.documentElement;
+  var nx=el.getAttribute("data-theme")==="dark"?"light":"dark";
+  el.setAttribute("data-theme",nx);try{localStorage.setItem("fi-theme",nx)}catch(e){}});
+$$("details.sect").forEach(function(s){s.addEventListener("toggle",function(){
+  var a=s.querySelector(".arw");if(a)a.textContent=s.open?"收起":"展开";});});
+function tick(){var el=$("#age");if(!el||!el.dataset.ts)return;
+  var m=Math.max(0,Math.floor((Date.now()-Number(el.dataset.ts))/60000));
+  el.textContent=m<1?"刚刚":(m<60?m+" 分钟前":Math.floor(m/60)+" 小时 "+(m%60)+" 分前");
+  $("#stamp").classList.toggle("is-warn",m>15);}
+document.addEventListener("keydown",function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();pal(true);}
+  if(e.key==="Escape"){if($("#ov").classList.contains("open")){pal(false);}
+    else if(st.q||st.stage!=="all"){st.q="";st.stage="all";hash();apply();}}});
+
+/* C3：阶段名兜底 + 阶段链点亮。生成器给 queued 行留了空的 .stg，
+   这里按行的 data-stage 补真文本（CSS 生成内容不可被稳定朗读，故走 JS）。 */
+var STG={queued:"排队",ready:"可领",flying:"施工中",review:"审查",to_ship:"待发货",
+hold:"卡点",stale:"停滞",assigned:"已派未动",unresolved:"残留分支",closed:"已收尾"};
+var CHAIN_AT={queued:0,flying:1,review:2,to_ship:3,closed:4,
+stale:1,hold:1,ready:0,assigned:0,unresolved:0};
+function fillStages(){
+  $$("#tbody tr.flight").forEach(function(tr){
+    var s=tr.querySelector(".stg");
+    if(s&&!s.textContent.trim())s.textContent=STG[tr.dataset.stage]||"—";
+    var cs=$$(".chain i",tr),i=CHAIN_AT[tr.dataset.stage];
+    if(cs.length&&i!=null)cs.forEach(function(c,n){c.classList.toggle("on",n<=i)});
+    var ch=tr.querySelector(".chain");
+    if(ch)ch.setAttribute("title","阶段链 排队→施工中→审查→待发货→已收尾；当前＝"+(STG[tr.dataset.stage]||"—"));
+    tr.setAttribute("aria-expanded","false");
+    var dd=document.querySelector('tr.det[data-d="'+tr.dataset.k+'"]');
+    if(dd){var did="det-"+String(tr.dataset.k).replace(/[^0-9A-Za-z_-]/g,"");
+      dd.id=did;tr.setAttribute("aria-controls",did);}
+  });}
+(function init(){
+  var _t=null;try{_t=localStorage.getItem("fi-theme")}catch(e){}
+  if(!_t&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)_t="dark";
+  if(_t)document.documentElement.setAttribute("data-theme",_t);
+
+/* M1：被截断的长判据挂 title，鼠标悬停可读全文（视觉收 3 行，信息不丢）。 */
+$$(".shift li em,.urgent-box li em,.ttl .why,.kcard .kw").forEach(function(e){
+  if(!e.title)e.title=e.textContent.trim();});
+  unhash();fillStages();apply();tick();setInterval(tick,30000);})();
+
+/* P4：看板列是 section 却没有名字；这里按列头补 aria-label。 */
+$$("#board .col").forEach(function(c){
+  if(c.getAttribute("aria-label"))return;
+  var h=c.querySelector(".colhead");
+  if(h)c.setAttribute("aria-label",(h.textContent||"").trim()+" 看板列");});
+</script>
+</body></html>
