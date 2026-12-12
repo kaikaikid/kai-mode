@@ -46,6 +46,11 @@
     return name && name !== "" ? name : "index.html";
   }
 
+  /* 手册本体留在本地文件夹（九页 + assets，多页结构不打散）。
+     打包成单页发布到 magpie artifacts 后，相对路径会落到 artifact 站点上 404，
+     所以非手册形态一律用 file:/// 绝对地址回本地手册。 */
+  var MANUAL_HOME_LOCAL = "file:///D:/kaikaikid/tools/kai-mode/manual/index.html";
+
   /* 四层入口：手册 / 结构快照 / 排障 / 记忆控制台。
      顺序即层级，改标题前缀时这里和 artifacts 的 title 必须同步。 */
   var ENTRIES = [
@@ -85,18 +90,21 @@
     var shell = document.querySelector(".shell");
     if (!shell || document.querySelector(".topbar")) return;
     var role = pageRole();
-    var home = role === "manual" ? "index.html" : ENTRIES[0][0];
+    var home = role === "manual" ? "index.html" : MANUAL_HOME_LOCAL;
     var badge = ROLE_BADGE[role];
     var html =
       '<header class="topbar">' +
       '<a class="topbar-home" href="' + home + '"><span class="dot"></span>kai-mode</a>' +
       '<span class="role-badge ' + role + '">' + badge + "</span>" +
-      '<nav class="crumbs" aria-label="面包屑">' +
-      '<a href="' + home + '">' + badge + "</a> › <b>" + escapeHtml(pageLabel(currentPage())) + "</b></nav>" +
+      (role === "manual"
+        ? '<nav class="crumbs" aria-label="面包屑"><a href="' + home + '">手册</a> › <b>' +
+          escapeHtml(pageLabel(currentPage())) + "</b></nav>"
+        : "") +
       '<div class="topbar-actions"><div class="entry-links">';
     ENTRIES.forEach(function (e) {
       var cur = e[2] === role ? ' aria-current="true"' : "";
-      html += '<a href="' + e[0] + '"' + cur + ">" + e[1] + "</a>";
+      var href = e[2] === "manual" && role !== "manual" ? MANUAL_HOME_LOCAL : e[0];
+      html += '<a href="' + href + '"' + cur + ">" + e[1] + "</a>";
     });
     html += "</div></div></header>";
     shell.insertAdjacentHTML("beforebegin", html);

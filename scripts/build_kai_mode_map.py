@@ -1607,7 +1607,7 @@ window.__LINKMAP = {{}};
 <meta name="kai-generated" content="{esc(D["generated"])}">
 <meta name="kai-page-role" content="structure">
 <meta name="kai-peer" content="{esc(TROUBLESHOOT_URL)}">
-<title>kai-mode 结构与数据流转</title><style>{CSS}{NAV_CSS}{SCOPE_CSS}</style></head>
+<title>kai-mode · 结构快照</title><style>{CSS}{NAV_CSS}{SCOPE_CSS}</style></head>
 <body><div class="wrap"><div class="scope"><b>本页边界</b>：这页只讲仓库里有什么、数据怎么流；出问题怎么认、怎么处置，看 <a href="{esc(TROUBLESHOOT_URL)}">排障手册</a>，两边不重复写。</div>{''.join(p)}</div>
 <script>
 (async () => {{
