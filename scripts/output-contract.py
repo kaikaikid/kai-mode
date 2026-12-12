@@ -115,6 +115,23 @@ def iter_text_files(root: Path, skip_tests: bool = False):
         stack.extend(reversed(subdirs))
 
 
+def iter_under(root: Path, rel: str):
+    """`root` 下逐层找相对路径 `rel`（如 principles/SKILL.md），按 SKIP_DIRS 剪枝。
+
+    不用 `root.rglob(rel)`：宿主里一条指向已删目标的 junction（僵尸断链）会让 rglob
+    抛 WinError 3，整份门禁于是被打成「参数/解析失败」——一个不可读的宿主目录不该
+    淹没仓内真实结论。断链与无权限目录在 onerror 里吞掉、跳过，其余照旧查。
+    """
+    if not root.exists():
+        return
+    want = tuple(rel.split("/"))
+    head, leaf = want[:-1], want[-1]
+    for dirpath, dirnames, filenames in os.walk(root, onerror=lambda exc: None, followlinks=True):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        if leaf in filenames and (not head or tuple(Path(dirpath).parts[-len(head):]) == head):
+            yield Path(dirpath) / leaf
+
+
 def read_text(p: Path) -> str:
     return p.read_text(encoding="utf-8", errors="replace")
 
@@ -305,10 +322,7 @@ def check_contract(args) -> int:
         for root in (library, agent, shared, *projections):
             if not root:
                 continue
-            copies = [
-                p for p in root.rglob("principles/SKILL.md")
-                if not any(part in SKIP_DIRS for part in p.relative_to(root).parts)
-            ]
+            copies = list(iter_under(root, "principles/SKILL.md"))
             if root == library and not copies:
                 missing.append("library:principles/SKILL.md")
             for p in copies:
