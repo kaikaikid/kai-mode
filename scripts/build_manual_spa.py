@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""手册 9 页 → SPA 片段的抽取器。
+"""DEPRECATED（2026-12-13 退役）——SPA 手册已下线，本脚本仅留档。
 
-做三件事，全部幂等，可反复跑：
-1. 从 manual/*.html 取 <main class="page"> 正文，剔除 nav.pager（由 SPA 内翻页替代），
-   把本地页链接改写成 hash 路由（install.html → #/install，index.html → #/）；
-2. 从 manual/assets/manual.css 抽正文样式，丢掉外壳选择器与 html/body/* 基础规则，
-   生成 ui/app/src/page.css（别名层 + 正文类，零字面色值）；
-3. 打印统计，供门禁核对。
+1. 手册九页已各自接入统一外壳（scripts/build_manual.py 生成），是唯一入口；
+2. 本脚本靠 re.search(r"<main[^>]*>(.*?)</main>") 取正文，新骨架（data-kai-shell + kai-main-body）不含 <main>，跑即 SystemExit，重建链已断；
+3. ui/dist/app/index.html 与 ui/dist/app/assets/full-map.html 已删除（内容 100% 派生自 manual/*.html）。
 
-用法：python scripts/build_manual_spa.py
+改手册请走：改 manual/_legacy/*.html → python scripts/build_manual.py。
+恢复 SPA：git revert 对应提交，并修好正文提取正则适配新骨架。
+
+——以下为原始说明（历史留档）——
 """
 from __future__ import annotations
+
+# 弃用守护：禁止无意识重建（要重建先去掉本段）
+if __name__ == "__main__":
+    raise SystemExit("[弃用] SPA 手册已下线：改正文请跑 python scripts/build_manual.py")
 
 import json
 import os
