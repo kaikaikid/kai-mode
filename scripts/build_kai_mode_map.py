@@ -39,6 +39,10 @@ INLINE_SVG_DEFAULT = os.path.join(REPO_DEFAULT, "temp", "structure.inline.svg")
 
 
 _SVG_PALETTE = {
+    # 导出工具新版本带入的冷色（Tailwind slate/cyan 系），统一归到主站令牌锚点
+    "#0F172A": "#141310",   # 深底 / 遮罩 / 工具栏菜单底
+    "#22D3EE": "#C9B8FF",   # 前端泳道描边（青 → 紫）
+    "#67E8F9": "#C9B8FF",   # 同族浅青兜底
     "#0B0A09": "#141310",
     "#0B0A09": "#141310",
     "#0B0A09": "#141310",
@@ -58,8 +62,11 @@ _SVG_PALETTE = {
 
 def _retire_svg_palette(txt: str) -> str:
     """SVG 由外部工具产出、色板不受本仓控制；内联前统一过一次退役色映射。"""
+    # 映射表键按可读性写大写，查找统一走小写，避免大小写失配导致映射空转
+    table = {k.lower(): v for k, v in _SVG_PALETTE.items()}
+
     def repl(m):
-        return _SVG_PALETTE.get(m.group(0).lower(), m.group(0))
+        return table.get(m.group(0).lower(), m.group(0))
     return re.sub(r"#[0-9a-fA-F]{6}\b", repl, txt)
 
 
@@ -145,6 +152,17 @@ border-radius:999px;background:var(--panel2);color:var(--dim);font-size:12px;fon
 font-size:12.5px;white-space:nowrap;text-decoration:none}
 .kai-top .kentry a:hover{border-color:var(--l0);color:var(--txt);text-decoration:none}
 .kai-top .kentry a[aria-current="true"]{border-color:var(--l0);background:var(--panel2);color:var(--txt);font-weight:650}
+"""
+
+# 接入统一外壳后的布局归一：顶栏/侧栏/翻页条由 ui/kai-ui.js 提供，本页只负责内容区。
+# 本页历史 CSS 里的 body{padding-left:236px} 与 .wrap 限宽在外壳内会双重偏移，这里统一抹平。
+SHELL_FIX_CSS = """
+body{padding-left:0;background:var(--bg)}
+.kai-main .wrap{max-width:none;margin:0;padding:0}
+.kai-main > header h1{font-size:20px}
+.kai-main > header p{color:var(--dim);font-size:12.5px}
+.kai-sidebar{margin-bottom:0}
+@media (max-width:960px){body{padding-left:0}.kai-main .wrap{max-width:none}}
 """
 
 TOPBAR_HTML = (
@@ -976,13 +994,15 @@ NAV_JS = r"""
   mkb('刷新数据', () => location.reload());
   nav.appendChild(tail);
 
+  // 统一外壳在场时，顶栏/目录侧栏/回到顶部一律交给 ui/kai-ui.js，本页只留内容与交互。
+  const SHELL = !!(document.querySelector('[data-kai-shell]') || document.querySelector('.kai-frame'));
   const bar = document.createElement('div'); bar.id = 'prog';
   const tabBtn = document.createElement('button'); tabBtn.id = 'tocBtn'; tabBtn.type = 'button'; tabBtn.textContent = '目录';
   tabBtn.addEventListener('click', () => nav.classList.toggle('open'));
   const toTop = document.createElement('button');
   toTop.id = 'toTop'; toTop.type = 'button'; toTop.textContent = '↑ 回到顶部';
   toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  document.body.append(bar, nav, tabBtn, toTop);
+  if (!SHELL) document.body.append(bar, nav, tabBtn, toTop);
   const crumbNow = document.getElementById('crumbNow');
 
   let ticking = false;
@@ -1897,15 +1917,16 @@ window.__LINKMAP = {{}};
 <span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])} · source_commit {esc(D["source_commit"])}</span>
 </footer>""")
 
-    return f"""<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="kai-source-commit" content="{esc(D["source_commit"])}">
-<meta name="kai-generated" content="{esc(D["generated"])}">
-<meta name="kai-page-role" content="structure">
-<meta name="kai-peer" content="{esc(TROUBLESHOOT_URL)}">
-<title>kai-mode · 结构快照</title>{build_ui.inline_tokens()}<style>{CSS}{TOPBAR_CSS}{NAV_CSS}{SCOPE_CSS}{FOLD_CSS}</style></head>
-<body>{TOPBAR_HTML}<div class="wrap">{''.join(p)}</div>
-<script>
+    body_html = "".join(p)
+    page_css_html = "<style>" + CSS + TOPBAR_CSS + NAV_CSS + SCOPE_CSS + FOLD_CSS + SHELL_FIX_CSS + "</style>"
+    head_extra_html = (
+        '<meta name="kai-source-commit" content="' + esc(D["source_commit"]) + '">\n'
+        '<meta name="kai-generated" content="' + esc(D["generated"]) + '">\n'
+        '<meta name="kai-page-role" content="structure">\n'
+        '<meta name="kai-peer" content="' + esc(TROUBLESHOOT_URL) + '">\n'
+        + page_css_html
+    )
+    tail_html = f"""<script>
 (async () => {{
   const btn = document.getElementById('chkBtn');
   const out = document.getElementById('chkOut');
@@ -1989,7 +2010,15 @@ window.__LINKMAP = {{}};
 }})();
 </script>
 <script>{NAV_JS}</script>
-</body></html>"""
+"""
+    return build_ui.document(
+        "kai-mode · 结构快照",
+        "structure",
+        '<div class="wrap">' + body_html + "</div>",
+        "四层 + 运行面 · 每节可折叠 · 点文件名可预览源码",
+        head_extra=head_extra_html,
+        tail=tail_html,
+    )
 
 
 def main() -> int:

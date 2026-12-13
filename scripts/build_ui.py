@@ -134,9 +134,11 @@ def inline_script(bundle: dict | None = None, pages_url: str = "assets/kai-pages
     """内联组件脚本；同时把注册表注入 window.KAI_PAGES（file:// 下不能 fetch）。"""
     b = bundle or load()
     payload = json.dumps(b["pages"], ensure_ascii=False, separators=(",", ":"))
+    # 防御：脚本体里任何字面 </script 都会提前闭合 script 块，必须转义
+    js = b["js"].strip().replace("</script", "<\\/script")
     return (
         "<script>window.KAI_PAGES=" + payload + ";</script>\n"
-        "<script>\n/* kai-ui (generated) */\n" + b["js"].strip() + "\n</script>"
+        "<script>\n/* kai-ui (generated) */\n" + js + "\n</script>"
     )
 
 
@@ -155,8 +157,13 @@ def shell(active: str, inner: str, title: str = "", subtitle: str = "") -> str:
     )
 
 
-def document(title: str, active: str, inner: str, subtitle: str = "", theme_color: str = "#FFFFFF") -> str:
-    """完整单文件文档（发布用）。"""
+def document(title: str, active: str, inner: str, subtitle: str = "", theme_color: str = "#FFFFFF",
+             head_extra: str = "", tail: str = "") -> str:
+    """完整单文件文档（发布用）。
+
+    head_extra：页面自带的 <meta>/<style>，插在令牌层之后、</head> 之前；
+    tail：页面自带脚本，插在组件脚本之后、</body> 之前（确保外壳先挂载）。
+    """
     b = load()
     return (
         "<!doctype html>\n<html lang=\"zh-CN\" data-theme=\"light\">\n<head>\n"
@@ -164,9 +171,13 @@ def document(title: str, active: str, inner: str, subtitle: str = "", theme_colo
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<meta name="theme-color" content="' + theme_color + '">\n'
         "<title>" + title + "</title>\n"
-        + inline_style(b) + "\n</head>\n<body>\n"
+        + inline_style(b) + "\n"
+        + (head_extra.strip() + "\n" if head_extra.strip() else "")
+        + "</head>\n<body>\n"
         + shell(active, inner, title.split(" · ")[0], subtitle) + "\n"
-        + inline_script(b) + "\n</body>\n</html>\n"
+        + inline_script(b) + "\n"
+        + (tail.strip() + "\n" if tail.strip() else "")
+        + "</body>\n</html>\n"
     )
 
 

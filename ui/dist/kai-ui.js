@@ -4,7 +4,7 @@ window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统�
  * 依据：ui/tokens.css 令牌 + ui/pages.json 注册表。
  * 页面用法：
  *   <div data-kai-shell data-kai-active="install"></div>
- *   <script src="assets/kai-ui.js"></script>   // 或构建期内联
+ *   <script src="assets/kai-ui.js"><\/script>   // 或构建期内联
  * 由 mountShell 渲染顶栏五入口 + 侧栏导航 + 翻页条，页面自身只写内容。
  */
 (function (global) {
