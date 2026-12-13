@@ -973,5 +973,83 @@ class TestOpenCountReconciliation(unittest.TestCase):
 
 
 
+class TestMultiRepoUid(unittest.TestCase):
+    """多仓库板：两个仓库各有一张 #12 时不许互相覆盖（flight.uid 是主键）。"""
+
+    def _cfg(self):
+        return {"name": "t", "output": {"root": "boards"}, "repo": "acme/a",
+                "role_labels": {"main": "engineer"},
+                "stages": [{"key": "queued", "label": "排队"},
+                           {"key": "flying", "label": "施工中"}],
+                "off_chain_stages": [],
+                "sources": [{"id": "tasks", "type": "tasks-table", "lanes": ["main"]}],
+                "stage_rules": [{"when": "else", "stage": "queued"}],
+                "view": {"urgent": {"lanes": ["ace"], "label": "ace-queue"}}}
+
+    def _kpi(self, total=0):
+        return {"total": total, "open": total, "closed": 0, "closed_today": 0,
+                "open_with_face": 0, "open_no_face": total, "in_flight": 0,
+                "queued": 0, "ready": 0, "to_ship": 0, "stale": 0, "hold": 0, "unresolved": 0}
+
+    def test_issue_uid_carries_repo(self):
+        from boarddata import uids
+
+        self.assertEqual(uids.issue_uid("kaikaikid/kai-mode", "12"), "issue:kaikaikid/kai-mode#12")
+        self.assertEqual(uids.issue_uid("kaikaikid/kai-mode", "#12"), "issue:kaikaikid/kai-mode#12")
+        self.assertEqual(uids.issue_uid("", "12"), "issue:12")      # 老配置/无前缀：向后兼容
+        self.assertEqual(uids.issue_uid(None, None), "")            # 无票号不给 uid，别造出"issue:"
+        self.assertEqual(uids.repo_of_url("https://github.com/acme/game/issues/7"), "acme/game")
+        self.assertEqual(uids.repo_of_url(""), "")
+        self.assertEqual(uids.short_repo("acme/game"), "game")
+
+    def test_same_number_two_repos_survive(self):
+        from boarddata import uids
+
+        with tempfile.TemporaryDirectory() as d:
+            conn = db.connect(db.db_path(d))
+            db.migrate(conn, os.path.join(SKILL_ROOT, "schema"))
+            db.upsert_flight(conn, {"uid": uids.issue_uid("acme/a", "12"), "ticket": "#12",
+                                    "title": "A 家", "stage": "queued",
+                                    "url": "https://github.com/acme/a/issues/12"}, "r1")
+            db.upsert_flight(conn, {"uid": uids.issue_uid("acme/b", "12"), "ticket": "#12",
+                                    "title": "B 家", "stage": "queued",
+                                    "url": "https://github.com/acme/b/issues/12"}, "r1")
+            rows = db.fetch_flights(conn)
+            self.assertEqual(len(rows), 2)          # 不再是 1（旧 uid 会静默顶掉）
+            self.assertEqual({r["title"] for r in rows}, {"A 家", "B 家"})
+            conn.close()
+
+    def test_dup_ticket_rows_get_repo_tag(self):
+        payload = {"flights": [
+            {"uid": "issue:acme/a#12", "ticket": "#12", "title": "A 家", "stage": "queued",
+             "url": "https://github.com/acme/a/issues/12"},
+            {"uid": "issue:acme/b#12", "ticket": "#12", "title": "B 家", "stage": "queued",
+             "url": "https://github.com/acme/b/issues/12"},
+        ], "counts": {"flights_total": 2, "flights_included": 2}}
+        html = render.render_html(dict(payload, all_open=payload["flights"], title="T",
+                                       direction="", run_id="r1",
+                                       degraded=[], trend=[], milestones=[], handoffs=[],
+                                       sources={}, blocked=[], urgent={"rows": [], "tickets": [],
+                                                                      "label": "ace-queue"},
+                                       schedules=[],
+                                       kpi=self._kpi(2),
+                                       counts=payload["counts"]), self._cfg())
+        self.assertIn('data-k="issue:acme/a#12"', html)
+        self.assertIn('data-k="issue:acme/b#12"', html)   # 行内定位键唯一，不再靠票号
+        self.assertIn('<span class="no">a</span>', html)
+        self.assertIn('<span class="no">b</span>', html)
+
+    def test_empty_repo_no_dead_link(self):
+        payload = {"schedules": [{"lane": "main", "ticket": "#9", "summary": "活", "table_date": "2026-12-13"}]}
+        html = render.render_html(dict(payload, title="T", direction="", run_id="r1", flights=[],
+                                       degraded=[], trend=[], milestones=[], handoffs=[],
+                                       sources={}, blocked=[], urgent={"rows": [], "tickets": [],
+                                                                      "label": "ace-queue"},
+                                       counts={}, kpi=self._kpi(),
+                                       schedules=payload["schedules"]),
+                                  {"repo": ""})
+        self.assertNotIn("github.com//issues", html)     # 空 slug 不拼死链
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

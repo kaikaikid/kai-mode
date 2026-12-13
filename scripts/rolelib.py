@@ -483,7 +483,7 @@ def validate_preset(data: dict, expected_name: str,
         if "profiles" in equipment and equipment["profiles"] not in PRESET_EQUIPMENT_PROFILES:
             bad.append(f"equipment.profiles 非法：{equipment['profiles']!r}"
                        f"（{' / '.join(PRESET_EQUIPMENT_PROFILES)}）")
-        # D5 装备准入：逻辑名必须在 manifests/plugins.lock.json 里登记过。
+        # D5 装配准入：逻辑名必须在 manifests/plugins.lock.json 里登记过。
         if root is not None and isinstance(equipment.get("skills"), list):
             known = preset_equipment_names(root)
             if known:
@@ -504,7 +504,7 @@ def validate_preset(data: dict, expected_name: str,
 
 
 def preset_equipment_names(root: Path) -> set[str]:
-    """锁文件里登记过的装备逻辑名（各插件技能全集）。ADR-0049 D5：装备准入靠锁。
+    """锁文件里登记过的装配逻辑名（各插件技能全集）。ADR-0049 D5：装配准入靠锁。
 
     锁文件缺失或读不出时返回空集——缺锁本身归 ``plugin-manifest`` 检查管，
     这里不越权判红，免得一处缺件炸出两处红。
@@ -551,7 +551,7 @@ def preset_semantic_warnings(root: Path, project: Path | None = None) -> list[st
 
 
 def preset_card(root: Path, name: str, project: Path | None = None) -> dict:
-    """派活回执：把 preset 解析成「谁上／什么姿态／能干什么／带什么装备」。
+    """派活回执：把 preset 解析成「谁上／什么姿态／能干什么／带什么装配」。
 
     ADR-0049 D4：preset 必须有消费方，否则 /2 只是自娱的 schema。消费方拿到的就是
     这张卡；缺件或不合法一律抛 RoleError 停下（fail-closed，不猜默认 preset）。

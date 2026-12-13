@@ -29,6 +29,10 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DEFAULT = os.path.dirname(_HERE)            # 本脚本在 <repo>/scripts/ 下，默认取上一级为仓根
 OUT_DEFAULT = os.path.join(REPO_DEFAULT, "kai-mode-structure-flow.html")
 
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import build_ui  # noqa: E402  统一外壳与令牌（scripts/build_ui.py）
+
 # 首屏主图：archify 生成的矢量图（由 scripts/publish_structure.py 预处理后落到此路径）。
 # 找不到就退回四张 CSS 卡片——绝不留空白首屏，也不静默假装有图。
 INLINE_SVG_DEFAULT = os.path.join(REPO_DEFAULT, "temp", "structure.inline.svg")
@@ -68,6 +72,36 @@ CONSOLE_URL = os.environ.get(
     "http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/",
 )
 
+
+# ---------------------------------------------------------------- 四入口（唯一来源 ui/pages.json）
+# 入口顺序、label 一律读注册表，本脚本不再手写跨页 href。
+ENTRY_URL = {
+    "manual": MANUAL_URL,
+    "structure": STRUCTURE_URL,
+    "troubleshoot": TROUBLESHOOT_URL,
+    "console": CONSOLE_URL,
+}
+
+
+def _file_url(rel: str) -> str:
+    return "file:///" + os.path.join(REPO_DEFAULT, rel.replace("/", os.sep)).replace("\\", "/")
+
+
+def entries_html(active: str = "structure") -> str:
+    """按 ui/pages.json 的 entries 渲染四入口；本页加 aria-current。注册表缺失直接报错。"""
+    path = os.path.join(REPO_DEFAULT, "ui", "pages.json")
+    if not os.path.exists(path):
+        raise SystemExit("build_kai_mode_map: 缺少 ui/pages.json（四入口唯一来源）")
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    rows = []
+    for ent in data.get("entries") or []:
+        eid = ent.get("id", "")
+        url = ENTRY_URL.get(eid) or _file_url(ent.get("href", ""))
+        cur = ' aria-current="true"' if eid == active else ""
+        rows.append('<a href="%s"%s>%s</a>' % (url, cur, ent.get("label", eid)))
+    return "".join(rows)
+
 # 顶部条：与手册页同一套「kai-mode / 角色徽标 / 四入口」。
 # 配色走本页变量（--panel/--line/--txt），换皮后自动跟随，不写死色值。
 TOPBAR_CSS = """
@@ -90,20 +124,15 @@ font-size:12.5px;white-space:nowrap;text-decoration:none}
 
 TOPBAR_HTML = (
     '<header class="kai-top">'
-    f'<a class="kh" href="{MANUAL_URL}"><span class="kd"></span>kai-mode</a>'
-    '<span class="krb structure">结构快照</span>'
-    '<div class="kentry">'
-    f'<a href="{MANUAL_URL}">使用手册</a>'
-    f'<a href="{STRUCTURE_URL}" aria-current="true">结构快照</a>'
-    f'<a href="{TROUBLESHOOT_URL}">排障手册</a>'
-    f'<a href="{CONSOLE_URL}">记忆控制台</a>'
-    "</div></header>"
-    '<div id="crumb">'
-    f'<a href="{MANUAL_URL}">使用手册</a><span class="sp">/</span>'
-    f'<a href="{STRUCTURE_URL}">结构快照</a><span class="sp">/</span>'
-    '<span class="now" id="crumbNow">总览</span>'
-    '<span class="hero">四层 + 运行面 · 每节可折叠 · 点文件名可预览源码</span>'
-    "</div>"
+    + f'<a class="kh" href="{MANUAL_URL}"><span class="kd"></span>kai-mode</a>'
+    + '<span class="krb structure">结构快照</span>'
+    + '<div class="kentry">' + entries_html("structure") + "</div></header>"
+    + '<div id="crumb">'
+    + f'<a href="{MANUAL_URL}">使用手册</a><span class="sp">/</span>'
+    + f'<a href="{STRUCTURE_URL}">结构快照</a><span class="sp">/</span>'
+    + '<span class="now" id="crumbNow">总览</span>'
+    + '<span class="hero">四层 + 运行面 · 每节可折叠 · 点文件名可预览源码</span>'
+    + "</div>"
 )
 
 SOURCES: list[dict] = []   # 源文件台账
@@ -547,8 +576,8 @@ def collect(root: str, run_doctor: bool) -> dict:
 
 # ---------------------------------------------------------------- 渲染
 CSS = """
-:root{--bg:#FFFFFF;--panel:#ffffff;--panel2:#f7f6f1;--line:#e5e4df;--txt:#141310;--dim:#5c5c5a;--dim2:#8c8c8a;
---l0:#BE9344;--l1:#c4684a;--l2:#4f7c8c;--l3:#5b8c5a;--l4:#b07d3a;--warn:#c4553f;--ok:#5b8c5a;
+:root{--bg:var(--paper);--panel:var(--paper);--panel2:var(--card);--txt:var(--ink);--dim:var(--ink-55);--dim2:var(--ink-42);
+--l0:var(--ochre);--l1:var(--wine);--l2:var(--olive);--l3:var(--lilac);--l4:var(--ink-72);--warn:var(--wine);--ok:var(--olive);
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);
@@ -561,8 +590,8 @@ h1 small{font-size:12.5px;color:var(--dim);font-weight:400;margin-left:12px}
 .meta{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);
 color:var(--dim);background:var(--panel2)}
-.tag.ok{color:var(--ok);border-color:#cfe0ce;background:#eef4ed}
-.tag.hi{color:var(--warn);border-color:#ecd9d4;background:#fbeeea}
+.tag.ok{color:var(--ok);border-color:var(--card);background:var(--card)}
+.tag.hi{color:var(--warn);border-color:var(--card);background:var(--soft)}
 h2{font-size:16px;margin:40px 0 4px;font-weight:620;display:flex;align-items:center;gap:10px}
 h2::before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--l0),var(--l1))}
 .sub{color:var(--dim2);font-size:12.5px;margin:0 0 16px}
@@ -573,7 +602,7 @@ details.layer>summary::-webkit-details-marker{display:none}
 details.layer>summary::before{content:"▸";color:var(--c);font-size:12px;transition:transform .15s}
 details.layer[open]>summary::before{transform:rotate(90deg)}
 summary b{font-size:14.5px;color:var(--txt);font-weight:600}
-summary .cn{font-family:var(--mono);font-size:11.5px;color:#a44a26;border:1px solid var(--line);
+summary .cn{font-family:var(--mono);font-size:11.5px;color:var(--ochre);border:1px solid var(--line);
 background:rgba(20,20,19,.05);padding:1px 7px;border-radius:5px}
 summary .cnt{font-family:var(--mono);font-size:11px;color:var(--dim2);margin-left:auto}
 .body{padding:2px 18px 18px}
@@ -583,7 +612,7 @@ summary .cnt{font-family:var(--mono);font-size:11px;color:var(--dim2);margin-lef
 .box .d{font-size:11.8px;color:var(--dim);line-height:1.55}
 .box .v{font-family:var(--mono);font-size:11.5px;color:var(--c);margin-top:6px;word-break:break-all}
 code.src{display:inline-block;font-family:var(--mono);font-size:10.5px;color:var(--ok);opacity:.72;
-background:#eef4ed;border:1px solid #cfe0ce;border-radius:4px;padding:0 5px;margin-top:7px;
+background:var(--card);border:1px solid var(--card);border-radius:4px;padding:0 5px;margin-top:7px;
 max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 table{width:100%;border-collapse:collapse;font-size:12.3px;background:var(--panel2);border:1px solid var(--line);
 border-radius:9px;overflow:hidden;margin-bottom:12px}
@@ -592,9 +621,9 @@ th{background:var(--panel2);color:var(--dim);font-weight:600;font-size:11.8px}
 tr:last-child td{border-bottom:none}
 td code,.mono,code.i{font-family:var(--mono);font-size:11.3px;color:var(--l2)}
 .state{font-family:var(--mono);font-size:11.3px;padding:1px 6px;border-radius:4px;background:var(--panel2);
-border:1px solid var(--line);color:#2f4f74;display:inline-block;margin:1px 2px 1px 0}
-.state.t{color:var(--ok);border-color:#cfe0ce}
-.state.b{color:var(--warn);border-color:#ecd9d4}
+border:1px solid var(--line);color:var(--ink);display:inline-block;margin:1px 2px 1px 0}
+.state.t{color:var(--ok);border-color:var(--card)}
+.state.b{color:var(--warn);border-color:var(--card)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .chip{font-family:var(--mono);font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);
 border-radius:6px;padding:2px 8px}
@@ -603,16 +632,16 @@ pre.tree{margin:0 0 12px;background:var(--panel2);border:1px solid var(--line);b
 font-family:var(--mono);font-size:11.8px;line-height:1.7;color:var(--dim);overflow-x:auto;max-height:420px}
 .two{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
-.callout{background:linear-gradient(180deg,#fbeeea,#f7f6f1);border:1px solid #ecd9d4;border-radius:10px;
-padding:13px 16px;font-size:12.5px;color:#8a4a3c;margin-bottom:12px}
-.callout b{color:#c4553f}
-.callout.ok{background:linear-gradient(180deg,#eef4ed,#f7f6f1);border-color:#cfe0ce;color:#3f6b3e}
-.callout.ok b{color:#2f5c58}
+.callout{background:linear-gradient(180deg,var(--soft),var(--soft));border:1px solid var(--card);border-radius:10px;
+padding:13px 16px;font-size:12.5px;color:var(--ochre);margin-bottom:12px}
+.callout b{color:var(--ochre)}
+.callout.ok{background:linear-gradient(180deg,var(--card),var(--soft));border-color:var(--card);color:var(--olive)}
+.callout.ok b{color:var(--olive)}
 .err{color:var(--warn);font-family:var(--mono);font-size:11.5px}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim2);font-size:11.5px;
 display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.cmd{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:#2f6b3a;
-padding:6px 10px;color:#2f6b3a;display:inline-block;margin-top:6px}
+.cmd{font-family:var(--mono);font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--olive);
+padding:6px 10px;color:var(--olive);display:inline-block;margin-top:6px}
 .live{display:flex;align-items:center;gap:10px;margin:10px 0 6px;flex-wrap:wrap}
 .live button{font-family:inherit;font-size:12px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
 border-radius:6px;padding:6px 12px;cursor:pointer}
@@ -632,7 +661,7 @@ transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .32s eas
 .spin{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;border-radius:50%;
 border:2px solid rgba(217,119,87,.25);border-top-color:var(--l0);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.skel{height:12px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,#eeeee9 25%,#f5f4ef 37%,#eeeee9 63%);
+.skel{height:12px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,var(--card) 25%,var(--soft) 37%,var(--card) 63%);
 background-size:400% 100%;animation:skel 1.25s ease-in-out infinite}
 @keyframes skel{0%{background-position:100% 0}100%{background-position:0 0}}
 .skelwait{display:flex;align-items:center;color:var(--dim);font-size:12.5px;padding:6px 0 2px}
@@ -645,12 +674,12 @@ button[disabled]{opacity:.62;cursor:progress}
 
 # ===== 交互层样式：目录导航 / 进度 / 文件悬停 / 阅读器 / 右键菜单 =====
 NAV_CSS = """
-  .wrap a{color:#BE9344;text-decoration:none;border-bottom:1px solid rgba(179,84,47,.35)}
-  .wrap a:hover{color:#8f3f21;border-bottom-color:#8f3f21}
-  .wrap code.i.nx{color:#7a7a76;background:var(--panel2);border-bottom:1px dashed #d5d4cd;cursor:not-allowed}
-  .wrap code.i.nx:hover{background:var(--panel2);color:#7a7a76}
-  #reader .ln.hl{background:#fdf0d8}
-  #reader .ln.hl .no{color:#b07d00}
+  .wrap a{color:var(--ochre);text-decoration:none;border-bottom:1px solid rgba(179,84,47,.35)}
+  .wrap a:hover{color:var(--ochre);border-bottom-color:var(--ochre)}
+  .wrap code.i.nx{color:var(--ink);background:var(--panel2);border-bottom:1px dashed var(--card);cursor:not-allowed}
+  .wrap code.i.nx:hover{background:var(--panel2);color:var(--ink)}
+  #reader .ln.hl{background:var(--soft)}
+  #reader .ln.hl .no{color:var(--ochre)}
 body{padding-left:236px}
 .wrap{max-width:1240px}
 #prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:70;
@@ -663,7 +692,7 @@ color:var(--dim);text-decoration:none;line-height:1.35;font-size:12.6px}
 nav.toc a .no{flex:0 0 auto;min-width:14px;font-family:var(--mono);font-size:10.5px;color:var(--dim2);text-align:right}
 nav.toc a .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.toc a:hover{color:var(--txt);background:var(--panel2)}
-nav.toc a.on{color:var(--txt);background:#fbeee8;border-left-color:var(--l0);font-weight:600}
+nav.toc a.on{color:var(--txt);background:var(--soft);border-left-color:var(--l0);font-weight:600}
 nav.toc a.on .no{color:var(--l0)}
 nav.toc .tail{margin-top:12px;padding:12px 8px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
 nav.toc .tail button{flex:1 1 46%;font:inherit;font-size:11.5px;color:var(--dim);background:var(--panel2);
@@ -678,18 +707,18 @@ nav.toc{transform:translateX(-101%);transition:transform .18s ease;box-shadow:14
 nav.toc.open{transform:none}
 #tocBtn{display:block}
 }
-.hintbar{margin:10px 0 16px;padding:10px 14px;border-left:3px solid #4a86d8;background:#eef3fa;
-color:#1e4078;font-size:12.5px;line-height:1.6;border-radius:6px}
-code.i.fn{position:relative;cursor:pointer;color:#1e5096;border-bottom:1px dotted #7fa4d4;border-radius:4px;padding:0 2px;
+.hintbar{margin:10px 0 16px;padding:10px 14px;border-left:3px solid var(--lilac);background:var(--card);
+color:var(--ink);font-size:12.5px;line-height:1.6;border-radius:6px}
+code.i.fn{position:relative;cursor:pointer;color:var(--ink);border-bottom:1px dotted var(--lilac);border-radius:4px;padding:0 2px;
 transition:color .12s,background .12s,border-color .12s,box-shadow .12s}
 code.i.fn::after{content:"\2197";position:absolute;right:-11px;top:-3px;font-size:8px;line-height:1;
-color:#1e5096;opacity:.86;transition:opacity .12s}
-code.i.fn:hover{color:#14416f;background:#eef2f8;border-bottom-color:#1e5096;box-shadow:0 0 0 2px #eef2f8}
+color:var(--ink);opacity:.86;transition:opacity .12s}
+code.i.fn:hover{color:var(--ink);background:var(--card);border-bottom-color:var(--ink);box-shadow:0 0 0 2px var(--card)}
 code.i.fn:hover::after{opacity:1}
 #reader{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,20,19,.55)}
 #reader.open{display:flex;align-items:center;justify-content:center;padding:34px 26px}
 #reader .box{width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;
-border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#ffffff,#fbfaf6);
+border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--paper),var(--paper));
 box-shadow:0 26px 70px rgba(20,20,19,.18)}
 #reader.big .box{width:min(1560px,100%)}
 #reader .hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
@@ -700,9 +729,9 @@ border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 #reader .hd button:hover{border-color:var(--l0);color:var(--txt)}
 #reader .body{flex:1 1 auto;overflow:auto;background:var(--panel2);overscroll-behavior:contain}
 #reader .code{width:max-content;min-width:100%;padding:10px 16px 26px}
-#reader .ln{display:flex;gap:10px;font-family:var(--mono);font-size:12.3px;line-height:1.68;white-space:pre;color:#24241f}
-#reader .ln:hover{background:#fbf3ec}
-#reader .ln .no{flex:0 0 46px;text-align:right;color:#a8a8a4;user-select:none}
+#reader .ln{display:flex;gap:10px;font-family:var(--mono);font-size:12.3px;line-height:1.68;white-space:pre;color:var(--ink)}
+#reader .ln:hover{background:var(--soft)}
+#reader .ln .no{flex:0 0 46px;text-align:right;color:var(--card);user-select:none}
 #reader .ln .lc{white-space:pre}
 #reader .note2{padding:14px 16px;color:var(--dim);font-size:12px;white-space:pre-wrap;line-height:1.7}
 #reader .ld{padding:40px 16px;color:var(--dim);font-size:12.5px;white-space:pre-wrap;line-height:1.8}
@@ -717,7 +746,7 @@ background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
 #ctx .p{padding:5px 10px 7px;color:var(--dim2);font-family:var(--mono);font-size:10.5px;
 overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:26px;z-index:99;max-width:min(760px,86vw);padding:9px 15px;border-radius:9px;
-background:#24241f;border:1px solid #3a3a34;color:#f7f6f1;font-size:12.4px;line-height:1.6;
+background:var(--ink);border:1px solid var(--ink);color:var(--soft);font-size:12.4px;line-height:1.6;
 opacity:0;transform:translate(-50%,10px);transition:.18s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .flow{margin:18px 0 6px}
@@ -727,14 +756,14 @@ opacity:0;transform:translate(-50%,10px);transition:.18s;pointer-events:none}
 border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;
 border-bottom:1px solid var(--line);transition:border-color .15s ease,transform .15s ease}
 .fnode:hover{border-color:var(--l0);transform:translateY(-1px)}
-.fnode .fi{width:22px;height:22px;border-radius:50%;background:var(--l0);color:#fff;font-size:12px;
+.fnode .fi{width:22px;height:22px;border-radius:50%;background:var(--l0);color:var(--paper);font-size:12px;
 font-weight:700;display:grid;place-items:center}
 .fnode b{font-size:15px;color:var(--txt);letter-spacing:-.01em}
 .fnode .fd{font-size:12.4px;color:var(--dim);line-height:1.45}
 .fnode .fe{font-size:11.4px;color:var(--dim2);margin-top:auto}
 .farrow{align-self:center;color:var(--dim2);font-size:17px;padding:0 1px}
 .flow-svg{margin:14px 0 8px;padding:10px 10px 6px;border:1px solid var(--line);border-radius:16px;
-background:#020617;overflow-x:auto}
+background:var(--ink);overflow-x:auto}
 .flow-svg svg{display:block;width:100%;height:auto;min-width:640px}
 .flow-svg .fgoal{margin:2px 4px 6px;display:flex;flex-wrap:wrap;gap:6px}
 .flow-svg .fgoal a{font-size:11.6px;color:var(--dim);text-decoration:none;border:1px solid var(--line);
@@ -752,7 +781,7 @@ padding:7px clamp(14px,3vw,26px);background:rgba(250,249,245,.94);backdrop-filte
 border-bottom:1px solid var(--line);font-size:12.2px;color:var(--dim2)}
 #crumb a{color:var(--dim);text-decoration:none;white-space:nowrap}
 #crumb a:hover{color:var(--l0)}
-#crumb .sp{color:#cfcfc9}
+#crumb .sp{color:var(--card)}
 #crumb .now{color:var(--txt);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #crumb .hero{margin-left:auto;white-space:nowrap;color:var(--dim);font-size:11.6px}
 #toTop{position:fixed;right:20px;bottom:20px;z-index:66;display:none;align-items:center;gap:6px;
@@ -1843,13 +1872,13 @@ window.__LINKMAP = {{}};
 <span>HEAD {esc(D["head"])} · commit {esc(D["head_time"])} · 页面生成 {esc(D["generated"])} · source_commit {esc(D["source_commit"])}</span>
 </footer>""")
 
-    return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+    return f"""<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="kai-source-commit" content="{esc(D["source_commit"])}">
 <meta name="kai-generated" content="{esc(D["generated"])}">
 <meta name="kai-page-role" content="structure">
 <meta name="kai-peer" content="{esc(TROUBLESHOOT_URL)}">
-<title>kai-mode · 结构快照</title><style>{CSS}{TOPBAR_CSS}{NAV_CSS}{SCOPE_CSS}{FOLD_CSS}</style></head>
+<title>kai-mode · 结构快照</title>{build_ui.inline_tokens()}<style>{CSS}{TOPBAR_CSS}{NAV_CSS}{SCOPE_CSS}{FOLD_CSS}</style></head>
 <body>{TOPBAR_HTML}<div class="wrap">{''.join(p)}</div>
 <script>
 (async () => {{

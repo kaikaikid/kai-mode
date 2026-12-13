@@ -32,7 +32,7 @@
 
 - 唯一代码与装机正本：`D:\kaikaikid\tools\kai-mode`（主干 main，tag 发布）；审查以工作树实际文件与真实读数为证据，不认「全绿」口头结论。
 - 审查证据落位：`handoff/40-review/`；跨会话交接走 `handoff/10-session/`。
-- 装备（技能／MCP）：`accessibility-audit` 归我；`final-review`、`security-review-desk` 作复审入口，登记在 `manifests/plugins.lock.json`，不进 CI 门禁。
+- 工具（技能／MCP）：`accessibility-audit` 归我；`final-review`、`security-review-desk` 作复审入口，登记在 `manifests/plugins.lock.json`，不进 CI 门禁。
 
 ## 汇报
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""锁内 external 段（ADR-0049 W7 审查装备登记面）的测试。
+"""锁内 external 段（ADR-0049 W7 审查件登记面）的测试。
 
-判的是登记质量，不是装备有没有装好：
+判的是登记质量，不是装配有没有装好：
   正例：missing + reason 全 → 不报；installed + 四字段全 → 不报；锁里没 external → 不报。
   反例：missing 缺 reason、installed 缺溯源、status 写错、条目不是对象、external 不是对象。
 另外锁死一条关键行为：--bump 重写锁时必须把 external 原样带走（否则刷一次锁抹一次登记）。

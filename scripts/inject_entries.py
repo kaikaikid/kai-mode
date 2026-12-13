@@ -21,35 +21,70 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import os
 import shutil
 import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(_HERE)
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import build_ui  # noqa: E402  令牌变量层（scripts/build_ui.py）
 
 MANUAL_URL = "file:///D:/kaikaikid/tools/kai-mode/manual/index.html"
 STRUCTURE_URL = "http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/"
 TROUBLESHOOT_URL = "http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/"
 CONSOLE_URL = "http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/"
 
-ENTRIES = [
-    ("manual", "使用手册", MANUAL_URL),
-    ("structure", "结构快照", STRUCTURE_URL),
-    ("troubleshoot", "排障手册", TROUBLESHOOT_URL),
-    ("console", "记忆控制台", CONSOLE_URL),
-]
+_URL = {
+    "manual": MANUAL_URL,
+    "structure": STRUCTURE_URL,
+    "troubleshoot": TROUBLESHOOT_URL,
+    "console": CONSOLE_URL,
+}
+
+
+def _load_entries():
+    """四入口的唯一来源是 ui/pages.json，本脚本不再手写顺序与名字。"""
+    path = os.path.join(ROOT, "ui", "pages.json")
+    if not os.path.exists(path):
+        raise SystemExit("inject_entries: 缺少 ui/pages.json（四入口唯一来源）")
+    data = json.load(io.open(path, encoding="utf-8"))
+    rows = []
+    for ent in data.get("entries") or []:
+        eid = ent.get("id", "")
+        href = ent.get("href", "")
+        url = _URL.get(eid) or ("file:///" + os.path.join(ROOT, href.replace("/", os.sep)).replace("\\", "/"))
+        rows.append((eid, ent.get("label", eid), url))
+    return rows
+
+
+ENTRIES = _load_entries()
+
+_TOKENS_CACHE = []
+
+
+def tokens_css() -> str:
+    """目标页没有全站样式表，注入时自带一份令牌变量，保证 var() 有值。"""
+    if not _TOKENS_CACHE:
+        _TOKENS_CACHE.append(build_ui.inline_tokens())
+    return _TOKENS_CACHE[0]
 
 MARK = "kai-entries"  # 幂等标记：已经在的不重复插
 
 SIDE_CSS = (
     "<style>/* 四入口导航：由 scripts/inject_entries.py 注入，勿手改 */\n"
-    ".kai-entries{border:1px solid rgba(128,128,128,.24);border-radius:10px;"
-    "padding:8px 8px 6px;margin:0 0 12px;background:rgba(128,128,128,.05)}\n"
+    ".kai-entries{border:1px solid var(--line);border-radius:10px;"
+    "padding:8px 8px 6px;margin:0 0 12px;background:var(--soft)}\n"
     ".kai-entries .kt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
-    "opacity:.55;padding:2px 6px 6px}\n"
+    "opacity:.55;padding:2px 6px 6px;color:var(--ink-55)}\n"
     ".kai-entries a{display:block;font-size:13px;line-height:1.9;padding:1px 8px;"
     "border-radius:7px;text-decoration:none;color:inherit;opacity:.8}\n"
-    ".kai-entries a:hover{background:rgba(128,128,128,.14);opacity:1}\n"
-    ".kai-entries a.on{opacity:1;font-weight:650;background:rgba(217,119,87,.14);"
-    "box-shadow:inset 2px 0 0 #BE9344}\n"
+    ".kai-entries a:hover{background:var(--card);opacity:1}\n"
+    ".kai-entries a.on{opacity:1;font-weight:650;"
+    "background:color-mix(in srgb, var(--ochre) 14%, transparent);"
+    "box-shadow:inset 2px 0 0 var(--ochre)}\n"
     "</style>\n"
 )
 
@@ -57,15 +92,15 @@ TOP_CSS = (
     "<style>/* 四入口横条：由 scripts/inject_entries.py 注入，勿手改 */\n"
     ".kai-entries-top{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;"
     "align-items:center;gap:6px;padding:7px 14px;margin:0 0 14px;"
-    "background:rgba(250,249,245,.94);backdrop-filter:blur(8px);"
-    "border-bottom:1px solid rgba(128,128,128,.22);"
+    "background:color-mix(in srgb, var(--paper) 94%, transparent);backdrop-filter:blur(8px);"
+    "border-bottom:1px solid var(--line);"
     "font:13px/1.5 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif}\n"
-    "@media (prefers-color-scheme:dark){.kai-entries-top{background:rgba(20,18,15,.94)}}\n"
-    ".kai-entries-top .kb{font-weight:650;margin-right:6px;color:#BE9344;text-decoration:none}\n"
+    ".kai-entries-top .kb{font-weight:650;margin-right:6px;color:var(--ochre);text-decoration:none}\n"
     ".kai-entries-top a{color:inherit;text-decoration:none;padding:3px 10px;border-radius:999px;"
-    "border:1px solid rgba(128,128,128,.26);opacity:.85}\n"
-    ".kai-entries-top a:hover{opacity:1;border-color:#BE9344;color:#BE9344}\n"
-    ".kai-entries-top a.on{background:#BE9344;border-color:#BE9344;color:#fff;opacity:1}\n"
+    "border:1px solid var(--line);opacity:.85}\n"
+    ".kai-entries-top a:hover{opacity:1;border-color:var(--ochre);color:var(--ochre)}\n"
+    ".kai-entries-top a.on{background:var(--ochre);border-color:var(--ochre);"
+    "color:var(--paper);opacity:1}\n"
     "</style>\n"
 )
 
@@ -76,7 +111,8 @@ def side_block(current: str) -> str:
         cls = ' class="on" aria-current="page"' if key == current else ""
         rows.append(f'<a href="{url}"{cls}>{label}</a>')
     return (
-        SIDE_CSS
+        tokens_css()
+        + SIDE_CSS
         + f'<div class="{MARK}" role="navigation" aria-label="kai-mode 四个入口">'
         + '<div class="kt">kai-mode 入口</div>'
         + "".join(rows)
@@ -90,7 +126,8 @@ def top_block(current: str) -> str:
         cls = ' class="on" aria-current="page"' if key == current else ""
         rows.append(f'<a href="{url}"{cls}>{label}</a>')
     return (
-        TOP_CSS
+        tokens_css()
+        + TOP_CSS
         + f'<div class="{MARK}-top" role="navigation" aria-label="kai-mode 四个入口">'
         + f'<a class="kb" href="{MANUAL_URL}">kai-mode</a>'
         + "".join(rows)

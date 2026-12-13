@@ -2,32 +2,35 @@ var STALE=0;
 function RM(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function $(s,p){return (p||document).querySelector(s)}
 function $$(s,p){return [].slice.call((p||document).querySelectorAll(s))}
-var st={stage:"all",q:"",open:{},view:"board"};
+var st={stage:"all",repo:"all",q:"",open:{},view:"board"};
 function rows(){return $$("#tbody tr.flight")}
 function kcards(){return $$("#boardView .kcard")}
 function apply(){
   var shown=0,total=0;
   rows().forEach(function(tr){
     var okS=st.stage==="all"||tr.dataset.stage===st.stage;
+    var okR=st.repo==="all"||tr.dataset.repo===st.repo;
     var okQ=!st.q||(tr.dataset.search||"").indexOf(st.q)>-1;
-    var on=okS&&okQ;tr.hidden=!on;total++;
+    var on=okS&&okR&&okQ;tr.hidden=!on;total++;
     var d=document.querySelector('tr.det[data-d="'+tr.dataset.k+'"]');
     if(d){d.hidden=!on||!st.open[tr.dataset.k];}
     if(on)shown++;
   });
   kcards().forEach(function(c){
     var okS=st.stage==="all"||c.dataset.stage===st.stage;
+    var okR=st.repo==="all"||c.dataset.repo===st.repo;
     var okQ=!st.q||(c.dataset.search||"").indexOf(st.q)>-1;
-    c.hidden=!(okS&&okQ);});
+    c.hidden=!(okS&&okR&&okQ);});
   $$("#boardView .col").forEach(function(col){
     var n=kcards().filter(function(c){return c.closest(".col")===col&&!c.hidden}).length;
     var cnt=col.querySelector(".cnt");if(cnt)cnt.textContent=n;
-    col.hidden=n===0&&st.stage!=="all";});
+    col.hidden=n===0&&(st.stage!=="all"||st.repo!=="all");});
   $$("#tbody tr.grp").forEach(function(g){
     var n=0,s=g.nextElementSibling;
     while(s&&s.classList.contains("flight")){if(!s.hidden)n++;s=s.nextElementSibling}
     g.hidden=n===0;});
   $("#crumb").textContent=(st.stage==="all"?"":"阶段＝"+st.stage+" · ")
+    +(st.repo==="all"?"":"仓＝"+st.repo.split("/").pop()+" · ")
     +(st.q?"搜「"+st.q+"」· ":"")+shown+" / "+total+" 张";
   $$(".card[data-stage]").forEach(function(c){
     c.classList.toggle("on",c.dataset.stage===st.stage);
@@ -35,18 +38,26 @@ function apply(){
   $$("#stages a").forEach(function(a){
     if(a.dataset.stage===st.stage)a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current")});
+  $$("#repos a").forEach(function(a){
+    if(a.dataset.repo===st.repo)a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current")});
   var q=$("#q");if(q&&q.value!==st.q)q.value=st.q;}
 function hash(){var h=[];if(st.stage!=="all")h.push("stage="+st.stage);
+  if(st.repo!=="all")h.push("repo="+encodeURIComponent(st.repo));
   if(st.q)h.push("q="+encodeURIComponent(st.q));
   history.replaceState(null,"",h.length?"#"+h.join("&"):location.pathname);}
 function unhash(){(location.hash||"").replace(/^#/,"").split("&").forEach(function(p){
   var kv=p.split("=");if(kv[0]==="stage")st.stage=decodeURIComponent(kv[1]||"all");
+  if(kv[0]==="repo")st.repo=decodeURIComponent(kv[1]||"all");
   if(kv[0]==="q")st.q=decodeURIComponent(kv[1]||"");});}
 function jump(){var s=$("#s-board");if(s){s.open=true;
   s.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"});}}
 $$("#stages").length&&$("#stages").addEventListener("click",function(e){
   var a=e.target.closest("a[data-stage]");if(!a)return;e.preventDefault();
   st.stage=a.dataset.stage;hash();apply();jump();});
+$$("#repos").length&&$("#repos").addEventListener("click",function(e){
+  var a=e.target.closest("a[data-repo]");if(!a)return;e.preventDefault();
+  st.repo=a.dataset.repo;hash();apply();jump();});
 $$(".card[data-stage]").forEach(function(c){
   function go(){st.stage=c.dataset.stage;hash();apply();jump();}
   c.addEventListener("click",go);
@@ -162,7 +173,7 @@ function fillStages(){
     if(ch)ch.setAttribute("title","阶段链 排队→施工中→审查→待发货→已收尾；当前＝"+(STG[tr.dataset.stage]||"—"));
     tr.setAttribute("aria-expanded","false");
     var dd=document.querySelector('tr.det[data-d="'+tr.dataset.k+'"]');
-    if(dd){var did="det-"+String(tr.dataset.k).replace(/[^0-9A-Za-z_-]/g,"");
+    if(dd){var did="det-"+String(tr.dataset.k).replace(/[^0-9A-Za-z_-]/g,"-");
       dd.id=did;tr.setAttribute("aria-controls",did);}
   });}
 (function init(){

@@ -1,11 +1,11 @@
 {
   "schema": "kai-mode-plugins-lock/1",
-  "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。external 段是审查装备登记（W7），bump 时原样保留，不由 discover 生成。",
+  "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。digest 是插件安装面的内容摘要；source_* / audited_on 是装配准入溯源（D5）。external 段是审查件登记（W7），bump 时原样保留，不由 discover 生成。",
   "external": {
     "ocr": {
       "kind": "review-tool",
       "status": "installed",
-      "surface": "审查装备：open-code-review（ocr.exe）由宿主的 open-code-review MCP 服务调用，提供工作区/单提交/区间审查与整文件扫描；供 code-review 双轴判词与 final-review 取证链读取。命令行直调不再作为平行入口（2026-12-08 团长规则）",
+      "surface": "审查件：open-code-review（ocr.exe）由宿主的 open-code-review MCP 服务调用，提供工作区/单提交/区间审查与整文件扫描；供 code-review 双轴判词与 final-review 取证链读取。命令行直调不再作为平行入口（2026-12-08 团长规则）",
       "source_url": "https://github.com/alibaba/open-code-review",
       "source_ref": "v1.14.9 (90457245)",
       "source_sha256": "15B07D33FD036DDECA50A35B11C3D1CE8F6A8F5C11FD3C3B1B838841236B5727",
@@ -16,9 +16,9 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "5f1688c02eec54a73e24cbe2e866ed8d6a9a54d8dc72d93d4b00eab4d9bd3e92",
+      "digest": "236e990e6af7788dad9fd7d5fcb3571da9597005e258de237f2d77838f13056b",
       "skills": {
-        "board": "1.7.0"
+        "board": "1.8.0"
       },
       "source_url": null,
       "source_ref": null,
@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "5a08d9dc4f3817ff3aa3d272140a69890830949bebbcd9290a96a4333be4a5eb",
+      "digest": "5bbd8c6e2c4f115dd1e3e59c7cd0759b5fd013a69c594c5ecf529ab1b509df86",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",

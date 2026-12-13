@@ -18,6 +18,7 @@ from pathlib import Path
 from datetime import date, datetime
 
 from . import db, stage as stage_mod
+from .uids import norm_repo, repo_of_url, short_repo
 
 BOARD_SCHEMA = "board/1"
 HISTORY_FILENAME = db.HISTORY_FILENAME  # 存储正主在 db；这里只留别名，值不许另起
@@ -596,6 +597,32 @@ def _search_blob(f: dict) -> str:
         f.get("why"), f.get("risk"), f.get("prio"))).lower())
 
 
+def _repo_key(f: dict, cfg: dict) -> str:
+    """行/卡所属仓库（``owner/name``）。
+
+    多仓库板要能按仓库筛：票号本身不带仓库，有票面就认票面 URL，
+    没票面的本地卡片与残留分支归本仓（板配置的 repo）。
+    """
+    return (norm_repo(repo_of_url(f.get("url") or ""))
+            or norm_repo(cfg.get("repo")))
+
+
+def _repo_attr(f: dict, cfg: dict) -> str:
+    """data-repo 属性串；认不出仓库就不写（空串不等于匹配任何值）。"""
+    k = _repo_key(f, cfg)
+    return f' data-repo="{_esc(k)}"' if k else ""
+
+
+def _repo_counts(payload: dict, cfg: dict) -> dict:
+    """未收尾的仓库分布：{owner/name: 张数}。单仓板靠它决定要不要出仓库筛。"""
+    out: dict[str, int] = {}
+    for f in (payload.get("all_open") or []):
+        k = _repo_key(f, cfg)
+        if k:
+            out[k] = out.get(k, 0) + 1
+    return out
+
+
 def _flight_rows(payload: dict, cfg: dict) -> str:
     """人面任务行：未收尾全量、按里程碑分组、组内链序→停滞天数降序。"""
     rows = payload.get("all_open") or []
@@ -604,6 +631,12 @@ def _flight_rows(payload: dict, cfg: dict) -> str:
                 f'没有未收尾的票（源里读到 {payload.get("counts", {}).get("flights_total", 0)} 张）'
                 f'</td></tr>')
     order = _chain_order(cfg)
+    # 多仓库板：两个仓库可能各有一张 #12。票号不再唯一，行内定位键改用 uid；
+    # 票号重号时补仓库短名，否则人面看不出是哪家的票。
+    dup: dict[str, int] = {}
+    for f in rows:
+        t = f.get("ticket") or ""
+        dup[t] = dup.get(t, 0) + 1
     groups: dict[str, list] = {}
     for f in rows:
         groups.setdefault(f.get("milestone") or "（未挂里程碑）", []).append(f)
@@ -623,7 +656,12 @@ def _flight_rows(payload: dict, cfg: dict) -> str:
                                            -(f.get("stale_days") or 0)))
         for f in pool:
             url = f.get("url") or ""
+            key = _esc(f.get("uid") or f.get("ticket") or "-")
             tk = _esc(f.get("ticket") or "-")
+            if dup.get(f.get("ticket") or "", 0) > 1:
+                rp = short_repo(repo_of_url(url))
+                if rp:
+                    tk += f'<span class="no">{_esc(rp)}</span>'
             tk_cell = (f'<a class="no" href="{_esc(url)}" target="_blank" '
                        f'rel="noreferrer" onclick="event.stopPropagation()">{tk}</a>'
                        if url else f'<span class="no">{tk}</span>')
@@ -636,15 +674,17 @@ def _flight_rows(payload: dict, cfg: dict) -> str:
                 own += ('<span class="infer" title="推断：任务表里没这张票的任务行，'
                         '按协议独占权推的">推</span>')
             out.append(
-                '<tr class="flight" tabindex="0" data-k="' + tk + '" data-stage="'
-                + _esc(f.get("stage") or "") + '" data-search="' + _search_blob(f) + '">'
+                '<tr class="flight" tabindex="0" data-k="' + key + '" data-stage="'
+                + _esc(f.get("stage") or "") + '"' + _repo_attr(f, cfg)
+                + ' data-search="' + _search_blob(f) + '">'
                 + f'<td>{tk_cell}<div class="msl">{_esc(name)}</div></td>'
                 + f'<td><span class="ttl">{_esc(f.get("title"))}{_badges(f)}'
                 + (f'<span class="why">{why}</span>' if why else "") + '</span></td>'
                 + f'<td>{_chain_cells(f)}<br>{own}</td>'
                 + _age_cell(f)
                 + "</tr>"
-                + '<tr class="det" data-d="' + tk + '"><td colspan="4"><div class="kv">'
+                + '<tr class="det" data-d="' + key + '"' + _repo_attr(f, cfg)
+                + '><td colspan="4"><div class="kv">'
                 + f'<span class="k">负责角色</span><span class="v">{_esc(owner or "—")}'
                 + ('（推断）' if f.get("owner_from") == "infer" else "") + '</span>'
                 + f'<span class="k">下一步</span><span class="v">{_esc(nxt or "—")}</span>'
@@ -731,11 +771,27 @@ def _sidebar(cfg: dict, payload: dict, kpi: dict) -> str:
     stg = "".join(f'<a href="#s-board" data-stage="{key}"><span class="ic" aria-hidden="true">'
                   f'{ic}</span>{_esc(lab)}<span class="c">{n}</span></a>'
                   for key, ic, lab, n in stages if n or key == "all")
+    # 按仓库筛：只有多仓板才出（单仓板多一行筛子＝噪音）
+    rc = _repo_counts(payload, cfg)
+    rep = ""
+    if len(rc) > 1:
+        items = [("all", "○", "全部仓库", len(face))]
+        items += [(k, "◇", short_repo(k), rc[k])
+                  for k in sorted(rc, key=lambda x: (-rc[x], x))]
+        rep = ('<div><div class="grp-t">按仓库筛</div><nav class="nav" id="repos">'
+               + "".join(
+                   f'<a href="#s-board" data-repo="{_esc(k)}">'
+                   f'<span class="ic" aria-hidden="true">{ic}</span>'
+                   f'{_esc(lab)}<span class="c">{n}</span></a>'
+                   for k, ic, lab, n in items)
+               + '</nav></div>')
     return (
         '<aside class="side"><div class="brand"><span class="mark" aria-hidden="true">FC'
         '</span><b>' + _esc(payload["title"]) + "</b></div>"
         f'<div><div class="grp-t">段</div><nav class="nav" id="nav">{nav}</nav></div>'
         f'<div><div class="grp-t">按阶段筛</div><nav class="nav" id="stages">{stg}</nav></div>'
+        + rep
+        + (
         '<details class="foot"><summary>口径与数据源</summary><p>'
         '施工中＝任务表施工中段 或 分支近期有提交；有指派人／只有残留分支<b>不算施工中</b>。<br>'
         '停滞＝施工中证据超过阈值没动（阈值按阶段分档，写在板配置里）。<br>'
@@ -743,7 +799,7 @@ def _sidebar(cfg: dict, payload: dict, kpi: dict) -> str:
         '库 board.db · 人面未收尾全量不截断。<br>'
         '未收尾＝有票面（能在 GitHub 对上）＋无票面（残留分支、无票热修）'
         '⇒ 它会比 GitHub 的 open 数大，差额是本地施工中的残留，不是漏抓。'
-        '</p></details></aside>')
+        '</p></details></aside>'))
 
 
 def _bento(payload: dict, kpi: dict, cfg: dict) -> str:
@@ -802,16 +858,19 @@ def _ordered_lanes(lanes: set, order: list) -> list:
 def _shift_section(payload: dict, cfg: dict) -> str:
     role_labels = cfg.get("role_labels") or {}
     sched = payload.get("schedules") or []
+    repo = cfg.get("repo") or ""       # 空仓库 slug 时宁可不给链接，也不拼 github.com//issues/N 死链
     blocks = []
     for lane in _ordered_lanes({s.get("lane") for s in sched} or {"main"}, _lane_order(cfg)):
         rows = [s for s in sched if s.get("lane") == lane]
         # 每个槽位写自己的日期（各槽位推进节奏不同），别拿全场最大日期冒充
         day = max((s.get("table_date") or "") for s in rows) if rows else ""
         items = "".join(
-            f'<li><a href="https://github.com/{_esc(cfg.get("repo") or "")}/issues/'
-            f'{_esc((r.get("ticket") or "").lstrip("#"))}"'
-            f' target="_blank" rel="noreferrer">{_esc(r.get("ticket") or "（无票号）")}</a>'
-            f'{_esc(r.get("summary") or "")}'
+            (f'<li><a href="https://github.com/{_esc(repo)}/issues/'
+             f'{_esc((r.get("ticket") or "").lstrip("#"))}"'
+             f' target="_blank" rel="noreferrer">{_esc(r.get("ticket") or "（无票号）")}</a>'
+             if repo else
+             f'<li><span class="no">{_esc(r.get("ticket") or "（无票号）")}</span>')
+            + _esc(r.get("summary") or "")
             + (f'<em>{_esc(_plain(r.get("note"))[:120])}</em>' if r.get("note") else "")
             + "</li>" for r in rows[:14])
         blocks.append(f'<div class="shift"><div class="hd"><b>{_esc(role_labels.get(lane) or lane)}'
@@ -946,6 +1005,7 @@ def _urgent_section(payload: dict, cfg: dict) -> str:
     rows = u.get("rows") or []
     tickets = u.get("tickets") or []
     label = u.get("label") or "ace-queue"
+    repo = cfg.get("repo") or ""
     total = len({(r.get("ticket") or "") for r in rows} | {(t.get("ticket") or "") for t in tickets})
     max_urgent = int(((cfg.get("view") or {}).get("urgent") or {}).get("max") or 1)
     over = total - max_urgent if total > max_urgent else 0
@@ -968,9 +1028,9 @@ def _urgent_section(payload: dict, cfg: dict) -> str:
             seen.add(key)
             tk = r.get("ticket") or "（无票号）"
             # 只有真票号才配 GitHub 链接；无票热修（H-…）拼出去就是死链
-            if re.fullmatch(r"#\d+", tk):
+            if repo and re.fullmatch(r"#\d+", tk):
                 cell = ('<a class="no" href="https://github.com/'
-                        + _esc(cfg.get("repo") or "") + "/issues/" + tk[1:]
+                        + _esc(repo) + "/issues/" + tk[1:]
                         + '" target="_blank" rel="noreferrer">' + _esc(tk) + "</a>")
             else:
                 cell = '<span class="no">' + _esc(tk) + "</span>"
@@ -1061,7 +1121,8 @@ def _kanban(payload: dict, cfg: dict) -> str:
             owner_bit = (f'<span class="own">{_esc(owner)}</span>' if owner else "")
             ms = _esc(f.get("milestone") or "")
             age = _age_text(f)
-            cards.append('<div class="kcard" data-stage="' + _esc(key) + '" data-search="'
+            cards.append('<div class="kcard" data-stage="' + _esc(key) + '"' + _repo_attr(f, cfg)
+                         + ' data-search="'
                          + _search_blob(f) + '"><div class="kt">' + tk_cell
                          + _esc(f.get("title")) + _badges(f) + '</div><div class="km">'
                          + owner_bit + _tag(f)

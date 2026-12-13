@@ -37,12 +37,12 @@ REGISTRY_REL = "registry.json"
 LOCK_REL = "manifests/plugins.lock.json"
 PROFILES_REL = "manifests/install-profiles.json"
 LOCK_SCHEMA = "kai-mode-plugins-lock/1"
-# ADR-0049 D5 装备准入：外部技能（非本仓来源）的溯源四字段，落在既有锁里，
+# ADR-0049 D5 装配准入：外部技能（非本仓来源）的溯源四字段，落在既有锁里，
 # 不新开 external-skills.lock.json（平行清单＝第二份真相）。本仓插件没有外来源，
 # 四字段写 null；一旦声明了 source_url，就必须四字段齐。
 LOCK_SOURCE_KEYS = ("source_url", "source_ref", "source_sha256", "audited_on")
-# ADR-0049 W7 装备准入：审查类外部装备（无本地插件目录，不参加安装面对账）
-# 登记在锁的 external 段——同一份文件，不另开清单。装备是否装好不进 CI 门禁，
+# ADR-0049 W7 装配准入：审查类外部件（无本地插件目录，不参加安装面对账）
+# 登记在锁的 external 段——同一份文件，不另开清单。装配是否装好不进 CI 门禁，
 # 但登记本身要齐：装好的必须四字段全，没装的必须写清为什么没装。
 LOCK_EXTERNAL_KEYS = ("kind", "status", "surface") + LOCK_SOURCE_KEYS
 EXTERNAL_STATUS = ("installed", "missing")
@@ -294,9 +294,9 @@ def build_lock(plugins: dict, external: dict | None = None) -> dict:
     return {
         "schema": LOCK_SCHEMA,
         "_note": "版本钉死：由 scripts/plugin-check.py --bump 生成，不手改。"
-                 "digest 是插件安装面的内容摘要；source_* / audited_on 是装备准入溯源（D5）。"
-                 "external 段是审查装备登记（W7），bump 时原样保留，不由 discover 生成。",
-        # external 不是 discover 的产物：bump 必须原样带走，否则每刷一次锁就把装备登记抹掉一次。
+                 "digest 是插件安装面的内容摘要；source_* / audited_on 是装配准入溯源（D5）。"
+                 "external 段是审查件登记（W7），bump 时原样保留，不由 discover 生成。",
+        # external 不是 discover 的产物：bump 必须原样带走，否则每刷一次锁就把装配登记抹掉一次。
         "external": dict(sorted((external or {}).items())),
         "plugins": {
             name: {
@@ -324,7 +324,7 @@ def read_external(root: str) -> dict:
 
 
 def check_external(lock: dict):
-    """校验 external 段。判的是登记质量，不是装备有没有装好。
+    """校验 external 段。判的是登记质量，不是装配有没有装好。
 
     装好（installed）→ 必须四字段溯源齐、surface 写清它接管哪一段；
     没装（missing）→ 必须写清为什么没装，否则下一个人会以为「没人管」。

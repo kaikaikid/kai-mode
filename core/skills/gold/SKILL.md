@@ -51,7 +51,7 @@ metadata:
 
 1. **工程／编程项目的计划 → `warrior`**。技术方案、实现计划、改造方案归它。而「拆票、估工、排期、规划表」不是独立域，是本文件 §2 开票与规划段，正文调 `staff`——计划先落票，再进 warrior 施工。
 2. **纯治理收敛计划 → `paladin`**。技能裁撤、术语统一、门禁与基线调整、债务清理，写计划也归它。
-3. **技能调用归属**：装载与升级（`set-kai-mode`、`upgrade-kai-mode`）属入口侧装备动作，不分域，本文件直接做；按名调用某技能时归该技能所在域——`code-review`／`tdd`／`diagnosing-bugs`→`warrior`，`design-critique`／`prototype-demo`／`design-handoff`→`druid`，`incident-response`／`runbook`→`hunter`，`harness-audit`／瘦身与债务审计→`paladin`。技能本身不搬家，只在调用时认域。
+3. **技能调用归属**：装载与升级（`set-kai-mode`、`upgrade-kai-mode`）属入口侧工具动作，不分域，本文件直接做；按名调用某技能时归该技能所在域——`code-review`／`tdd`／`diagnosing-bugs`→`warrior`，`design-critique`／`prototype-demo`／`design-handoff`→`druid`，`incident-response`／`runbook`→`hunter`，`harness-audit`／瘦身与债务审计→`paladin`。技能本身不搬家，只在调用时认域。
 
 域判定顺序：产物形态 → 文件范围 → 触发词。`.ts`／`.py`／测试／构建→warrior；设计稿、文案、镜头→druid；线上、发布、告警→hunter；仓规、基线、门禁、术语→paladin。三者都给不出结论，一句话问「这活要改代码、出稿、救火，还是查规矩」，就一个问句。
 

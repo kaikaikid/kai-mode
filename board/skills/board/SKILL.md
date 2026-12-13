@@ -13,11 +13,11 @@ description: >
   采集各源 → 归一化落库 → 判阶段 → 出 board.json（AI 只读，≤25KB）与 index.html（人读）。
   模块化：db / stage / sources / collect / render / config 单向依赖，源按类型插件式增删。
   可接执行内核的 `.coding/runs/*/state.json`（`coding-runs` 源），把 run 显示成任务卡。
-  刷新靠 git 钩子打脏标记 ＋ 30 分钟脚本定时任务（`--max-age` 兜底 GitHub 侧更新）＋ 页面自刷新，
+  刷新靠 git 钩子（打脏标记 ＋ 可选后台直刷）＋ 定时任务（`--max-age` 兜底 GitHub 侧更新）＋ 页面自刷新，
   零 token、跨 agent；任一源失败只降级点名，不整页崩。
   触发：/看板、刷新任务看板、看现在在施工什么、给这个仓装一块板。
-version: 1.7.0
-updated: 2026-12-02
+version: 1.8.0
+updated: 2026-12-13
 allowed-tools: Bash(python:*) Bash(git:*) Read Write
 compatibility: Requires python3 (stdlib only), git
 metadata:
@@ -38,7 +38,7 @@ metadata:
 |---|---|---|
 | 数据层 | `handoff/60-board/`（卡片） | AI 读写，人不看 |
 | **展示层（本技能）** | 板库 `<output.root>/<板名>/`：`board.db` ＋ `board.json` ＋ `index.html` | 人读 HTML；AI 只读 `board.json` |
-| 触发层 | git 钩子（`post-commit`/`post-merge`）＋ 系统闹钟 | 零 token、跨 agent |
+| 触发层 | git 钩子（`post-commit`/`post-merge`/`post-checkout`，打标记 ＋ 可选后台直刷）＋ 系统闹钟 | 零 token、跨 agent |
 
 **单向**：展示层只读各源、只写板目录；不改票面、不改任务表、不写回卡片。
 
@@ -163,7 +163,10 @@ python scripts/refresh_if_dirty.py --repo-root <仓根> --config <板配置> [--
 
 1. **git 钩子**（`post-commit` / `post-merge` / `post-checkout`）：写进仓的**有效**
    `core.hooksPath`（本仓是 `.githooks`，不是 `.git/hooks`；两个安装器用同一把尺）。
-   钩子只往 `.git/board-dirty` 写时间戳，**不同步刷、不阻塞 git**（退出码恒 0，fail-open）。
+   默认只往 `.git/board-dirty` 写时间戳，**不同步刷、不阻塞 git**（退出码恒 0，fail-open）。
+   `install_hook.py --bg-refresh` 可升级为「打标记 ＋ 后台异步刷一次」：钩子仍立即返回
+   （`( … & )` 子壳隔离），后台消费脏标记跑 `refresh_if_dirty.py --max-age 30`，
+   日志落 `logs/board-hook.log`——提交后几秒板就新，失败不影响 git。
 2. **人工入口** `refresh.vbs`（复制到板目录）：双击强制重建一次（无视脏标记）。
    页面「刷新」按钮做 `location.reload()` 重读磁盘；真正重建走 vbs 或定时器。
 3. **定时任务**（`schtasks`，仅登录时运行，默认每 **30** 分钟）：`refresh_task.bat`
@@ -198,7 +201,7 @@ python scripts/refresh_if_dirty.py --repo-root <仓根> --config <板配置> [--
 - 票源塌 ⇒ 退化成只画任务表与卡片里的票。
 - 摘要层超 `max_bytes` ⇒ 从尾部丢票并置 `counts.flights_truncated`。**这条只管 AI 面**：人面（`index.html`）走 `all_open`，未收尾全量出、不截断。以前两本账混在一起，人的屏幕被 AI 的上下文预算管着——正本只画 12 行、页脚小字写「余量见 board.json」，而 board.json 里也只有那 12 行。
 - 字节预算**按写盘形态量**（`indent=1`）。以前按紧凑 JSON 量、按美化写盘，量少约 20%，实测超预算 2.3 KB 还自认合规。
-- git 钩子**只打标记**，退出码恒 0，绝不阻塞 commit。
+- git 钩子**默认只打标记**（`--bg-refresh` 时加后台直刷），退出码恒 0，绝不阻塞 commit。
 - 任一源非 `ok` ⇒ 人面页头出**降级旗**（`board.json` 的 `degraded[]` 同步点名），写清哪个源、什么状态、少了什么。静默少票比报错更坏。
 
 ## 7. 权限与禁区

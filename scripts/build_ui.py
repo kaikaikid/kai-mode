@@ -100,6 +100,36 @@ def inline_style(bundle: dict | None = None) -> str:
     return "<style>\n/* kai-mode tokens (generated) */\n" + b["css"].strip() + "\n</style>"
 
 
+def _css_block(css: str, sel: str) -> str:
+    """按选择器取出一段 {...} 原文，取不到返回空串。"""
+    i = css.find(sel + " {")
+    if i < 0:
+        return ""
+    j = css.find("{", i)
+    depth = 0
+    for k in range(j, len(css)):
+        if css[k] == "{":
+            depth += 1
+        elif css[k] == "}":
+            depth -= 1
+            if depth == 0:
+                return css[i:k + 1]
+    return ""
+
+
+def inline_tokens(bundle: dict | None = None, media_dark: bool = True) -> str:
+    """只输出变量层（:root + 暗色），给自建 CSS 的页面复用令牌，不引入组件样式。"""
+    b = bundle or load()
+    root = _css_block(b["css"], ":root")
+    dark = _css_block(b["css"], 'html[data-theme="dark"]')
+    out = "<style>\n/* kai-mode tokens (vars only, generated) */\n" + root + "\n"
+    if dark:
+        out += dark + "\n"
+        if media_dark:
+            out += "@media (prefers-color-scheme: dark) {\n" + dark.replace('html[data-theme="dark"]', ":root") + "\n}\n"
+    return out + "</style>"
+
+
 def inline_script(bundle: dict | None = None, pages_url: str = "assets/kai-pages.js") -> str:
     """内联组件脚本；同时把注册表注入 window.KAI_PAGES（file:// 下不能 fetch）。"""
     b = bundle or load()

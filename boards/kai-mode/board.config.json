@@ -4,7 +4,7 @@
   "name": "kai-mode",
   "title": "kai-mode 任务看板",
   "subtitle": "ADR-0058 校准任务全景",
-  "repo": "",
+  "repo": "kaikaikid/kai-mode",
   "output": {
     "root": "boards"
   },
@@ -34,8 +34,16 @@
       "type": "tower-token"
     },
     {
-      "id": "issues",
+      "id": "issues-kai-mode",
       "type": "github-issues",
+      "repo": "kaikaikid/kai-mode",
+      "state": "open",
+      "limit": 200
+    },
+    {
+      "id": "issues-kai-studio",
+      "type": "github-issues",
+      "repo": "kaikaikid/kai-studio",
       "state": "open",
       "limit": 200
     }

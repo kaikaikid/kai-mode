@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""给项目仓装 / 卸 git 钩子（post-commit ＋ post-merge）。
+"""给项目仓装 / 卸 git 钩子（post-commit ＋ post-merge ＋ post-checkout）。
 
-钩子只做一件事：把一个时间戳写进 `.git/board-dirty`。
+默认形态：钩子只做一件事——把一个时间戳写进 `.git/board-dirty`。
 **不同步刷新**（联网的板一次几十秒，绝不能让 commit 等），也不调任何外部命令。
 真正的刷新由 `refresh_if_dirty.py` 在闹钟或人工触发时做。
+
+加 `--bg-refresh` 则升级为「打标记 ＋ 后台异步刷一次」：钩子仍立即返回
+（后台子壳 `( … & )` 隔离，退出码恒 0），由后台进程消费脏标记并刷新，
+提交后几秒板就新。后台刷失败不影响 git，日志落 `logs/board-hook.log`。
 
     python scripts/install_hook.py --repo-root <仓根>            # 干跑，只打印
     python scripts/install_hook.py --repo-root <仓根> --apply
@@ -27,6 +31,23 @@ HOOK = """#!/bin/sh
 # 只打脏标记，不同步刷新，退出码恒 0 —— 绝不阻塞 commit / merge
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 printf '%s\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/.git/{marker}" 2>/dev/null
+exit 0
+""".format(sign=SIGN, marker=MARKER)
+
+HOOK_BG = """#!/bin/sh
+{sign}
+# 打脏标记 → 后台异步刷一次 → 立即退出（退出码恒 0，绝不阻塞 commit / merge）
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+printf '%s\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/.git/{marker}" 2>/dev/null
+[ -f "$root/board/skills/board/scripts/refresh_if_dirty.py" ] || exit 0
+pyc="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
+[ -n "$pyc" ] || exit 0
+for cfg in "$root"/boards/*/board.config.json; do
+  [ -f "$cfg" ] || continue
+  ( "$pyc" "$root/board/skills/board/scripts/refresh_if_dirty.py" \\
+      --repo-root "$root" --config "$cfg" --max-age 30 --quiet \\
+      >> "$root/logs/board-hook.log" 2>&1 & )
+done
 exit 0
 """.format(sign=SIGN, marker=MARKER)
 
@@ -56,6 +77,8 @@ def main() -> int:
     ap.add_argument("--repo-root", required=True)
     ap.add_argument("--apply", action="store_true", help="真正落盘（默认干跑）")
     ap.add_argument("--remove", action="store_true", help="卸载本工具装的钩子")
+    ap.add_argument("--bg-refresh", action="store_true",
+                    help="钩子升级为「打标记 ＋ 后台异步刷一次」（仍不阻塞 git，日志落 logs/board-hook.log）")
     a = ap.parse_args()
 
     repo_root = os.path.abspath(a.repo_root)
@@ -67,6 +90,7 @@ def main() -> int:
     if a.apply:
         os.makedirs(hooks_dir, exist_ok=True)
 
+    hook_body = HOOK_BG if a.bg_refresh else HOOK
     rc = 0
     for name in HOOKS:
         p = _hook_path(repo_root, name)
@@ -99,11 +123,12 @@ def main() -> int:
             continue
         if a.apply:
             with open(p, "w", encoding="utf-8", newline="\n") as f:
-                f.write(HOOK)
+                f.write(hook_body)
             os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
             print(f"  {name}: 已装")
         else:
-            print(f"  {name}: [干跑] 会写入 {len(HOOK)} 字节")
+            print(f"  {name}: [干跑] 会写入 {len(hook_body)} 字节"
+                  f"{'（含后台直刷）' if a.bg_refresh else ''}")
 
     if a.apply and not a.remove:
         mp = os.path.join(repo_root, ".git", MARKER)

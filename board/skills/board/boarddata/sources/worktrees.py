@@ -14,6 +14,8 @@ import os
 import re
 import subprocess
 
+from ..uids import issue_uid
+
 EXEC = re.compile(r"^(?P<prefix>.+?)/(?P<num>\d+)(?:[-_].*)?$")
 
 # 执行内核现行分支前缀的**正本**在 engine/coding/worktree.py 的 BRANCH_PREFIX。
@@ -105,7 +107,7 @@ def collect(cfg: dict, ctx: dict) -> dict:
         if m:
             num = m.group("num")
             flights.append({
-                "uid": f"issue:{num}",
+                "uid": issue_uid(ctx.get("repo"), num),
                 "ticket": f"#{num}",
                 "title": "",          # 由其他源补；这里只贡献证据
                 "labels": [],

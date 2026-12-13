@@ -58,6 +58,23 @@ printf '%s\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/.git/{marker}" 2>/dev/n
 exit 0
 """.format(sign=SIGN, marker=MARKER)
 
+HOOK_BG = """#!/bin/sh
+{sign}
+# 打脏标记 → 后台异步刷一次 → 立即退出（退出码恒 0，绝不阻塞 commit / merge）
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+printf '%s\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/.git/{marker}" 2>/dev/null
+[ -f "$root/board/skills/board/scripts/refresh_if_dirty.py" ] || exit 0
+pyc="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
+[ -n "$pyc" ] || exit 0
+for cfg in "$root"/boards/*/board.config.json; do
+  [ -f "$cfg" ] || continue
+  ( "$pyc" "$root/board/skills/board/scripts/refresh_if_dirty.py" \
+      --repo-root "$root" --config "$cfg" --max-age 30 --quiet \
+      >> "$root/logs/board-hook.log" 2>&1 & )
+done
+exit 0
+""".format(sign=SIGN, marker=MARKER)
+
 
 def active_hooks_dir(repo_root: str) -> str:
     """→ 仓当前生效的 hooks 目录（读 core.hooksPath，缺省 .git/hooks）。"""
@@ -76,8 +93,9 @@ def _is_stub(text: str) -> bool:
     return any(s in text for s in STUB_SIGN)
 
 
-def install_hooks(repo_root: str, hooks_dir: str, apply: bool) -> int:
+def install_hooks(repo_root: str, hooks_dir: str, apply: bool, bg_refresh: bool = False) -> int:
     rc = 0
+    hook_body = HOOK_BG if bg_refresh else HOOK
     for name in HOOKS:
         p = os.path.join(hooks_dir, name)
         exists = os.path.isfile(p)
@@ -93,7 +111,7 @@ def install_hooks(repo_root: str, hooks_dir: str, apply: bool) -> int:
             if apply:
                 os.makedirs(hooks_dir, exist_ok=True)
                 with open(p, "w", encoding="utf-8", newline="\n") as f:
-                    f.write(HOOK)
+                    f.write(hook_body)
                 os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
                 print(f"  {name}: 已装到 {hooks_dir}")
             else:
@@ -209,6 +227,8 @@ def main() -> int:
     ap.add_argument("--repo-root", required=True)
     ap.add_argument("--config", required=True, help="板配置 board.config.json")
     ap.add_argument("--interval", type=int, default=30, help="定时任务间隔（分钟，默认 30）")
+    ap.add_argument("--bg-refresh", action="store_true",
+                    help="钩子升级为「打标记 ＋ 后台异步刷一次」（仍不阻塞 git，日志落 logs/board-hook.log）")
     ap.add_argument("--apply", action="store_true", help="真正落盘（默认干跑）")
     ap.add_argument("--remove", action="store_true", help="卸载（钩子停用、定时任务删除；vbs 保留）")
     a = ap.parse_args()
@@ -234,7 +254,7 @@ def main() -> int:
     print(f"生效 hooks 目录：{hooks_dir}")
     print(f"板目录：{board_dir}")
     rc = 0
-    rc |= install_hooks(repo_root, hooks_dir, a.apply)
+    rc |= install_hooks(repo_root, hooks_dir, a.apply, a.bg_refresh)
     if not a.remove:
         bat = _write_task_bat(board_dir, repo_root, os.path.abspath(a.config), a.apply,
                               a.interval)

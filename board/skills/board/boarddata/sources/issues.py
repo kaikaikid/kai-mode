@@ -10,6 +10,8 @@ import json
 import os
 import subprocess
 
+from ..uids import issue_uid
+
 FIELDS = "number,title,state,labels,assignees,milestone,updatedAt,closedAt,url"
 
 
@@ -81,7 +83,7 @@ def collect(cfg: dict, ctx: dict) -> dict:
         who = (it.get("assignees") or [{}])[0].get("login", "") if it.get("assignees") else ""
         ms = it.get("milestone") or {}
         flights.append({
-            "uid": f"issue:{it['number']}",
+            "uid": issue_uid(repo, it["number"]),
             "ticket": f"#{it['number']}",
             "title": it.get("title") or "",
             "labels": labels,

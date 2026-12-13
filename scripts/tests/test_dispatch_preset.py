@@ -72,7 +72,7 @@ def test_expired_preset_is_rejected(fake_root):
     assert "已过期" in str(exc.value)
 
 
-# ── 反向二：装备没登记就拒（D5 装备准入靠锁） ────────────────────────────
+# ── 反向二：装配没登记就拒（D5 装配准入靠锁） ────────────────────────────
 def test_unregistered_equipment_is_rejected(fake_root):
     data = _preset(fake_root)
     data["equipment"]["skills"] = ["final-review", "ghost-skill"]

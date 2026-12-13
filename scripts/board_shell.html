@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kai-mode 任务看板</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --panel:#fff; --line:#e6e2d8; --txt:#1f1c18; --dim:#6b6459;
+    --accent:#BE9344; --ok:#1d7a4d; --warn:#a8611a; --bad:#b3342c;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#14120f;--panel:#1c1915;--line:#332e27;--txt:#f0ece3;--dim:#a79e90;}
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       display:flex;flex-direction:column;overflow:hidden}
+  header{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;
+         border-bottom:1px solid var(--line);background:var(--panel)}
+  header b{font-size:13.5px;letter-spacing:-.01em}
+  #st{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  #st.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+  #st.down{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+  #age{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .sp{flex:1}
+  button{font:inherit;font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);
+         background:var(--panel);color:var(--txt);cursor:pointer}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  main{position:relative;flex:1 1 auto;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+  #fallback{position:absolute;inset:0;display:none;padding:26px 22px;overflow:auto}
+  #fallback.on{display:block}
+  #fallback h1{font-size:16px;margin:0 0 6px}
+  #fallback p{margin:6px 0;color:var(--dim);font-size:13px;max-width:62ch}
+  code{font-family:var(--mono);font-size:12px;background:color-mix(in srgb,var(--txt) 7%,transparent);
+       padding:1px 5px;border-radius:5px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 13px;
+      overflow:auto;font-family:var(--mono);font-size:12px;max-width:100%}
+  .hint{margin-top:14px;font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <b>kai-mode · 任务看板</b>
+  <span id="st">连接中</span>
+  <span id="age"></span>
+  <span class="sp"></span>
+  <button id="reconnect" type="button">重连续数据</button>
+</header>
+<main>
+  <iframe id="fr" title="kai-mode 任务看板（实时）" src="about:blank"></iframe>
+  <div id="fallback">
+    <h1>连不上本地看板数据服务</h1>
+    <p>这个页面本身只是外壳：真正的看板数据在仓里，由本地服务 <code>127.0.0.1:8791</code> 实时提供。
+       服务没起来时，页面读不到最新数据，只能看发布时的快照。</p>
+    <p>在本机启动它（一条命令，起完这个页面会自动连上）：</p>
+    <pre>cd D:\kaikaikid\tools\kai-mode
+python scripts\board_live.py --repo-root . --board kai-mode --port 8791</pre>
+    <p>或者用 <code>scripts\board_live_ensure.vbs</code> 静默自愈启动。</p>
+    <div class="hint">数据刷新本身由看板的 refresh 流程负责（<code>refresh_tick.vbs</code>）；
+      本页面每次打开都重新向服务取一次，不再读旧快照。</div>
+  </div>
+</main>
+<script>
+(function(){
+  var LIVE = "http://127.0.0.1:8791/index.html";
+  var fr = document.getElementById("fr"), st = document.getElementById("st"),
+      fb = document.getElementById("fallback"), age = document.getElementById("age");
+  var t0 = 0, timer = null;
+
+  function setSt(cls, text){ st.className = cls; st.textContent = text; }
+
+  function probe(){
+    // no-cors 也能判断"服务是否在"，够用且不受跨源限制
+    return fetch(LIVE, {mode:"no-cors", cache:"no-store"});
+  }
+
+  function connect(){
+    probe().then(function(){
+      if (fr.src !== LIVE) fr.src = LIVE;
+      fb.classList.remove("on");
+      setSt("live", "实时数据");
+      t0 = Date.now(); tickAge();
+    }).catch(function(){
+      fb.classList.add("on");
+      setSt("down", "服务未启动");
+      age.textContent = "";
+    });
+  }
+
+  function tickAge(){
+    if (!t0) return;
+    var m = Math.floor((Date.now() - t0)/60000);
+    age.textContent = m < 1 ? "刚刚取数" : (m + " 分钟前取数");
+    timer = setTimeout(tickAge, 20000);
+  }
+
+  document.getElementById("reconnect").addEventListener("click", function(){
+    fr.src = "about:blank";
+    connect();
+  });
+
+  // 页面重新可见时重连一次：服务可能刚被自愈脚本拉起
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) connect();
+  });
+
+  connect();
+  setInterval(connect, 60000);
+})();
+</script>
+</body>
+</html>

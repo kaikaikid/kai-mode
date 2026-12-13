@@ -21,6 +21,8 @@ import fnmatch
 import os
 import re
 
+from ..uids import issue_uid
+
 LINE = re.compile(r"^\s*[-*]\s*(?:\[(?P<box>[ xX])\]\s*)?(?P<body>.+?)\s*$")
 TICKET = re.compile(r"^(#(\d+)|H-\d{8}-\d+)\b")
 DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
@@ -168,7 +170,7 @@ def collect(cfg: dict, ctx: dict) -> dict:
             if ticket and ticket not in seen:
                 seen.add(ticket)
                 flights.append({
-                    "uid": f"issue:{ticket.lstrip('#')}",
+                    "uid": issue_uid(ctx.get("repo"), ticket),
                     "ticket": ticket,
                     "title": summary or ticket,
                     "labels": [],

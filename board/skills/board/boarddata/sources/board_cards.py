@@ -12,6 +12,8 @@ from __future__ import annotations
 import os
 import re
 
+from ..uids import issue_uid
+
 FM_KEY = re.compile(r"^([A-Za-z_][\w-]*)\s*:\s*(.*)$")
 STATES = ("open", "claimed", "done")
 
@@ -68,7 +70,7 @@ def collect(cfg: dict, ctx: dict) -> dict:
                 bad += 1
                 continue
             num = _ticket_num(fm.get("ticket", ""))
-            uid = f"issue:{num}" if num else f"card:{fm['id']}"
+            uid = issue_uid(ctx.get("repo"), num) if num else f"card:{fm['id']}"
             records.append({
                 "uid": uid,
                 "ticket": f"#{num}" if num else None,
