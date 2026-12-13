@@ -6,7 +6,7 @@
 
 ## 第 1 步 · Inventory（底账）
 
-- 命令（脚本待实现）：`python scripts/text-debt.py inventory --repo <仓根>`；脚本落地前，第 1 步由人按下方范围手工登记，不假跑。
+- 命令：`python scripts/text-debt.py inventory --repo <仓根>`（2026-12-14 落地，`scripts/tests/test_text_debt.py` 覆盖）；`--out <文件>` 落 JSONL 底账，`--paths` 追加显式路径，缺件如实登记 `missing`。
 - 产物：底账 JSON，一条一行——`path`、`bytes`、`lines`、`opens`（打开次数，第 3 步回填）、`tier`（第 2 步回填）。
 - 范围：`skills/**/SKILL.md`、`docs/**/*.md`、`*.md` 根文档、`jobs/*.json`。缺件如实登记为 `missing`，不猜。
 
