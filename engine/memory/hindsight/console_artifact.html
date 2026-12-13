@@ -838,8 +838,8 @@ async function refresh(){
     var r=await fetch(API+'/api/status',{cache:'no-store'});d=await r.json();
   }catch(e){
     $('banner').style.display='block';
-    $('banner').textContent='取不到控制台 (8891) 数据 '+(location.protocol==='file:'?'（file:// 直开时浏览器禁止跨源取数，服务是否在跑看不到；请从手册/看板的控制台入口经 artifact_host 打开）':'（确认记忆控制台服务已启动）')+'。若服务未启动，运行 start-memory.ps1 重新拉起。';
-    var st=$('sub');if(st)st.textContent=location.protocol==='file:'?'跨源不可见':'连接失败';
+    $('banner').textContent='取不到控制台 (8891) 数据（'+e+'）。若服务未启动，运行 start-memory.ps1 重新拉起；若服务在跑，检查本页 origin 是否在 KAI_CONSOLE_ALLOWED_ORIGINS 内（默认已含 null、127.0.0.1:8891、127.0.0.1:3425）。';
+    var st=$('sub');if(st)st.textContent='连接失败';
     $('svc').innerHTML='<div class="note">离线</div>';return;
   }
   $('banner').style.display='none';

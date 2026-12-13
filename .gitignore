@@ -1,4 +1,4 @@
-# Node 构建链依赖（不入库；ui/dist 为构建产物，需入库供 file:// 直开）
+# 历史残留：Node 构建链已于 2026-12-13 随 ui/app + vite.config.mjs 退役，忽略项保留防误入库
 node_modules/
 
 # Python 运行产物（pytest / 脚本执行生成的缓存）

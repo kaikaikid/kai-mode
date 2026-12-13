@@ -741,8 +741,10 @@ let cur = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function kaiFetchHint(e){
-  if(location.protocol==='file:') return '浏览器禁止 file:// 页面跨源取数（origin=null），本页需经 artifact_host 打开：' + e;
-  return '取数失败：' + e + '（确认记忆服务已启动）';
+  // 唯一判据是后端 allowlist（KAI_CONSOLE_ALLOWED_ORIGINS，默认含 null、127.0.0.1:8891、127.0.0.1:3425）。
+  // 本页用相对路径 /api/*，file:// 直开时没有服务端点，这是失败原因，不是跨源被拦。
+  if(location.protocol==='file:') return '取数失败：' + e + '（本页 file:// 直开，相对路径 /api/* 无服务端点；请经 http://127.0.0.1:8891 或 artifact_host 打开。origin=null 本身已在 CORS allowlist 内）';
+  return '取数失败：' + e + '（确认记忆服务已启动；若在跑，检查本页 origin 是否在 KAI_CONSOLE_ALLOWED_ORIGINS 内，默认含 null、127.0.0.1:8891、127.0.0.1:3425）';
 }
 async function loadBanks() {
   try {

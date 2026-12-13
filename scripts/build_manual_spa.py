@@ -4,7 +4,8 @@
 
 1. 手册九页已各自接入统一外壳（scripts/build_manual.py 生成），是唯一入口；
 2. 本脚本靠 re.search(r"<main[^>]*>(.*?)</main>") 取正文，新骨架（data-kai-shell + kai-main-body）不含 <main>，跑即 SystemExit，重建链已断；
-3. ui/dist/app/index.html 与 ui/dist/app/assets/full-map.html 已删除（内容 100% 派生自 manual/*.html）。
+3. ui/dist/app/index.html 与 ui/dist/app/assets/full-map.html 已删除（内容 100% 派生自 manual/*.html）；
+4. ui/app/（React 源 + src/pages/*.html 片段 + src/page.css）、vite.config.mjs、package.json、package-lock.json 已一并删除，下方 UI_APP/OUT_PAGES/OUT_CSS 常量仅作历史留档，指向的目录已不存在。
 
 改手册请走：改 manual/_legacy/*.html → python scripts/build_manual.py。
 恢复 SPA：git revert 对应提交，并修好正文提取正则适配新骨架。
@@ -34,7 +35,7 @@ SHELL_MARKERS = (
     ".theme-btn", ".menu-btn", ".role-badge", ".crumbs", ".entry-links", ".to-top",
     ".page-toc", ".page-foot",
 )
-# 基础选择器：命中即丢（基础排版与配色由 ui/app/src/styles.css + tokens.css 统一负责）
+# 基础选择器：命中即丢（基础排版与配色由 manual/assets/manual.css + ui/tokens.css 统一负责）
 BASE_SELECTORS = {":root", "*", "html", "body"}
 
 
