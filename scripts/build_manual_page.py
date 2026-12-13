@@ -71,7 +71,16 @@ def build(page: Path, role: str, peer: str) -> str:
     link = '<link rel="stylesheet" href="assets/manual.css">'
     if link not in doc:
         raise SystemExit(f"[红] {page} 里没找到 {link}，页面壳可能已改，先对齐再内联")
-    doc = doc.replace(link, f"<style>\n{css}\n{SCOPE_CSS}\n</style>")
+
+    # 统一设计系统：令牌必须先于 manual.css 落地，manual.css 只做别名映射
+    try:
+        import build_ui
+
+        tokens_css = "/* 统一令牌 ui/tokens.css（build_ui 注入） */\n" + build_ui.load()["css"]
+    except Exception as exc:  # noqa: BLE001
+        raise SystemExit(f"[红] 读不到 ui/tokens.css，统一 UI 地基缺失：{exc}")
+
+    doc = doc.replace(link, f"<style>\n{tokens_css}\n{css}\n{SCOPE_CSS}\n</style>")
 
     script = '<script src="assets/manual.js"></script>'
     if script not in doc:

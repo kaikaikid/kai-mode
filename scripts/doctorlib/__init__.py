@@ -87,6 +87,12 @@ from .checks_page import (
 from .common import canon_scan, load_magpie_sync  # noqa: F401
 
 
+from .checks_ui import (
+    chk_ui_single_source,
+    chk_ui_legacy_palette,
+    chk_ui_registry,
+)
+
 CHECKS = (
     ("registry-file", "市场清单/注册表", chk_registry_file),
     ("registry-fields", "注册表字段", chk_registry_fields),
@@ -142,6 +148,9 @@ CHECKS = (
     ("keep-fit-ratchet", "散文棘轮（基线外不新增、基线内不扩散、坏条目判红）", chk_keep_fit_ratchet),
     ("structure-page", "结构页首屏真图（内联 svg／图例／节点数，卡片糊弄判红）", chk_structure_page),
     ("host-root-links", "宿主根入口全软链（防漂移回实体）", chk_host_root_links),
+    ("ui-single-source", "UI 单一真源（令牌/组件/注册表三件套，别名层零字面色值）", chk_ui_single_source),
+    ("ui-legacy-palette", "退役色值棘轮（总量不增／已接壳页面必须为零）", chk_ui_legacy_palette),
+    ("ui-registry", "页面注册表自洽（id 唯一／本地目标都存在）", chk_ui_registry),
 )
 
 

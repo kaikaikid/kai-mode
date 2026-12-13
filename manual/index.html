@@ -14,7 +14,15 @@
     <a class="brand" href="index.html">kai-mode<span>使用手册</span></a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">目录</button>
     <nav id="side-nav" aria-label="手册目录"></nav>
-    <div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
+    <style>/* 四入口导航：由 scripts/inject_entries.py 注入，勿手改 */
+.kai-entries{border:1px solid rgba(128,128,128,.24);border-radius:10px;padding:8px 8px 6px;margin:0 0 12px;background:rgba(128,128,128,.05)}
+.kai-entries .kt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.55;padding:2px 6px 6px}
+.kai-entries a{display:block;font-size:13px;line-height:1.9;padding:1px 8px;border-radius:7px;text-decoration:none;color:inherit;opacity:.8}
+.kai-entries a:hover{background:rgba(128,128,128,.14);opacity:1}
+.kai-entries a.on{opacity:1;font-weight:650;background:color-mix(in srgb,var(--ochre) 14%,transparent);box-shadow:inset 2px 0 0 var(--ochre)}
+</style>
+<div class="kai-entries" role="navigation" aria-label="kai-mode 四个入口"><div class="kt">kai-mode 入口</div><a href="file:///D:/kaikaikid/tools/kai-mode/manual/index.html" class="on" aria-current="page">使用手册</a><a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照</a><a href="http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/">排障手册</a><a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">记忆控制台</a></div>
+<div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
   </aside>
 
   <main class="page">
@@ -166,7 +174,7 @@
       </div>
       <div class="card">
         <h3>结构快照</h3>
-        <p>机器生成的完整技术图：角色层、装配层、装备层、执行层、记录层、嵌入链路，每个数据点带出处。<a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">打开结构快照 →</a></p>
+        <p>机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。<a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">打开结构快照 →</a></p>
       </div>
       <div class="card">
         <h3>记忆控制台</h3>
