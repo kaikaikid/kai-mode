@@ -80,6 +80,9 @@ from .checks_handoff import (
 from .checks_trails import (
     chk_trails,
 )
+from .checks_page import (
+    chk_structure_page,
+)
 
 from .common import canon_scan, load_magpie_sync  # noqa: F401
 
@@ -137,6 +140,7 @@ CHECKS = (
     ("method-pointers", "方法指针（上游清单覆盖／零拷贝／无死指针）", chk_method_pointers),
     ("adr-index", "ADR 索引与目录正文一致", chk_adr_index),
     ("keep-fit-ratchet", "散文棘轮（基线外不新增、基线内不扩散、坏条目判红）", chk_keep_fit_ratchet),
+    ("structure-page", "结构页首屏真图（内联 svg／图例／节点数，卡片糊弄判红）", chk_structure_page),
     ("host-root-links", "宿主根入口全软链（防漂移回实体）", chk_host_root_links),
 )
 

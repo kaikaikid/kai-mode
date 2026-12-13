@@ -1,15 +1,16 @@
 {
   "schema": "kai-mode-keep-fit-baseline/1",
-  "frozen_at": "2026-12-10T16:04:58",
+  "frozen_at": "2026-12-13T14:18:19",
   "scope": "install",
-  "rulebook_version": "sha:e3029d1ad25f",
-  "tool_fingerprint": "64ed41df13d7eebcb417cbf8eaacd934",
+  "rulebook_version": "sha:f27095058d02",
+  "tool_fingerprint": "f051530c291af4cc66d1c47e2723748f",
   "totals": {
-    "files": 75,
-    "rules": 373,
-    "unique_fingerprints": 369,
+    "files": 74,
+    "rules": 404,
+    "unique_fingerprints": 400,
     "dup_fingerprints": 4,
-    "dup_occurrences": 8
+    "dup_occurrences": 8,
+    "note": "rules/totals 已按 W6 口径剔除 frontmatter 结构行（159 行不进棘轮）"
   },
   "allow": {
     "13b668d00dbd1773": {
