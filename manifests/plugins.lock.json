@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "98eadc0c3248c10e4aafb74cb687e1dc901259b8815db74379dffb31927b4bd1",
+      "digest": "c41395ef0ecb0f6c9d9324f9e7209b0fb6d17e1c4f7f8d206f8f9b7e9dfee303",
       "skills": {
         "board": "1.8.0"
       },
@@ -69,7 +69,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "e2f3bdf3763f4b2c8a245acdaf1c20a4640228d4ac7a1bee54442a39b4615d8e",
+      "digest": "d7315066f3e8c7d1b2b338af6de253ce14393e3b9c998919a2d23d45898f135c",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",

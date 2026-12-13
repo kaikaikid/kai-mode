@@ -141,6 +141,9 @@ def chk_ui_registry(root: str, ms=None):
         for field in ("id", "label", "href"):
             if not e.get(field):
                 problems.append("入口缺 %s：%r" % (field, e))
+        href = e.get("href") or ""
+        if href and not re.match(r"^https?://", href) and not os.path.exists(os.path.join(root, href)):
+            problems.append("入口指向不存在的页：%s" % href)
 
     nav_count = 0
     for group in nav:
@@ -155,9 +158,9 @@ def chk_ui_registry(root: str, ms=None):
                 continue
             if re.match(r"^https?://", href):
                 continue
-            target = os.path.join(root, "manual", href)
-            if not os.path.exists(target):
-                problems.append("导航项指向不存在的页：manual/%s" % href)
+            # 注册表口径：所有本地路径一律相对仓库根（与 entries 一致，页内由 kai-base 换算）
+            if not os.path.exists(os.path.join(root, href)):
+                problems.append("导航项指向不存在的页：%s" % href)
 
     if problems:
         return "fail", "；".join(problems[:5])

@@ -1305,7 +1305,7 @@ def build_output_files(payload: dict, cfg: dict) -> dict[str, bytes]:
     # 人面先出（拿全量 all_open）；AI 面再按字节预算裁剪。
     # 以前是一起裁，结果人的屏幕被 AI 的上下文预算管着——正本只画 12 行、
     # 页脚小字写"余量见 board.json"，而 board.json 里也只有那 12 行。
-    html_text = render_html(payload, cfg).encode("utf-8")
+    html_text = _wrap_kai_shell(render_html(payload, cfg)).encode("utf-8")
     ai_payload = {k: v for k, v in payload.items() if k not in HUMAN_ONLY_KEYS}
     ai_payload["counts"] = dict(payload.get("counts") or {})
     ai_payload["schedules"] = [dict(s) for s in (payload.get("schedules") or [])]
@@ -1367,3 +1367,46 @@ def build_output_files(payload: dict, cfg: dict) -> dict[str, bytes]:
 def write_outputs(board_dir: str, payload: dict, cfg: dict) -> dict:
     """兼容入口：只发布两个产物；refresh 走 db 的三件套事务发布。"""
     return db.publish_files(board_dir, build_output_files(payload, cfg))
+
+
+# ---------------------------------------------------------------------------
+# kai-mode 统一外壳（生成期注入，勿手改；见 scripts/build_manual.py / build_ui.py）
+# ---------------------------------------------------------------------------
+def _wrap_kai_shell(html_text: str) -> str:
+    """把人读面包进统一外壳（顶栏 + 侧栏 + 翻页 + 主题）。
+
+    失败一律原样返回：看板可用性优先于样式一致性。
+    """
+    try:
+        import importlib.util
+        import re as _re
+        import sys as _sys
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        repo_root = os.path.normpath(os.path.join(here, "..", "..", "..", ".."))
+        ui_py = os.path.join(repo_root, "scripts", "build_ui.py")
+        if not os.path.exists(ui_py):
+            return html_text
+        mod = _sys.modules.get("kai_build_ui")
+        if mod is None:
+            spec = importlib.util.spec_from_file_location("kai_build_ui", ui_py)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _sys.modules["kai_build_ui"] = mod
+
+        body_m = _re.search(r"<body[^>]*>(.*?)</body>", html_text, _re.S | _re.I)
+        if not body_m:
+            return html_text
+        head_m = _re.search(r"<head[^>]*>(.*?)</head>", html_text, _re.S | _re.I)
+        head_html = head_m.group(1) if head_m else ""
+        inner = body_m.group(1)
+
+        scripts = _re.findall(r"<script\b[^>]*>.*?</script>", inner, _re.S | _re.I)
+        inner = _re.sub(r"<script\b[^>]*>.*?</script>", "", inner, flags=_re.S | _re.I).strip()
+        styles = _re.findall(r"<style[^>]*>.*?</style>", head_html, _re.S | _re.I)
+        # 看板产物自包含：只搬 <style>，其余头部（title/meta/图标）由外壳提供
+        head_extra = '<meta name="kai-base" content="../../">\n' + "\n".join(styles)
+        return mod.document("kai-mode · 任务看板", "board", inner,
+                            head_extra=head_extra, tail="\n".join(scripts))
+    except Exception:
+        return html_text
