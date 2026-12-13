@@ -221,7 +221,7 @@ def extract_svg(html_text: str) -> str:
         svg, n = re.subn(r'viewBox="0 0 (\d+) 1120"', r'viewBox="0 0 \1 1060"', svg, count=1)
         log(f"图例上提 1050px、画布收高 60px（viewBox 改写 {n} 处）")
     else:
-        log("提示：没找到图例组 y=1084，图例仍在画布底部，首屏可能看不见")
+        log("提示：没找到图例组 y=1084，按新画布处理（图例应已落在内容底边内），不做整组平移")
     return svg
 
 
