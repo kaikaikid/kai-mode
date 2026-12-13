@@ -771,6 +771,24 @@ SCOPE_CSS = """
 .scope a{color:var(--l0);text-decoration:none;border-bottom:1px solid currentColor}
 """
 
+# 首屏压缩：整幅结构图必须在一个 900px 视口里看得完。
+# 头部只留标题 + 一行操作提示，repo/meta 徽标与「本页边界」下移到图之后，不占首屏。
+FOLD_CSS = """
+.wrap{padding-top:8px}
+header h1{font-size:21px;margin:0}
+header h1 small{font-size:12px;margin-left:8px}
+.hintbar{margin:10px 0 6px;padding:6px 10px;font-size:12.2px;line-height:1.5}
+.flow{margin:2px 0 4px}
+.flow h2{margin:2px 0 2px;font-size:15px}
+.flow-svg{margin:4px 0 6px;padding:8px 8px 4px}
+.flow-svg .fgoal{margin:0 2px 5px;gap:5px}
+.flow-svg .fgoal a{font-size:11px;padding:2px 8px}
+.flow-svg svg{width:min(100%,calc((100vh - 215px) * 1.571428));margin:0 auto}
+.meta-facts{margin:12px 0 2px}
+.scope{margin:14px 0 18px}
+@media (max-width:780px){.flow-svg svg{width:100%}}
+"""
+
 NAV_JS = r"""
 (() => {
   const LD = (() => {
@@ -1420,8 +1438,11 @@ def render(D: dict) -> str:
         doc_badge = f'<span class="tag {"ok" if ok else "hi"}">doctor：{esc(D["doctor"])}</span>'
     p.append(f"""<header>
 <h1>kai-mode 结构与数据流转 <small>源驱动版 · 每个数据点带出处徽标</small></h1>
-<p class="hintbar">蓝色带虚线下划线的文件名均可点击：左键预览文件内容，右键复制相对路径 / 完整路径、下载，或在资源管理器中定位。灰色虚线框为仓内不存在的标识，不可点击。</p>
-<div class="meta">
+</header>""")
+    # 点击说明不进首屏：它只解释徽标怎么点，图才是首屏主体
+    hintbar_html = """<p class="hintbar">蓝色带虚线下划线的文件名均可点击：左键预览文件内容，右键复制相对路径 / 完整路径、下载，或在资源管理器中定位。灰色虚线框为仓内不存在的标识，不可点击。</p>"""
+    # 底数徽标不占首屏：放到结构图之后，图上沿就能顶到视口顶部
+    meta_html = f"""<div class="meta meta-facts">
 <span class="tag">repo&nbsp;{esc(D["root"])}</span>
 <span class="tag">VERSION&nbsp;{esc(D["version"])}</span>
 <span class="tag">HEAD&nbsp;{esc(D["head"])}</span>
@@ -1430,7 +1451,7 @@ def render(D: dict) -> str:
 {doc_badge}
 <span class="tag">生成于&nbsp;{esc(D["generated"])}</span>
 <span class="tag" id="freshTag">数据新鲜度：待校验</span>
-</div></header>""")
+</div>"""
 
     # 工作区快照（最新性的证据）
     dirty_rows = []
@@ -1471,7 +1492,10 @@ def render(D: dict) -> str:
     p.append(f"""<section class="flow" id="flow">
 <h2>先看图：四层怎么连起来</h2>
 {flow_visual}
+{hintbar_html}
+{meta_html}
 <p class="sub">从「要干什么」一路走到「干完记什么」，四层是一条链，不是四个孤立目录。点任意一格跳到对应章节。</p>
+<div class="scope"><b>本页边界</b>：这页只讲仓库里有什么、数据怎么流；出问题怎么认、怎么处置，看 <a href="{esc(TROUBLESHOOT_URL)}">排障手册</a>，两边不重复写。</div>
 </section>""")
 
     p.append(f"""<h2 id="src">零、这份页面的数据从哪来</h2>
@@ -1825,8 +1849,8 @@ window.__LINKMAP = {{}};
 <meta name="kai-generated" content="{esc(D["generated"])}">
 <meta name="kai-page-role" content="structure">
 <meta name="kai-peer" content="{esc(TROUBLESHOOT_URL)}">
-<title>kai-mode · 结构快照</title><style>{CSS}{TOPBAR_CSS}{NAV_CSS}{SCOPE_CSS}</style></head>
-<body>{TOPBAR_HTML}<div class="wrap"><div class="scope"><b>本页边界</b>：这页只讲仓库里有什么、数据怎么流；出问题怎么认、怎么处置，看 <a href="{esc(TROUBLESHOOT_URL)}">排障手册</a>，两边不重复写。</div>{''.join(p)}</div>
+<title>kai-mode · 结构快照</title><style>{CSS}{TOPBAR_CSS}{NAV_CSS}{SCOPE_CSS}{FOLD_CSS}</style></head>
+<body>{TOPBAR_HTML}<div class="wrap">{''.join(p)}</div>
 <script>
 (async () => {{
   const btn = document.getElementById('chkBtn');

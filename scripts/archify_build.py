@@ -248,12 +248,13 @@ def build(root: str, quality: str = "showcase") -> dict:
     repo_meta = repository_evidence(root)
     tracked = rev_files(root)
 
-    row_y = [150, 370, 590, 810]
+    # 行距 160：图要在 900px 视口里整幅可见，行距过大会把图顶出首屏
+    row_y = [120, 280, 440, 600]
     s_nodes, s_ids = scene_nodes(D, row_y[0])
     r_nodes, r_ids = role_nodes(D, row_y[1])
     t_nodes, t_ids = tool_nodes(D, row_y[2])
     e_nodes, e_ids = exec_nodes(D, row_y[3])
-    l_nodes, l_ids = record_layer(D, 960)
+    l_nodes, l_ids = record_layer(D, 700)
 
     components = (apply_sources(s_nodes, tracked) + apply_sources(r_nodes, tracked)
                   + apply_sources(t_nodes, tracked) + apply_sources(e_nodes, tracked)
@@ -340,7 +341,7 @@ def build(root: str, quality: str = "showcase") -> dict:
                 },
             },
             "views": views,
-            "viewBox": [1320, 1120],
+            "viewBox": [1320, 840],
         }, **({"repository": repo_meta} if repo_meta else {})),
         "components": components,
         "boundaries": boundaries,

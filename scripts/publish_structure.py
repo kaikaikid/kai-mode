@@ -213,8 +213,9 @@ def extract_svg(html_text: str) -> str:
     head = re.sub(r'\s(?:width|height)="\d+(?:px)?"', "", svg[:head_end])
     svg = head + svg[head_end:]
 
-    # archify 把图例压在图最底部（y≈1084/1095），内联进页面后首屏根本看不见。
-    # 整组上提到顶部留白区，画布高度同步收到内容底边，省下的全是纵向空耗。
+    # 旧版 archify 把图例压在图最底部（y≈1084），内联后首屏看不见，要整组平移上来。
+    # 2026-12-13 起行距压到 160、viewBox 收到 840，图例已落在内容底边之内，整图进首屏即见；
+    # 这里只在遇到旧版 1120 画布时兜底，正常不再触发。
     if '<g data-legend=""' in svg and 'y="1084"' in svg:
         svg = svg.replace('<g data-legend=""', '<g data-legend="" transform="translate(0 -1050)"', 1)
         svg, n = re.subn(r'viewBox="0 0 (\d+) 1120"', r'viewBox="0 0 \1 1060"', svg, count=1)
