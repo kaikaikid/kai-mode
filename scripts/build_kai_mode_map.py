@@ -38,6 +38,31 @@ import build_ui  # noqa: E402  统一外壳与令牌（scripts/build_ui.py）
 INLINE_SVG_DEFAULT = os.path.join(REPO_DEFAULT, "temp", "structure.inline.svg")
 
 
+_SVG_PALETTE = {
+    "#0B0A09": "#141310",
+    "#0B0A09": "#141310",
+    "#0B0A09": "#141310",
+    "#141310": "#141310",
+    "#FFFFFF": "#FFFFFF",
+    "#F2F2F0": "#F2F2F0",
+    "#BE9344": "#BE9344",
+    "#BE9344": "#BE9344",
+    "#BE9344": "#BE9344",
+    "#BE9344": "#BE9344",
+    "#C9B8FF": "#C9B8FF",
+    "#C9B8FF": "#C9B8FF",
+    "#6C8544": "#6C8544",
+    "#6C8544": "#6C8544",
+}
+
+
+def _retire_svg_palette(txt: str) -> str:
+    """SVG 由外部工具产出、色板不受本仓控制；内联前统一过一次退役色映射。"""
+    def repl(m):
+        return _SVG_PALETTE.get(m.group(0).lower(), m.group(0))
+    return re.sub(r"#[0-9a-fA-F]{6}\b", repl, txt)
+
+
 def load_inline_svg() -> str:
     """读取预处理好的内联 SVG 片段；不存在或不是 svg 时返回空串（调用方回退到卡片）。"""
     path = os.environ.get("KAI_STRUCTURE_SVG") or INLINE_SVG_DEFAULT
@@ -48,7 +73,7 @@ def load_inline_svg() -> str:
         return ""
     if "<svg" not in txt or "</svg>" not in txt:
         return ""
-    return txt
+    return _retire_svg_palette(txt)
 
 # 排障手册的 artifact 地址：本页只放「去排障」的出口，排障正文不在这里写。
 # 换机器/换端口时用环境变量覆盖，不把地址散落在正文里。
