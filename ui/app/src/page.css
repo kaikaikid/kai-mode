@@ -1,0 +1,598 @@
+/* kai-mode SPA 正文样式（由 scripts/build_manual_spa.py 从 manual/assets/manual.css 抽取）
+ * 只含 [别名层 + 正文类]，外壳类与 html/body 基础规则已剔除；本文件零字面色值。
+ * 改样式请改 manual/assets/manual.css 后重跑本脚本，不要手改这里。
+ */
+
+:root {
+  --bg-primary: var(--paper);
+  --bg-secondary: var(--soft);
+  --bg-card: var(--card);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-72);
+  --text-muted: var(--ink-55);
+  --accent: var(--ochre);
+  --accent-hover: color-mix(in srgb, var(--ochre) 80%, var(--ink));
+  --border: var(--line);
+  --border-light: var(--line);
+  --positive: var(--olive);
+  --negative: var(--wine);
+  --info: var(--ink-42);
+  --radius: var(--r-input);
+  --radius-lg: var(--r-inner);
+  --sidebar-w: 232px;
+  --font: var(--font-sans);
+  --mono: var(--font-mono);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.page {
+  width: clamp(800px, 72vw, 1200px);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 56px clamp(24px, 4vw, 64px) 84px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4.2vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  max-width: 62ch;
+  margin: 0 0 34px;
+  color: var(--text-secondary);
+  font-size: 18px;
+}
+
+h2 {
+  margin: 46px 0 12px;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 26px 0 8px;
+  font-size: 17px;
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+ul, ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+strong {
+  font-weight: 650;
+}
+
+.callout {
+  margin: 22px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.callout p:last-child {
+  margin-bottom: 0;
+}
+
+.callout .label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  margin: 0 0 12px;
+  padding: 18px 18px 18px 60px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 17px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.steps > li h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.steps > li p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+}
+
+.table-wrap {
+  margin: 20px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 680px;
+}
+
+th, td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: var(--bg-secondary);
+}
+
+.skill-group {
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.skill-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--bg-secondary);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.skill-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.skill-group > summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.skill-group[open] > summary::before {
+  content: "▾";
+}
+
+.skill-group > summary .badge {
+  margin-left: auto;
+}
+
+.skill-group .table-wrap {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.skill-group .table-wrap table {
+  min-width: 680px;
+}
+
+code, .mono {
+  padding: 1px 5px;
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  background: var(--bg-secondary);
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.fold {
+  margin: 30px 0 0;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.fold summary {
+  padding: 14px 18px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+
+.fold[open] summary::before {
+  content: "▾ ";
+}
+
+.fold .fold-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 14.5px;
+}
+
+.fold:not([open]) > .fold-body {
+  display: none;
+}
+
+.fold .fold-body > :first-child {
+  margin-top: 14px;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 24px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.d-box {
+  fill: var(--bg-secondary);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.d-box-accent {
+  fill: var(--bg-card);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.d-t {
+  fill: var(--text-primary);
+  font: 600 14px var(--font);
+}
+
+.d-s {
+  fill: var(--text-secondary);
+  font: 12px var(--font);
+}
+
+.d-l {
+  fill: var(--text-muted);
+  font: 11.5px var(--font);
+}
+
+.d-a {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.d-a-muted {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.6;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.search {
+  width: 100%;
+  max-width: 440px;
+  margin: 8px 0 16px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.result-count {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.empty {
+  padding: 22px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.page {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 32px 20px 60px;
+}
+
+.lede {
+  font-size: 17px;
+}
+
+.page {
+  max-width: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.fold {
+  break-inside: avoid;
+}
+
+.diagram, .table-wrap, .card, .callout {
+  break-inside: avoid;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px clamp(14px, 3vw, 26px);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.topbar-home:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.topbar-home .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.start-here {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+  gap: 12px;
+  margin: 20px 0 6px;
+}
+
+.start-here a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: inherit;
+  transition: border-color .12s ease, transform .12s ease;
+}
+
+.start-here a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.start-here .ask {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.start-here strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.start-here .what {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+}
+
+.start-here .go {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.term {
+  position: relative;
+  border-bottom: 1px dashed var(--text-muted);
+  cursor: help;
+}
+
+.term:hover::after, .term:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 60;
+  width: max-content;
+  max-width: 300px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .1);
+}
+
+.topbar {
+  padding: 8px 14px;
+  gap: 8px;
+}
+
+.topbar-actions {
+  width: 100%;
+  margin-left: 0;
+}
+
+.start-here {
+  grid-template-columns: 1fr;
+}
