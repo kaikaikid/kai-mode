@@ -6,6 +6,7 @@ date: <YYYY-MM-DD>
 owner_role: <发件角色：八个 role_id 之一>
 to_role: <收件角色>
 persona: <发件用的角色模板 id>
+target_model_tier: <light / medium / careful / heavy / fable>
 ---
 
 # <一句话：这件事是什么>

@@ -9,6 +9,12 @@ from __future__ import annotations
 from .common import *  # noqa: F401,F403
 
 
+# frontmatter 六字段：机器正本，缺任一即判红（票 #35 / T4）。
+# 只对「交接文档层」生效；60-board 卡片是另一套 schema（id/state/role/created_at，
+# 由 scripts/handoff-board.py 管），90-archive 按 README §5 保留原件不再改，两者不在此口径内。
+REQUIRED_FM = ("slot", "type", "date", "owner_role", "persona", "target_model_tier")
+
+
 def _fm_fields(path):
     """读文件头 frontmatter 的 key→value（只取顶层 `key:`，剥掉行内 # 注释）。没有则 None。"""
     try:
@@ -114,6 +120,11 @@ def chk_handoff(root, ms):
         if slot == "90-archive":
             continue
 
+        # 看板卡片是数据层另一套 schema（id/state/role/created_at），由 handoff-board.py 生成与消费，
+        # 不套交接文档的六字段口径——把卡片改成六字段会让看板读写同时失真。
+        if slot == "60-board":
+            continue
+
         tword = fn[:-3].rsplit("-", 1)[-1].lower()
         want = HANDOFF_TYPE2SLOT.get(tword)
         if want is None:
@@ -126,6 +137,14 @@ def chk_handoff(root, ms):
         if fm is None:
             bad.append(f"{rel}：缺 frontmatter（slot/type 是机器认用途的正本，见 templates/）")
         else:
+            # 六字段缺任一即判红。历史坑：首行是 `---`、块里却只有导出工具塞的 AIGC 元信息时，
+            # 旧逻辑只比对「有值的字段」，等于让一个空壳块通过——机器正本形同虚设。
+            missing = [k for k in REQUIRED_FM if not (fm.get(k) or "").strip()]
+            if missing:
+                bad.append(
+                    f"{rel}：frontmatter 缺字段 {', '.join(missing)}"
+                    f"（六字段齐全才算机器正本，见 handoff/README.md §3）"
+                )
             if fm.get("slot") and fm["slot"] != slot:
                 bad.append(f"{rel}：frontmatter slot={fm['slot']} 与实际槽 {slot}/ 不符")
             if fm.get("type") and fm["type"].lower() != tword:

@@ -53,10 +53,18 @@ handoff/<槽>/<YYYY-MM>/YYYY-MM-DD-<票号|slug>-<类型>.md
 | `date` | `YYYY-MM-DD` |
 | `owner_role` | **负责角色**，取八个 role_id 之一：`coordinator`（康娜）／`researcher`／`architect`／`engineer`／`designer`／`writer`／`archivist`／`reviewer` |
 | `persona` | **角色模板 id**：这次的会话按哪份模板跑（如 `engineer`／`reviewer`）。字段名是既有契约，不改名 |
+| `target_model_tier` | **下一棒该用什么档位的脑子**：`light`／`medium`／`careful`／`heavy`／`fable`（ADR-0049 D10）。换模型交接必填 |
 
 三个词别混：**默认入口**＝侍从长（鲨鱼妹），唯一对话面，不填进这两个字段；**角色模板**＝稳定的身份、职责与方法
 （版本化正本，住 `roles/canon/`）；**角色实例**＝按某份模板起的一次任务会话，同模板可多实例、各自上下文隔离。
 `owner_role` 记「这张活归谁」，`persona` 记「按哪份模板跑」。取值域同一套 role_id，不再有岗位／人格两套说法。
+
+**六字段缺一即判红**（`slot`／`type`／`date`／`owner_role`／`persona`／`target_model_tier`）：首行写了 `---`、
+块里却只有导出工具塞的 AIGC 元信息，也算缺——机器正本要真读得到字段，不能靠一个空壳块糊过去。
+
+适用范围：交接文档层（`00-inbox`／`10-session`／`20-plan`／`30-research`／`40-review`／`50-comms`）。
+不适用：`60-board` 卡片是看板数据层另一套 schema（`id`／`state`／`role`／`created_at`，由 `scripts/handoff-board.py` 管），
+`90-archive` 按 §5 保留原件不再改。
 
 模板：`templates/HANDOFF-template.md`
 
@@ -83,7 +91,7 @@ handoff/<槽>/<YYYY-MM>/YYYY-MM-DD-<票号|slug>-<类型>.md
 
 ## 7. 门禁覆盖（框架仓 doctor 的 `handoff-slots` 项）
 
-八槽齐全 / 两级路径 / 命名与年月一致 / frontmatter `slot`·`type` 一致 / 类型词对槽 /
+八槽齐全 / 两级路径 / 命名与年月一致 / frontmatter **六字段齐全**（缺一判红）/ `slot`·`type` 与落位一致 / 类型词对槽 /
 inbox 7 天 / 仓根不散落 / 无机器绝对路径。
 
 **加新类型词须同步改两处**：本文件 §2 与门禁脚本的类型表（框架仓为 `scripts/doctor.py` 的 `HANDOFF_TYPE2SLOT`）。
