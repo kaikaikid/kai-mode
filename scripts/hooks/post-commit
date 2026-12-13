@@ -43,4 +43,21 @@ fi
 
 echo "[$(date '+%F %T')] trigger=post-commit interpreter=$PY" >> logs/downstream-sync.out
 KAI_SYNC_TRIGGER="post-commit" "$PY" scripts/downstream-sync.py >> logs/downstream-sync.out 2>&1 || true
+
+# --- 看板：打脏标记 ＋ 后台尽力刷一次（不阻塞 git；KAI_BOARD_REFRESH=0 可关）---
+# 看板钩子的正本在这里，与 post-merge / post-checkout 同一形态：
+# 只打标记并起后台子壳，退出码恒 0，任何失败只写 logs/board-hook.log。
+# board/skills/board/scripts/install_hook.py 遇到本钩子会让路，不再抢同一文件。
+if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f board/skills/board/scripts/refresh_if_dirty.py ]; then
+    printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .git/board-dirty 2>/dev/null || true
+    (
+        echo "[$(date '+%F %T')] trigger=post-commit board refresh start" >> logs/board-hook.log
+        "$PY" board/skills/board/scripts/refresh_if_dirty.py \
+            --repo-root "$ROOT" --config boards/kai-mode/board.config.json --max-age 30 --quiet \
+            >> logs/board-hook.log 2>&1
+        rc=$?
+        rm -f .git/board-dirty 2>/dev/null || true
+        echo "[$(date '+%F %T')] trigger=post-commit board rc=$rc end" >> logs/board-hook.log
+    ) >/dev/null 2>&1 &
+fi
 exit 0

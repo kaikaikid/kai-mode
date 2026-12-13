@@ -104,7 +104,8 @@ STARTUP_DIR = os.path.join(
 AUTOSTART_VBS = os.path.join(STARTUP_DIR, "kai-mode-memory.vbs")
 
 # System interpreter, deliberately NOT resolved through PATH: on this box `python` points at
-# the Marvis runtime (python311). pythonw.exe keeps the child window-less.
+# the host agent's own private runtime, whose path carries a version number and dies on the
+# next host upgrade. pythonw.exe keeps the child window-less.
 _SYS_PY_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), r"Programs\Python\Python312"),
     r"C:\Python312",

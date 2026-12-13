@@ -23,8 +23,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts", "hooks")
-MARK = "kai-mode downstream sync"
-HOOKS = ("post-commit", "post-merge")
+MARK = "Source of truth: scripts/hooks/ in this repo"
+HOOKS = ("post-commit", "post-merge", "post-checkout")
 
 
 def _git(*args: str) -> tuple[int, str]:

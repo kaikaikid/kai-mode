@@ -25,6 +25,9 @@ import sys
 
 MARKER = "board-dirty"
 SIGN = "# managed by kai-mode skill: board"
+# 仓库正本钩子（scripts/hooks/ → scripts/install-hooks.py）的签名。
+# 带这行的钩子由仓级安装器统一管理，本工具一律让路，绝不再抢同一文件。
+KAI_MARK = "Source of truth: scripts/hooks/ in this repo"
 
 HOOK = """#!/bin/sh
 {sign}
@@ -72,6 +75,15 @@ def _hook_path(repo_root: str, name: str) -> str:
     return os.path.join(repo_root, ".git", "hooks", name)
 
 
+def _kai_owned(path: str) -> bool:
+    """该钩子是否由仓库正本（scripts/hooks/ → scripts/install-hooks.py）安装。"""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return KAI_MARK in f.read()
+    except OSError:
+        return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="安装/卸载 board 的 git 钩子")
     ap.add_argument("--repo-root", required=True)
@@ -107,6 +119,9 @@ def main() -> int:
             if not exists:
                 print(f"  {name}: 不存在，跳过")
             elif not mine:
+                if _kai_owned(p):
+                    print(f"  {name}: 由仓级 install-hooks.py 管理，本工具让路（要改去改 scripts/hooks/）")
+                    continue
                 print(f"  {name}: 不是本工具装的，不动", file=sys.stderr)
                 rc = 3
             elif a.apply:
@@ -118,6 +133,10 @@ def main() -> int:
             continue
 
         if exists and not mine:
+            if _kai_owned(p):
+                print(f"  {name}: 由仓级 install-hooks.py 管理，本工具让路"
+                      f"（看板刷新已并入 scripts/hooks/ 正本）")
+                continue
             print(f"  {name}: 已存在且不是本工具生成的，拒绝覆盖（请人工处理）", file=sys.stderr)
             rc = 3
             continue
