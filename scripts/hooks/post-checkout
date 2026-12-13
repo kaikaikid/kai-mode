@@ -22,7 +22,7 @@ kai_python() {
             for f in "$d/$cand" "$d/$cand.exe"; do
                 [ -f "$f" ] && [ -x "$f" ] || continue
                 case "$f" in
-                    *Marvis*|*marvis*|*runtime/python*|*runtime\\python*) continue ;;
+                    *Marvis*|*marvis*|*runtime*python*) continue ;;
                 esac
                 IFS=$oldifs
                 printf '%s\n' "$f"
