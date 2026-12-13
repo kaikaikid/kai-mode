@@ -116,6 +116,42 @@ def command_map(plugin_dir: Path) -> dict[str, str]:
     return mapping
 
 
+def sync_facts(rows, plugins):
+    """把手册页里写死的技能数／插件数按正本重写（一处正本，页面只认生成值）。
+
+    只动四处口径：`N 份技能`、`N 个技能`、`N 个插件`、`合计 N 份插件技能（分项）`。
+    返回被改写的页面名，便于调用方打印。
+    """
+    total_skills = len(rows)
+    total_plugins = len(plugins)
+    per_plugin: dict[str, int] = {}
+    for row in rows:
+        per_plugin[row["pluginId"]] = per_plugin.get(row["pluginId"], 0) + 1
+    breakdown = " + ".join(
+        f"<code>{p['name']}</code> {per_plugin[p['name']]}"
+        for p in plugins
+        if per_plugin.get(p["name"])
+    )
+
+    changed = []
+    for page in sorted((ROOT / "manual").rglob("*.html")):
+        if "assets" in page.relative_to(ROOT / "manual").parts:
+            continue  # assets/ 是历史架构图与说明，叙述里的旧数字是史实，不参与同步
+        text = read_text(page)
+        new = re.sub(r"(?<!\d)\d+ 份技能", f"{total_skills} 份技能", text)
+        new = re.sub(r"(?<![\d/] )(?<!\d)\d+ 个技能", f"{total_skills} 个技能", new)
+        new = re.sub(r"(?<!\d)\d+ 个插件", f"{total_plugins} 个插件", new)
+        new = re.sub(
+            r"合计 \d+ 份插件技能（[^）]*）",
+            f"合计 {total_skills} 份插件技能（{breakdown}）",
+            new,
+        )
+        if new != text:
+            page.write_text(new, encoding="utf-8")
+            changed.append(page.name)
+    return changed
+
+
 def main() -> int:
     registry = json.loads(read_text(REGISTRY)) if REGISTRY.exists() else {}
     plugins = registry.get("plugins") or json.loads(read_text(MARKETPLACE))["plugins"]
@@ -197,6 +233,10 @@ def main() -> int:
         "window.KAI_SKILLS = " + payload + ";\n",
         encoding="utf-8",
     )
+
+    touched = sync_facts(rows, plugins)
+    if touched:
+        print("按正本重写手册口径的页面：" + "、".join(touched))
 
     if missing_plain:
         print("没有手写人话、暂用 description 首句的技能：")

@@ -108,6 +108,7 @@ h1, h2, h3 {
 }
 
 h1 { font-size: var(--fs-screen-title); }
+.kai-site-title { margin: 0; font-weight: 600; line-height: 1.2; font-size: var(--fs-screen-title); }
 h2 { font-size: var(--fs-card-title); }
 h3 { font-size: var(--fs-meta); color: var(--ink-55); font-weight: 500; }
 
@@ -1167,7 +1168,7 @@ pre code { padding: 0; border: 0; background: none; }
 </head>
 <body>
 <div data-kai-shell data-kai-active="what">
-<header><h1>kai-mode</h1><p>一句话说清你想要什么，它变成一张票，派给固定角色去做、去查，做完留记录。</p></header><div class="kai-main-body">
+<header><div class="kai-site-title">kai-mode</div><p>一句话说清你想要什么，它变成一张票，派给固定角色去做、去查，做完留记录。</p></header><div class="kai-main-body">
 <p class="kicker">上手 · 第一页</p>
     <h1>kai-mode 是什么</h1>
     <p class="lede">一句话说清你想要什么。kai-mode 把它变成一张<span class="term" tabindex="0" data-tip="票 = 一张写明目标、验收标准、允许改什么、禁止改什么、怎么验证的工单">票</span>，派给固定的角色去做、去查，做完留记录。你不用记角色，也不用懂代码。</p>
@@ -1302,7 +1303,7 @@ pre code { padding: 0; border: 0; background: none; }
     <details class="fold">
       <summary>给技术同事：这套东西由什么组成</summary>
       <div class="fold-body">
-        <p>本仓是宿主装机正本：7 个插件、41 份技能（自动档 37 件）；执行内核正本在 <code>engine/skills/fleet/SKILL.md</code>。</p>
+        <p>本仓是宿主装机正本：7 个插件、42 份技能（自动档 37 件）；执行内核正本在 <code>engine/skills/fleet/SKILL.md</code>。</p>
         <p>插件：<code>core</code>（康娜 / 安装 / 交接 / 原则 / 记录）、<code>engine</code>（执行内核：<code>fleet</code> / <code>pk</code> / <code>cast-route</code>）、<code>dna</code>（DNA 飞轮）、<code>studio</code>（武器集十三件）、<code>intake</code>（想法池）、<code>ops</code>（事故与运维）、<code>board</code>（看板）。</p>
         <p>完整结构、装配链路和记录面，见 <a href="plugins.html">插件与装配</a>；完整技术图见 <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照（生成型，随仓库变化）</a>；本地 <a href="assets/full-map.html">assets/full-map.html</a> 为 11/09 旧版，已停更。</p>
       </div>

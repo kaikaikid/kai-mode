@@ -108,6 +108,7 @@ h1, h2, h3 {
 }
 
 h1 { font-size: var(--fs-screen-title); }
+.kai-site-title { margin: 0; font-weight: 600; line-height: 1.2; font-size: var(--fs-screen-title); }
 h2 { font-size: var(--fs-card-title); }
 h3 { font-size: var(--fs-meta); color: var(--ink-55); font-weight: 500; }
 
@@ -1167,7 +1168,7 @@ pre code { padding: 0; border: 0; background: none; }
 </head>
 <body>
 <div data-kai-shell data-kai-active="skills">
-<header><h1>kai-mode</h1><p>42 个技能分七组，按名字、口令或关键词筛。</p></header><div class="kai-main-body">
+<header><div class="kai-site-title">kai-mode</div><p>42 个技能分七组，按名字、口令或关键词筛。</p></header><div class="kai-main-body">
 <p class="kicker">参考</p>
     <h1>技能速查</h1>
     <p class="lede">42 个技能，分七组：酒馆冒险团与安装、执行内核、武器集、看板、想法池、事故与运维、DNA 飞轮。整张表在构建时静态写进页面，不开 JavaScript 也照常读；找东西时先输一个词：技能名、口令，或者“开票 / 看板 / 想法”都行。</p>
