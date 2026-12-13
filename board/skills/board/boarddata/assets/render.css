@@ -1,17 +1,17 @@
 /* ── Token：KWP（anthropics/knowledge-work-plugins）看板皮肤。
-      暖白纸底 #faf9f5 · 陶橙强调 #D97757 · 卡片白 · 发丝描边。
+      纸底 #FFFFFF · 强调 #BE9344 · 卡片白 · 发丝描边。
       改皮肤只改这里；使用面禁硬编码色值。暗档由 html[data-theme=dark] 整块覆盖。 ── */
 :root{
---bg-primary:#faf9f5;--bg-secondary:#F5F4EF;--bg-card:#FFFFFF;
---text-primary:#141413;--text-secondary:#5c5c5a;--text-muted:#6f6f6b;
---accent:#D97757;--accent-hover:#c4684a;--accent-text:#B4552F;--accent-strong:#A54E2E;--accent-strong-hover:#8F4325;--warn:#8A6116;--border:#e5e4df;--border-light:#eeeee9;
+--bg-primary:#FFFFFF;--bg-secondary:#F5F4EF;--bg-card:#FFFFFF;
+--text-primary:#141310;--text-secondary:#5c5c5a;--text-muted:#6f6f6b;
+--accent:#BE9344;--accent-hover:#c4684a;--accent-text:#B4552F;--accent-strong:#A54E2E;--accent-strong-hover:#8F4325;--warn:#8A6116;--border:#e5e4df;--border-light:#eeeee9;
 --shadow:rgba(20,20,19,.04);--shadow-hover:rgba(20,20,19,.08);
 --positive:#4A7A49;--negative:#B0412B;--info:#3E6675;
 --radius:10px;--radius-lg:14px;--radius-pill:999px;
 --gap:16px;--sidebar-w:216px;
 --font:14px/1.5 'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
 html[data-theme="dark"]{
---bg-primary:#141413;--bg-secondary:#1d1d1b;--bg-card:#242421;
+--bg-primary:#0B0A09;--bg-secondary:#1d1d1b;--bg-card:#242421;
 --text-primary:#f5f4ef;--text-secondary:#a9a9a4;--text-muted:#94948e;
 --accent:#e08c6b;--accent-hover:#eda283;--accent-text:#eda283;--accent-strong:#a9553a;--accent-strong-hover:#8F4325;--warn:#e0a94a;--border:#34342f;--border-light:#2c2c28;
 --shadow:rgba(0,0,0,.3);--shadow-hover:rgba(0,0,0,.45);
