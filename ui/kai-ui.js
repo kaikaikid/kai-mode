@@ -58,15 +58,28 @@
 
   function isExternal(href) { return /^(https?:)?\/\//.test(href || ''); }
 
+  /* 子目录页（如 manual/）导航基准：head 里写 <meta name="kai-base" content="../"> */
+  function basePrefix() {
+    if (typeof document === 'undefined') return '';
+    var m = document.querySelector('meta[name="kai-base"]');
+    var v = (m && m.getAttribute('content')) || '';
+    return v ? v.replace(/\/*$/, '/') : '';
+  }
+
+  function rel(href) {
+    if (!href || isExternal(href) || href.charAt(0) === '#' || href.charAt(0) === '/') return href;
+    return basePrefix() + href;
+  }
+
   /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
   function renderTopbar(active) {
     var entries = (PAGES.entries || []).map(function (e) {
       var cur = e.id === active ? ' aria-current="page"' : '';
       var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
-      return '<a class="kai-entry" href="' + esc(e.href) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
+      return '<a class="kai-entry" href="' + esc(rel(e.href)) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
     }).join('');
     return '<div class="kai-topbar">' +
-      '<a class="kai-brand" href="' + esc((PAGES.entries[0] || {}).href || 'index.html') + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
+      '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
       '<nav class="kai-entries" aria-label="四入口">' + entries +
       '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
       '</nav></div>';
@@ -77,7 +90,7 @@
       var items = (g.items || []).map(function (it) {
         var cur = it.id === active ? ' aria-current="page"' : '';
         var tag = it.artifact ? '<span class="kai-ext" title="已发布 artifact">↗</span>' : '';
-        return '<a class="kai-nav-item" href="' + esc(it.file) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
+        return '<a class="kai-nav-item" href="' + esc(rel(it.file)) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
       }).join('');
       return '<div class="kai-nav-group"><h3>' + esc(g.group) + '</h3>' + items + '</div>';
     }).join('');
@@ -96,8 +109,8 @@
     for (var k = 0; k < list.length; k++) if (list[k].id === active) i = k;
     if (i < 0) return '';
     var prev = list[i - 1], next = list[i + 1];
-    var left = prev ? '<a href="' + esc(prev.file) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
-    var right = next ? '<a class="kai-next" href="' + esc(next.file) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
+    var left = prev ? '<a href="' + esc(rel(prev.file)) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
+    var right = next ? '<a class="kai-next" href="' + esc(rel(next.file)) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
     return '<nav class="kai-pager" aria-label="翻页">' + left + right + '</nav>';
   }
 
@@ -135,8 +148,8 @@
       var list = flatNav(), j = -1;
       for (var n = 0; n < list.length; n++) if (list[n].id === active) j = n;
       if (j < 0) return;
-      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = list[j - 1].file;
-      if (e.key === 'ArrowRight' && list[j + 1]) location.href = list[j + 1].file;
+      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = rel(list[j - 1].file);
+      if (e.key === 'ArrowRight' && list[j + 1]) location.href = rel(list[j + 1].file);
     });
   }
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>技能速查 · kai-mode 使用手册</title>
+<meta name="description" content="41 份技能，分五类：康娜与安装、执行内核、武器集、支持能力、方法库。">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="index.html">kai-mode<span>使用手册</span></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">目录</button>
+    <nav id="side-nav" aria-label="手册目录"></nav>
+    <div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
+  </aside>
+
+  <main class="page">
+    <p class="kicker">参考</p>
+    <h1>技能速查</h1>
+    <p class="lede">42 个技能，分七组：酒馆冒险团与安装、执行内核、武器集、看板、想法池、事故与运维、DNA 飞轮。整张表在构建时静态写进页面，不开 JavaScript 也照常读；找东西时先输一个词：技能名、口令，或者“开票 / 看板 / 想法”都行。</p>
+
+    <label for="skill-filter" class="d-l">筛选</label>
+    <input class="search" id="skill-filter" type="search" placeholder="输入技能名、口令或关键词，例如：开票 / 看板 / 想法" autocomplete="off">
+    <p class="result-count" id="skills-count">显示 42 / 42 个技能</p>
+
+    <div id="skills-groups"></div>
+
+    <div class="callout">
+      <span class="label">怎么读这张表</span>
+      <p>“命令”一栏是 <code>—</code> 的技能，不是口令：它们随会话自动带入，比如 <code>staff</code>、<code>studio</code> 和原则合集。真正要你说出口的，是“触发口令”那一栏。</p>
+    </div>
+
+    <h2>七组怎么分</h2>
+    <div class="cards">
+      <div class="card"><h3>酒馆冒险团与安装 · 21</h3><p>康娜入口、安装、升级、交接、记录、语义体检、原则合集，加 <code>druid</code> / <code>hunter</code> / <code>paladin</code> / <code>warrior</code> 四个角色入口（随会话带入，命令栏为 <code>—</code>），以及 <code>BOOK</code>、<code>dream</code>、<code>staff</code>、<code>gold</code> 等常驻能力。</p></div>
+      <div class="card"><h3>执行内核 · 3</h3><p><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）：一张票一个 run，主会话规划验收，子代理施工；另有 <code>pk</code> 与 <code>cast-route</code>。</p></div>
+      <div class="card"><h3>武器集 · 13</h3><p>共享协议，加企划、主笔、主美、导演、终审、宣发六岗位，及设计评审、交付规格、原型、替代文本、可及性审计、安全审查。</p></div>
+      <div class="card"><h3>看板 · 1</h3><p><code>board</code>：把票与进度落到看板页，手册「看进度」一页讲怎么读。</p></div>
+      <div class="card"><h3>想法池 · 1</h3><p><code>kai-boom-idea-log</code>：只收不做，先把想法存下来。</p></div>
+      <div class="card"><h3>事故与运维 · 2</h3><p><code>incident-response</code> 先止损再复盘；<code>runbook</code> 把重复操作写成可执行步骤。</p></div>
+      <div class="card"><h3>DNA 飞轮 · 1</h3><p>只剩 <code>dna-flywheel</code>。通用方法不再 fork 进仓：<code>tdd</code>、<code>code-review</code> 等上游原版按零拷贝指针调用（<code>docs/method-pointers.md</code>），判据见 ADR-0050。</p></div>
+    </div>
+
+    <details class="fold">
+      <summary>给技术同事：这张表怎么来的</summary>
+      <div class="fold-body">
+        <p>数据由 <code>python scripts/manual-gen.py</code> 生成：插件顺序取 <code>.claude-plugin/marketplace.json</code>，技能名 / 版本 / 描述取各 <code>skills/*/SKILL.md</code> 的 frontmatter，斜杠命令从各插件 <code>commands/*.md</code> 反查。</p>
+        <p>“一句话”优先读 <code>manual/skills-plain.json</code> 的人话覆盖；没覆盖的取 <code>description</code> 首句。生成结果写到 <code>manual/assets/skills-data.js</code>，页面只负责渲染、分类与筛选。</p>
+        <p>技能总数与 <code>manifests/plugins.lock.json</code> 对不上时，生成脚本会返回 1；先修清单，再改手册。</p>
+      </div>
+    </details>
+
+    <!-- kai-pager:start -->
+    <nav class="pager" aria-label="上一篇与下一篇">
+    <a class="prev" href="troubleshooting.html"><span class="dir">上一篇</span>遇到问题怎么办</a>
+    <a class="next" href="plugins.html"><span class="dir">下一篇</span>插件与装配</a>
+    </nav>
+    <!-- kai-pager:end -->
+
+    <footer class="page-foot">
+      <span>kai-mode 使用手册</span>
+      <span><a href="plugins.html">下一站：插件与装配 →</a></span>
+    </footer>
+  </main>
+</div>
+<script src="assets/skills-data.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

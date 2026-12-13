@@ -515,7 +515,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 </div>
 </div>
-<script>window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统一改造唯一页面注册表","note":"所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。","artifact_host":"http://127.0.0.1:3425/a/","entries":[{"id":"manual","label":"手册","href":"manual/index.html","kind":"local"},{"id":"structure","label":"结构快照","href":"kai-mode-structure-flow.html","kind":"local","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"troubleshoot","label":"排障","href":"manual/troubleshooting.html","kind":"local","artifact":"fzy2gg4mvdy3nft5fik7waudzm"},{"id":"console","label":"记忆控制台","href":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","kind":"artifact","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"board","label":"看板","href":"boards/kai-mode/index.html","kind":"local","artifact":"v2zdgzxzgs57bqa7z75e6pf7da"}],"nav":[{"group":"上手","items":[{"id":"what","file":"index.html","label":"这是什么"},{"id":"install","file":"install.html","label":"装好它"}]},{"group":"日常","items":[{"id":"tickets","file":"tickets.html","label":"开票与施工"},{"id":"progress","file":"progress.html","label":"看进度"},{"id":"studio","file":"studio.html","label":"创作体系"},{"id":"others","file":"others.html","label":"其他能力"}]},{"group":"卡住了","items":[{"id":"troubleshoot","file":"troubleshooting.html","label":"遇到问题怎么办","artifact":"fzy2gg4mvdy3nft5fik7waudzm"}]},{"group":"查细节","items":[{"id":"skills","file":"skills.html","label":"技能速查"},{"id":"plugins","file":"plugins.html","label":"插件与装配"}]},{"group":"手册之外 · 三个独立页面","items":[{"id":"structure","file":"http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/","label":"结构快照（机器生成）","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"console","file":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","label":"记忆控制台（启停）","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"full-map","file":"assets/full-map.html","label":"旧结构图（11/09 停更）"}]}],"legacy_href_alias":{"kai-mode-manual.html":"manual/index.html"}};</script>
+<script>window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统一改造唯一页面注册表","note":"所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。","artifact_host":"http://127.0.0.1:3425/a/","entries":[{"id":"manual","label":"手册","href":"manual/index.html","kind":"local"},{"id":"structure","label":"结构快照","href":"kai-mode-structure-flow.html","kind":"local","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"troubleshoot","label":"排障","href":"manual/troubleshooting.html","kind":"local","artifact":"fzy2gg4mvdy3nft5fik7waudzm"},{"id":"console","label":"记忆控制台","href":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","kind":"artifact","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"board","label":"看板","href":"boards/kai-mode/index.html","kind":"local","artifact":"v2zdgzxzgs57bqa7z75e6pf7da"}],"nav":[{"group":"上手","items":[{"id":"what","file":"manual/index.html","label":"这是什么"},{"id":"install","file":"manual/install.html","label":"装好它"}]},{"group":"日常","items":[{"id":"tickets","file":"manual/tickets.html","label":"开票与施工"},{"id":"progress","file":"manual/progress.html","label":"看进度"},{"id":"studio","file":"manual/studio.html","label":"创作体系"},{"id":"others","file":"manual/others.html","label":"其他能力"}]},{"group":"卡住了","items":[{"id":"troubleshoot","file":"manual/troubleshooting.html","label":"遇到问题怎么办","artifact":"fzy2gg4mvdy3nft5fik7waudzm"}]},{"group":"查细节","items":[{"id":"skills","file":"manual/skills.html","label":"技能速查"},{"id":"plugins","file":"manual/plugins.html","label":"插件与装配"}]},{"group":"手册之外 · 三个独立页面","items":[{"id":"structure","file":"http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/","label":"结构快照（机器生成）","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"console","file":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","label":"记忆控制台（启停）","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"full-map","file":"manual/assets/full-map.html","label":"旧结构图（11/09 停更）"}]}],"legacy_href_alias":{"kai-mode-manual.html":"manual/index.html"}};</script>
 <script>
 /* kai-ui (generated) */
 /* kai-mode 统一 UI 组件（原生实现，零依赖，可 file:// 直开）
@@ -578,15 +578,28 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
   function isExternal(href) { return /^(https?:)?\/\//.test(href || ''); }
 
+  /* 子目录页（如 manual/）导航基准：head 里写 <meta name="kai-base" content="../"> */
+  function basePrefix() {
+    if (typeof document === 'undefined') return '';
+    var m = document.querySelector('meta[name="kai-base"]');
+    var v = (m && m.getAttribute('content')) || '';
+    return v ? v.replace(/\/*$/, '/') : '';
+  }
+
+  function rel(href) {
+    if (!href || isExternal(href) || href.charAt(0) === '#' || href.charAt(0) === '/') return href;
+    return basePrefix() + href;
+  }
+
   /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
   function renderTopbar(active) {
     var entries = (PAGES.entries || []).map(function (e) {
       var cur = e.id === active ? ' aria-current="page"' : '';
       var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
-      return '<a class="kai-entry" href="' + esc(e.href) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
+      return '<a class="kai-entry" href="' + esc(rel(e.href)) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
     }).join('');
     return '<div class="kai-topbar">' +
-      '<a class="kai-brand" href="' + esc((PAGES.entries[0] || {}).href || 'index.html') + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
+      '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
       '<nav class="kai-entries" aria-label="四入口">' + entries +
       '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
       '</nav></div>';
@@ -597,7 +610,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
       var items = (g.items || []).map(function (it) {
         var cur = it.id === active ? ' aria-current="page"' : '';
         var tag = it.artifact ? '<span class="kai-ext" title="已发布 artifact">↗</span>' : '';
-        return '<a class="kai-nav-item" href="' + esc(it.file) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
+        return '<a class="kai-nav-item" href="' + esc(rel(it.file)) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
       }).join('');
       return '<div class="kai-nav-group"><h3>' + esc(g.group) + '</h3>' + items + '</div>';
     }).join('');
@@ -616,8 +629,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
     for (var k = 0; k < list.length; k++) if (list[k].id === active) i = k;
     if (i < 0) return '';
     var prev = list[i - 1], next = list[i + 1];
-    var left = prev ? '<a href="' + esc(prev.file) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
-    var right = next ? '<a class="kai-next" href="' + esc(next.file) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
+    var left = prev ? '<a href="' + esc(rel(prev.file)) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
+    var right = next ? '<a class="kai-next" href="' + esc(rel(next.file)) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
     return '<nav class="kai-pager" aria-label="翻页">' + left + right + '</nav>';
   }
 
@@ -655,8 +668,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
       var list = flatNav(), j = -1;
       for (var n = 0; n < list.length; n++) if (list[n].id === active) j = n;
       if (j < 0) return;
-      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = list[j - 1].file;
-      if (e.key === 'ArrowRight' && list[j + 1]) location.href = list[j + 1].file;
+      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = rel(list[j - 1].file);
+      if (e.key === 'ArrowRight' && list[j + 1]) location.href = rel(list[j + 1].file);
     });
   }
 

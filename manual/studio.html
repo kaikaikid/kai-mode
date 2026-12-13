@@ -3,22 +3,1172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
-<title>创作体系 · kai-mode 使用手册</title>
-<meta name="description" content="武器集：企划、主笔、主美、导演、终审、宣发，六道门推进一个作品项目。">
-<link rel="stylesheet" href="assets/manual.css">
+<meta name="theme-color" content="#FFFFFF">
+<title>kai-mode · 创作体系</title>
+<style>
+/* kai-mode tokens (generated) */
+/* kai-mode 统一设计系统 · 唯一令牌来源
+ * 规则：本文件是全站唯一色板与排版来源。页面不得自建色值、不得引入品牌蓝、不得新增灰阶。
+ * 派生自 StackD 设计规范（ink on paper）。改版只需改这里。
+ */
+
+:root {
+  /* 纸张与墨水 */
+  --paper: #FFFFFF;
+  --card: #F2F2F0;
+  --soft: #F3F2F0;
+  --ink: #141310;
+  --ink-72: rgba(20, 19, 16, .72);
+  --ink-55: rgba(20, 19, 16, .55);
+  --ink-42: rgba(20, 19, 16, .42);
+  --ink-28: rgba(20, 19, 16, .28);
+  --line: rgba(20, 19, 16, .10);
+
+  /* 语义色：一个屏最多一个强调 */
+  --olive: #6C8544;   /* 成功 / 通过 / 在线 */
+  --wine: #901919;    /* 失败 / 阻塞 */
+  --ochre: #BE9344;   /* 需注意 / 计数 / 唯一强调 */
+  --lilac: #C9B8FF;   /* AI / 模型产物 */
+
+  /* 结构分层（替代旧 --l0..--l4 与自建五色） */
+  --layer-1: var(--ink);
+  --layer-2: var(--olive);
+  --layer-3: var(--ochre);
+  --layer-4: var(--lilac);
+  --layer-5: var(--wine);
+
+  /* 字 */
+  --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-label: 11px;
+  --fs-meta: 12px;
+  --fs-body: 14px;
+  --fs-card-title: 15px;
+  --fs-screen-title: 26px;
+  --fs-number: 28px;
+
+  /* 形状与深度 */
+  --r-card: 28px;
+  --r-inner: 20px;
+  --r-input: 14px;
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
+
+  /* 空间 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --container: 75rem;
+
+  /* 动效 */
+  --spring-pop: cubic-bezier(.34, 1.8, .5, 1);
+  --spring-soft: cubic-bezier(.3, 1.3, .5, 1);
+  --ease: cubic-bezier(.3, .7, .4, 1);
+}
+
+html[data-theme="dark"] {
+  --paper: #0B0A09;
+  --card: #141310;
+  --soft: #22211E;
+  --ink: #F2F0EC;
+  --ink-72: rgba(242, 240, 236, .72);
+  --ink-55: rgba(242, 240, 236, .55);
+  --ink-42: rgba(242, 240, 236, .42);
+  --ink-28: rgba(242, 240, 236, .28);
+  --line: rgba(242, 240, 236, .12);
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .55);
+  /* 强调色不随主题变：语义要保持可识别 */
+}
+
+/* ---------- 基础 ---------- */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+h1 { font-size: var(--fs-screen-title); }
+h2 { font-size: var(--fs-card-title); }
+h3 { font-size: var(--fs-meta); color: var(--ink-55); font-weight: 500; }
+
+p { margin: 0 0 var(--sp-3); }
+
+code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
+
+/* ---------- 外壳：顶栏 ---------- */
+.kai-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: 60px;
+  padding: 0 var(--sp-4);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.2) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.kai-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-card-title);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kai-brand small {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--ink-55);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.kai-entries {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.kai-entries::-webkit-scrollbar { display: none; }
+
+.kai-entry {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--spring-soft);
+}
+
+.kai-entry:hover { background: var(--soft); color: var(--ink); }
+
+.kai-entry[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kai-theme-toggle {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform .2s var(--spring-pop);
+}
+
+.kai-theme-toggle:active { transform: scale(.92); }
+
+/* ---------- 外壳：侧栏 + 内容 ---------- */
+.kai-frame {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--sp-6);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-16);
+}
+
+.kai-sidebar {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  padding-right: var(--sp-2);
+}
+
+.kai-nav-group { margin-bottom: var(--sp-5); }
+
+.kai-nav-group > h3 {
+  margin: 0 0 var(--sp-2) var(--sp-3);
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.kai-nav-item {
+  display: block;
+  padding: 7px var(--sp-3);
+  border-radius: var(--r-input);
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  transition: background .16s var(--ease), color .16s var(--ease), transform .16s var(--spring-soft);
+}
+
+.kai-nav-item:hover { background: var(--soft); color: var(--ink); transform: translateX(2px); }
+
+.kai-nav-item[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; }
+
+.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+
+.kai-main { min-width: 0; }
+
+.kai-main > header { margin-bottom: var(--sp-6); }
+
+.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: 6px 0 0; }
+
+/* ---------- 卡片与栅格 ---------- */
+.kai-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+.kai-card {
+  grid-column: span 12;
+  padding: var(--sp-5);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.kai-card--plain { background: var(--paper); border: 1px solid var(--line); }
+.kai-card--span6 { grid-column: span 6; }
+.kai-card--span4 { grid-column: span 4; }
+.kai-card--span3 { grid-column: span 3; }
+
+@media (max-width: 900px) {
+  .kai-card--span6, .kai-card--span4, .kai-card--span3 { grid-column: span 12; }
+}
+
+.kai-card > h2 { margin-bottom: var(--sp-3); }
+
+.kai-section { margin-top: var(--sp-12); }
+
+/* ---------- 统计卡 ---------- */
+.kai-stat { display: flex; flex-direction: column; gap: 4px; }
+
+.kai-stat .kai-label {
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.kai-stat .kai-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-number);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kai-stat .kai-delta { font-size: var(--fs-meta); color: var(--ink-55); }
+.kai-stat .kai-delta[data-tone="up"] { color: var(--olive); }
+.kai-stat .kai-delta[data-tone="down"] { color: var(--wine); }
+.kai-stat .kai-delta[data-tone="warn"] { color: var(--ochre); }
+
+/* ---------- 按钮 / 芯片 ---------- */
+.kai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition: transform .18s var(--spring-pop), background .18s var(--ease);
+}
+
+.kai-btn:hover { background: var(--card); }
+.kai-btn:active { transform: scale(.97); }
+
+.kai-btn--primary { background: var(--ink); color: var(--paper); }
+.kai-btn--primary:hover { background: var(--ink); opacity: .9; }
+
+.kai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: var(--fs-label);
+  color: var(--ink-72);
+  white-space: nowrap;
+}
+
+.kai-chip[data-tone="ok"] { color: var(--olive); }
+.kai-chip[data-tone="fail"] { color: var(--wine); }
+.kai-chip[data-tone="warn"] { color: var(--ochre); }
+.kai-chip[data-tone="ai"] { color: var(--ink); background: color-mix(in srgb, var(--lilac) 38%, var(--soft)); }
+
+/* ---------- 表格 ---------- */
+.kai-table { width: 100%; border-collapse: collapse; font-size: var(--fs-meta); }
+
+.kai-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+  padding: 0 var(--sp-3) var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kai-table td {
+  padding: 10px var(--sp-3) 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-72);
+  vertical-align: top;
+}
+
+.kai-table tr:last-child td { border-bottom: 0; }
+.kai-table .kai-key { color: var(--ink); font-family: var(--font-mono); }
+
+/* ---------- 状态位（空 / 载 / 错 / 成） ---------- */
+.kai-state {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.kai-state .kai-bot { flex: 0 0 auto; }
+
+.kai-state .kai-state-title { font-weight: 600; font-size: var(--fs-card-title); }
+.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: 2px; }
+
+.kai-bot { display: block; }
+.kai-bot circle, .kai-bot rect { fill: var(--ink); }
+.kai-bot .kai-bot-eye { fill: var(--paper); }
+
+.kai-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-28);
+  vertical-align: middle;
+}
+
+.kai-dot[data-tone="ok"] { background: var(--olive); }
+.kai-dot[data-tone="fail"] { background: var(--wine); }
+.kai-dot[data-tone="warn"] { background: var(--ochre); }
+
+/* ---------- 标签页 ---------- */
+.kai-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.kai-tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-55);
+  font: inherit;
+  font-size: var(--fs-meta);
+  padding: 7px var(--sp-4);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s var(--spring-soft), color .2s var(--ease);
+}
+
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+
+/* ---------- 翻页 ---------- */
+.kai-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-12);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+
+.kai-pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  max-width: 45%;
+}
+
+.kai-pager a:hover { color: var(--ink); }
+.kai-pager a small { font-size: var(--fs-label); color: var(--ink-42); letter-spacing: .05em; text-transform: uppercase; }
+.kai-pager .kai-next { margin-left: auto; text-align: right; }
+
+/* ---------- 图区（结构快照等） ---------- */
+.kai-figure {
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.kai-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--ink-55); }
+.kai-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kai-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-28); }
+
+/* ---------- 无障碍与降级 ---------- */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .kai-frame { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) var(--sp-4) var(--sp-12); }
+  .kai-sidebar { position: static; max-height: none; display: flex; gap: var(--sp-4); overflow-x: auto; margin-bottom: var(--sp-3); }
+  .kai-nav-group { margin: 0; flex: 0 0 auto; }
+  .kai-entry { padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+}
+</style>
+<meta name="kai-base" content="../">
+<meta name="kai-page-role" content="manual">
+<style>
+/* kai-mode 使用手册 —— 统一设计系统适配层
+ * 规则：本文件不得出现任何字面色值。所有颜色经下列别名指向 ui/tokens.css。
+ * 深色由 tokens.css 的 [data-theme="dark"] 独家负责，本文件不再自带深色段。
+ */
+
+:root {
+  --bg-primary: var(--paper);
+  --bg-secondary: var(--soft);
+  --bg-card: var(--card);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-72);
+  --text-muted: var(--ink-55);
+  --accent: var(--ochre);
+  --accent-hover: color-mix(in srgb, var(--ochre) 80%, var(--ink));
+  --border: var(--line);
+  --border-light: var(--line);
+  --positive: var(--olive);
+  --negative: var(--wine);
+  --info: var(--ink-42);
+  --radius: var(--r-input);
+  --radius-lg: var(--r-inner);
+  --sidebar-w: 232px;
+  --font: var(--font-sans);
+  --mono: var(--font-mono);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: 16px/1.75 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 16px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  display: block;
+  padding: 0 8px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand:hover { text-decoration: none; color: var(--text-primary); }
+.brand span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.nav-group { margin: 0 0 14px; }
+.nav-group h2 {
+  margin: 0 0 5px;
+  padding: 0 9px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.nav-group a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.nav-group a:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.nav-group a[aria-current="page"] {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-weight: 650;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.side-foot { margin-top: auto; padding: 0 8px; }
+
+.theme-btn,
+.menu-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font: 13px/1 var(--font);
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.theme-btn:hover,
+.menu-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.menu-btn { display: none; }
+
+.page {
+  width: clamp(800px, 72vw, 1200px);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 56px clamp(24px, 4vw, 64px) 84px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4.2vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.lede {
+  max-width: 62ch;
+  margin: 0 0 34px;
+  color: var(--text-secondary);
+  font-size: 18px;
+}
+h2 {
+  margin: 46px 0 12px;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+h3 { margin: 26px 0 8px; font-size: 17px; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li { margin: 6px 0; }
+strong { font-weight: 650; }
+
+.callout {
+  margin: 22px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout .label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 24px 0; }
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  margin: 0 0 12px;
+  padding: 18px 18px 18px 60px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 17px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+.steps > li h3 { margin: 0 0 4px; font-size: 16px; }
+.steps > li p { margin: 0; color: var(--text-secondary); font-size: 14.5px; }
+
+.table-wrap {
+  margin: 20px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
+th, td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--bg-secondary); }
+
+.skill-group {
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.skill-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--bg-secondary);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.skill-group > summary::-webkit-details-marker { display: none; }
+.skill-group > summary::before { content: "▸"; color: var(--accent); font-size: 12px; }
+.skill-group[open] > summary::before { content: "▾"; }
+.skill-group > summary .badge { margin-left: auto; }
+.skill-group .table-wrap { margin: 0; border: 0; border-radius: 0; }
+.skill-group .table-wrap table { min-width: 680px; }
+
+code, .mono {
+  padding: 1px 5px;
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  background: var(--bg-secondary);
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  line-height: 1.65;
+}
+pre code { padding: 0; border: 0; background: none; }
+
+.fold {
+  margin: 30px 0 0;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.fold summary {
+  padding: 14px 18px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "▸ "; color: var(--accent); }
+.fold[open] summary::before { content: "▾ "; }
+.fold .fold-body { padding: 0 18px 18px;
+  border-top: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 14.5px;
+}
+/* 收起时彻底不参与布局，避免内容变化时压到下面的翻页条 */
+.fold:not([open]) > .fold-body { display: none; }
+.fold .fold-body > :first-child { margin-top: 14px; }
+
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 24px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.d-box { fill: var(--bg-secondary); stroke: var(--border); stroke-width: 1; }
+.d-box-accent { fill: var(--bg-card); stroke: var(--accent); stroke-width: 1.6; }
+.d-t { fill: var(--text-primary); font: 600 14px var(--font); }
+.d-s { fill: var(--text-secondary); font: 12px var(--font); }
+.d-l { fill: var(--text-muted); font: 11.5px var(--font); }
+.d-a { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.d-a-muted { fill: none; stroke: var(--border); stroke-width: 1.6; }
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+
+.search {
+  width: 100%;
+  max-width: 440px;
+  margin: 8px 0 16px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+.search:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.result-count { color: var(--text-muted); font-size: 13px; }
+.empty { padding: 22px; color: var(--text-muted); text-align: center; }
+
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .side {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 14px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { grid-column: 1 / -1; padding: 0 0 4px; border-bottom: 0; }
+  .menu-btn { grid-column: 1; justify-self: start; display: inline-flex; }
+  .side-foot { grid-column: 2; justify-self: end; margin: 0; padding: 0; }
+  .side nav { grid-column: 1 / -1; display: none; }
+  .side.open nav { display: block; }
+  .page { width: auto; max-width: none; margin: 0; padding: 32px 20px 60px; }
+  .lede { font-size: 17px; }
+}
+
+@media print {
+  .side, .menu-btn, .search, .result-count { display: none !important; }
+  .shell { display: block; }
+  .page { max-width: none; padding: 0; }
+  a { color: inherit; text-decoration: underline; }
+  .fold { break-inside: avoid; }
+  .diagram, .table-wrap, .card, .callout { break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ===================================================================
+   统一外壳与小白色引导（C 档 · 全站共用，9 页与 artifact 单页同源）
+   规则：只加组件，不改既有类语义；颜色一律取上面的变量，禁止新造色值。
+   =================================================================== */
+
+/* 顶部条：任何一页第一眼都能确认「我在哪、这是哪一套」 */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px clamp(14px, 3vw, 26px);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.topbar-home:hover { color: var(--accent); text-decoration: none; }
+.topbar-home .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.role-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.role-badge.manual::before { background: var(--accent); }
+.role-badge.structure::before { background: var(--info); }
+.role-badge.troubleshoot::before { background: var(--negative); }
+.role-badge.console::before { background: var(--positive); }
+
+.crumbs { color: var(--text-muted); font-size: 12.5px; }
+.crumbs b { color: var(--text-secondary); font-weight: 600; }
+.crumbs a { color: var(--text-muted); }
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.entry-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.entry-links a {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.entry-links a:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.entry-links a[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+/* 首屏三选一：不读全文也知道该点哪 */
+.start-here {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
+  gap: 12px;
+  margin: 20px 0 6px;
+}
+.start-here a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: inherit;
+  transition: border-color .12s ease, transform .12s ease;
+}
+.start-here a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+.start-here .ask {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.start-here strong { display: block; margin-bottom: 4px; font-size: 16px; }
+.start-here .what { display: block; color: var(--text-secondary); font-size: 13.5px; }
+.start-here .go {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* 术语提示：鼠标悬停 / 键盘聚焦都出解释，不跳页 */
+.term {
+  position: relative;
+  border-bottom: 1px dashed var(--text-muted);
+  cursor: help;
+}
+.term:hover::after,
+.term:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 60;
+  width: max-content;
+  max-width: 300px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .1);
+}
+
+/* 翻页：底部给「下一步」，不用回头找侧栏 */
+.pager { display: flex; gap: 12px; margin: 44px 0 0; }
+.pager a {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.pager a:hover { border-color: var(--accent); text-decoration: none; }
+.pager .dir { display: block; color: var(--text-muted); font-size: 11.5px; letter-spacing: .1em; }
+.pager .next { text-align: right; }
+
+/* 回顶 */
+.to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 45;
+  display: none;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font: 12.5px/1 var(--font);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+}
+.to-top.show { display: inline-flex; }
+.to-top:hover { border-color: var(--accent); color: var(--text-primary); }
+
+/* 页内目录：宽屏才出，随滚动高亮 */
+.page-toc { display: none; }
+@media (min-width: 1440px) {
+  .page-toc {
+    display: block;
+    position: fixed;
+    top: 92px;
+    right: 22px;
+    width: 176px;
+    max-height: 66vh;
+    overflow: auto;
+    font-size: 12.5px;
+  }
+  .page-toc .toc-title {
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+  }
+  .page-toc a {
+    display: block;
+    padding: 4px 9px;
+    border-left: 2px solid var(--border-light);
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .page-toc a:hover { color: var(--text-primary); text-decoration: none; }
+  .page-toc a.active {
+    border-left-color: var(--accent);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar { padding: 8px 14px; gap: 8px; }
+  .crumbs { display: none; }
+  .topbar-actions { width: 100%; margin-left: 0; }
+  .start-here { grid-template-columns: 1fr; }
+  .pager { flex-direction: column; }
+}
+
+@media print {
+  .topbar, .to-top, .page-toc, .pager { display: none !important; }
+}
+
+/* 单页形态（artifact）的侧栏章节列表；颜色走变量，与手册同一套 */
+.nav-ttl {
+  margin: 14px 0 8px;
+  padding-left: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.nav-list { list-style: none; margin: 0; padding: 0; }
+.nav-list a {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 9px;
+  border-left: 2px solid transparent;
+  border-radius: 7px;
+  color: var(--text-secondary);
+}
+.nav-list a:hover {
+  border-left-color: var(--accent);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.nav-list .no {
+  flex: 0 0 16px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-align: right;
+}
+.nav-list .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+
+/* ===== 统一外壳适配（生成期注入，勿手改） ===== */
+.kai-main-body > .page,
+.kai-main-body .page {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 48px;
+}
+.kai-main-body .page > h1 { display: none; }
+.kai-main-body .page > .pager,
+.kai-main-body .page > .page-foot { display: none; }
+.kai-main-body .page > :first-child { margin-top: 0; }
+.kai-main-body .lede { max-width: 68ch; }
+.kai-main-body .page-toc, .kai-main-body .to-top { display: none; }
+@media (max-width: 900px) {
+  .kai-main-body .page { padding-bottom: 32px; }
+}
+
+</style>
 </head>
 <body>
-<div class="shell">
-  <aside class="side">
-    <a class="brand" href="index.html">kai-mode<span>使用手册</span></a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">目录</button>
-    <nav id="side-nav" aria-label="手册目录"></nav>
-    <div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
-  </aside>
-
-  <main class="page">
-    <p class="kicker">日常</p>
+<div data-kai-shell data-kai-active="studio">
+<header><h1>kai-mode</h1><p>六个岗位、六道门，内容活按部门流水线走。</p></header><div class="kai-main-body">
+<p class="kicker">日常</p>
     <h1>创作体系</h1>
     <p class="lede">做绘本、文案、动画、海报这类作品，不走“票”，走“项目”。企划立项，三条创作线各管一段，终审独立验收，宣发提前进场。</p>
 
@@ -108,18 +1258,229 @@
     </details>
 
     <!-- kai-pager:start -->
-    <nav class="pager" aria-label="上一篇与下一篇">
-    <a class="prev" href="progress.html"><span class="dir">上一篇</span>看进度</a>
-    <a class="next" href="others.html"><span class="dir">下一篇</span>其他能力</a>
-    </nav>
+    
     <!-- kai-pager:end -->
-
-    <footer class="page-foot">
-      <span>kai-mode 使用手册</span>
-      <span><a href="others.html">下一站：其他能力 →</a></span>
-    </footer>
-  </main>
 </div>
-<script src="assets/manual.js"></script>
+</div>
+<script>window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统一改造唯一页面注册表","note":"所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。","artifact_host":"http://127.0.0.1:3425/a/","entries":[{"id":"manual","label":"手册","href":"manual/index.html","kind":"local"},{"id":"structure","label":"结构快照","href":"kai-mode-structure-flow.html","kind":"local","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"troubleshoot","label":"排障","href":"manual/troubleshooting.html","kind":"local","artifact":"fzy2gg4mvdy3nft5fik7waudzm"},{"id":"console","label":"记忆控制台","href":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","kind":"artifact","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"board","label":"看板","href":"boards/kai-mode/index.html","kind":"local","artifact":"v2zdgzxzgs57bqa7z75e6pf7da"}],"nav":[{"group":"上手","items":[{"id":"what","file":"manual/index.html","label":"这是什么"},{"id":"install","file":"manual/install.html","label":"装好它"}]},{"group":"日常","items":[{"id":"tickets","file":"manual/tickets.html","label":"开票与施工"},{"id":"progress","file":"manual/progress.html","label":"看进度"},{"id":"studio","file":"manual/studio.html","label":"创作体系"},{"id":"others","file":"manual/others.html","label":"其他能力"}]},{"group":"卡住了","items":[{"id":"troubleshoot","file":"manual/troubleshooting.html","label":"遇到问题怎么办","artifact":"fzy2gg4mvdy3nft5fik7waudzm"}]},{"group":"查细节","items":[{"id":"skills","file":"manual/skills.html","label":"技能速查"},{"id":"plugins","file":"manual/plugins.html","label":"插件与装配"}]},{"group":"手册之外 · 三个独立页面","items":[{"id":"structure","file":"http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/","label":"结构快照（机器生成）","artifact":"g2waojswxffq4m5nlcxnqlqueq"},{"id":"console","file":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","label":"记忆控制台（启停）","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"full-map","file":"manual/assets/full-map.html","label":"旧结构图（11/09 停更）"}]}],"legacy_href_alias":{"kai-mode-manual.html":"manual/index.html"}};</script>
+<script>
+/* kai-ui (generated) */
+/* kai-mode 统一 UI 组件（原生实现，零依赖，可 file:// 直开）
+ * 依据：ui/tokens.css 令牌 + ui/pages.json 注册表。
+ * 页面用法：
+ *   <div data-kai-shell data-kai-active="install"></div>
+ *   <script src="assets/kai-ui.js"><\/script>   // 或构建期内联
+ * 由 mountShell 渲染顶栏五入口 + 侧栏导航 + 翻页条，页面自身只写内容。
+ */
+(function (global) {
+  'use strict';
+
+  var FALLBACK_PAGES = { entries: [], nav: [] };
+  var PAGES = global.KAI_PAGES || FALLBACK_PAGES;
+
+  var THEME_KEY = 'kai-theme';
+  var THEME_SVG = {
+    light: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
+    dark: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>'
+  };
+
+  /* ---------- 主题：全站唯一机制（data-theme + localStorage） ---------- */
+  var theme = {
+    get: function () {
+      try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; }
+    },
+    set: function (value) {
+      var v = value === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', v);
+      try { localStorage.setItem(THEME_KEY, v); } catch (e) {}
+      var btn = document.querySelector('[data-kai-theme-toggle]');
+      if (btn) { btn.innerHTML = THEME_SVG[v === 'dark' ? 'light' : 'dark']; btn.setAttribute('aria-label', v === 'dark' ? '切到浅色' : '切到深色'); }
+      document.dispatchEvent(new CustomEvent('kai:theme', { detail: v }));
+    },
+    toggle: function () { theme.set(theme.get() === 'dark' ? 'light' : 'dark'); },
+    init: function () { theme.set(theme.get()); }
+  };
+
+  /* ---------- 小工具 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function here() {
+    var p = location.pathname.replace(/\\/g, '/').split('/');
+    return p[p.length - 1] || 'index.html';
+  }
+
+  function currentId(active) {
+    if (active) return active;
+    var file = here();
+    var id = null;
+    (PAGES.nav || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) { if (it.file.split('/').pop() === file) id = it.id; });
+    });
+    return id;
+  }
+
+  function isExternal(href) { return /^(https?:)?\/\//.test(href || ''); }
+
+  /* 子目录页（如 manual/）导航基准：head 里写 <meta name="kai-base" content="../"> */
+  function basePrefix() {
+    if (typeof document === 'undefined') return '';
+    var m = document.querySelector('meta[name="kai-base"]');
+    var v = (m && m.getAttribute('content')) || '';
+    return v ? v.replace(/\/*$/, '/') : '';
+  }
+
+  function rel(href) {
+    if (!href || isExternal(href) || href.charAt(0) === '#' || href.charAt(0) === '/') return href;
+    return basePrefix() + href;
+  }
+
+  /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
+  function renderTopbar(active) {
+    var entries = (PAGES.entries || []).map(function (e) {
+      var cur = e.id === active ? ' aria-current="page"' : '';
+      var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
+      return '<a class="kai-entry" href="' + esc(rel(e.href)) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
+    }).join('');
+    return '<div class="kai-topbar">' +
+      '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
+      '<nav class="kai-entries" aria-label="四入口">' + entries +
+      '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
+      '</nav></div>';
+  }
+
+  function renderSidebar(active) {
+    var groups = (PAGES.nav || []).map(function (g) {
+      var items = (g.items || []).map(function (it) {
+        var cur = it.id === active ? ' aria-current="page"' : '';
+        var tag = it.artifact ? '<span class="kai-ext" title="已发布 artifact">↗</span>' : '';
+        return '<a class="kai-nav-item" href="' + esc(rel(it.file)) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
+      }).join('');
+      return '<div class="kai-nav-group"><h3>' + esc(g.group) + '</h3>' + items + '</div>';
+    }).join('');
+    return '<aside class="kai-sidebar" aria-label="手册导航">' + groups + '</aside>';
+  }
+
+  function flatNav() {
+    var out = [];
+    (PAGES.nav || []).forEach(function (g) { (g.items || []).forEach(function (it) { out.push(it); }); });
+    return out;
+  }
+
+  function renderPager(active) {
+    var list = flatNav();
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k].id === active) i = k;
+    if (i < 0) return '';
+    var prev = list[i - 1], next = list[i + 1];
+    var left = prev ? '<a href="' + esc(rel(prev.file)) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
+    var right = next ? '<a class="kai-next" href="' + esc(rel(next.file)) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
+    return '<nav class="kai-pager" aria-label="翻页">' + left + right + '</nav>';
+  }
+
+  function mountShell() {
+    var host = document.querySelector('[data-kai-shell]');
+    if (!host) return;
+    var active = currentId(host.getAttribute('data-kai-active'));
+    var main = document.createElement('div');
+    main.className = 'kai-main';
+    while (host.firstChild) main.appendChild(host.firstChild);
+
+    var frame = document.createElement('div');
+    frame.className = 'kai-frame';
+    frame.appendChild(new DOMParser().parseFromString('<div>' + renderSidebar(active) + '</div>', 'text/html').body.firstChild);
+    frame.appendChild(main);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = renderTopbar(active);
+    host.parentNode.insertBefore(wrap.firstChild, host);
+    host.parentNode.insertBefore(frame, host);
+    host.parentNode.removeChild(host);
+
+    var pager = document.createElement('div');
+    pager.innerHTML = renderPager(active);
+    if (pager.firstChild) main.appendChild(pager.firstChild);
+
+    var btn = document.querySelector('[data-kai-theme-toggle]');
+    if (btn) btn.addEventListener('click', theme.toggle);
+    theme.init();
+
+    /* 键盘 ← / → 翻页：替代 manual.js 里硬编码的页名数组 */
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var list = flatNav(), j = -1;
+      for (var n = 0; n < list.length; n++) if (list[n].id === active) j = n;
+      if (j < 0) return;
+      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = rel(list[j - 1].file);
+      if (e.key === 'ArrowRight' && list[j + 1]) location.href = rel(list[j + 1].file);
+    });
+  }
+
+  /* ---------- 组件 ---------- */
+  function statCard(opts) {
+    var tone = opts.tone ? ' data-tone="' + esc(opts.tone) + '"' : '';
+    return '<div class="kai-stat"><span class="kai-label">' + esc(opts.label) + '</span>' +
+      '<span class="kai-value">' + esc(opts.value) + (opts.unit ? '<small>' + esc(opts.unit) + '</small>' : '') + '</span>' +
+      (opts.delta ? '<span class="kai-delta"' + tone + '>' + esc(opts.delta) + '</span>' : '') + '</div>';
+  }
+
+  function bot(size) {
+    var s = size || 44, r = s / 2, eye = Math.max(2, Math.round(s * 0.09));
+    return '<svg class="kai-bot" width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true">' +
+      '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 1) + '"/>' +
+      '<circle class="kai-bot-eye" cx="' + (r - r * 0.3) + '" cy="' + (r - r * 0.12) + '" r="' + eye + '"/>' +
+      '<circle class="kai-bot-eye" cx="' + (r + r * 0.3) + '" cy="' + (r - r * 0.12) + '" r="' + eye + '"/>' +
+      '</svg>';
+  }
+
+  function stateBlock(opts) {
+    return '<div class="kai-state">' + bot(opts.size || 44) +
+      '<div><div class="kai-state-title">' + esc(opts.title) + '</div>' +
+      '<div class="kai-state-desc">' + esc(opts.desc || '') + '</div></div></div>';
+  }
+
+  function tabs(items, activeId, onChange) {
+    var box = document.createElement('div');
+    box.className = 'kai-tabs';
+    box.setAttribute('role', 'tablist');
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'kai-tab';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(it.id === activeId));
+      b.textContent = it.label;
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.setAttribute('aria-selected', 'false'); });
+        b.setAttribute('aria-selected', 'true');
+        if (onChange) onChange(it.id);
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  global.KAI_UI = {
+    pages: PAGES,
+    theme: theme,
+    mountShell: mountShell,
+    statCard: statCard,
+    bot: bot,
+    stateBlock: stateBlock,
+    tabs: tabs,
+    esc: esc
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountShell);
+  } else {
+    mountShell();
+  }
+})(window);
+</script>
 </body>
 </html>

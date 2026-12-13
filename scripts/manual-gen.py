@@ -48,7 +48,8 @@ GROUP_BY_PLUGIN = {
 
 
 def read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    # utf-8-sig：容错带 BOM 的文件（Windows 编辑器容易写入 BOM）
+    return path.read_text(encoding="utf-8-sig")
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:

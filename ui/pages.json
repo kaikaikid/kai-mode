@@ -14,30 +14,30 @@
     {
       "group": "上手",
       "items": [
-        { "id": "what", "file": "index.html", "label": "这是什么" },
-        { "id": "install", "file": "install.html", "label": "装好它" }
+        { "id": "what", "file": "manual/index.html", "label": "这是什么" },
+        { "id": "install", "file": "manual/install.html", "label": "装好它" }
       ]
     },
     {
       "group": "日常",
       "items": [
-        { "id": "tickets", "file": "tickets.html", "label": "开票与施工" },
-        { "id": "progress", "file": "progress.html", "label": "看进度" },
-        { "id": "studio", "file": "studio.html", "label": "创作体系" },
-        { "id": "others", "file": "others.html", "label": "其他能力" }
+        { "id": "tickets", "file": "manual/tickets.html", "label": "开票与施工" },
+        { "id": "progress", "file": "manual/progress.html", "label": "看进度" },
+        { "id": "studio", "file": "manual/studio.html", "label": "创作体系" },
+        { "id": "others", "file": "manual/others.html", "label": "其他能力" }
       ]
     },
     {
       "group": "卡住了",
       "items": [
-        { "id": "troubleshoot", "file": "troubleshooting.html", "label": "遇到问题怎么办", "artifact": "fzy2gg4mvdy3nft5fik7waudzm" }
+        { "id": "troubleshoot", "file": "manual/troubleshooting.html", "label": "遇到问题怎么办", "artifact": "fzy2gg4mvdy3nft5fik7waudzm" }
       ]
     },
     {
       "group": "查细节",
       "items": [
-        { "id": "skills", "file": "skills.html", "label": "技能速查" },
-        { "id": "plugins", "file": "plugins.html", "label": "插件与装配" }
+        { "id": "skills", "file": "manual/skills.html", "label": "技能速查" },
+        { "id": "plugins", "file": "manual/plugins.html", "label": "插件与装配" }
       ]
     },
     {
@@ -45,7 +45,7 @@
       "items": [
         { "id": "structure", "file": "http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/", "label": "结构快照（机器生成）", "artifact": "g2waojswxffq4m5nlcxnqlqueq" },
         { "id": "console", "file": "http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/", "label": "记忆控制台（启停）", "artifact": "rd5u47nokqchzmnfj2xgxbw7v4" },
-        { "id": "full-map", "file": "assets/full-map.html", "label": "旧结构图（11/09 停更）" }
+        { "id": "full-map", "file": "manual/assets/full-map.html", "label": "旧结构图（11/09 停更）" }
       ]
     }
   ],

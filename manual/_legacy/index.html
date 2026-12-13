@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>这是什么 · kai-mode 使用手册</title>
+<meta name="description" content="kai-mode 使用手册：把一句话需求变成一张有人负责的票。">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="index.html">kai-mode<span>使用手册</span></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">目录</button>
+    <nav id="side-nav" aria-label="手册目录"></nav>
+    <style>/* 四入口导航：由 scripts/inject_entries.py 注入，勿手改 */
+.kai-entries{border:1px solid rgba(128,128,128,.24);border-radius:10px;padding:8px 8px 6px;margin:0 0 12px;background:rgba(128,128,128,.05)}
+.kai-entries .kt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.55;padding:2px 6px 6px}
+.kai-entries a{display:block;font-size:13px;line-height:1.9;padding:1px 8px;border-radius:7px;text-decoration:none;color:inherit;opacity:.8}
+.kai-entries a:hover{background:rgba(128,128,128,.14);opacity:1}
+.kai-entries a.on{opacity:1;font-weight:650;background:color-mix(in srgb,var(--ochre) 14%,transparent);box-shadow:inset 2px 0 0 var(--ochre)}
+</style>
+<div class="kai-entries" role="navigation" aria-label="kai-mode 四个入口"><div class="kt">kai-mode 入口</div><a href="file:///D:/kaikaikid/tools/kai-mode/manual/index.html" class="on" aria-current="page">使用手册</a><a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照</a><a href="http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/">排障手册</a><a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">记忆控制台</a></div>
+<div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
+  </aside>
+
+  <main class="page">
+    <p class="kicker">上手 · 第一页</p>
+    <h1>kai-mode 是什么</h1>
+    <p class="lede">一句话说清你想要什么。kai-mode 把它变成一张<span class="term" tabindex="0" data-tip="票 = 一张写明目标、验收标准、允许改什么、禁止改什么、怎么验证的工单">票</span>，派给固定的角色去做、去查，做完留记录。你不用记角色，也不用懂代码。</p>
+
+    <div class="start-here">
+      <a href="install.html">
+        <span class="ask">我第一次来</span>
+        <strong>先装好它</strong>
+        <span class="what">把一句安装的话发给 AI，它自己扫缺什么、只装缺的。</span>
+        <span class="go">去安装 →</span>
+      </a>
+      <a href="tickets.html">
+        <span class="ask">我要让它干活</span>
+        <strong>开一张票</strong>
+        <span class="what">开票 → 施工 → 审查 → 发货，一条线走完的最小例子。</span>
+        <span class="go">看怎么开票 →</span>
+      </a>
+      <a href="others.html">
+        <span class="ask">我想知道它能干什么</span>
+        <strong>看能力清单</strong>
+        <span class="what">执行内核、武器集、想法池、看板、运维各管一摊。</span>
+        <span class="go">看能力 →</span>
+      </a>
+      <a href="troubleshooting.html">
+        <span class="ask">已经卡住了</span>
+        <strong>遇到问题怎么办</strong>
+        <span class="what">按症状查：装不上、跑不动、门禁红、发布失败。</span>
+        <span class="go">去排障 →</span>
+      </a>
+    </div>
+
+    <div class="callout">
+      <span class="label">唯一的硬停</span>
+      <p>会花钱、会对外发布、会不可逆改东西、要删别人还没提交的工作——先停下来问人。除了这四条，其余都可以边做边改。</p>
+    </div>
+
+    <h2>它替你解决三件麻烦事</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>想法不会停在聊天里</h3>
+        <p>一句话会被整理成一张票：目标、验收标准、允许改什么、禁止改什么、怎么验证。</p>
+      </div>
+      <div class="card">
+        <h3>干活和检查不是同一个人</h3>
+        <p>施工的人只负责改；审查的人用新的上下文独立判断，只出“过 / 不过”和逐条证据。</p>
+      </div>
+      <div class="card">
+        <h3>做完有记录，换人也能接</h3>
+        <p>状态写在 Issue 与 <code>.coding/runs/</code> 里，代码在分支里；换人接手照这两样续跑。</p>
+      </div>
+    </div>
+
+    <h2>谁把活交给谁</h2>
+    <p>你只跟康娜说话：它把需求整理成票、开 run、派子会话施工与独立审查，最后统一发货。中间任何一步卡住，只停当前 run，不会把整条线拖垮。</p>
+
+    <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="人和康娜怎么接力：你说需求，康娜开票并开 run，子会话施工，门卫独立审查，康娜发货">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+
+      <rect class="d-box-accent" x="20" y="50" width="120" height="78" rx="10"/>
+      <text class="d-t" x="80" y="80" text-anchor="middle">你</text>
+      <text class="d-s" x="80" y="102" text-anchor="middle">说想要什么</text>
+
+      <rect class="d-box" x="180" y="50" width="120" height="78" rx="10"/>
+      <text class="d-t" x="240" y="80" text-anchor="middle">康娜</text>
+      <text class="d-s" x="240" y="102" text-anchor="middle">整理成票</text>
+
+      <rect class="d-box" x="340" y="50" width="120" height="78" rx="10"/>
+      <text class="d-t" x="400" y="80" text-anchor="middle">开 run</text>
+      <text class="d-s" x="400" y="102" text-anchor="middle">任务表 / 发货</text>
+
+      <rect class="d-box" x="500" y="50" width="120" height="78" rx="10"/>
+      <text class="d-t" x="560" y="80" text-anchor="middle">施工 / 审查</text>
+      <text class="d-s" x="560" y="102" text-anchor="middle">带施工和审查</text>
+
+      <rect class="d-box" x="660" y="50" width="120" height="78" rx="10"/>
+      <text class="d-t" x="720" y="80" text-anchor="middle">审查</text>
+      <text class="d-s" x="720" y="102" text-anchor="middle">新上下文 / 只判不修</text>
+
+      <text class="d-l" x="160" y="42" text-anchor="middle">一句话</text>
+      <text class="d-l" x="320" y="42" text-anchor="middle">开票</text>
+      <text class="d-l" x="480" y="42" text-anchor="middle">任务表</text>
+      <text class="d-l" x="640" y="42" text-anchor="middle">派活</text>
+
+      <path class="d-a" d="M140,89 H180" marker-end="url(#arrow)"/>
+      <path class="d-a" d="M300,89 H340" marker-end="url(#arrow)"/>
+      <path class="d-a" d="M460,89 H500" marker-end="url(#arrow)"/>
+      <path class="d-a" d="M620,89 H660" marker-end="url(#arrow)"/>
+      <path class="d-a" d="M720,128 V200 H400 V128" marker-end="url(#arrow)"/>
+      <text class="d-l" x="560" y="192" text-anchor="middle">verdict=pass → 待发货</text>
+      <text class="d-l" x="450" y="232" text-anchor="middle">只有康娜能合并、推送、关票；施工和审查都不碰。</text>
+    </svg>
+
+    <h2>两个体系，各管一摊</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>执行内核 · 管代码和工程</h3>
+        <p>用票来推进：开票 → 任务表 → 施工 → 审查 → 发货。适合修功能、改文档、做发布。</p>
+        <p><a href="tickets.html">从“开票与施工”开始 →</a></p>
+      </div>
+      <div class="card">
+        <h3>武器集 · 管作品和创作</h3>
+        <p>用项目来推进：企划 → 主笔 / 主美 / 导演 → 终审 → 宣发。适合绘本、文案、动画、海报。</p>
+        <p><a href="studio.html">从“创作体系”开始 →</a></p>
+      </div>
+    </div>
+
+    <h2>第一次用，按这个顺序</h2>
+    <ol class="steps">
+      <li>
+        <h3>先装好</h3>
+        <p>把一句安装的话发给你的 AI，让它先扫描缺什么、只装缺的。<a href="install.html">去装好它 →</a></p>
+      </li>
+      <li>
+        <h3>再开一张小票</h3>
+        <p>拿一件很小的事试一遍，走完“开票 → 施工 → 审查 → 发货”。<a href="tickets.html">看怎么开票 →</a></p>
+      </li>
+      <li>
+        <h3>最后学看进度</h3>
+        <p>知道去 Issue、<code>fleet status</code> 和看板哪里看“现在在跑什么”。<a href="progress.html">去看进度 →</a></p>
+      </li>
+    </ol>
+
+    <div class="callout">
+      <span class="label">一个判断</span>
+      <p>如果一件事会花钱、会对外发布、会不可逆地改东西，或者要删别人还没提交的工作——先停，问人。这是整套办法里唯一的“硬停”。</p>
+    </div>
+
+    <details class="fold">
+      <summary>给技术同事：这套东西由什么组成</summary>
+      <div class="fold-body">
+        <p>本仓是宿主装机正本：7 个插件、41 份技能（自动档 37 件）；执行内核正本在 <code>engine/skills/fleet/SKILL.md</code>。</p>
+        <p>插件：<code>core</code>（康娜 / 安装 / 交接 / 原则 / 记录）、<code>engine</code>（执行内核：<code>fleet</code> / <code>pk</code> / <code>cast-route</code>）、<code>dna</code>（DNA 飞轮）、<code>studio</code>（武器集十三件）、<code>intake</code>（想法池）、<code>ops</code>（事故与运维）、<code>board</code>（看板）。</p>
+        <p>完整结构、装配链路和记录面，见 <a href="plugins.html">插件与装配</a>；完整技术图见 <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照（生成型，随仓库变化）</a>；本地 <a href="assets/full-map.html">assets/full-map.html</a> 为 11/09 旧版，已停更。</p>
+      </div>
+    </details>
+
+    <h2>统一入口</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>使用手册（本页）</h3>
+        <p>人工维护的读本：装、开票、施工、看进度、创作体系、插件与技能速查、故障处置。从本页往下读，或直接进 <a href="skills.html">技能速查</a>。</p>
+      </div>
+      <div class="card">
+        <h3>结构快照</h3>
+        <p>机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。<a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">打开结构快照 →</a></p>
+      </div>
+      <div class="card">
+        <h3>记忆控制台</h3>
+        <p>kai-mode 记忆控制台 · 记忆栈与 llama.cpp 启停、模型切换、任务进度；页面由 <code>memory_console.py</code> 提供 API（127.0.0.1:8891），经 magpie artifact 托管。<a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">打开记忆控制台 →</a></p>
+      </div>
+    </div>
+    <p>结构快照由 <code>scripts/build_kai_mode_map.py</code> 自动重生成，内容随时点变化，非人工维护；手册里的数字若与快照不一致，以快照与仓内实测为准。本地 <a href="assets/full-map.html">assets/full-map.html</a> 是 11/09 旧版，已停更，仅作留档。</p>
+
+    <!-- kai-pager:start -->
+    <nav class="pager" aria-label="上一篇与下一篇">
+    <span class="prev"></span>
+    <a class="next" href="install.html"><span class="dir">下一篇</span>装好它</a>
+    </nav>
+    <!-- kai-pager:end -->
+
+    <footer class="page-foot">
+      <span>kai-mode 使用手册</span>
+      <span><a href="skills.html">技能速查</a> · <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
+    </footer>
+  </main>
+</div>
+<script src="assets/manual.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "card-output",
-    "oneLine": "对话卡片输出：把长文字回复按 7 张 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。",
+    "oneLine": "对话卡片输出：把长文字回复按 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。",
     "trigger": "比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家",
     "command": "",
     "version": "1.1.0"
@@ -34,8 +34,18 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "druid",
+    "oneLine": "德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。",
+    "trigger": "—",
+    "command": "/druid",
+    "version": "0.2.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "elite-team-intake",
-    "oneLine": "精英团自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；",
+    "oneLine": "酒馆自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；",
     "trigger": "需求、要做、开工、帮我弄、自己判断、自动接单",
     "command": "",
     "version": "1.0.1"
@@ -46,9 +56,9 @@ window.KAI_SKILLS = [
     "pluginId": "core",
     "skill": "gold",
     "oneLine": "康娜的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
-    "trigger": "默认入口；/gold（旧名 /bridge 兼容）；说「开工」「发货」「清理脏文件」",
+    "trigger": "默认入口；/gold；说「开工」「发货」「清理脏文件」",
     "command": "/gold",
-    "version": "0.9.1"
+    "version": "0.9.4"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -69,6 +79,16 @@ window.KAI_SKILLS = [
     "trigger": "/how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」",
     "command": "",
     "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "hunter",
+    "oneLine": "猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。",
+    "trigger": "—",
+    "command": "/hunter",
+    "version": "0.2.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -99,6 +119,26 @@ window.KAI_SKILLS = [
     "trigger": "「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境",
     "command": "",
     "version": "0.3.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "make-agent",
+    "oneLine": "把一件事或一套工作惯例做成可复用的 agent 载体：技能为骨、表单页为面、校验脚本为手。",
+    "trigger": "「造个 agent」「做个 bot」「把这活自动化」「把我的习惯做成技能」「从历史里挖我的惯例」「给某个岗位配个 agent」",
+    "command": "",
+    "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "paladin",
+    "oneLine": "圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。",
+    "trigger": "—",
+    "command": "/paladin",
+    "version": "0.2.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -154,6 +194,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "warrior",
+    "oneLine": "战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。",
+    "trigger": "—",
+    "command": "/warrior",
+    "version": "0.2.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "why",
     "oneLine": "只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。",
     "trigger": "/why、「为什么这样」「当时为什么选它」「这阈值哪来的」「回归/复盘根因」",
@@ -168,7 +218,7 @@ window.KAI_SKILLS = [
     "oneLine": "看板展示形态（Board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。",
     "trigger": "/看板、刷新任务看板、看现在在施工什么、给这个仓装一块板",
     "command": "/refresh",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
   {
     "group": "想法池",
@@ -329,6 +379,16 @@ window.KAI_SKILLS = [
     "trigger": "/security；说「安全审查」「安全审计」「威胁建模」",
     "command": "/security-review-desk",
     "version": "1.0.0"
+  },
+  {
+    "group": "执行内核",
+    "plugin": "执行内核",
+    "pluginId": "engine",
+    "skill": "cast-route",
+    "oneLine": "把「这件事让哪个模型来做」变成一次路由：按四域（warrior／druid／hunter／paladin）选本机已装的助手， 用 kai-mode 的场景卡把任务包成对方能独立做的一轮对话，再把结果交回主会话核实。",
+    "trigger": "/cast-route、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」",
+    "command": "",
+    "version": "0.1.0"
   },
   {
     "group": "执行内核",

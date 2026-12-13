@@ -72,7 +72,6 @@ SCAN = [
     "state/jobs/dashboard.html",
     "engine/memory/hindsight/ui/index.html",
     "engine/memory/hindsight/console_artifact.html",
-    "scripts/board_shell.html",
 ]
 
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
@@ -277,7 +276,8 @@ def check(quiet: bool = False) -> int:
             n = low.count(hex_val.lower())
             if n:
                 hits[hex_val] = n
-        migrated = "data-kai-shell" in text or "kai-ui.js" in text
+        alias = 'name="kai-alias"' in text
+        migrated = "data-kai-shell" in text or "kai-ui.js" in text or alias
         media_dark = "prefers-color-scheme: dark" in text or "prefers-color-scheme:dark" in text
         if hits:
             offenders += sum(hits.values())
