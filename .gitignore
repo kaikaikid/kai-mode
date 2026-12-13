@@ -1,3 +1,6 @@
+# Node 构建链依赖（不入库；ui/dist 为构建产物，需入库供 file:// 直开）
+node_modules/
+
 # Python 运行产物（pytest / 脚本执行生成的缓存）
 __pycache__/
 *.pyc
