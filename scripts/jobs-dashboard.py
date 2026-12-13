@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import argparse
+
+import build_ui  # 统一外壳：令牌 + kai-ui 组件 + 页面注册表
 import datetime as dt
 import html
 import json
@@ -57,6 +59,39 @@ def fmt_ts(value: str | None) -> str:
         return "—"
     return str(value).replace("T", " ").replace("+08:00", "")
 
+
+DASH_CSS = """<style>
+  .dash-sub { color: var(--ink-55); margin: 0 0 18px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+          padding: 6px 14px; color: var(--ink-55); font-size: var(--fs-meta); }
+  .chip b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-inner);
+          padding: 18px; border-top: 4px solid var(--ink-42); }
+  .card.ok { border-top-color: var(--olive); }
+  .card.bad { border-top-color: var(--wine); }
+  .card.warn { border-top-color: var(--ochre); }
+  .card header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .card h2 { margin: 0; font-size: var(--fs-card-title); color: var(--ink); }
+  .job { margin: 4px 0 0; color: var(--ink-55); font-size: var(--fs-meta); }
+  .badge { border-radius: 999px; padding: 3px 10px; font-size: var(--fs-meta); white-space: nowrap;
+           border: 1px solid var(--line); }
+  .badge.ok { color: var(--olive); border-color: var(--olive); }
+  .badge.bad { color: var(--wine); border-color: var(--wine); }
+  .badge.warn { color: var(--ochre); border-color: var(--ochre); }
+  .badge.muted { color: var(--ink-42); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 14px 0; }
+  dl div { display: flex; flex-direction: column; }
+  dt { color: var(--ink-55); font-size: var(--fs-meta); }
+  dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+  details { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
+  summary { cursor: pointer; color: var(--ink-55); }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--soft); color: var(--ink);
+        border: 1px solid var(--line); border-radius: var(--r-input); padding: 10px;
+        max-height: 260px; overflow: auto; font-size: var(--fs-meta); }
+  .path { color: var(--ink-42); font-size: var(--fs-label); margin: 10px 0 0; word-break: break-all; }
+</style>"""
 
 def render() -> tuple[str, list[dict]]:
     # 与 CLI 同一份快照：有哪些 job、什么状态，以 job_runner.build_snapshot
@@ -123,62 +158,21 @@ def render() -> tuple[str, list[dict]]:
       <p class="path">{html.escape(r['log'] or '')}</p>
     </article>""")
 
-    page = f"""<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kai-mode 后台 job 状态</title>
-<style>
-  :root {{ --bg:#0f1216; --panel:#171c22; --line:#2a323c; --text:#e6edf3; --muted:#8b98a5;
-           --ok:#3fb950; --bad:#f85149; --warn:#d29922; --muted2:#6e7681; }}
-  * {{ box-sizing:border-box; }}
-  body {{ margin:0; padding:28px; background:var(--bg); color:var(--text);
-          font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif; }}
-  h1 {{ margin:0 0 6px; font-size:22px; }}
-  .sub {{ color:var(--muted); margin:0 0 20px; }}
-  .chips {{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px; }}
-  .chip {{ background:var(--panel); border:1px solid var(--line); border-radius:999px;
-           padding:6px 14px; color:var(--muted); }}
-  .chip b {{ color:var(--text); }}
-  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }}
-  .card {{ background:var(--panel); border:1px solid var(--line); border-radius:14px;
-           padding:18px; border-top:4px solid var(--muted2); }}
-  .card.ok {{ border-top-color:var(--ok); }}
-  .card.bad {{ border-top-color:var(--bad); }}
-  .card.warn {{ border-top-color:var(--warn); }}
-  .card header {{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }}
-  h2 {{ margin:0; font-size:16px; }}
-  .job {{ margin:4px 0 0; color:var(--muted); font-size:12px; }}
-  .badge {{ border-radius:999px; padding:3px 10px; font-size:12px; white-space:nowrap;
-            border:1px solid var(--line); }}
-  .badge.ok {{ color:var(--ok); border-color:var(--ok); }}
-  .badge.bad {{ color:var(--bad); border-color:var(--bad); }}
-  .badge.warn {{ color:var(--warn); border-color:var(--warn); }}
-  .badge.muted {{ color:var(--muted); }}
-  dl {{ display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; margin:14px 0; }}
-  dl div {{ display:flex; flex-direction:column; }}
-  dt {{ color:var(--muted); font-size:12px; }}
-  dd {{ margin:0; font-variant-numeric:tabular-nums; }}
-  details {{ border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }}
-  summary {{ cursor:pointer; color:var(--muted); }}
-  pre {{ white-space:pre-wrap; word-break:break-word; background:#0b0e12; border:1px solid var(--line);
-         border-radius:8px; padding:10px; max-height:260px; overflow:auto; font-size:12px; }}
-  .path {{ color:var(--muted2); font-size:11px; margin:10px 0 0; word-break:break-all; }}
-</style>
-</head>
-<body>
-  <h1>kai-mode 后台 job 状态</h1>
-  <p class="sub">手动激活模式：脚本执行，不唤醒 agent 会话。生成于 {html.escape(now)}</p>
+# 外壳统一由 build_ui 提供（令牌 + kai-ui 组件 + 注册表），这里只留本页局部样式
+    body = f"""<p class="dash-sub">生成于 {html.escape(now)}</p>
   <div class="chips">
     <span class="chip">job <b>{len(rows)}</b></span>
     <span class="chip">成功 <b>{ok}</b></span>
     <span class="chip">失败 <b>{bad}</b></span>
   </div>
-  <main class="grid">{''.join(cards) or '<p class="sub">还没有 job 状态文件。</p>'}</main>
-</body>
-</html>
-"""
+  <div class="grid">{''.join(cards) or '<p class="dash-sub">还没有 job 状态文件。</p>'}</div>"""
+
+    page = build_ui.document(
+        "后台 job 状态",
+        "console",
+        DASH_CSS + "\n" + body,
+        subtitle="手动激活模式：脚本执行，不唤醒 agent 会话",
+    )
     os.makedirs(STATE, exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(page)

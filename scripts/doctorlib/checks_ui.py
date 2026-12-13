@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """UI 域门禁：设计系统单一真源、退役色值棘轮、页面注册表自洽。
 
@@ -15,7 +15,7 @@ import re
 
 # 退役色值命中总量基线：只许降不许升。改造推进后应主动下调，不自动放宽。
 # 2026-12-13 基线 45：首测 46，手册首页迁完降 1，每迁一页都要手动下调。
-LEGACY_BASELINE = 45
+LEGACY_BASELINE = 0
 
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 

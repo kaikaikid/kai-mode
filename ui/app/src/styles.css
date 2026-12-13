@@ -4,6 +4,8 @@
  */
 @import "tailwindcss";
 @import "../../tokens.css";
+/* 正文类：由 scripts/build_manual_spa.py 从 manual/assets/manual.css 抽取，零字面色值、无外壳类 */
+@import "./page.css";
 
 @theme inline {
   --color-paper: var(--paper);

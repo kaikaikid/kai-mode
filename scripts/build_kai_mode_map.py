@@ -547,8 +547,8 @@ def collect(root: str, run_doctor: bool) -> dict:
 
 # ---------------------------------------------------------------- 渲染
 CSS = """
-:root{--bg:#faf9f5;--panel:#ffffff;--panel2:#f7f6f1;--line:#e5e4df;--txt:#141413;--dim:#5c5c5a;--dim2:#8c8c8a;
---l0:#d97757;--l1:#c4684a;--l2:#4f7c8c;--l3:#5b8c5a;--l4:#b07d3a;--warn:#c4553f;--ok:#5b8c5a;
+:root{--bg:#FFFFFF;--panel:#ffffff;--panel2:#f7f6f1;--line:#e5e4df;--txt:#141310;--dim:#5c5c5a;--dim2:#8c8c8a;
+--l0:#BE9344;--l1:#c4684a;--l2:#4f7c8c;--l3:#5b8c5a;--l4:#b07d3a;--warn:#c4553f;--ok:#5b8c5a;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);
@@ -645,7 +645,7 @@ button[disabled]{opacity:.62;cursor:progress}
 
 # ===== 交互层样式：目录导航 / 进度 / 文件悬停 / 阅读器 / 右键菜单 =====
 NAV_CSS = """
-  .wrap a{color:#b3542f;text-decoration:none;border-bottom:1px solid rgba(179,84,47,.35)}
+  .wrap a{color:#BE9344;text-decoration:none;border-bottom:1px solid rgba(179,84,47,.35)}
   .wrap a:hover{color:#8f3f21;border-bottom-color:#8f3f21}
   .wrap code.i.nx{color:#7a7a76;background:var(--panel2);border-bottom:1px dashed #d5d4cd;cursor:not-allowed}
   .wrap code.i.nx:hover{background:var(--panel2);color:#7a7a76}

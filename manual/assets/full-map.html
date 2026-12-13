@@ -191,10 +191,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       /* Opaque mask color used behind semi-transparent component fills
          so the arrows drawn underneath are properly hidden. */
-      --mask: #0f172a;
+      --mask: #0B0A09;
 
       --frontend-fill:    rgba(8, 51, 68, 0.4);
-      --frontend-stroke:  #22d3ee;
+      --frontend-stroke:  #C9B8FF;
       --backend-fill:     rgba(6, 78, 59, 0.4);
       --backend-stroke:   #34d399;
       --database-fill:    rgba(76, 29, 149, 0.4);
@@ -212,7 +212,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       --toolbar-border:   #334155;
       --toolbar-text:     #e2e8f0;
       --toolbar-hover:    rgba(15, 23, 42, 0.95);
-      --toolbar-menu-bg:  #0f172a;
+      --toolbar-menu-bg:  #0B0A09;
     }
 
     [data-theme="light"] {
@@ -274,7 +274,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       --text-faint: #7890ad;
       --mask: #07101e;
       --frontend-fill: rgba(6, 182, 212, 0.14);
-      --frontend-stroke: #67e8f9;
+      --frontend-stroke: #C9B8FF;
       --backend-fill: rgba(16, 185, 129, 0.14);
       --backend-stroke: #5eead4;
       --database-fill: rgba(139, 92, 246, 0.16);
@@ -3082,7 +3082,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         --grid: transparent;
         --panel: #ffffff;
         --panel-border: #e2e8f0;
-        --text: #0f172a;
+        --text: #0B0A09;
         --text-muted: #475569;
         --text-dim: #94a3b8;
         --text-faint: #64748b;
@@ -3148,7 +3148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         filter: none !important;
         animation: none !important;
       }
-      h1, .subtitle { color: #0f172a; }
+      h1, .subtitle { color: #0B0A09; }
     }
 
     /* ==========================================================
@@ -3480,7 +3480,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       overflow: hidden;
       border: 0;
       border-radius: 0.4375rem;
-      background: #0f172a;
+      background: #0B0A09;
       box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.28), 0 1px 2px rgba(15, 23, 42, 0.12);
       transition: box-shadow 0.14s ease, transform 0.14s ease;
     }
@@ -3495,7 +3495,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       right: 0.35rem;
       bottom: 0.42rem;
       left: 0.35rem;
-      border: 1px solid #22d3ee;
+      border: 1px solid #C9B8FF;
       border-radius: 0.16rem;
       background: rgba(34, 211, 238, 0.14);
     }
@@ -3519,8 +3519,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       right: 0.2rem;
       left: 0.2rem;
       height: 1px;
-      background: linear-gradient(90deg, #67e8f9, #c4b5fd);
-      box-shadow: 0 0 8px #67e8f9;
+      background: linear-gradient(90deg, #C9B8FF, #c4b5fd);
+      box-shadow: 0 0 8px #C9B8FF;
     }
     .preset-option-swatch.signal-flow::after {
       top: calc(50% - 0.13rem);
@@ -3528,8 +3528,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       width: 0.26rem;
       height: 0.26rem;
       border-radius: 50%;
-      background: #67e8f9;
-      box-shadow: 0 0 7px #67e8f9;
+      background: #C9B8FF;
+      box-shadow: 0 0 7px #C9B8FF;
     }
     .preset-option-swatch.blueprint {
       border-color: #34799a;
@@ -5092,7 +5092,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     background: #fff; color: #5c5c5a; text-decoration: none;
     font: 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   }
-  .kai-back:hover { border-color: #d97757; color: #141413; text-decoration: none; }
+  .kai-back:hover { border-color: #BE9344; color: #141310; text-decoration: none; }
   html[data-theme="dark"] .kai-back { background: #2b2a26; color: #b8b5ac; border-color: #3a3831; }
   html[data-theme="dark"] .kai-back:hover { border-color: #e08a6d; color: #f0eee8; }
   .kai-note {
@@ -5102,7 +5102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .kai-note details { border: 1px dashed #d9d7cf; border-radius: 12px; background: #fff; padding: 0 16px; }
   .kai-note summary { cursor: pointer; padding: 14px 0; font-weight: 600; color: #5c5c5a; list-style: none; }
   .kai-note summary::-webkit-details-marker { display: none; }
-  .kai-note summary::before { content: "▸ "; color: #d97757; }
+  .kai-note summary::before { content: "▸ "; color: #BE9344; }
   .kai-note details[open] summary::before { content: "▾ "; }
   .kai-note-body { padding: 0 0 14px; border-top: 1px solid #eeeee9; }
   .kai-note-body p { margin: 10px 0; }
@@ -7220,7 +7220,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               var accentProperty = reachSnapshot
                 ? (reachSnapshot.direction === 'upstream' ? '--database-stroke' : '--backend-stroke')
                 : '--frontend-stroke';
-              var accent = computed.getPropertyValue(accentProperty).trim() || '#22d3ee';
+              var accent = computed.getPropertyValue(accentProperty).trim() || '#C9B8FF';
               var titleNode = document.querySelector('.header h1');
               var title = titleNode ? titleNode.textContent : document.title;
               var directionLabel = reachSnapshot
@@ -7409,7 +7409,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             var computed = getComputedStyle(element);
             return {
               points: samplesFor(element),
-              color: computed.stroke && computed.stroke !== 'none' ? computed.stroke : '#22d3ee',
+              color: computed.stroke && computed.stroke !== 'none' ? computed.stroke : '#C9B8FF',
               width: Math.max(1.5, parseFloat(computed.strokeWidth) || 1.5),
               delay: Math.min(12, authoredStep(element, index)) * 0.16
             };
@@ -7425,7 +7425,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               y: box.y,
               width: box.width,
               height: box.height,
-              color: computed.stroke && computed.stroke !== 'none' ? computed.stroke : '#22d3ee',
+              color: computed.stroke && computed.stroke !== 'none' ? computed.stroke : '#C9B8FF',
               delay: Math.min(12, authoredStep(element, index)) * 0.16
             };
           }).filter(Boolean);
