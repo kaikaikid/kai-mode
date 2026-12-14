@@ -9,7 +9,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   header{padding:22px 28px 14px;border-bottom:1px solid var(--line)}
-  h1{margin:0;font-size:20px;letter-spacing:.5px}
+  h1{margin:0;font-size:var(--fs-page-title);letter-spacing:.5px}
   header p{margin:6px 0 0;color:var(--sub);font-size:13px}
   main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);gap:0;align-items:start}
   section{padding:20px 28px 40px}
@@ -27,7 +27,7 @@
   button{padding:7px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
   button.ghost{background:transparent;color:var(--ink)}
   #status{margin-left:auto;font-size:12px;color:var(--ok)}
-  h2{font-size:13px;letter-spacing:1px;color:var(--sub);font-weight:600;margin:0 0 8px;text-transform:uppercase}
+  h2{font-size:var(--fs-meta);letter-spacing:1px;color:var(--sub);font-weight:600;margin:0 0 8px;text-transform:uppercase}
   @media (max-width:860px){main{grid-template-columns:1fr}#left{border-right:0;border-bottom:1px solid var(--line)}}
 </style>
 </head>

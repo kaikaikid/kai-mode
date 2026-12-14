@@ -89,6 +89,7 @@ SCAN = [
     "engine/memory/hindsight/ui/index.html",
     "engine/memory/hindsight/console_artifact.html",
     "console/dist/kai-console.html",
+    "workbench/dist/index.html",
 ]
 
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
