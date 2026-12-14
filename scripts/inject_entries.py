@@ -33,7 +33,7 @@ if _HERE not in sys.path:
 import build_ui  # noqa: E402  令牌变量层（scripts/build_ui.py）
 
 MANUAL_URL = "file:///D:/kaikaikid/tools/kai-mode/manual/index.html"
-STRUCTURE_URL = "http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/"
+STRUCTURE_URL = "http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/"
 TROUBLESHOOT_URL = "http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/"
 CONSOLE_URL = "http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/"
 

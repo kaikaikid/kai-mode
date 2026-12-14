@@ -15,7 +15,7 @@
       "label": "结构快照",
       "href": "ui/dist/structure-entry.html",
       "kind": "local",
-      "artifact": "g2waojswxffq4m5nlcxnqlqueq",
+      "artifact": "dz7lr27xqsanj2vpmwoje7g6fi",
       "note": "壳页入库；现场快照由 scripts/build_kai_mode_map.py 生成 kai-mode-structure-flow.html 后重发"
     },
     {
@@ -138,7 +138,7 @@
           "id": "structure",
           "file": "ui/dist/structure-entry.html",
           "label": "结构快照（壳页 → 现场快照）",
-          "artifact": "g2waojswxffq4m5nlcxnqlqueq"
+          "artifact": "dz7lr27xqsanj2vpmwoje7g6fi"
         },
         {
           "id": "console",

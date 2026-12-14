@@ -27,7 +27,7 @@ from datetime import datetime, timedelta, timezone
 # 实时重写，任一时刻都比快照新，比对必然伪造红项；实时口径看 live 服务，不看快照。
 ARTIFACT_SOURCES = {
     "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",
-    "g2waojswxffq4m5nlcxnqlqueq": "kai-mode-structure-flow.html",
+    "dz7lr27xqsanj2vpmwoje7g6fi": "kai-mode-structure-flow.html",
     "fzy2gg4mvdy3nft5fik7waudzm": "manual/troubleshooting.html",
     "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",
 }

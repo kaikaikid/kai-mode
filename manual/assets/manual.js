@@ -34,7 +34,7 @@
     {
       group: "手册之外 · 三个独立页面",
       items: [
-        ["http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/", "结构快照（机器生成）"],
+        ["http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/", "结构快照（机器生成）"],
         ["http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/", "记忆控制台（启停）"],
         ["assets/full-map.html", "旧结构图（11/09 停更）"],
       ],
@@ -55,7 +55,7 @@
      顺序即层级，改标题前缀时这里和 artifacts 的 title 必须同步。 */
   var ENTRIES = [
     ["index.html", "手册", "manual"],
-    ["http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/", "结构快照", "structure"],
+    ["http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/", "结构快照", "structure"],
     ["http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/", "排障", "troubleshoot"],
     ["http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/", "记忆控制台", "console"],
   ];
