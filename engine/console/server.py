@@ -20,11 +20,15 @@ CORS：只认三个来源——artifact 外壳页的 null、magpie artifact 宿�
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import socket
 import socketserver
+import subprocess
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +36,48 @@ import sources  # noqa: E402
 
 HOST = "127.0.0.1"
 PORT = 8892
+WATCHDOG_LOCK_PORT = 8893  # 看门狗单实例锁：本机只有一把，抢不到就退
+CONSOLE_TTL = 2.0  # 实时页构建结果复用窗口，挡住连点造成的重复构建
+
+_BOARDFEED = None
+_CONSOLE_CACHE = {"at": 0.0, "html": ""}
+
+
+def _load(path, name):
+    """按文件路径加载仓内模块：构建通道与数据通道各处一份实现，服务里不重写。"""
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("加载失败：%s" % path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _boardfeed(root):
+    """看板数据通道（console/boardfeed.py）：票从 board.db 全量取，一处实现。"""
+    global _BOARDFEED
+    if _BOARDFEED is None:
+        path = os.path.join(root, "console", "boardfeed.py")
+        if not os.path.exists(path):
+            raise RuntimeError("看板数据通道不在：console/boardfeed.py")
+        _BOARDFEED = _load(path, "kb_boardfeed")
+    return _BOARDFEED
+
+
+def _console_html(root):
+    """实时页：每次请求按仓内现状重构建，刷新后就能看到新读数（不再靠重发产物）。"""
+    now = time.time()
+    if _CONSOLE_CACHE["html"] and now - _CONSOLE_CACHE["at"] < CONSOLE_TTL:
+        return _CONSOLE_CACHE["html"]
+    path = os.path.join(root, "scripts", "build_console.py")
+    if not os.path.exists(path):
+        raise RuntimeError("构建入口不在：scripts/build_console.py")
+    mod = _load(path, "kb_build_console")
+    html = mod.render(root)
+    _CONSOLE_CACHE.update({"at": now, "html": html})
+    return html
+
+
 ALLOWED_ORIGINS = frozenset({
     "null",
     "http://127.0.0.1:3425",
@@ -67,6 +113,40 @@ class Handler(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_html(self, code: int, html: str) -> None:
+        body = html.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store, must-revalidate")
+        self._cors()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _restart(self, delay: float = 0.8) -> None:
+        """手动重启：先回话，再另起一个 detached 进程接端口，旧进程硬退出。
+
+        只换这个服务的进程，不动仓内任何文件，也不碰别的端口上的服务。
+        """
+        args = [sys.executable, os.path.abspath(__file__),
+                "--repo-root", self.repo_root, "--quiet", "--replace"]
+        flags = 0
+        if os.name == "nt":
+            flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+
+        def hop():
+            time.sleep(delay)
+            try:
+                subprocess.Popen(args, cwd=self.repo_root, creationflags=flags,
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, close_fds=True)
+            finally:
+                os._exit(0)
+
+        self._send(200, {"ok": True, "restart": "scheduled",
+                         "detail": "旧进程 %.1f 秒后退出，新进程接着占 8892；页面自己重连即可" % delay})
+        threading.Thread(target=hop, daemon=True).start()
 
     def log_message(self, fmt, *args):  # noqa: A003
         if not getattr(self.server, "quiet", False):  # type: ignore[attr-defined]
@@ -122,6 +202,19 @@ class Handler(BaseHTTPRequestHandler):
                 result = sources.refresh_board(self.repo_root, board=board, force=force)
                 code = 200 if result.get("ok") or result.get("refreshed") is False else 502
                 self._send(code, result)
+            elif path == "/api/board":
+                # 看板快照：票从正本 board.db 全量取（一处实现见 console/boardfeed.py）
+                snap, why = _boardfeed(self.repo_root).read_board(self.repo_root)
+                if snap is None:
+                    self._send(503, {"ok": False, "error": why})
+                    return
+                self._send(200, {"ok": True, "snapshot": snap})
+            elif path in ("/console", "/console.html", "/", "/index.html"):
+                # 实时页：按仓内现状现构建，替代原来只认 3425 宿主那一条链
+                self._send_html(200, _console_html(self.repo_root))
+            elif path == "/api/restart":
+                # 页面内手动重启（用户要求）：只换本服务进程，不改仓
+                self._restart()
             elif path == "/health":
                 self._send(200, {"ok": True, "service": "kai-console", "port": PORT})
             else:
@@ -142,12 +235,45 @@ def port_alive(port: int, host: str = HOST, timeout: float = 0.5) -> bool:
         s.close()
 
 
+def _spawn(args, root):
+    flags = 0
+    if os.name == "nt":
+        flags = 0x00000008 | 0x00000200
+    try:
+        subprocess.Popen([sys.executable, os.path.abspath(__file__)] + args, cwd=root,
+                         creationflags=flags, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+        return True
+    except Exception:
+        return False
+
+
+def watchdog(host: str, port: int, root: str, interval: float = 20.0) -> int:
+    """保底：服务掉了就拉起来。单实例靠绑死一个本地锁口，抢不到锁的那个直接退。"""
+    lock = socket.socket()
+    try:
+        lock.bind((host, WATCHDOG_LOCK_PORT))
+        lock.listen(1)
+    except OSError:
+        lock.close()
+        return 0
+    try:
+        while True:
+            time.sleep(interval)
+            if not port_alive(port, host):
+                _spawn(["--repo-root", root, "--ensure", "--quiet"], root)
+    finally:
+        lock.close()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="kai-mode 中控台只读聚合服务（8892）")
     ap.add_argument("--host", default=HOST)
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--repo-root", default="", help="仓根（默认按本文件上溯两级）")
     ap.add_argument("--ensure", action="store_true", help="端口已存活则直接退出 0")
+    ap.add_argument("--replace", action="store_true", help="手动重启用：先等旧进程让出端口再起")
+    ap.add_argument("--watchdog", action="store_true", help="只跑看门狗，不提供页面")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
 
@@ -155,6 +281,13 @@ def main(argv=None) -> int:
     if not os.path.isdir(root):
         print("[console-8892] 仓根不存在：%s" % root, file=sys.stderr)
         return 2
+    if a.watchdog:
+        return watchdog(a.host, a.port, root)
+    if a.replace:
+        for _ in range(60):  # 最多等 15 秒，让旧进程退干净
+            if not port_alive(a.port, a.host):
+                break
+            time.sleep(0.25)
     if a.ensure and port_alive(a.port, a.host):
         if not a.quiet:
             print("[console-8892] 端口 %d 已存活，跳过启动" % a.port)
@@ -162,6 +295,7 @@ def main(argv=None) -> int:
     if port_alive(a.port, a.host):
         print("[console-8892] 端口 %d 已被占用" % a.port, file=sys.stderr)
         return 3
+    _spawn(["--repo-root", root, "--watchdog"], root)  # 保底看门狗：单实例，抢不到锁的自退
 
     Handler.repo_root = root
     socketserver.TCPServer.allow_reuse_address = True
@@ -172,8 +306,11 @@ def main(argv=None) -> int:
             print("[console-8892] %s" % ("=" * 46))
             print("[console-8892] 仓根   : %s" % root)
             print("[console-8892] 地址   : http://%s:%d" % (a.host, a.port))
-            print("[console-8892] 端点   : GET /api/overview  GET /api/doctor  GET /health")
-            print("[console-8892] 口径   : 只读，零写端点")
+            print("[console-8892] 页面   : http://%s:%d/console（实时页，按仓内现状现构建）"
+                  % (a.host, a.port))
+            print("[console-8892] 端点   : GET /api/overview  GET /api/board  GET /api/doctor  "
+                  "GET /api/refresh  GET /api/restart  GET /health")
+            print("[console-8892] 口径   : 只读取数；唯一动进程的是 /api/restart（只换本服务进程）")
             print("[console-8892] %s" % ("=" * 46))
         try:
             httpd.serve_forever()

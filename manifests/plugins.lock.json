@@ -70,7 +70,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "af68c7b17d2f0e94faa7eabfd931b52dee7709d61f051c1e76a95594df9d84ec",
+      "digest": "d383284d89b8216665cbd6d5b9d679b6afea2daab0d94fbbb9d4fce0bfe20fe8",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",

@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -168,14 +169,83 @@ def section_manual(root: str) -> dict:
 
 
 # ── 分区二：看板 ───────────────────────────────────────────────────────────
+# 票源是 board.db 的 v_flight（全量、不被裁剪），board.json 只出元信息
+# （generated_at/kpi/degraded/direction）：它的 flights 会被 render.trim_to_bytes
+# 按字节预算裁空，拿它数票数出来永远是 0。数据通道与构建期共用 console/boardfeed.py，
+# 不在这里写第二套取票口径。
+_BOARDFEED = None
+
+
+def _boardfeed(root: str):
+    """按文件路径加载仓内看板数据通道（engine 不 import console 包，与 server.py 同法）。"""
+    global _BOARDFEED
+    if _BOARDFEED is None:
+        path = os.path.join(root, "console", "boardfeed.py")
+        if not os.path.exists(path):
+            raise RuntimeError("看板数据通道不在：console/boardfeed.py")
+        spec = importlib.util.spec_from_file_location("kb_boardfeed_for_sources", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("看板数据通道加载失败：console/boardfeed.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _BOARDFEED = mod
+    return _BOARDFEED
+
+
+def _age_of(generated) -> int | None:
+    """生成时刻 → 数据年龄（秒）。读不懂就 None，不拿 0 冒充刚刷过。"""
+    if not isinstance(generated, str):
+        return None
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})", generated)
+    if not m:
+        return None
+    try:
+        ts = time.mktime(tuple(int(x) for x in m.groups()) + (0, 0, -1))
+    except (OverflowError, ValueError):
+        return None
+    return max(0, int(time.time() - ts))
+
+
 def section_board(root: str, board: str = "kai-mode") -> dict:
+    # 正本板走数据通道（board.db）；别的板没有通道时退回 board.json 的 flights
+    if board == "kai-mode":
+        try:
+            snap, why = _boardfeed(root).read_board(root)
+        except Exception as exc:  # 通道坏了不遮：如实说，页面按「本项不提供」写
+            snap, why = None, "看板数据通道起不来：%s" % exc
+        if snap is not None:
+            counts: dict = {}
+            for card in snap.get("cards") or []:
+                key = card.get("stage_label") or card.get("stage") or "unknown"
+                counts[key] = counts.get(key, 0) + 1
+            generated = snap.get("generated_at") or ""
+            return {
+                "available": True,
+                "board": board,
+                "source": snap.get("source") or "",
+                "generated_at": generated,
+                "age_seconds": _age_of(generated),
+                "kpi": snap.get("kpi"),
+                "flight_count": snap.get("total") or 0,
+                "open_count": snap.get("open_total") or 0,
+                "closed_count": snap.get("closed_total") or 0,
+                "state_counts": counts,
+                "degraded": snap.get("degraded"),
+                "direction": snap.get("direction") or "",
+            }
+        json_why = why
+    else:
+        json_why = ""
+
     path = os.path.join(root, "boards", board, "board.json")
     try:
         data = _read_json(path)
     except OSError as exc:
-        return {"available": False, "reason": "board.json 读不到：%s" % exc}
+        return {"available": False,
+                "reason": "board.json 读不到：%s%s" % (exc, ("；" + json_why) if json_why else "")}
     except ValueError as exc:
-        return {"available": False, "reason": "board.json 不是合法 JSON：%s" % exc}
+        return {"available": False,
+                "reason": "board.json 不是合法 JSON：%s%s" % (exc, ("；" + json_why) if json_why else "")}
 
     flights = data.get("flights") or []
     states: dict = {}
@@ -186,24 +256,21 @@ def section_board(root: str, board: str = "kai-mode") -> dict:
                 key = f.get("stage_label") or f.get("stage") or "unknown"
                 states[key] = states.get(key, 0) + 1
     generated = data.get("generated_at")
-    age = None
-    if isinstance(generated, str):
-        m = re.match(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})", generated)
-        if m:
-            try:
-                ts = time.mktime(tuple(int(x) for x in m.groups()) + (0, 0, -1))
-                age = max(0, int(time.time() - ts))
-            except (OverflowError, ValueError):
-                age = None
+    # 这条是兜底路径：flights 可能已被字节预算裁空，页面据 reason 说明票数不全
     return {
         "available": True,
         "board": board,
+        "source": os.path.join("boards", board, "board.json"),
         "generated_at": generated,
-        "age_seconds": age,
+        "age_seconds": _age_of(generated),
         "kpi": data.get("kpi"),
         "flight_count": len(flights) if isinstance(flights, list) else 0,
+        "open_count": None,
+        "closed_count": None,
         "state_counts": states,
         "degraded": data.get("degraded"),
+        "direction": data.get("direction") or "",
+        "reason": json_why or "看板库取不到，票数按 board.json 的摘要面计（可能被裁剪）",
     }
 
 

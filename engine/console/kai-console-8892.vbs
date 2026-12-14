@@ -24,11 +24,26 @@ logDir = sh.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\kai-mode\logs"
 If Not fso.FolderExists(logDir) Then fso.CreateFolder logDir
 logFile = fso.BuildPath(logDir, "console-8892.log")
 
+' 解释器选择：KAI_PYTHON 指定 > 用户装的标准 Python 312/311 > py.exe -3 > PATH 上的 python.exe。
+' 顺序要紧：PATH 上的 python 可能是宿主私有 runtime，会话一停进程就被带走，这服务必须落在系统解释器上。
 py = ""
-If sh.Run("cmd /c where python.exe >nul 2>nul", 0, True) = 0 Then
-    py = "python.exe"
-ElseIf sh.Run("cmd /c where py.exe >nul 2>nul", 0, True) = 0 Then
-    py = "py.exe -3"
+Dim cand, cands
+cands = Array( _
+    sh.ExpandEnvironmentStrings("%KAI_PYTHON%"), _
+    sh.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Programs\Python\Python312\python.exe", _
+    sh.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Programs\Python\Python311\python.exe", _
+    "C:\Python312\python.exe", _
+    "C:\Program Files\Python312\python.exe")
+For Each cand In cands
+    If py = "" And InStr(cand, "%") = 0 Then
+        If fso.FileExists(cand) Then py = """" & cand & """"
+    End If
+Next
+If py = "" Then
+    If sh.Run("cmd /c where py.exe >nul 2>nul", 0, True) = 0 Then py = "py.exe -3"
+End If
+If py = "" Then
+    If sh.Run("cmd /c where python.exe >nul 2>nul", 0, True) = 0 Then py = "python.exe"
 End If
 If py = "" Then WScript.Quit 3
 

@@ -11,6 +11,8 @@ import json
 import os
 import sys
 
+from . import boardfeed
+
 # 聚合服务（T8）绝对地址：页面内 API 一律用绝对地址，禁止相对路径。
 API_BASE = "http://127.0.0.1:8892"
 API_PATHS = {
@@ -75,26 +77,25 @@ def check_count(root):
 
 
 def board_summary(root):
-    """在办票数与看板时间：board.json 正本。"""
-    path = os.path.join(root, "boards", "kai-mode", "board.json")
-    if not os.path.exists(path):
-        return _missing("boards/kai-mode/board.json", "看板数据不在库里，先跑一次采集")
-    try:
-        data = _read_json(path)
-    except Exception as exc:
-        return _missing("boards/kai-mode/board.json", "board.json 解析失败：%s" % exc)
-    flights = data.get("flights") or []
-    stages = {}
-    for row in flights:
-        label = row.get("stage_label") or row.get("stage") or "未知"
-        stages[label] = stages.get(label, 0) + 1
+    """在办票数与看板时间：票认 board.db 全量，时间认 board.json 采集时间。
+
+    为什么不再数 board.json 的 flights：那是给 AI 读的裁剪面，trim_to_bytes 会把票裁空，
+    数出来永远是 0；真票在 board.db 的 v_flight 里。
+    """
+    snap, why = boardfeed.read_board(root)
+    if snap is None:
+        return _missing("boards/kai-mode/board.db", why)
+    stages = {lane["label"]: lane["count"] for lane in snap["lanes"] if lane["count"]}
+    for lane in snap["off_lanes"]:
+        stages[lane["label"]] = lane["count"]
     return {
-        "value": len(flights),
-        "source": "boards/kai-mode/board.json",
+        "value": snap["open_total"],
+        "total": snap["total"],
+        "source": "boards/kai-mode/board.db",
         "unit": "张",
-        "generated_at": data.get("generated_at") or "",
+        "generated_at": snap.get("generated_at") or "",
         "stage_counts": stages,
-        "direction": data.get("direction") or "",
+        "direction": snap.get("direction") or "",
     }
 
 
