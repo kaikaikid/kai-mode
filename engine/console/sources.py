@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""中控台只读聚合服务的取数层。
+
+一处取数，四个分区：手册 / 看板 / 记忆 / 体检。
+规矩：
+- 只读。这里不发任何写请求，不碰仓内文件（唯一的例外是 doctor 子进程自己写不写，见下）。
+- 诚实。取不到就说取不到，给 `available: false` 和 `reason`，不编数字，不用旧值冒充新值。
+- 不编造路径。仓内路径一律相对仓根，运行数据路径一律从 engine/memory/memory.paths 读。
+- doctor 结果带 TTL 缓存，页面刷得再勤也不会把 10 秒的体检每次都跑一遍。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+
+# ── doctor 读数缓存（TTL 60 秒，与 #42/T11 的约定一致）──────────────────────
+DOCTOR_TTL = 60.0
+_DOCTOR_LOCK = threading.Lock()
+_DOCTOR_CACHE: dict = {"at": 0.0, "payload": None}
+
+# 分区归属：体检的每一项都归到某个域，页面据此分组展示。
+# 这张表必须与 doctorlib.CHECKS 一一对应（多一条是臆造，少一条是漏项），
+# test_console_service.py 会拿真 CHECKS 比对，新增判据没归类就报红。
+DOMAIN_OF = {
+    # 内核与契约：注册表、技能规格、协议、角色、输出契约
+    "registry-file": "core",
+    "registry-fields": "core",
+    "skill-frontmatter": "core",
+    "frontmatter-yaml": "core",
+    "skill-bindings": "core",
+    "unregistered-skill": "core",
+    "missing-skill-path": "core",
+    "skill-spec": "core",
+    "command-surface": "core",
+    "machine-path": "core",
+    "broken-link": "core",
+    "pointer-targets": "core",
+    "tracked-cache": "core",
+    "gitattributes-bat": "core",
+    "version-in-readme": "core",
+    "canon-dup": "core",
+    "naming-vocabulary": "core",
+    "payload-budget": "core",
+    "payload-refs": "core",
+    "method-pointers": "core",
+    "adr-index": "core",
+    "core-protocol": "core",
+    "host-neutral": "core",
+    "dispatch-preset": "core",
+    "role-instructions": "core",
+    "role-boundary": "core",
+    "role-registry": "core",
+    "role-person-candidates": "core",
+    "profiles": "core",
+    "workflows": "core",
+    "decoupling-gate": "core",
+    "project-aliases": "core",
+    "spec-shared": "core",
+    "output-contract": "core",
+    "summary-derived": "core",
+    "openbot-projection": "core",
+    "openbot-zero-copy": "core",
+    "emoji-derived": "core",
+    "slot-binding": "core",
+    # 安装与插件
+    "plugin-manifest": "install",
+    "install-set-match": "install",
+    "install-sync": "install",
+    "install-profiles": "install",
+    "install-receipt": "install",
+    "package-layout": "install",
+    "config-instance": "install",
+    # 技能测试（默认 --without-tests 时跳过，跳过原因照抄判据自己的说法）
+    "skill-tests": "skills",
+    # 交接件与台账
+    "handoff-slots": "handoff",
+    "trails-integrity": "handoff",
+    # 记忆
+    "memory-quality": "memory",
+    # 手册落地页
+    "landing-compare": "manual",
+    # 统一 UI 面
+    "keep-fit-ratchet": "ui",
+    "structure-page": "ui",
+    "host-root-links": "ui",
+    "ui-single-source": "ui",
+    "ui-legacy-palette": "ui",
+    "ui-scale": "ui",
+    "ui-registry": "ui",
+}
+DOMAIN_TITLE = {
+    "core": "内核与契约",
+    "install": "安装与插件",
+    "skills": "技能测试",
+    "handoff": "交接件与台账",
+    "memory": "记忆",
+    "manual": "手册",
+    "board": "看板",
+    "jobs": "计划任务",
+    "ui": "统一 UI 面",
+    "other": "未归类",
+}
+
+MEMORY_PORTS = ((8890, "嵌入代理"), (8899, "llama.cpp 推理"), (8888, "记忆 API"), (8889, "复核 UI"))
+
+
+def repo_root(start: str | None = None) -> str:
+    """engine/console/ 上溯两级即仓根；不靠 cwd，避免从别处启服务时认错仓。"""
+    here = start or os.path.dirname(os.path.abspath(__file__))
+    return os.path.abspath(os.path.join(here, "..", ".."))
+
+
+def _read_json(path: str):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _count_lines(path: str) -> int:
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return sum(1 for _ in f)
+
+
+def _port_alive(port: int, host: str = "127.0.0.1", timeout: float = 0.35) -> bool:
+    s = socket.socket()
+    s.settimeout(timeout)
+    try:
+        s.connect((host, port))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+# ── 分区一：手册 ───────────────────────────────────────────────────────────
+def section_manual(root: str) -> dict:
+    out: dict = {"available": True, "pages": [], "skills": 0, "plugins": 0}
+    manual = os.path.join(root, "manual")
+    try:
+        pages = sorted(f for f in os.listdir(manual) if f.endswith(".html"))
+    except OSError as exc:
+        return {"available": False, "reason": "manual/ 读不到：%s" % exc}
+    out["pages"] = pages
+    out["page_count"] = len(pages)
+
+    # 技能数以 registry.json 为唯一正本（42 条），不去数目录——目录里只装得下插件自带的子集，
+    # 数目录会把 42 说成 21，页面上就是假数字。
+    reg = os.path.join(root, "registry.json")
+    try:
+        data = _read_json(reg)
+        skills = data.get("skills")
+        out["skills"] = len(skills) if isinstance(skills, (list, dict)) else 0
+        plugins = data.get("plugins")
+        out["plugins"] = len(plugins) if isinstance(plugins, (list, dict)) else 0
+    except (OSError, ValueError):
+        out["skills_available"] = False
+        out["plugins_available"] = False
+    return out
+
+
+# ── 分区二：看板 ───────────────────────────────────────────────────────────
+def section_board(root: str, board: str = "kai-mode") -> dict:
+    path = os.path.join(root, "boards", board, "board.json")
+    try:
+        data = _read_json(path)
+    except OSError as exc:
+        return {"available": False, "reason": "board.json 读不到：%s" % exc}
+    except ValueError as exc:
+        return {"available": False, "reason": "board.json 不是合法 JSON：%s" % exc}
+
+    flights = data.get("flights") or []
+    states: dict = {}
+    if isinstance(flights, list):
+        for f in flights:
+            if isinstance(f, dict):
+                # 看板正本用 stage / stage_label（不是 state），拿错字段就会把 17 张票全算成 unknown
+                key = f.get("stage_label") or f.get("stage") or "unknown"
+                states[key] = states.get(key, 0) + 1
+    generated = data.get("generated_at")
+    age = None
+    if isinstance(generated, str):
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})", generated)
+        if m:
+            try:
+                ts = time.mktime(tuple(int(x) for x in m.groups()) + (0, 0, -1))
+                age = max(0, int(time.time() - ts))
+            except (OverflowError, ValueError):
+                age = None
+    return {
+        "available": True,
+        "board": board,
+        "generated_at": generated,
+        "age_seconds": age,
+        "kpi": data.get("kpi"),
+        "flight_count": len(flights) if isinstance(flights, list) else 0,
+        "state_counts": states,
+        "degraded": data.get("degraded"),
+    }
+
+
+# ── 分区三：记忆 ───────────────────────────────────────────────────────────
+def _parse_paths(path: str) -> dict:
+    out = {}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def section_memory(root: str) -> dict:
+    paths_file = os.path.join(root, "engine", "memory", "memory.paths")
+    try:
+        paths = _parse_paths(paths_file)
+    except OSError as exc:
+        return {"available": False, "reason": "memory.paths 读不到：%s" % exc}
+    ports = [{"port": p, "name": name, "alive": _port_alive(p)} for p, name in MEMORY_PORTS]
+    data_dir = paths.get("pg0_data_dir", "")
+    return {
+        "available": True,
+        "pg0_instance": paths.get("pg0_instance", ""),
+        "pg0_data_dir_exists": bool(data_dir) and os.path.isdir(data_dir),
+        "ports": ports,
+        "alive_count": sum(1 for p in ports if p["alive"]),
+        "port_count": len(ports),
+    }
+
+
+# ── 分区四：体检 ───────────────────────────────────────────────────────────
+def _run_doctor(root: str, timeout: float = 180.0) -> dict:
+    """子进程跑 doctor --json。不跑 --with-tests：那是 11 分半的技能测试，页面等不起。"""
+    cmd = [sys.executable, os.path.join(root, "scripts", "doctor.py"), "--root", root, "--json"]
+    try:
+        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "doctor 超时（%.0f 秒）" % timeout}
+    except OSError as exc:
+        return {"ok": False, "error": "doctor 起不来：%s" % exc}
+    raw = (proc.stdout or "").strip()
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return {"ok": False, "error": "doctor 输出不是 JSON（rc=%d）：%s" % (proc.returncode, raw[:200])}
+    payload["rc"] = proc.returncode
+    payload["run_seconds"] = None
+    return payload
+
+
+def doctor_report(root: str, ttl: float = DOCTOR_TTL, force: bool = False) -> dict:
+    """带 TTL 的体检读数。响应永远带 checked_at（这次的读数是哪来的）与 rc。"""
+    now = time.time()
+    with _DOCTOR_LOCK:
+        cached = _DOCTOR_CACHE["payload"]
+        if cached is not None and not force and (now - _DOCTOR_CACHE["at"]) < ttl:
+            out = dict(cached)
+            out["cached"] = True
+            out["cache_age_seconds"] = int(now - _DOCTOR_CACHE["at"])
+            return out
+    started = time.time()
+    payload = _run_doctor(root)
+    elapsed = time.time() - started
+    payload["cached"] = False
+    payload["checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    payload["run_seconds"] = round(elapsed, 2)
+    payload["cache_age_seconds"] = 0
+    payload["ttl_seconds"] = int(ttl)
+    with _DOCTOR_LOCK:
+        _DOCTOR_CACHE["at"] = time.time()
+        _DOCTOR_CACHE["payload"] = payload
+    return dict(payload)
+
+
+def group_checks(payload: dict) -> dict:
+    """把逐项判据按域分组。每项只留 id/status/detail，够页面用，不塞内部结构。"""
+    groups: dict = {}
+    for chk in payload.get("checks") or []:
+        cid = chk.get("id", "")
+        domain = DOMAIN_OF.get(cid, "other")
+        groups.setdefault(domain, []).append(
+            {"id": cid, "status": chk.get("status"), "detail": chk.get("detail")}
+        )
+    out = {}
+    for domain, items in groups.items():
+        out[domain] = {
+            "title": DOMAIN_TITLE.get(domain, domain),
+            "total": len(items),
+            "red": sum(1 for i in items if i["status"] == "fail"),
+            "skip": sum(1 for i in items if i["status"] == "skip"),
+            "items": items,
+        }
+    return out
+
+
+def section_health(root: str) -> dict:
+    payload = doctor_report(root)
+    checks = payload.get("checks") or []
+    if not checks:
+        return {
+            "available": False,
+            "reason": payload.get("error", "体检没有返回任何判据"),
+            "checked_at": payload.get("checked_at"),
+        }
+    return {
+        "available": True,
+        "ok": bool(payload.get("ok")),
+        "rc": payload.get("rc"),
+        "checked_at": payload.get("checked_at"),
+        "cached": payload.get("cached"),
+        "cache_age_seconds": payload.get("cache_age_seconds"),
+        "ttl_seconds": payload.get("ttl_seconds"),
+        "run_seconds": payload.get("run_seconds"),
+        "total": len(checks),
+        "green": sum(1 for c in checks if c.get("status") == "ok"),
+        "red": sum(1 for c in checks if c.get("status") == "fail"),
+        "skip": sum(1 for c in checks if c.get("status") == "skip"),
+    }
+
+
+# ── 汇总 ───────────────────────────────────────────────────────────────────
+def overview(root: str | None = None, board: str = "kai-mode") -> dict:
+    root = root or repo_root()
+    sections = {}
+    for name, fn in (
+        ("manual", lambda: section_manual(root)),
+        ("board", lambda: section_board(root, board)),
+        ("memory", lambda: section_memory(root)),
+        ("health", lambda: section_health(root)),
+    ):
+        try:
+            sections[name] = fn()
+        except Exception as exc:  # 一个分区炸了不许拖倒整页
+            sections[name] = {"available": False, "reason": "%s: %s" % (type(exc).__name__, exc)}
+    return {
+        "ok": True,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "repo_root": root,
+        "sections": sections,
+    }

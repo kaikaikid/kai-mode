@@ -41,7 +41,7 @@ param(
     [string]$Venv = "",
     # 'all' is the historical behaviour. The control console calls -Only api / -Only ui so one
     # switch in the web panel starts exactly one service with the same env block as this script.
-    [ValidateSet('all','embed','api','ui','console')][string]$Only = 'all'
+    [ValidateSet('all','embed','api','ui','console','agg')][string]$Only = 'all'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -328,6 +328,27 @@ if (Test-Port 8891) {
     if (Wait-Http -Url 'http://127.0.0.1:8891/api/status' -Seconds 60) {
         Write-Output '  console ready - http://127.0.0.1:8891'
     } else { Write-Output '  console NOT READY - see logs\console.err.log' }
+}
+
+}
+# ---------------------------------------------------------------- 5) Aggregator
+# 8892 is the read-only aggregator (engine/console/server.py). It is a separate process from
+# the 8891 console on purpose: 8891 owns write actions, 8892 serves nothing but GET.
+# -Only agg starts just this one; 'all' starts it last so the other four are already listening.
+if ($Only -in @('all','agg')) {
+Write-Output '[5/5] Read-only aggregator (127.0.0.1:8892)...'
+if (Test-Port 8892) {
+    Write-Output '  aggregator already running'
+} else {
+    $RepoRoot = Split-Path -Parent (Split-Path -Parent $MemoryRoot)
+    Start-Process -FilePath $Py `
+        -ArgumentList (Join-Path $RepoRoot 'engine\console\server.py'), '--quiet' `
+        -WorkingDirectory $RepoRoot -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $LogDir 'console-8892.log') `
+        -RedirectStandardError (Join-Path $LogDir 'console-8892.err.log') | Out-Null
+    if (Wait-Http -Url 'http://127.0.0.1:8892/health' -Seconds 60) {
+        Write-Output '  aggregator ready - http://127.0.0.1:8892'
+    } else { Write-Output '  aggregator NOT READY - see logs\console-8892.err.log' }
 }
 
 }
