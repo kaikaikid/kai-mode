@@ -27,10 +27,59 @@ PAGE_CSS = """
 .kc-stamp { margin: 0; }
 .kc-foot { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .kc-degrade { margin-top: var(--sp-3); }
+
+/* 三色状态点：红＝失败、黄＝跳过、绿＝通过；颜色一律吃 tokens，不写死。 */
+.kc-dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%;
+  margin-right: .45em; vertical-align: middle; background: var(--ink-28); }
+.kc-dot--red { background: var(--wine); }
+.kc-dot--yellow { background: var(--ochre); }
+.kc-dot--green { background: var(--olive); }
+
+/* 取不到数据的统一样子：说清楚，不冒充零值。 */
+.kc-miss { color: var(--ink-55); font-style: italic; margin: var(--sp-1) 0; }
+.kc-chip--miss { border-style: dashed; color: var(--ink-55); }
+.kc-src { display: inline; }
+.kc-src > summary { cursor: pointer; color: var(--ink-72); }
+.kc-src > summary:hover { color: var(--ink); }
+
+/* 服务台：每个服务一行，状态由本页探活填，命令可复制。 */
+.kc-svc-list { list-style: none; margin: var(--sp-2) 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kc-svc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2);
+  padding: var(--sp-1) 0; border-bottom: 1px dashed var(--line); }
+.kc-svc-row:last-child { border-bottom: 0; }
+.kc-svc-name { font-weight: 600; }
+.kc-svc-state[data-state="ok"] { color: var(--olive); }
+.kc-svc-state[data-state="miss"] { color: var(--wine); }
+.kc-svc-state[data-state="wait"] { color: var(--ink-55); }
+.kc-svc-row code { font-family: var(--font-mono); font-size: var(--fs-meta);
+  background: var(--soft); padding: 2px 6px; border-radius: var(--r-input); }
+
+/* 键盘可达：所有可聚焦元素都要看得见描边。 */
+a:focus-visible, button:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--wine); outline-offset: 2px; border-radius: var(--r-input);
+}
+.kai-tab:focus-visible { outline-offset: 3px; }
+
+/* 动效降级：连 SVG 里的动画与过渡一起停，不只是 CSS 过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  svg animate, svg animateTransform, svg animateMotion { display: none; }
+  svg[class], .kc-panorama svg * { animation: none !important; transition: none !important; }
+  .kai-tab, .kai-card { transition: none !important; }
+}
+
 @media (max-width: 900px) {
   .kc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kc-home { height: auto; min-height: 0; overflow: visible; }
   .kc-panorama svg { height: auto; }
+  .kc-bar { gap: var(--sp-1); }
+  .kai-card { overflow-x: auto; }
+  .kai-table { min-width: 32rem; }
+  .kc-svc-row code { width: 100%; }
 }
 """
 
@@ -68,6 +117,45 @@ PAGE_JS = """
   });
   var want = (location.hash || "").replace("#", "");
   if (want && document.getElementById("pane-" + want)) show(want, false);
+
+  // 服务探活：只打 /health，跨源被拒或服务没起都写「读不到」，不写 0。
+  function probe(row) {
+    var url = row.getAttribute("data-health");
+    var state = row.querySelector(".kc-svc-state");
+    if (!url || !state) return;
+    var done = false;
+    function settle(text, kind) {
+      if (done) return;
+      done = true;
+      state.textContent = text;
+      state.setAttribute("data-state", kind);
+    }
+    var mode = row.getAttribute("data-mode") || "health";
+    var timer = setTimeout(function () { settle("读不到（探活超时）", "miss"); }, 3000);
+    if (!window.fetch) { clearTimeout(timer); settle("读不到（这个浏览器不支持 fetch）", "miss"); return; }
+    fetch(url, { mode: mode === "opaque" ? "no-cors" : "cors", cache: "no-store" }).then(function (resp) {
+      clearTimeout(timer);
+      if (mode === "opaque") { settle("在线（端口通，响应不跨源可读）", "ok"); }
+      else if (resp.ok) { settle("在线", "ok"); }
+      else { settle("读不到（HTTP " + resp.status + "）", "miss"); }
+    }).catch(function (err) {
+      clearTimeout(timer);
+      settle("读不到（未在线，或浏览器拒绝了这次跨源探测）", "miss");
+    });
+  }
+  [].slice.call(document.querySelectorAll(".kc-svc-row")).forEach(probe);
+
+  // 页面自己的错不吞：把它写到页面上，让人看得见。
+  var box = document.getElementById("kc-err");
+  function boom(msg) {
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = "页面脚本报错：" + msg;
+  }
+  window.addEventListener("error", function (ev) { boom(ev.message || "未知错误"); });
+  window.addEventListener("unhandledrejection", function (ev) {
+    boom((ev.reason && ev.reason.message) || String(ev.reason));
+  });
 })();
 """
 
@@ -117,6 +205,7 @@ def build_document(root, ctx=None):
 %(tabs)s
 %(home)s
 %(panes)s
+%(svc)s
 <footer class="kc-foot">
   <span class="kai-chip">数据快照 %(snapshot)s</span>
   <span class="kai-label">聚合服务 %(api)s（取不到时各分区给一句话命令，不显示零值）</span>
@@ -138,10 +227,70 @@ def build_document(root, ctx=None):
         "tabs": _tabs(),
         "home": home.render(ctx),
         "panes": panes,
+        "svc": _svc(),
         "snapshot": _snap(ctx),
         "ui_js": ui_js,
         "page_js": PAGE_JS % {"api": F.API_BASE},
     }
+
+
+# 服务台：谁在线、谁没起、起它敲哪一行。探活靠浏览器 fetch，读不到就如实写读不到。
+SERVICES = (
+    {
+        "port": 8892,
+        "name": "聚合服务",
+        "role": "中控台四个分区的读数都过它",
+        "mode": "health",
+        "url": "http://127.0.0.1:8892/health",
+        "cmd": "wscript engine\\console\\kai-console-8892.vbs",
+    },
+    {
+        "port": 8791,
+        "name": "看板实时服务",
+        "role": "看板页的实时面板",
+        "mode": "opaque",
+        "url": "http://127.0.0.1:8791/",
+        "cmd": "wscript scripts\\board_live_ensure.vbs",
+    },
+    {
+        "port": 8888,
+        "name": "记忆 API",
+        "role": "记忆分区的三块状态",
+        "mode": "health",
+        "url": "http://127.0.0.1:8888/health",
+        "cmd": "wscript engine\\memory\\hindsight\\启动记忆服务.vbs",
+    },
+    {
+        "port": 8891,
+        "name": "记忆控制台",
+        "role": "记忆分区的只读跳转",
+        "mode": "opaque",
+        "url": "http://127.0.0.1:8891/",
+        "cmd": "wscript engine\\memory\\hindsight\\kai-console.vbs",
+    },
+)
+
+
+def _svc():
+    rows = []
+    for svc in SERVICES:
+        rows.append(
+            '<li class="kc-svc-row" data-health="%s" data-mode="%s">'
+            '<span class="kc-dot" aria-hidden="true"></span>'
+            '<span class="kc-svc-name">%s %s</span>'
+            '<span class="kc-svc-state" data-state="wait">检测中…</span>'
+            '<span class="kai-label">%s</span>'
+            '<code>%s</code></li>'
+            % (svc["url"], svc["mode"], svc["name"], svc["port"], svc["role"], svc["cmd"])
+        )
+    return """<div class="kai-card kai-card--plain kc-svc" id="kc-svc">
+  <h2>服务台</h2>
+  <p class="kai-label">本页只探活，不替你起服务；某行读不到，就照它后面那行命令在仓库根敲一遍。</p>
+  <ul class="kc-svc-list">
+    %s
+  </ul>
+  <p class="kc-miss" id="kc-err" hidden></p>
+</div>""" % "\n    ".join(rows)
 
 
 def _snap(ctx):

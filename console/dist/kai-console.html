@@ -487,10 +487,59 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kc-stamp { margin: 0; }
 .kc-foot { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .kc-degrade { margin-top: var(--sp-3); }
+
+/* 三色状态点：红＝失败、黄＝跳过、绿＝通过；颜色一律吃 tokens，不写死。 */
+.kc-dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%;
+  margin-right: .45em; vertical-align: middle; background: var(--ink-28); }
+.kc-dot--red { background: var(--wine); }
+.kc-dot--yellow { background: var(--ochre); }
+.kc-dot--green { background: var(--olive); }
+
+/* 取不到数据的统一样子：说清楚，不冒充零值。 */
+.kc-miss { color: var(--ink-55); font-style: italic; margin: var(--sp-1) 0; }
+.kc-chip--miss { border-style: dashed; color: var(--ink-55); }
+.kc-src { display: inline; }
+.kc-src > summary { cursor: pointer; color: var(--ink-72); }
+.kc-src > summary:hover { color: var(--ink); }
+
+/* 服务台：每个服务一行，状态由本页探活填，命令可复制。 */
+.kc-svc-list { list-style: none; margin: var(--sp-2) 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kc-svc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2);
+  padding: var(--sp-1) 0; border-bottom: 1px dashed var(--line); }
+.kc-svc-row:last-child { border-bottom: 0; }
+.kc-svc-name { font-weight: 600; }
+.kc-svc-state[data-state="ok"] { color: var(--olive); }
+.kc-svc-state[data-state="miss"] { color: var(--wine); }
+.kc-svc-state[data-state="wait"] { color: var(--ink-55); }
+.kc-svc-row code { font-family: var(--font-mono); font-size: var(--fs-meta);
+  background: var(--soft); padding: 2px 6px; border-radius: var(--r-input); }
+
+/* 键盘可达：所有可聚焦元素都要看得见描边。 */
+a:focus-visible, button:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--wine); outline-offset: 2px; border-radius: var(--r-input);
+}
+.kai-tab:focus-visible { outline-offset: 3px; }
+
+/* 动效降级：连 SVG 里的动画与过渡一起停，不只是 CSS 过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  svg animate, svg animateTransform, svg animateMotion { display: none; }
+  svg[class], .kc-panorama svg * { animation: none !important; transition: none !important; }
+  .kai-tab, .kai-card { transition: none !important; }
+}
+
 @media (max-width: 900px) {
   .kc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kc-home { height: auto; min-height: 0; overflow: visible; }
   .kc-panorama svg { height: auto; }
+  .kc-bar { gap: var(--sp-1); }
+  .kai-card { overflow-x: auto; }
+  .kai-table { min-width: 32rem; }
+  .kc-svc-row code { width: 100%; }
 }
 
 </style>
@@ -540,7 +589,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 </svg></figure>
     <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">42</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">58</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">3</b><span class="kai-label">张 · 源 boards/kai-mode/board.json</span></div></div>
     <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 3 张、其中 3 张可领：先动手把手册分区（T13）填起来。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T13:32:37+08:00（源 board.json）</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T13:45:04+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -607,14 +656,14 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>看板</h2>
-    <p class="kai-label">数据年龄：2 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T13:32:37+08:00</p>
+    <p class="kai-label">数据年龄：5 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T13:45:04+08:00</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
     <div class="kc-toolbar">
       <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh；60 秒内重复点会被限流并提示还需等几秒。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>38</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>18</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>3</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：2 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>38</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>18</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>3</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div></div>
   
   <div class="kai-card kai-card--plain">
     <h2>这一份读数的降级项</h2>
@@ -706,7 +755,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>体检 绿（红项 0）</h2>
     <p class="kai-label">58 项｜红 0｜黄 2｜绿 56｜结论 绿（红项 0）</p>
-    <p class="kai-label">体检时间 2026-12-14 13:35:00｜读数刚跑过，耗时 7.05 秒｜缓存 60 秒</p>
+    <p class="kai-label">体检时间 2026-12-14 13:51:06｜读数刚跑过，耗时 7.53 秒｜缓存 60 秒</p>
     <p class="kai-label">红＝该跑没过；黄＝按条件跳过（附跳过原因，不算通过）；绿＝过了。
     页面只读聚合服务的缓存读数，不在这里真跑体检——要重跑在终端敲 <code>python scripts/doctor.py</code>。</p>
   </div>
@@ -754,8 +803,19 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
     <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>keep-fit-ratchet</code></td><td><details class="kc-src"><summary>安装面 74 件／规则 404 条／重复指纹 4 条（基线内 4，基线外 0）；结构行 15…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>structure-page</code></td><td><details class="kc-src"><summary>kai-mode-structure-flow.html（四层链路首屏）：svg=1 节点=…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-root-links</code></td><td><details class="kc-src"><summary>宿主根 146 项＝软链 146／实体 0／断链 0（C:\Users\Administra…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-single-source</code></td><td><details class="kc-src"><summary>令牌 12663 字节／组件 9552 字节／别名层零字面色值</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-legacy-palette</code></td><td><details class="kc-src"><summary>退役色值 0 处（基线 0，0 个页面待迁移，只减不增）</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-scale</code></td><td><details class="kc-src"><summary>页面写死字号 0 处（body/h1/h2 全令牌，manual.css 零写死）</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-registry</code></td><td><details class="kc-src"><summary>四入口 5 条／导航 5 组 11 项／本地目标全部存在／口径统一</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr></tbody></table>
   </div>
 </section>
+<div class="kai-card kai-card--plain kc-svc" id="kc-svc">
+  <h2>服务台</h2>
+  <p class="kai-label">本页只探活，不替你起服务；某行读不到，就照它后面那行命令在仓库根敲一遍。</p>
+  <ul class="kc-svc-list">
+    <li class="kc-svc-row" data-health="http://127.0.0.1:8892/health" data-mode="health"><span class="kc-dot" aria-hidden="true"></span><span class="kc-svc-name">聚合服务 8892</span><span class="kc-svc-state" data-state="wait">检测中…</span><span class="kai-label">中控台四个分区的读数都过它</span><code>wscript engine\console\kai-console-8892.vbs</code></li>
+    <li class="kc-svc-row" data-health="http://127.0.0.1:8791/" data-mode="opaque"><span class="kc-dot" aria-hidden="true"></span><span class="kc-svc-name">看板实时服务 8791</span><span class="kc-svc-state" data-state="wait">检测中…</span><span class="kai-label">看板页的实时面板</span><code>wscript scripts\board_live_ensure.vbs</code></li>
+    <li class="kc-svc-row" data-health="http://127.0.0.1:8888/health" data-mode="health"><span class="kc-dot" aria-hidden="true"></span><span class="kc-svc-name">记忆 API 8888</span><span class="kc-svc-state" data-state="wait">检测中…</span><span class="kai-label">记忆分区的三块状态</span><code>wscript engine\memory\hindsight\启动记忆服务.vbs</code></li>
+    <li class="kc-svc-row" data-health="http://127.0.0.1:8891/" data-mode="opaque"><span class="kc-dot" aria-hidden="true"></span><span class="kc-svc-name">记忆控制台 8891</span><span class="kc-svc-state" data-state="wait">检测中…</span><span class="kai-label">记忆分区的只读跳转</span><code>wscript engine\memory\hindsight\kai-console.vbs</code></li>
+  </ul>
+  <p class="kc-miss" id="kc-err" hidden></p>
+</div>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-14T13:32:37+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-14T13:45:04+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>
@@ -1013,6 +1073,45 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   });
   var want = (location.hash || "").replace("#", "");
   if (want && document.getElementById("pane-" + want)) show(want, false);
+
+  // 服务探活：只打 /health，跨源被拒或服务没起都写「读不到」，不写 0。
+  function probe(row) {
+    var url = row.getAttribute("data-health");
+    var state = row.querySelector(".kc-svc-state");
+    if (!url || !state) return;
+    var done = false;
+    function settle(text, kind) {
+      if (done) return;
+      done = true;
+      state.textContent = text;
+      state.setAttribute("data-state", kind);
+    }
+    var mode = row.getAttribute("data-mode") || "health";
+    var timer = setTimeout(function () { settle("读不到（探活超时）", "miss"); }, 3000);
+    if (!window.fetch) { clearTimeout(timer); settle("读不到（这个浏览器不支持 fetch）", "miss"); return; }
+    fetch(url, { mode: mode === "opaque" ? "no-cors" : "cors", cache: "no-store" }).then(function (resp) {
+      clearTimeout(timer);
+      if (mode === "opaque") { settle("在线（端口通，响应不跨源可读）", "ok"); }
+      else if (resp.ok) { settle("在线", "ok"); }
+      else { settle("读不到（HTTP " + resp.status + "）", "miss"); }
+    }).catch(function (err) {
+      clearTimeout(timer);
+      settle("读不到（未在线，或浏览器拒绝了这次跨源探测）", "miss");
+    });
+  }
+  [].slice.call(document.querySelectorAll(".kc-svc-row")).forEach(probe);
+
+  // 页面自己的错不吞：把它写到页面上，让人看得见。
+  var box = document.getElementById("kc-err");
+  function boom(msg) {
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = "页面脚本报错：" + msg;
+  }
+  window.addEventListener("error", function (ev) { boom(ev.message || "未知错误"); });
+  window.addEventListener("unhandledrejection", function (ev) {
+    boom((ev.reason && ev.reason.message) || String(ev.reason));
+  });
 })();
 
 </script>
