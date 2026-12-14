@@ -14,6 +14,7 @@
 
 import argparse
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,13 +67,21 @@ def main(argv=None):
         if not os.path.exists(args.out):
             print("[过期] 产物不存在：%s" % args.out)
             return 1
+        from console import shell  # noqa: PLC0415 - 需先注入 sys.path
+
         with open(args.out, encoding="utf-8", newline="") as fh:
-            disk = fh.read()
-        if disk != html:
-            print("[过期] 产物与源码不一致，请重跑 python scripts/build_console.py")
+            head = fh.read(4000)
+        found = re.search(r'<meta name="kai-build-digest" content="([0-9a-f]{16})">', head)
+        now = shell.source_digest(args.root)
+        if not found:
+            print("[过期] 产物没写源码指纹，重跑 python scripts/build_console.py")
+            return 1
+        if found.group(1) != now:
+            print("[过期] 产物由旧源码生成（产物 %s / 当前 %s），请重跑 "
+                  "python scripts/build_console.py" % (found.group(1), now))
             print("  产物：%s" % args.out)
             return 1
-        print("[绿] 产物最新（%d 字符）" % len(html))
+        print("[绿] 产物由当前源码生成（指纹 %s｜%d 字符）" % (now, len(html)))
         return 0 if not gaps else 2
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

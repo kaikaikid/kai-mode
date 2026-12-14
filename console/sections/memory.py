@@ -157,7 +157,9 @@ def render(ctx):
     stat_rows = []
     if stats:
         types = stats.get("nodes_by_fact_type") or {}
-        type_text = "、".join("%s %s" % (k, v) for k, v in list(types.items())[:6]) or "服务没给类型分布"
+        # 顺序必须定死：正本给的是 dict，按条数降序、键名升序取前六，构建才幂等。
+        picked = sorted(types.items(), key=lambda kv: (-(kv[1] or 0), str(kv[0])))[:6]
+        type_text = "、".join("%s %s" % (k, v) for k, v in picked) or "服务没给类型分布"
         stat_rows = [
             ("记忆条目", stats.get("total_nodes"), ""),
             ("文档", stats.get("total_documents"), ""),

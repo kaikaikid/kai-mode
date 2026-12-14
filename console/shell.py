@@ -6,6 +6,7 @@
 分区插槽：四个 section 由 console/sections/*.py 各自 render(ctx)，本文件只负责汇集与切换。
 """
 
+import hashlib
 import os
 
 from . import home
@@ -160,6 +161,30 @@ PAGE_JS = """
 """
 
 
+# 源码指纹：管「代码改没改」，不管「正本数据刷没刷新」。
+# 正本自己会动（看板每 10 分钟一刷、体检读数带缓存），拿全文字节比新鲜度只会误报；
+# 指纹只算构建逻辑与静态资源，数据差异交给数据自己的判据。
+DIGEST_TARGETS = (("console", ".py"), ("ui", ".css"), ("ui", ".js"))
+
+
+def source_digest(root):
+    """返回构建源文件的 sha256 前 16 位，写进产物 meta，供 --check 与单测比对。"""
+    h = hashlib.sha256()
+    files = []
+    for sub, ext in DIGEST_TARGETS:
+        for dirpath, dirnames, filenames in os.walk(os.path.join(root, sub)):
+            dirnames[:] = sorted(d for d in dirnames if d != "__pycache__")
+            for name in sorted(filenames):
+                if name.endswith(ext):
+                    files.append(os.path.join(dirpath, name))
+    for path in sorted(files):
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
+        h.update(rel.encode("utf-8"))
+        with open(path, "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:16]
+
+
 def _read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
@@ -184,6 +209,7 @@ def build_document(root, ctx=None):
     ui_js = _read(os.path.join(root, "ui", "kai-ui.js"))
     panes = "\n".join(mod.render(ctx) for mod in REGISTRY)
     slug = ", ".join(m.ID for m in REGISTRY)
+    digest = source_digest(root)
     return """<!doctype html>
 <html lang="zh-CN" data-kai-theme="light">
 <head>
@@ -192,6 +218,7 @@ def build_document(root, ctx=None):
 <title>kai-mode 中控台</title>
 <meta name="kai-api" content="%(api)s">
 <meta name="kai-sections" content="home, %(slug)s">
+<meta name="kai-build-digest" content="%(digest)s">
 <meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
 <style>
 %(tokens)s
@@ -222,6 +249,7 @@ def build_document(root, ctx=None):
 """ % {
         "api": F.API_BASE,
         "slug": slug,
+        "digest": digest,
         "tokens": tokens,
         "page_css": PAGE_CSS,
         "tabs": _tabs(),

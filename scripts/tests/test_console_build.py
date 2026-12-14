@@ -141,21 +141,47 @@ def test_missing_fact_says_so_instead_of_zero():
 
 
 def test_build_is_idempotent_and_check_detects_stale(tmp_path):
-    """同一份事实快照重复构建字节一致；磁盘产物不同则 --check 报过期。"""
-    first = _html()
-    second = _html()
-    assert first == second, "两次构建应字节一致"
+    """同一份事实快照重复构建字节一致；产物指纹对不上源码则 --check 报过期。"""
+    from console import facts as F  # noqa: PLC0415 - 需先注入 sys.path
+    from console import shell  # noqa: PLC0415
+
+    # 幂等：钉同一份快照，绕开「正本每刷一次数字就动」的干扰。
+    ctx = {"facts": F.read_facts(REPO), "root": REPO}
+    first = shell.build_document(REPO, ctx)
+    second = shell.build_document(REPO, ctx)
+    assert first == second, "同一份事实快照两次构建应字节一致"
 
     out = tmp_path / "kai-console.html"
     assert build_console.main(["--out", str(out), "--quiet"]) in (0, 2)
     assert build_console.main(["--out", str(out), "--check"]) in (0, 2)
-    out.write_text(first + "<!-- stale -->", encoding="utf-8")
+
+    # 过期：把产物里的源码指纹改成对不上的值，等同「改了源码没重跑构建」。
+    fresh = out.read_text(encoding="utf-8")
+    stale = re.sub(r'<meta name="kai-build-digest" content="[0-9a-f]{16}">',
+                   '<meta name="kai-build-digest" content="0000000000000000">', fresh, count=1)
+    assert stale != fresh
+    out.write_text(stale, encoding="utf-8")
     assert build_console.main(["--out", str(out), "--check"]) == 1
 
 
 def test_committed_artifact_is_fresh():
-    """仓里那份产物必须是最新的：改源码没重跑构建，这里就红。"""
+    """仓里那份产物必须由当前源码生成：改了 console/ 或 ui/ 没重跑构建，这里就红。
+
+    比的是源码指纹，不是全文字节：正本数据自己会动（看板 10 分钟一刷、体检读数带缓存），
+    逐字节比会把「数据刷新」误判成「产物过期」；代码改没改由指纹管，数据新不新由数据自己的
+    判据管（doctor 的 ui/text-debt 检查 + 看板 refresh_if_dirty）。
+    """
+    from console import shell  # noqa: PLC0415 - 需先注入 sys.path
+
     path = os.path.join(REPO, "console", "dist", "kai-console.html")
     assert os.path.exists(path), "产物未提交：%s" % path
     with open(path, encoding="utf-8", newline="") as fh:
-        assert fh.read() == _html(), "产物已过期，重跑 python scripts/build_console.py"
+        head = fh.read(4000)
+    found = re.search(r'<meta name="kai-build-digest" content="([0-9a-f]{16})">', head)
+    assert found, "产物没写源码指纹（kai-build-digest），重跑 python scripts/build_console.py"
+    now = shell.source_digest(REPO)
+    assert found.group(1) == now, (
+        "产物已过期（产物指纹 %s，当前源码 %s），重跑 python scripts/build_console.py"
+        % (found.group(1), now))
+
+

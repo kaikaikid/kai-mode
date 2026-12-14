@@ -6,6 +6,7 @@
 <title>kai-mode 中控台</title>
 <meta name="kai-api" content="http://127.0.0.1:8892">
 <meta name="kai-sections" content="home, manual, board, memory, doctor">
+<meta name="kai-build-digest" content="dafc3c17d00eb7ed">
 <meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
 <style>
 /* kai-mode 统一设计系统 · 唯一令牌来源
@@ -589,7 +590,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </svg></figure>
     <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">42</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">58</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">3</b><span class="kai-label">张 · 源 boards/kai-mode/board.json</span></div></div>
     <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 3 张、其中 3 张可领：先动手把手册分区（T13）填起来。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T13:45:04+08:00（源 board.json）</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T14:00:10+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -656,14 +657,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>看板</h2>
-    <p class="kai-label">数据年龄：5 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T13:45:04+08:00</p>
+    <p class="kai-label">数据年龄：9 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T14:00:10+08:00</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
     <div class="kc-toolbar">
       <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh；60 秒内重复点会被限流并提示还需等几秒。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>38</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>18</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>3</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：5 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>38</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>18</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>3</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：9 分钟前</span></div></div>
   
   <div class="kai-card kai-card--plain">
     <h2>这一份读数的降级项</h2>
@@ -740,7 +741,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kai-card kai-card--plain">
     <h2>记忆变更 <span class="kai-chip">可用</span></h2>
     <table class="kai-table"><thead><tr><th>项</th><th>读数</th><th>数据年龄</th></tr></thead>
-    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>类型分布</td><td>experience 4、observation 81、world 85</td><td></td></tr></tbody></table>
+    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>类型分布</td><td>world 85、observation 81、experience 4</td><td></td></tr></tbody></table>
     <p class="kai-label">审计日志 0 条（该库未开启审计，变更看上面的写入与整合时间）。</p>
   </div>
   <div class="kai-card kai-card--plain">
@@ -755,7 +756,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>体检 绿（红项 0）</h2>
     <p class="kai-label">58 项｜红 0｜黄 2｜绿 56｜结论 绿（红项 0）</p>
-    <p class="kai-label">体检时间 2026-12-14 13:51:06｜读数刚跑过，耗时 7.53 秒｜缓存 60 秒</p>
+    <p class="kai-label">体检时间 2026-12-14 14:09:26｜读数来自缓存，16 秒前跑的｜缓存 60 秒</p>
     <p class="kai-label">红＝该跑没过；黄＝按条件跳过（附跳过原因，不算通过）；绿＝过了。
     页面只读聚合服务的缓存读数，不在这里真跑体检——要重跑在终端敲 <code>python scripts/doctor.py</code>。</p>
   </div>
@@ -815,7 +816,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <p class="kc-miss" id="kc-err" hidden></p>
 </div>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-14T13:45:04+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-14T14:00:10+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>
