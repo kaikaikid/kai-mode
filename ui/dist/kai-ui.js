@@ -75,6 +75,7 @@ window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统�
 
   /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
   function renderTopbar(active) {
+    var entryCount = (PAGES.entries || []).length;
     var entries = (PAGES.entries || []).map(function (e) {
       var cur = e.id === active ? ' aria-current="page"' : '';
       var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
@@ -82,7 +83,7 @@ window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统�
     }).join('');
     return '<div class="kai-topbar">' +
       '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
-      '<nav class="kai-entries" aria-label="四入口">' + entries +
+      '<nav class="kai-entries" aria-label="页面入口 ' + entryCount + ' 条">' + entries +
       '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
       '</nav></div>';
   }

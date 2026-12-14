@@ -620,7 +620,7 @@ def collect(root: str, run_doctor: bool) -> dict:
 # ---------------------------------------------------------------- 渲染
 CSS = """
 :root{--bg:var(--paper);--panel:var(--paper);--panel2:var(--card);--txt:var(--ink);--dim:var(--ink-55);--dim2:var(--ink-42);
---l0:var(--ochre);--l1:var(--wine);--l2:var(--olive);--l3:var(--lilac);--l4:var(--ink-72);--warn:var(--wine);--ok:var(--olive);
+--l0:var(--ochre);--l1:var(--wine);--l2:var(--olive);--l3:var(--lilac);--l4:var(--ink-72);--halo-1:rgba(190,147,68,.45);--halo-2:rgba(190,147,68,.25);--warn:var(--wine);--ok:var(--olive);
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);
@@ -646,7 +646,7 @@ details.layer>summary::before{content:"▸";color:var(--c);font-size:12px;transi
 details.layer[open]>summary::before{transform:rotate(90deg)}
 summary b{font-size:14.5px;color:var(--txt);font-weight:600}
 summary .cn{font-family:var(--mono);font-size:11.5px;color:var(--ochre);border:1px solid var(--line);
-background:rgba(20,20,19,.05);padding:1px 7px;border-radius:5px}
+background:rgba(20,19,16,.05);padding:1px 7px;border-radius:5px}
 summary .cnt{font-family:var(--mono);font-size:11px;color:var(--dim2);margin-left:auto}
 .body{padding:2px 18px 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px}
@@ -696,13 +696,13 @@ border-radius:6px;padding:6px 12px;cursor:pointer}
 .missrow{color:var(--dim)}
 /* ---- loading 动画 ---- */
 #pg{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;
-background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2));box-shadow:0 0 12px rgba(217,119,87,.45);
+background:linear-gradient(90deg,var(--l0),var(--l1),var(--l2));box-shadow:0 0 12px var(--halo-1);
 transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .32s ease}
 #pg.on{opacity:1}
 #pg.indet{animation:pgsweep 1.15s ease-in-out infinite}
 @keyframes pgsweep{0%{transform:scaleX(.04)}55%{transform:scaleX(.72)}100%{transform:scaleX(.97)}}
 .spin{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px;border-radius:50%;
-border:2px solid rgba(217,119,87,.25);border-top-color:var(--l0);animation:spin .7s linear infinite}
+border:2px solid var(--halo-2);border-top-color:var(--l0);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .skel{height:12px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,var(--card) 25%,var(--soft) 37%,var(--card) 63%);
 background-size:400% 100%;animation:skel 1.25s ease-in-out infinite}
@@ -726,7 +726,7 @@ NAV_CSS = """
 body{padding-left:236px}
 .wrap{max-width:1240px}
 #prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:70;
-background:linear-gradient(90deg,var(--l0),var(--l1));box-shadow:0 0 8px rgba(217,119,87,.45);transition:width .08s linear}
+background:linear-gradient(90deg,var(--l0),var(--l1));box-shadow:0 0 8px var(--halo-1);transition:width .08s linear}
 nav.toc{position:fixed;top:0;left:0;bottom:0;width:236px;z-index:60;overflow:auto;padding:20px 12px 24px 14px;
 border-right:1px solid var(--line);background:var(--panel);scrollbar-width:thin}
 nav.toc .ttl{margin:0 0 10px;padding-left:8px;font-size:10.5px;letter-spacing:.14em;color:var(--dim2);text-transform:uppercase}
@@ -742,11 +742,11 @@ nav.toc .tail button{flex:1 1 46%;font:inherit;font-size:11.5px;color:var(--dim)
 border:1px solid var(--line);border-radius:6px;padding:5px 6px;cursor:pointer}
 nav.toc .tail button:hover{color:var(--txt);border-color:var(--l0)}
 #tocBtn{display:none;position:fixed;left:14px;bottom:16px;z-index:65;font:inherit;font-size:12px;color:var(--txt);
-background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;box-shadow:0 8px 20px rgba(20,20,19,.12)}
+background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;box-shadow:0 8px 20px rgba(20,19,16,.12)}
 @media (max-width:1240px){
 body{padding-left:0}
 .kai-top{padding-left:clamp(14px,3vw,26px)}
-nav.toc{transform:translateX(-101%);transition:transform .18s ease;box-shadow:14px 0 40px rgba(20,20,19,.16)}
+nav.toc{transform:translateX(-101%);transition:transform .18s ease;box-shadow:14px 0 40px rgba(20,19,16,.16)}
 nav.toc.open{transform:none}
 #tocBtn{display:block}
 }
@@ -758,11 +758,11 @@ code.i.fn::after{content:"\2197";position:absolute;right:-11px;top:-3px;font-siz
 color:var(--ink);opacity:.86;transition:opacity .12s}
 code.i.fn:hover{color:var(--ink);background:var(--card);border-bottom-color:var(--ink);box-shadow:0 0 0 2px var(--card)}
 code.i.fn:hover::after{opacity:1}
-#reader{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,20,19,.55)}
+#reader{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,19,16,.55)}
 #reader.open{display:flex;align-items:center;justify-content:center;padding:34px 26px}
 #reader .box{width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;
 border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--paper),var(--paper));
-box-shadow:0 26px 70px rgba(20,20,19,.18)}
+box-shadow:0 26px 70px rgba(20,19,16,.18)}
 #reader.big .box{width:min(1560px,100%)}
 #reader .hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
 #reader .hd .p{font-family:var(--mono);font-size:12.4px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -779,7 +779,7 @@ border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 #reader .note2{padding:14px 16px;color:var(--dim);font-size:12px;white-space:pre-wrap;line-height:1.7}
 #reader .ld{padding:40px 16px;color:var(--dim);font-size:12.5px;white-space:pre-wrap;line-height:1.8}
 #ctx{position:fixed;z-index:95;display:none;min-width:250px;padding:6px;border:1px solid var(--line);border-radius:10px;
-background:var(--panel);box-shadow:0 16px 40px rgba(20,20,19,.16);font-size:12.5px}
+background:var(--panel);box-shadow:0 16px 40px rgba(20,19,16,.16);font-size:12.5px}
 #ctx.open{display:block}
 #ctx button{display:flex;width:100%;gap:8px;align-items:center;padding:7px 10px;border:0;border-radius:7px;
 background:none;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
@@ -820,7 +820,7 @@ border-radius:12px;background:var(--panel2);font-size:12.4px;color:var(--dim)}
 h2{scroll-margin-top:96px}
 .flow h2{scroll-margin-top:96px}
 #crumb{position:fixed;top:47px;left:236px;right:0;z-index:59;display:flex;align-items:center;gap:8px;
-padding:7px clamp(14px,3vw,26px);background:rgba(250,249,245,.94);backdrop-filter:blur(6px);
+padding:7px clamp(14px,3vw,26px);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);
 border-bottom:1px solid var(--line);font-size:12.2px;color:var(--dim2)}
 #crumb a{color:var(--dim);text-decoration:none;white-space:nowrap}
 #crumb a:hover{color:var(--l0)}
@@ -829,7 +829,7 @@ border-bottom:1px solid var(--line);font-size:12.2px;color:var(--dim2)}
 #crumb .hero{margin-left:auto;white-space:nowrap;color:var(--dim);font-size:11.6px}
 #toTop{position:fixed;right:20px;bottom:20px;z-index:66;display:none;align-items:center;gap:6px;
 font:inherit;font-size:12.2px;color:var(--txt);background:var(--panel);border:1px solid var(--line);
-border-radius:999px;padding:8px 15px;cursor:pointer;box-shadow:0 10px 24px rgba(20,20,19,.14)}
+border-radius:999px;padding:8px 15px;cursor:pointer;box-shadow:0 10px 24px rgba(20,19,16,.14)}
 #toTop.on{display:inline-flex}
 #toTop:hover{border-color:var(--l0);color:var(--l0)}
 @media (max-width:1240px){#crumb{left:0}#crumb .hero{display:none}}

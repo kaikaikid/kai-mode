@@ -109,8 +109,13 @@ def test_solid_and_broken_reported_together(tmp_path, monkeypatch):
 
 
 # ── 契约：判据登记在册、顺序不变 ───────────────────────────────────────────
-def test_check_is_registered_last():
+def test_check_is_registered_before_ui_group():
+    """host-root-links 之后只允许挂 ui-* 一组判据（统一 UI 面），别的事项不许插到后面。"""
     ids = [cid for cid, _t, _f in doctorlib.CHECKS]
-    assert ids[-1] == "host-root-links"
+    i = ids.index("host-root-links")
+    tail = ids[i + 1:]
+    assert tail, "host-root-links 现在不再是末项，尾部应有 ui-* 判据"
+    assert all(cid.startswith("ui-") for cid in tail), tail
+    assert "ui-registry" in tail
     titles = {cid: title for cid, title, _f in doctorlib.CHECKS}
     assert "软链" in titles["host-root-links"]

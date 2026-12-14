@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """kai-mode 统一 UI 构建器（零依赖，纯标准库）。
 
 职责
@@ -52,7 +52,23 @@ BANNED = {
     "#0f1216": "job 底色（改用 dark --paper）",
     "#0f1115": "控制台底色（改用 dark --paper）",
     "#f6f8fa": "审查台底色（改用 --paper）",
+    "#eda283": "看板皮肤深色强调橙（改用 --ochre 系令牌）",
+    "#8f4325": "看板皮肤强调橙深（改用 --ochre 系令牌）",
 }
+
+# 退役色值的 rgba/rgb 形态：与 BANNED 同罪，只认三元组不认透明度。
+# 页面要半透明一律用 ui/tokens.css 里的 --halo-* / --ink-* 令牌。
+BANNED_RGB = {
+    (217, 119, 87): "旧强调橙 rgba 形态（改用 var(--halo-1)/var(--halo-2)）",
+    (250, 249, 245): "旧纸色 rgba 形态（改用 var(--paper)/var(--ink-28)）",
+    (20, 20, 19): "旧墨色 rgba 形态（改用 var(--ink-72)/var(--ink-28)）",
+}
+
+RGB_RE = re.compile(r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})", re.I)
+
+# 页面自建 CSS 不得改写的字号宿主（字号只能来自 ui/tokens.css 的 --fs-* 令牌）
+SCALE_SELECTORS = ("body", "h1", "h2")
+FS_TOKEN_RE = re.compile(r"var\(\s*--fs-[a-z0-9-]+\s*\)")
 
 # 门禁扫描目标（人看得见的页面）
 SCAN = [
@@ -261,42 +277,104 @@ def build(write: bool = True) -> dict:
     }
 
 
+CSS_RULE_RE = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
+LITERAL_SIZE_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:px|rem|em|pt|%)|clamp\(|calc\(")
+
+
+def scan_text(text: str) -> dict:
+    """统计文本里的退役色命中：{形态: 次数}，形态形如 '#d97757' 或 'rgb(217,119,87)'。"""
+    low = text.lower()
+    hits = {}
+    for hex_val in BANNED:
+        n = low.count(hex_val.lower())
+        if n:
+            hits[hex_val] = n
+    for triple in RGB_RE.findall(text):
+        rgb = tuple(int(part) for part in triple)
+        if rgb in BANNED_RGB:
+            key = "rgb(%d,%d,%d)" % rgb
+            hits[key] = hits.get(key, 0) + 1
+    return hits
+
+
+def _norm_selector(sel: str) -> str:
+    """选择器末位简单名：'html body' → 'body'，'h1:hover' → 'h1'。"""
+    sel = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel)
+    m = re.search(r"([a-zA-Z][a-zA-Z0-9-]*)\s*$", sel.strip())
+    return m.group(1).lower() if m else ""
+
+
+def _is_pseudo_element(sel: str) -> bool:
+    """h1::before / h2::after 这类是伪元素，字号归伪元素自己，不算改写宿主。"""
+    return bool(re.search(r"::?(before|after|marker|first-line|first-letter|placeholder|selection|backdrop)\b",
+                          sel, re.I))
+
+
+def ui_scale_violations(css: str) -> list:
+    """页面自建 CSS 在 body/h1/h2 上写死字号 → 违规列表 [(选择器, 声明, 原因)]。"""
+    out = []
+    for rule in CSS_RULE_RE.finditer(css):
+        selectors = [s.strip() for s in rule.group(1).split(",")]
+        targets = [s for s in selectors
+                   if _norm_selector(s) in SCALE_SELECTORS and not _is_pseudo_element(s)]
+        if not targets:
+            continue
+        for decl in rule.group(2).split(";"):
+            d = decl.strip()
+            if ":" not in d:
+                continue
+            key, val = d.split(":", 1)
+            key = key.strip().lower()
+            if key == "font-size":
+                if not FS_TOKEN_RE.search(val):
+                    out.append((targets[0], d, "font-size 未引 --fs-* 令牌"))
+            elif key == "font":
+                if LITERAL_SIZE_RE.search(val) and not FS_TOKEN_RE.search(val):
+                    out.append((targets[0], d, "font 简写含字面尺寸"))
+    return out
+
+
+def _style_blocks(html: str) -> list:
+    return re.findall(r"<style[^>]*>(.*?)</style>", html, re.S | re.I)
+
+
 def check(quiet: bool = False) -> int:
-    """扫描全站页面：退役色值 + 是否已接入统一外壳 + 深色机制是否唯一。"""
+    """扫描全站页面：退役色值 + 是否已接入统一外壳 + 深色机制是否唯一 + 字号尺度是否守令牌。"""
     rows = []
     offenders = 0
+    scale_total = 0
     for rel in SCAN:
         path = os.path.join(ROOT, rel)
         if not os.path.exists(path):
             continue
         text = _read(path)
-        low = text.lower()
-        hits = {}
-        for hex_val, why in BANNED.items():
-            n = low.count(hex_val.lower())
-            if n:
-                hits[hex_val] = n
+        hits = scan_text(text)
         alias = 'name="kai-alias"' in text
         migrated = "data-kai-shell" in text or "kai-ui.js" in text or alias
         media_dark = "prefers-color-scheme: dark" in text or "prefers-color-scheme:dark" in text
+        scale_hits = []
+        for block in _style_blocks(text):
+            scale_hits.extend(ui_scale_violations(block))
+        scale_total += len(scale_hits)
         if hits:
             offenders += sum(hits.values())
-        rows.append((rel, sum(hits.values()), migrated, media_dark, hits))
+        rows.append((rel, sum(hits.values()), migrated, media_dark, hits, len(scale_hits)))
 
     if not quiet:
-        print("ui-token 扫描（退役色值 / 统一外壳 / 深色机制）")
-        print("-" * 88)
-        for rel, n, migrated, media_dark, hits in rows:
+        print("ui-token 扫描（退役色值 / 统一外壳 / 深色机制 / 字号尺度）")
+        print("-" * 96)
+        for rel, n, migrated, media_dark, hits, scale_n in rows:
             flag = "OK " if n == 0 else "BAD"
-            print("%-4s %-52s 违规色值=%d  已接壳=%s  媒体查询深色=%s"
-                  % (flag, rel, n, "是" if migrated else "否", "是" if media_dark else "否"))
+            print("%-4s %-52s 违规色值=%d  已接壳=%s  媒体查询深色=%s  字号溢出=%d"
+                  % (flag, rel, n, "是" if migrated else "否", "是" if media_dark else "否", scale_n))
             if hits:
                 detail = "、".join("%s×%d" % (k, v) for k, v in sorted(hits.items()))
-                print("      " + detail)
-        print("-" * 88)
+                print("      退役色：" + detail)
+        print("-" * 96)
         done = sum(1 for r in rows if r[2])
-        print("共 %d 个页面；已接入统一外壳 %d 个；待迁移 %d 个；退役色值命中 %d 处"
-              % (len(rows), done, len(rows) - done, offenders))
+        print("共 %d 个页面；已接入统一外壳 %d 个；待迁移 %d 个；退役色值命中 %d 处；字号溢出 %d 处"
+              % (len(rows), done, len(rows) - done, offenders, scale_total))
+    # rc 只由退役色决定；字号尺度是棘轮项，由 doctor 的 ui-scale 判据带基线裁决。
     return 1 if offenders else 0
 
 

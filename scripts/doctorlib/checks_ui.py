@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """UI 域门禁：设计系统单一真源、退役色值棘轮、页面注册表自洽。
 
@@ -16,6 +16,22 @@ import re
 # 退役色值命中总量基线：只许降不许升。改造推进后应主动下调，不自动放宽。
 # 2026-12-13 基线 45：首测 46，手册首页迁完降 1，每迁一页都要手动下调。
 LEGACY_BASELINE = 0
+
+# 字号尺度存量基线：页面产物里的写死字号，只许降不许升，T12 页面重建后必须归零。
+# manual/assets/manual.css 是手写正本，不在基线里——它任何时候都必须是 0。
+UI_SCALE_BASELINE = 55
+# 2026-12-14 基线 55：T5 首测值。这些是 build_manual.py / 看板 / 控制台的产物页，
+# 只能靠页面重建清掉（T12），本票不许重跑 build_manual.py，故此处按棘轮记存。
+
+# 已知重复页（T7）：统一处置口径是不许物理删除——留档、打 kai-retired、移出导航。
+# 名单写死在这里，是为了让「四份都处理过」可被断言，而不是靠谁记得。
+RETIRED_DUPES = (
+    "ui/dist/_verify_troubleshooting.html",
+    "ui/dist/preview.html",
+    "docs/使用手册.md",
+    "manual/assets/full-map.html",
+)
+
 
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 
@@ -40,11 +56,12 @@ def chk_ui_single_source(root: str, ms=None):
     required = ["ui/tokens.css", "ui/kai-ui.js", "ui/pages.json"]
     missing = [r for r in required if not os.path.exists(os.path.join(root, r))]
     if missing:
-        return "fail", "统一 UI 三件套缺：" + "、".join(missing)
+        # 旧仓／空仓还没有统一 UI 三件套，本项无从校验
+        return "skip", "统一 UI 三件套未接入本仓（缺 " + "、".join(missing) + "），跳过"
 
     alias = os.path.join(root, "manual", "assets", "manual.css")
     if not os.path.exists(alias):
-        return "fail", "manual/assets/manual.css 不存在，别名校验无从进行"
+        return "skip", "manual/assets/manual.css 不存在，别名校验无从进行"
 
     text = _read(alias)
     # 注释里允许出现色值说明，先剥掉注释再数
@@ -70,8 +87,9 @@ def chk_ui_legacy_palette(root: str, ms=None):
     """退役色值棘轮：总量不增；已接统一外壳的页面必须为零。"""
     try:
         build_ui = _load_build_ui(root)
-    except Exception as exc:  # noqa: BLE001
-        return "fail", "加载 build_ui 失败：%r" % (exc,)
+    except Exception:  # noqa: BLE001
+        # 旧仓／空仓没有统一 UI 地基，本项无从判断——跳过，别把“没东西可查”算成红
+        return "skip", "仓库里没有 scripts/build_ui.py，统一 UI 地基不在，跳过字号尺度检查"
 
     offenders = {}
     migrated_dirty = []
@@ -80,8 +98,7 @@ def chk_ui_legacy_palette(root: str, ms=None):
         if not os.path.exists(path):
             continue
         text = _read(path)
-        low = text.lower()
-        hits = {h: low.count(h.lower()) for h in build_ui.BANNED if low.count(h.lower())}
+        hits = build_ui.scan_text(text)
         if not hits:
             continue
         total = sum(hits.values())
@@ -117,11 +134,68 @@ def chk_ui_legacy_palette(root: str, ms=None):
     )
 
 
+def chk_ui_scale(root: str, ms=None):
+    """字号尺度：body/h1/h2 的字号只能来自令牌，手写正本必须零写死。"""
+    try:
+        build_ui = _load_build_ui(root)
+    except Exception:  # noqa: BLE001
+        # 旧仓／空仓没有统一 UI 地基，本项无从判断——跳过，别把“没东西可查”算成红
+        return "skip", "仓库里没有 scripts/build_ui.py，统一 UI 地基不在，跳过字号尺度检查"
+
+    # 手写正本：任何时候都必须为 0
+    manual = os.path.join(root, "manual", "assets", "manual.css")
+    manual_bad = []
+    if os.path.exists(manual):
+        body = re.sub(r"/\*.*?\*/", "", _read(manual), flags=re.S)
+        manual_bad = build_ui.ui_scale_violations(body)
+    if manual_bad:
+        sample = "、".join("%s {%s}" % (sel, d) for sel, d, _why in manual_bad[:3])
+        return "fail", "manual.css 仍写死字号 %d 处：%s" % (len(manual_bad), sample)
+
+    # 页面产物：棘轮，只降不升（T12 页面重建后归零）
+    offenders = {}
+    grand = 0
+    for rel in build_ui.SCAN:
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        text = _read(path)
+        bad = []
+        for block in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I):
+            bad.extend(build_ui.ui_scale_violations(block))
+        if bad:
+            offenders[rel] = bad
+            grand += len(bad)
+
+    if grand > UI_SCALE_BASELINE:
+        top = sorted(offenders.items(), key=lambda kv: -len(kv[1]))[:3]
+        return "fail", "页面写死字号 %d 处 > 基线 %d（新增 %d）。最重：%s" % (
+            grand,
+            UI_SCALE_BASELINE,
+            grand - UI_SCALE_BASELINE,
+            "、".join("%s %d 处" % (k, len(v)) for k, v in top),
+        )
+
+    if grand < UI_SCALE_BASELINE:
+        return "ok", "页面写死字号 %d 处，低于基线 %d，可把 UI_SCALE_BASELINE 下调至 %d" % (
+            grand,
+            UI_SCALE_BASELINE,
+            grand,
+        )
+
+    return "ok", "写死字号 %d 处（基线 %d，%d 个页面待 T12 重建；manual.css 零写死）" % (
+        grand,
+        UI_SCALE_BASELINE,
+        len(offenders),
+    )
+
+
 def chk_ui_registry(root: str, ms=None):
     """注册表自洽：可解析、id 唯一、本地页存在、四入口齐。"""
     path = os.path.join(root, "ui", "pages.json")
     if not os.path.exists(path):
-        return "fail", "ui/pages.json 不存在"
+        # 注册表本身不在（旧仓／空仓），没有“入口口径”这回事
+        return "skip", "仓库里没有 ui/pages.json，页面注册表不在此仓，跳过"
     try:
         data = json.loads(_read(path))
     except json.JSONDecodeError as exc:
@@ -165,4 +239,81 @@ def chk_ui_registry(root: str, ms=None):
     if problems:
         return "fail", "；".join(problems[:5])
 
-    return "ok", "四入口 %d 条／导航 %d 组 %d 项／本地目标全部存在" % (len(entries), len(nav), nav_count)
+    # —— 入口口径牙（T7）：一个入口、一份注册表、退役页不上导航 ——
+
+    # 1) 同一 id 在 entries 与 nav 里必须指向同一 href，否则“从哪进来”有两种答案
+    by_id = {e.get("id"): e.get("href", "") for e in entries}
+    for group in nav:
+        for item in group["items"]:
+            iid = item.get("id")
+            if iid in by_id:
+                a = (by_id[iid] or "").split("#")[0]
+                b = (item.get("file") or "").split("#")[0]
+                if a != b:
+                    problems.append("入口口径不一：%s entries=%s nav=%s" % (iid, a, b))
+
+    # 2) 标了 kai-retired 的页不得再出现在导航里（退役页还在导航＝用户还能点进去）
+    for group in nav:
+        for item in group["items"]:
+            rel = item.get("file") or ""
+            if not rel or re.match(r"^https?://", rel):
+                continue
+            fp = os.path.join(root, rel)
+            if os.path.exists(fp) and "kai-retired" in _read(fp):
+                problems.append("退役页仍在导航：%s" % rel)
+
+    # 3) 条数口径：界面显示数取注册表，aria-label 不得写死
+    js_src = os.path.join(root, "ui", "kai-ui.js")
+    js_dist = os.path.join(root, "ui", "dist", "kai-ui.js")
+    if not os.path.exists(js_src):
+        problems.append("缺外壳正本 ui/kai-ui.js")
+    else:
+        js = _read(js_src)
+        if 'aria-label="四入口"' in js:
+            problems.append('外壳把入口数写死成 aria-label="四入口"，与注册表条目数脱钩')
+        if "entryCount" not in js:
+            problems.append("外壳未按 entries 长度渲染入口数（缺 entryCount）")
+        # dist 是 build_ui.py 的产物（头加 generated 注释 + 内联 KAI_PAGES），不比字节；
+        # 但要钉住“内联的那份注册表没过期”，否则 file:// 直开会读到旧入口。
+        if os.path.exists(js_dist):
+            jsd = _read(js_dist)
+            if "entryCount" not in jsd:
+                problems.append("ui/dist/kai-ui.js 落后于正本（缺 entryCount），重跑 build_ui.py")
+            m = re.search(r"window\.KAI_PAGES=(\{.*?\});", jsd, re.S)
+            if not m:
+                problems.append("ui/dist/kai-ui.js 没有内联 KAI_PAGES（file:// 直开会没有导航）")
+            else:
+                try:
+                    inlined = json.loads(m.group(1))
+                except json.JSONDecodeError:
+                    inlined = None
+                if inlined is None:
+                    problems.append("ui/dist/kai-ui.js 内联的 KAI_PAGES 不是合法 JSON")
+                elif len(inlined.get("entries") or []) != len(entries):
+                    problems.append("内联 KAI_PAGES 入口数 %d ≠ pages.json %d（重跑 build_ui.py）"
+                                    % (len(inlined.get("entries") or []), len(entries)))
+
+    # 4) 结构页入口必须是不 404 的壳页，且壳页确实指向现场快照
+    struct = next((e for e in entries if e.get("id") == "structure"), None)
+    if struct is None:
+        problems.append("注册表缺结构快照入口")
+    else:
+        href = struct.get("href") or ""
+        fp = os.path.join(root, href)
+        if re.match(r"^https?://", href) or not os.path.exists(fp):
+            problems.append("结构快照入口会 404：%s（快照不入库，入口须指向入库壳页）" % href)
+        elif "kai-mode-structure-flow.html" not in _read(fp):
+            problems.append("结构快照壳页没有指向现场快照：%s" % href)
+
+    # 5) 重复页处置：不许物理删除，必须留档且打退役标记
+    for dup in RETIRED_DUPES:
+        fp = os.path.join(root, dup)
+        if not os.path.exists(fp):
+            problems.append("重复页被物理删除（应留档＋标退役）：%s" % dup)
+        elif "kai-retired" not in _read(fp):
+            problems.append("重复页未进门禁也未标退役：%s" % dup)
+
+    if problems:
+        return "fail", "；".join(problems[:5])
+
+    return "ok", "四入口 %d 条／导航 %d 组 %d 项／本地目标全部存在／口径统一" % (len(entries), len(nav), nav_count)

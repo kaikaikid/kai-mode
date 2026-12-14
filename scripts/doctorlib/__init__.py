@@ -90,6 +90,7 @@ from .common import canon_scan, load_magpie_sync  # noqa: F401
 from .checks_ui import (
     chk_ui_single_source,
     chk_ui_legacy_palette,
+    chk_ui_scale,
     chk_ui_registry,
 )
 
@@ -150,6 +151,7 @@ CHECKS = (
     ("host-root-links", "宿主根入口全软链（防漂移回实体）", chk_host_root_links),
     ("ui-single-source", "UI 单一真源（令牌/组件/注册表三件套，别名层零字面色值）", chk_ui_single_source),
     ("ui-legacy-palette", "退役色值棘轮（总量不增／已接壳页面必须为零）", chk_ui_legacy_palette),
+    ("ui-scale", "字号尺度（body/h1/h2 只认 --fs-* 令牌，manual.css 零写死）", chk_ui_scale),
     ("ui-registry", "页面注册表自洽（id 唯一／本地目标都存在）", chk_ui_registry),
 )
 

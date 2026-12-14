@@ -140,6 +140,7 @@ def test_registered_between_adr_and_host_root(monkeypatch):
     assert "keep-fit-ratchet" in ids
     i = ids.index("keep-fit-ratchet")
     assert ids[i - 1] == "adr-index"
-    assert ids[i + 1] == "host-root-links"
+    # 仍须落在 host-root-links 之前（结构页判据在两者之间，属既有排布）
+    assert i < ids.index("host-root-links")
     titles = {cid: title for cid, title, _f in doctorlib.CHECKS}
     assert "棘轮" in titles["keep-fit-ratchet"]

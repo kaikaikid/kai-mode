@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="kai-base" content="../">
+<meta name="description" content="结构快照入口壳页：现场快照在仓外，本页保证入口不 404。">
+<title>结构快照 · 入口</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  html { color-scheme: dark light; }
+  body {
+    margin: 0;
+    padding: var(--sp-6) var(--sp-5);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--fs-read);
+    line-height: var(--lh-read);
+  }
+  header { max-width: 70ch; margin-bottom: var(--sp-5); }
+  h1 { font-size: var(--fs-doc-title); line-height: 1.15; margin: 0 0 var(--sp-3); }
+  h2 { font-size: var(--fs-doc-h2); margin: var(--sp-5) 0 var(--sp-2); }
+  p { margin: 0 0 var(--sp-3); color: var(--ink-72); }
+  code, pre { font-family: var(--font-mono); font-size: var(--fs-meta); }
+  pre {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    padding: var(--sp-3);
+    overflow-x: auto;
+  }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  .frame {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2);
+    overflow: hidden;
+    background: var(--card);
+    margin-top: var(--sp-4);
+  }
+  .frame iframe { display: block; width: 100%; height: 76vh; border: 0; }
+  .hint { font-size: var(--fs-label); color: var(--ink-55); margin-top: var(--sp-2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>结构快照</h1>
+  <p>快照本身是现场生成件（含 HEAD／哈希／mtime，每次重跑都变），不进仓库。本页是它的固定入口：
+     快照在，就直接渲染；快照不在（刚 clone 的机器），这里给出生成命令和已发布 artifact 的出口，
+     不再是一个 404。</p>
+</header>
+
+<section>
+  <h2>本地快照</h2>
+  <div class="frame">
+    <iframe src="../../kai-mode-structure-flow.html" title="kai-mode 结构快照（现场生成）" loading="lazy"></iframe>
+  </div>
+  <p class="hint">上面若报「找不到文件」，说明本机还没生成过快照，按下面一条命令补上即可。</p>
+</section>
+
+<section>
+  <h2>生成</h2>
+  <pre>python scripts/build_kai_mode_map.py</pre>
+  <p>生成后本页自动可见，无需改任何路径。</p>
+</section>
+
+<section>
+  <h2>已发布 artifact</h2>
+  <p>不想本地生成，就看仓库绑定的 artifact：
+     <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/" rel="noreferrer" target="_blank">结构快照 · artifact</a>。
+     同页也登记在 <code>ui/pages.json</code> 的 entries／nav 里，入口口径只有这一处。</p>
+</section>
+</body>
+</html>
