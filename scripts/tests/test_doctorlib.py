@@ -87,6 +87,8 @@ EXPECTED_IDS = [
     "ui-legacy-palette",
     "ui-scale",
     "ui-registry",
+    "artifact-fresh",
+    "fact-sync",
 ]
 
 DOMAIN_FILES = sorted(p.name for p in PKG.glob("checks_*.py"))

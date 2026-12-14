@@ -119,7 +119,8 @@ def test_repo_pages_do_not_exceed_scale_baseline():
         path = ROOT / rel
         if not path.exists():
             continue
-        html = path.read_text(encoding="utf-8", errors="replace")
+        # 与 checks_ui 同口径：<template> 里的内嵌原生文档不计本站尺度
+        html = checks_ui._strip_embedded_docs(path.read_text(encoding="utf-8", errors="replace"))
         for block in _style_blocks(html):
             total += len(build_ui.ui_scale_violations(block))
     assert total <= checks_ui.UI_SCALE_BASELINE
@@ -131,7 +132,8 @@ def test_repo_pages_hold_zero_retired_colors():
         path = ROOT / rel
         if not path.exists():
             continue
-        total += sum(build_ui.scan_text(path.read_text(encoding="utf-8", errors="replace")).values())
+        text = checks_ui._strip_embedded_docs(path.read_text(encoding="utf-8", errors="replace"))
+        total += sum(build_ui.scan_text(text).values())
     assert total == 0
 
 

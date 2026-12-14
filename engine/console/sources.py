@@ -93,6 +93,9 @@ DOMAIN_OF = {
     "ui-legacy-palette": "ui",
     "ui-scale": "ui",
     "ui-registry": "ui",
+    "artifact-fresh": "ui",
+    # 手册事实同步（技能数／插件数／ADR 数／默认入口）
+    "fact-sync": "manual",
 }
 DOMAIN_TITLE = {
     "core": "内核与契约",

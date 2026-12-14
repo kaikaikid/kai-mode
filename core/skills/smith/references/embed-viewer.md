@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: 945a3962ac84e5fbd987eabff3d5a424_5303bc1df7ac11f191f5525400f8a581
+    ReservedCode1: MzFOnt2qgKFn8btpgCu/osi6s7msO31EwKa6Hk0pR5bHcaKVDd9uCsw8Mx8hrd8kptu8Djv2dCtH4YLMw5NXj30oV1uIUckxmV8MuNfPGHhowOA4BZNTymKsMng20OmbI/26M6lrn+iS1tL7KlcPsnSQ5ZygibToSvwSRk0XI+7QeITSVDsW3oaY58U=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: 945a3962ac84e5fbd987eabff3d5a424_5303bc1df7ac11f191f5525400f8a581
+    ReservedCode2: MzFOnt2qgKFn8btpgCu/osi6s7msO31EwKa6Hk0pR5bHcaKVDd9uCsw8Mx8hrd8kptu8Djv2dCtH4YLMw5NXj30oV1uIUckxmV8MuNfPGHhowOA4BZNTymKsMng20OmbI/26M6lrn+iS1tL7KlcPsnSQ5ZygibToSvwSRk0XI+7QeITSVDsW3oaY58U=
+---
+
 # 把原生 Viewer 接进页面
 
 Viewer 是自成一体的 document：自带样式表、自带脚本、自己管主题与导出。接进宿主页面
@@ -82,3 +93,36 @@ Root 都会让这 40+ 处引用指向宿主根节点——Shadow Root 更是直�
 5. 不新窗：导出、分享、外部链接点击，当前窗口页数不增加。
 
 五项里有任何一项不通过，回退到另一条路，不要在中间状态打补丁。
+
+## 五、本仓两处落地记录（2026-12-14）
+
+工作台 `workbench/dist/index.html` 里两个原生页都走了 A 路，手法相同，参数不同：
+
+| 页 | 源 | 内嵌后 srcdoc 长度 | 验收入 |
+|---|---|---|---|
+| 结构快照 | `ui/dist/structure-viewer.html` | 971 284 B | 主题 dark↔light 可切、SVG 1 张、脚本 5 段、`window.getElementById` 为 function |
+| 记忆控制台 | `ui/dist/memory-console.html` | 299 251 B | 7 张 card 全渲染、入口条 0、`window.open` 被锁成 `null` |
+
+落地时踩到四个坑，后续接入照抄：
+
+1. **承载用 `<template>`，不用 JSON 串**。`<template>` 里的内容不进 DOM、不执行脚本、
+   不会被解析器当成正文渲染，`tpl.innerHTML` 取出来就是原文。体积大时比转义成 JSON
+   干净得多（JSON 要处理引号、换行、`</script>`）。构建期必须把 `</template>` 当毒丸：
+   源文件里若出现就直接 `SystemExit`，否则会把宿主页提前闭合。
+2. **首次切入才赋值**。`fr.srcdoc = tpl.innerHTML` 后立刻置 `data-loaded="1"`，按
+   `data-loaded !== "1"` 判重入。否则每次切页都重赋，Viewer 会被反复重建。
+3. **`sandbox` 用白名单，不带 `allow-popups`**。`allow-scripts allow-same-origin
+   allow-downloads` 三项够用：脚本要跑、主题要读 localStorage、导出要能下载。
+   `allow-same-origin` 与 `allow-scripts` 同给会削弱沙箱隔离，但这里内嵌的是自家产物、
+   且需要 localStorage 存主题，取舍如此。
+4. **时序：页级脚本 flush 早于路由激活会漏初始化**。工作台先 `paintTheme()` 再
+   `go()`，若页级脚本注册完 `WB_INIT` 时路由已经激活过该页，`inited[id]` 已置 true，
+   钩子永不执行。修法二选一：激活时按 `hooks.length && !inited[id]` 判定，或在壳脚本
+   尾部挂 `window.__wbFlush`，索引页 init 末尾回调一次。
+
+另有一条**门禁口径**要一起改，否则假红刷屏：内嵌文档活在自己的 document 里，样式在
+自己作用域生效，既不吃本站 `--fs-*` 令牌，也不该受本站退役色值约束。量色值与字号之前，
+先用 `<template\b[^>]*>.*?</template>` 把内嵌段剔掉，只量本站自己写的部分（色值扫描、
+字号棘轮、以及对应的两条单测都要同步这个口径）。
+
+*（内容由AI生成，仅供参考）*

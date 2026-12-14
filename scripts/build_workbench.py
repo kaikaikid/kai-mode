@@ -61,13 +61,30 @@ ARTIFACT_SOURCES = {
     "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",   # 造 agent 输入卡
     "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",        # 中控台
     "dz7lr27xqsanj2vpmwoje7g6fi": "kai-mode-structure-flow.html",         # 结构快照现场版
-    # rd5u47nokqchzmnfj2xgxbw7v4（记忆控制台）仓内无静态源，只能外链
+    # 记忆控制台本身无静态源，这份是 scripts/capture_memory_console.py 落的快照：
+    # 抓运行时页面 -> 剥掉它自带的四个入口顶栏 -> 注内嵌护栏，再进工作台
+    "rd5u47nokqchzmnfj2xgxbw7v4": "ui/dist/memory-console.html",
 }
 
 # 工作台内用的短标签（pages.json 里的 label 是给旧导航写的，带壳页说明）
+# 走原生 Viewer 内嵌的页：pid -> 仓内 Viewer 文件。
+# 这些页不再把源 HTML 拆成正文+样式+脚本并进本站，而是整份放进 <template>，
+# 首次切入时赋给 iframe.srcdoc——Viewer 必须待在自己的 document 里才能工作。
+VIEWER_PAGES = {
+    "structure": "ui/dist/structure-viewer.html",
+    "console": "ui/dist/memory-console.html",
+}
+
+VIEWER_BOOT_JS = """  var tpl = root.querySelector('template[id="wb-viewer-src-%s"]');
+  var fr = root.querySelector('iframe.wb-viewer');
+  if (tpl && fr && fr.getAttribute('data-loaded') !== '1') {
+    fr.srcdoc = tpl.innerHTML;
+    fr.setAttribute('data-loaded', '1');
+  }"""
+
 LABEL_OVERRIDE = {
     "structure": "结构快照",
-    "console": "记忆控制台（另开）",
+    "console": "记忆控制台",
     "console-center": "中控台",
     "make-agent-input": "造 agent 输入卡",
 }
@@ -133,6 +150,15 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sa
 .wb-page > .kai-main-body > .kicker:first-child{margin-top:0}
 .wb-page iframe{max-width:100%;border:0}
 .wb-page svg{max-width:100%}
+
+/* 原生 Viewer 页：宿主只给位置，交互全在框内完成 */
+.wb-page[data-page="structure"]{padding:0}
+.wb-viewer-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px clamp(16px,3vw,44px);border-bottom:1px solid var(--line);
+  font-size:var(--fs-meta);color:var(--ink-60)}
+.wb-viewer-bar strong{color:var(--ink);font-size:var(--fs-card-title)}
+.wb-viewer-host{height:calc(100vh - 148px);min-height:620px}
+.wb-viewer{width:100%;height:100%;border:0;display:block;background:var(--paper)}
 @media (max-width:900px){
   .wb-app{grid-template-rows:auto minmax(0,1fr)}
   .wb-top{flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);height:auto}
@@ -228,9 +254,9 @@ SHELL_JS = """
     Array.prototype.forEach.call(mainEl.children, function (el) {
       if (el.hasAttribute('data-page')) el.hidden = el !== page;
     });
-    if (!inited[id]) {
+    var hooks = (window.WB_INIT && window.WB_INIT[id]) || [];
+    if (hooks.length && !inited[id]) {
       inited[id] = true;
-      var hooks = (window.WB_INIT && window.WB_INIT[id]) || [];
       for (var i = 0; i < hooks.length; i++) {
         try { hooks[i](page); } catch (err) { console.error('[wb] init ' + id + '#' + i, err); }
       }
@@ -274,6 +300,15 @@ SHELL_JS = """
   });
 
   paintTheme();
+
+  // 页级脚本在 body 末尾才登记 WB_INIT，首屏那次 go() 必然扑空。
+  // 让产物里登记的脚本跑完后回头补一次，首屏页的 init 才不会丢。
+  window.__wbFlush = function () {
+    if (!current) return;
+    inited[current] = false;
+    activate(current);
+  };
+
   var start = (location.hash || '').replace(/^#\/?/, '');
   go(start || (flat[0] && flat[0].item.id), true);
 })();
@@ -470,7 +505,38 @@ def build_pages(pages: dict, token_names: set):
     seen_script = set()
     meta = {}
 
+    def take_viewer(pid, label, src):
+        """原生 Viewer 页：占位 iframe + 模板承载全文，首次切入时注入 srcdoc。
+
+        为什么不把 Viewer 的样式和脚本直接并进本站：Viewer 自带 4 段 style、5 段
+        script、211 个元素 id、118 处 document.getElementById、40+ 处
+        document.documentElement，还有一支 MutationObserver 盯着 documentElement。
+        本站只有一个 <html>，塞进 <section> 或 Shadow Root 都会让这些引用指向宿主根
+        （Shadow 更狠，内部 id 不进 document 索引，118 处查询全落空）。这是作用域
+        问题，改样式改不回来。所以让它留在自己的 document 里，宿主只负责摆放。
+
+        sandbox 里不给 allow-popups：Viewer 里任何 window.open 都被挡掉，天然满足
+        「不另开新窗」；allow-same-origin 保住它自己的 localStorage 与 Blob 导出。
+        """
+        viewer = _read(os.path.join(ROOT, src))
+        if "</template" in viewer.lower():
+            raise SystemExit("Viewer 里含 </template>，模板承载会被截断：" + src)
+        bar = ('<div class="wb-viewer-bar"><strong>%s</strong>'
+               '<span>原生 Viewer：可缩放、切主题、导出 SVG；内容在独立文档里，'
+               '不跳页、不另开新窗</span></div>' % label)
+        sections.append(
+            '<section class="wb-page" data-page="%s" data-src="%s" hidden>\n%s\n'
+            '<div class="wb-viewer-host"><iframe class="wb-viewer" title="%s（交互视图）" '
+            'sandbox="allow-scripts allow-same-origin allow-downloads" loading="lazy"></iframe>'
+            '</div>\n<template id="wb-viewer-src-%s">%s</template>\n</section>'
+            % (pid, src, bar, label, pid, viewer)
+        )
+        scripts.append([pid, VIEWER_BOOT_JS % pid])
+        meta[pid] = {"title": label, "src": src, "viewer": True}
+
     def take(pid, label, src):
+        if pid in VIEWER_PAGES:
+            return take_viewer(pid, label, VIEWER_PAGES[pid])
         html = _read(os.path.join(ROOT, src))
         inner = rewrite_links(strip_page_header(extract_shell(html)))
         for css in collect_styles(html, token_names, pid):
@@ -535,6 +601,7 @@ def render_index(tokens: str, nav: list, sections: list, styles: list, scripts: 
         q = json.dumps(pid)
         init_src.append("(window.WB_INIT[%s]=window.WB_INIT[%s]||[]).push(function(root){\n%s\n});"
                         % (q, q, js))
+    init_src.append("if (window.__wbFlush) window.__wbFlush();")
     css_pages = "\n".join(styles)
     html_sections = "\n".join(sections)
     return f"""<!DOCTYPE html>
@@ -607,7 +674,7 @@ def build(check: bool = False) -> int:
         if _read(STAMP).strip() != stamp_now:
             print("build_workbench --check: 产物与当前源码不一致，请重跑 python scripts/build_workbench.py")
             return 1
-        print("build_workbench --check: 单文件产物由当前源码生成（指纹一致，无 iframe）")
+        print("build_workbench --check: 单文件产物由当前源码生成（指纹一致，无套壳 iframe）")
         return 0
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -619,10 +686,18 @@ def build(check: bool = False) -> int:
     with open(os.path.join(OUT_DIR, "files.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump({"file_path": entry, "files": {}}, fh, ensure_ascii=False, indent=1)
 
-    if "<iframe" in index_html.lower():
-        raise SystemExit("build_workbench: 产物里仍有 iframe，套壳未清干净")
+    if re.search(r'<iframe[^>]*\ssrc\s*=', index_html, re.I):
+        raise SystemExit("build_workbench: 产物里有 src 型 iframe（套壳），只允许 srcdoc 内嵌")
+    if "wb-viewer-src-" in index_html:
+        if "iframe.wb-viewer" not in index_html or "srcdoc" not in index_html:
+            raise SystemExit("build_workbench: Viewer 模板与 iframe/srcdoc 注入不配套")
+        for pid in VIEWER_PAGES:
+            if 'wb-viewer-src-%s"' % pid not in index_html:
+                raise SystemExit("build_workbench: 缺 Viewer 模板 %s" % pid)
+    if 'sandbox="' in index_html and "allow-popups" in index_html:
+        raise SystemExit("build_workbench: Viewer sandbox 不许放 allow-popups（会另开新窗）")
     size = os.path.getsize(entry)
-    print("build_workbench: 入口 workbench/dist/index.html（单文件，无 iframe）")
+    print("build_workbench: 入口 workbench/dist/index.html（单文件，无套壳 iframe）")
     print("  %d 页 · %d 分组 · %d 段样式 · %d 段页级脚本 · %.1f KB"
           % (len(sections), len(nav), len(styles), len(scripts), size / 1024))
     print("  令牌唯一来源 ui/tokens.css（%d 条变量，tokens %s）" % (len(token_names), token_tag))

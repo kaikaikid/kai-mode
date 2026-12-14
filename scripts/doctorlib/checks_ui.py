@@ -84,6 +84,17 @@ def chk_ui_single_source(root: str, ms=None):
     )
 
 
+# 内嵌原生文档：结构快照 Viewer、记忆控制台这类页没有可拆的静态源，整份塞进
+# <template> 再赋给 iframe.srcdoc。它们活在自己的 document 里，样式在自己的
+# 作用域生效，既不吃本站 --fs-* 令牌，也不该受本站退役色值约束——拿本站尺子量
+# 外部文档只会量出一堆假红。所以量之前先把这部分剔掉，只量本站自己写的部分。
+TEMPLATE_BLOCK_RE = re.compile(r"<template\b[^>]*>.*?</template>", re.S | re.I)
+
+
+def _strip_embedded_docs(text: str) -> str:
+    return TEMPLATE_BLOCK_RE.sub("", text)
+
+
 def chk_ui_legacy_palette(root: str, ms=None):
     """退役色值棘轮：总量不增；已接统一外壳的页面必须为零。"""
     try:
@@ -98,7 +109,7 @@ def chk_ui_legacy_palette(root: str, ms=None):
         path = os.path.join(root, rel)
         if not os.path.exists(path):
             continue
-        text = _read(path)
+        text = _strip_embedded_docs(_read(path))
         hits = build_ui.scan_text(text)
         if not hits:
             continue
@@ -160,7 +171,7 @@ def chk_ui_scale(root: str, ms=None):
         path = os.path.join(root, rel)
         if not os.path.exists(path):
             continue
-        text = _read(path)
+        text = _strip_embedded_docs(_read(path))
         bad = []
         for block in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I):
             bad.extend(build_ui.ui_scale_violations(block))
