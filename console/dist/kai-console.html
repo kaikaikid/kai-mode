@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN" data-kai-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kai-mode 中控台</title>
+<meta name="kai-api" content="http://127.0.0.1:8892">
+<meta name="kai-sections" content="home, manual, board, memory, doctor">
+<meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
+<style>
+/* kai-mode 统一设计系统 · 唯一令牌来源
+ * 规则：本文件是全站唯一色板与排版来源。页面不得自建色值、不得引入品牌蓝、不得新增灰阶。
+ * 派生自 StackD 设计规范（ink on paper）。改版只需改这里。
+ */
+
+:root {
+  /* 纸张与墨水 */
+  --paper: #FFFFFF;
+  --card: #F2F2F0;
+  --soft: #F3F2F0;
+  --ink: #141310;
+  --ink-72: rgba(20, 19, 16, .72);
+  --ink-55: rgba(20, 19, 16, .55);
+  --ink-42: rgba(20, 19, 16, .42);
+  --ink-28: rgba(20, 19, 16, .28);
+  --line: rgba(20, 19, 16, .10);
+
+  /* 语义色：一个屏最多一个强调 */
+  --olive: #6C8544;   /* 成功 / 通过 / 在线 */
+  --wine: #901919;    /* 失败 / 阻塞 */
+  --ochre: #BE9344;   /* 需注意 / 计数 / 唯一强调 */
+  --lilac: #C9B8FF;   /* AI / 模型产物 */
+
+  /* 结构分层（替代旧 --l0..--l4 与自建五色） */
+  --layer-1: var(--ink);
+  --layer-2: var(--olive);
+  --layer-3: var(--ochre);
+  --layer-4: var(--lilac);
+  --layer-5: var(--wine);
+
+  /* 字 */
+  --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-label: 11px;
+  --fs-meta: 12px;
+  --fs-body: 14px;
+  --fs-card-title: 15px;
+  --fs-screen-title: 26px;
+  --fs-number: 28px;
+
+  /* 长文页尺度（手册/文档）：与界面尺度分档，页面一律引用这两个令牌，不得写死 px。
+     值即 T5 时点的实测，改值属页面重建（T12）范畴。 */
+  --fs-read: 16px;
+  --lh-read: 1.75;
+  --fs-doc-title: clamp(30px, 4.2vw, 44px);
+  --fs-doc-h2: 24px;
+  --fs-page-title: 22px;
+  --fs-sub-title: 18px;
+
+  /* 光晕（旧强调橙的半透明替身，页面不得再写旧橙的 rgba 字面量） */
+  --halo-1: rgba(190, 147, 68, .45);
+  --halo-2: rgba(190, 147, 68, .25);
+
+  /* 形状与深度 */
+  --r-card: 28px;
+  --r-inner: 20px;
+  --r-input: 14px;
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
+
+  /* 空间 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --container: 75rem;
+
+  /* 动效 */
+  --spring-pop: cubic-bezier(.34, 1.8, .5, 1);
+  --spring-soft: cubic-bezier(.3, 1.3, .5, 1);
+  --ease: cubic-bezier(.3, .7, .4, 1);
+}
+
+html[data-theme="dark"] {
+  --paper: #0B0A09;
+  --card: #141310;
+  --soft: #22211E;
+  --ink: #F2F0EC;
+  --ink-72: rgba(242, 240, 236, .72);
+  --ink-55: rgba(242, 240, 236, .55);
+  --ink-42: rgba(242, 240, 236, .42);
+  --ink-28: rgba(242, 240, 236, .28);
+  --line: rgba(242, 240, 236, .12);
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .55);
+  /* 强调色不随主题变：语义要保持可识别 */
+}
+
+/* ---------- 基础 ---------- */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+h1 { font-size: var(--fs-screen-title); }
+h2 { font-size: var(--fs-card-title); }
+h3 { font-size: var(--fs-meta); color: var(--ink-55); font-weight: 500; }
+
+p { margin: 0 0 var(--sp-3); }
+
+code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
+
+/* ---------- 外壳：顶栏 ---------- */
+.kai-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: 60px;
+  padding: 0 var(--sp-4);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.2) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.kai-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-card-title);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kai-brand small {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  color: var(--ink-55);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.kai-entries {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.kai-entries::-webkit-scrollbar { display: none; }
+
+.kai-entry {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--spring-soft);
+}
+
+.kai-entry:hover { background: var(--soft); color: var(--ink); }
+
+.kai-entry[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kai-theme-toggle {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform .2s var(--spring-pop);
+}
+
+.kai-theme-toggle:active { transform: scale(.92); }
+
+/* ---------- 外壳：侧栏 + 内容 ---------- */
+.kai-frame {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--sp-6);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-16);
+}
+
+.kai-sidebar {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  padding-right: var(--sp-2);
+}
+
+.kai-nav-group { margin-bottom: var(--sp-5); }
+
+.kai-nav-group > h3 {
+  margin: 0 0 var(--sp-2) var(--sp-3);
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.kai-nav-item {
+  display: block;
+  padding: 7px var(--sp-3);
+  border-radius: var(--r-input);
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  transition: background .16s var(--ease), color .16s var(--ease), transform .16s var(--spring-soft);
+}
+
+.kai-nav-item:hover { background: var(--soft); color: var(--ink); transform: translateX(2px); }
+
+.kai-nav-item[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; }
+
+.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+
+.kai-main { min-width: 0; }
+
+.kai-main > header { margin-bottom: var(--sp-6); }
+
+.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: 6px 0 0; }
+
+/* ---------- 卡片与栅格 ---------- */
+.kai-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+.kai-card {
+  grid-column: span 12;
+  padding: var(--sp-5);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.kai-card--plain { background: var(--paper); border: 1px solid var(--line); }
+.kai-card--span6 { grid-column: span 6; }
+.kai-card--span4 { grid-column: span 4; }
+.kai-card--span3 { grid-column: span 3; }
+
+@media (max-width: 900px) {
+  .kai-card--span6, .kai-card--span4, .kai-card--span3 { grid-column: span 12; }
+}
+
+.kai-card > h2 { margin-bottom: var(--sp-3); }
+
+.kai-section { margin-top: var(--sp-12); }
+
+/* ---------- 统计卡 ---------- */
+.kai-stat { display: flex; flex-direction: column; gap: 4px; }
+
+.kai-stat .kai-label {
+  font-size: var(--fs-label);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.kai-stat .kai-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-number);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kai-stat .kai-delta { font-size: var(--fs-meta); color: var(--ink-55); }
+.kai-stat .kai-delta[data-tone="up"] { color: var(--olive); }
+.kai-stat .kai-delta[data-tone="down"] { color: var(--wine); }
+.kai-stat .kai-delta[data-tone="warn"] { color: var(--ochre); }
+
+/* ---------- 按钮 / 芯片 ---------- */
+.kai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition: transform .18s var(--spring-pop), background .18s var(--ease);
+}
+
+.kai-btn:hover { background: var(--card); }
+.kai-btn:active { transform: scale(.97); }
+
+.kai-btn--primary { background: var(--ink); color: var(--paper); }
+.kai-btn--primary:hover { background: var(--ink); opacity: .9; }
+
+.kai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: var(--fs-label);
+  color: var(--ink-72);
+  white-space: nowrap;
+}
+
+.kai-chip[data-tone="ok"] { color: var(--olive); }
+.kai-chip[data-tone="fail"] { color: var(--wine); }
+.kai-chip[data-tone="warn"] { color: var(--ochre); }
+.kai-chip[data-tone="ai"] { color: var(--ink); background: color-mix(in srgb, var(--lilac) 38%, var(--soft)); }
+
+/* ---------- 表格 ---------- */
+.kai-table { width: 100%; border-collapse: collapse; font-size: var(--fs-meta); }
+
+.kai-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+  padding: 0 var(--sp-3) var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kai-table td {
+  padding: 10px var(--sp-3) 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-72);
+  vertical-align: top;
+}
+
+.kai-table tr:last-child td { border-bottom: 0; }
+.kai-table .kai-key { color: var(--ink); font-family: var(--font-mono); }
+
+/* ---------- 状态位（空 / 载 / 错 / 成） ---------- */
+.kai-state {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.kai-state .kai-bot { flex: 0 0 auto; }
+
+.kai-state .kai-state-title { font-weight: 600; font-size: var(--fs-card-title); }
+.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: 2px; }
+
+.kai-bot { display: block; }
+.kai-bot circle, .kai-bot rect { fill: var(--ink); }
+.kai-bot .kai-bot-eye { fill: var(--paper); }
+
+.kai-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink-28);
+  vertical-align: middle;
+}
+
+.kai-dot[data-tone="ok"] { background: var(--olive); }
+.kai-dot[data-tone="fail"] { background: var(--wine); }
+.kai-dot[data-tone="warn"] { background: var(--ochre); }
+
+/* ---------- 标签页 ---------- */
+.kai-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.kai-tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-55);
+  font: inherit;
+  font-size: var(--fs-meta);
+  padding: 7px var(--sp-4);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s var(--spring-soft), color .2s var(--ease);
+}
+
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+
+/* ---------- 翻页 ---------- */
+.kai-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-12);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+
+.kai-pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-meta);
+  color: var(--ink-72);
+  max-width: 45%;
+}
+
+.kai-pager a:hover { color: var(--ink); }
+.kai-pager a small { font-size: var(--fs-label); color: var(--ink-42); letter-spacing: .05em; text-transform: uppercase; }
+.kai-pager .kai-next { margin-left: auto; text-align: right; }
+
+/* ---------- 图区（结构快照等） ---------- */
+.kai-figure {
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.kai-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--ink-55); }
+.kai-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kai-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-28); }
+
+/* ---------- 无障碍与降级 ---------- */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .kai-frame { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) var(--sp-4) var(--sp-12); }
+  .kai-sidebar { position: static; max-height: none; display: flex; gap: var(--sp-4); overflow-x: auto; margin-bottom: var(--sp-3); }
+  .kai-nav-group { margin: 0; flex: 0 0 auto; }
+  .kai-entry { padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+</style>
+<style>
+
+.kc-bar { justify-content: flex-start; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-float); }
+.kc-pane { display: none; }
+.kc-pane.is-on { display: block; }
+.kc-home { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto;
+  gap: var(--sp-3); height: calc(100vh - 200px); min-height: 420px; overflow: hidden; }
+.kc-panorama { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.kc-panorama svg { width: 100%; height: 100%; max-height: 100%; }
+.kc-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+.kc-advice { display: flex; align-items: center; gap: var(--sp-2); margin: 0; }
+.kc-stamp { margin: 0; }
+.kc-foot { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.kc-degrade { margin-top: var(--sp-3); }
+@media (max-width: 900px) {
+  .kc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-home { height: auto; min-height: 0; overflow: visible; }
+  .kc-panorama svg { height: auto; }
+}
+
+</style>
+</head>
+<body>
+<div data-kai-shell data-kai-active="console">
+<nav class="kai-tabs kc-bar" role="tablist" aria-label="中控台分区">
+<button class="kai-tab" type="button" role="tab" id="tab-home" data-pane="home" aria-controls="pane-home" aria-selected="true" tabindex="0">总览</button>
+<button class="kai-tab" type="button" role="tab" id="tab-manual" data-pane="manual" aria-controls="pane-manual" aria-selected="false" tabindex="-1">手册</button>
+<button class="kai-tab" type="button" role="tab" id="tab-board" data-pane="board" aria-controls="pane-board" aria-selected="false" tabindex="-1">看板</button>
+<button class="kai-tab" type="button" role="tab" id="tab-memory" data-pane="memory" aria-controls="pane-memory" aria-selected="false" tabindex="-1">记忆</button>
+<button class="kai-tab" type="button" role="tab" id="tab-doctor" data-pane="doctor" aria-controls="pane-doctor" aria-selected="false" tabindex="-1">体检</button>
+</nav>
+
+<section class="kc-pane is-on" id="pane-home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+  <div class="kc-home">
+    <figure class="kai-figure kc-panorama"><svg viewBox="0 0 900 312" role="img" aria-label="kai-mode 中控台全景：页面层、聚合层、数据层、产物层">
+<defs><marker id="arrowhead-emphasis" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-normal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-faint" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity=".55"/></marker></defs>
+<g data-swimlane-kind="external"><rect x="8" y="0" width="884" height="58" rx="12" fill="none" stroke="var(--ink-42)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="18" fill="currentColor" class="t-muted">页面层（单文件产物）</text></g>
+<g data-node-id="home" class="semantic-sigil s-external"><rect x="28" y="13" width="150" height="32" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="103" y="29" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">首页总览</text></g>
+<g data-node-id="manual" class="semantic-sigil s-external"><rect x="188" y="13" width="150" height="32" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="263" y="29" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">手册分区</text></g>
+<g data-node-id="board" class="semantic-sigil s-external"><rect x="348" y="13" width="150" height="32" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="423" y="29" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">看板分区</text></g>
+<g data-node-id="memory" class="semantic-sigil s-external"><rect x="508" y="13" width="150" height="32" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="583" y="29" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">记忆分区</text></g>
+<g data-node-id="doctor" class="semantic-sigil s-external"><rect x="668" y="13" width="150" height="32" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="743" y="29" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">体检分区</text></g>
+<g data-swimlane-kind="security"><rect x="8" y="68" width="884" height="58" rx="12" fill="none" stroke="var(--layer-4)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="86" fill="currentColor" class="t-muted">聚合层（只读转发）</text></g>
+<g data-node-id="agg" class="semantic-sigil s-security"><rect x="268" y="81" width="150" height="32" rx="8" fill="none" stroke="var(--layer-4)" stroke-width="1.4"/><text x="343" y="97" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">8892 聚合服务</text></g>
+<g data-swimlane-kind="backend"><rect x="8" y="136" width="884" height="58" rx="12" fill="none" stroke="var(--layer-1)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="154" fill="currentColor" class="t-muted">数据层（各自正本）</text></g>
+<g data-node-id="bank" class="semantic-sigil s-backend"><rect x="28" y="149" width="150" height="32" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="103" y="165" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">8891 bank</text></g>
+<g data-node-id="boardlive" class="semantic-sigil s-backend"><rect x="208" y="149" width="150" height="32" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="283" y="165" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">8791 看板</text></g>
+<g data-node-id="memapi" class="semantic-sigil s-backend"><rect x="388" y="149" width="150" height="32" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="463" y="165" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">8888 记忆</text></g>
+<g data-node-id="checks" class="semantic-sigil s-backend"><rect x="568" y="149" width="150" height="32" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="643" y="165" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">doctor 注册表</text></g>
+<g data-node-id="registry" class="semantic-sigil s-backend"><rect x="728" y="149" width="150" height="32" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="803" y="165" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">registry.json</text></g>
+<g data-swimlane-kind="database"><rect x="8" y="204" width="884" height="58" rx="12" fill="none" stroke="var(--layer-2)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="222" fill="currentColor" class="t-muted">产物层</text></g>
+<g data-node-id="artifact" class="semantic-sigil s-database"><rect x="308" y="217" width="150" height="32" rx="8" fill="none" stroke="var(--layer-2)" stroke-width="1.4"/><text x="383" y="233" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">artifact 发布</text></g>
+<path data-edge-from="home" data-edge-to="agg" data-edge-key="0" d="M 103 45 L 103 81" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/>
+<path data-edge-from="manual" data-edge-to="agg" data-edge-key="0" d="M 263 45 L 263 81" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/>
+<path data-edge-from="board" data-edge-to="agg" data-edge-key="0" d="M 423 45 L 423 81" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/>
+<path data-edge-from="memory" data-edge-to="agg" data-edge-key="0" d="M 583 45 L 583 81" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/>
+<path data-edge-from="doctor" data-edge-to="agg" data-edge-key="0" d="M 743 45 L 743 81" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/>
+<path data-edge-from="agg" data-edge-to="bank" data-edge-key="0" d="M 103 113 L 103 149" class="a-faint" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#arrowhead-faint)"/>
+<path data-edge-from="agg" data-edge-to="boardlive" data-edge-key="0" d="M 283 113 L 283 149" class="a-faint" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#arrowhead-faint)"/>
+<path data-edge-from="agg" data-edge-to="memapi" data-edge-key="0" d="M 463 113 L 463 149" class="a-faint" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#arrowhead-faint)"/>
+<path data-edge-from="agg" data-edge-to="checks" data-edge-key="0" d="M 643 113 L 643 149" class="a-faint" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#arrowhead-faint)"/>
+<path data-edge-from="agg" data-edge-to="registry" data-edge-key="0" d="M 803 113 L 803 149" class="a-faint" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.1" marker-end="url(#arrowhead-faint)"/>
+<path data-edge-from="boardlive" data-edge-to="artifact" data-edge-key="0" data-edge-label="发布" d="M 283 181 L 383 217" class="a-emphasis" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+<text x="20" y="286" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="external"><rect x="20" y="298" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="40" y="309" fill="currentColor" class="t-muted">页面</text></g><g data-legend-semantic-kind="security"><rect x="116" y="298" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="136" y="309" fill="currentColor" class="t-muted">聚合</text></g><g data-legend-semantic-kind="backend"><rect x="212" y="298" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="232" y="309" fill="currentColor" class="t-muted">数据正本</text></g><g data-legend-semantic-kind="database"><rect x="308" y="298" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="328" y="309" fill="currentColor" class="t-muted">产物</text></g>
+</svg></figure>
+    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">42</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">58</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">11</b><span class="kai-label">张 · 源 boards/kai-mode/board.json</span></div></div>
+    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 11 张、其中 11 张可领：先动手把手册分区（T13）填起来。</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T12:24:17+08:00（源 board.json）</p>
+  </div>
+</section>
+
+<section class="kc-pane" id="pane-manual" role="tabpanel" aria-labelledby="tab-manual" tabindex="0">
+  <div class="kai-card kai-card--plain">
+    <span class="kai-chip">T13</span>
+    <p class="kai-label">手册分区骨架已就位：分区容器、锚点、图元与图例接口就绪，内容在本票填充。</p>
+  </div>
+</section>
+
+<section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
+  <div class="kai-card kai-card--plain">
+    <span class="kai-chip">T14</span>
+    <p class="kai-label">看板分区骨架已就位：流程、卡点、里程碑与刷新入口在本票填充，读数对齐 board.json。</p>
+  </div>
+</section>
+
+<section class="kc-pane" id="pane-memory" role="tabpanel" aria-labelledby="tab-memory" tabindex="0">
+  <div class="kai-card kai-card--plain">
+    <span class="kai-chip">T15</span>
+    <p class="kai-label">记忆分区骨架已就位：五端口拓扑与 bank 读数在本票填充，服务不可达给一句话命令。</p>
+  </div>
+</section>
+
+<section class="kc-pane" id="pane-doctor" role="tabpanel" aria-labelledby="tab-doctor" tabindex="0">
+  <div class="kai-card kai-card--plain">
+    <span class="kai-chip">T16</span>
+    <p class="kai-label">体检分区骨架已就位：门禁项分组与失败项解释在本票填充，标注不含技能自带测试。</p>
+  </div>
+</section>
+<footer class="kc-foot">
+  <span class="kai-chip">数据快照 2026-12-14T12:24:17+08:00</span>
+  <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
+</footer>
+</div>
+<script>
+/* kai-mode 统一 UI 组件（原生实现，零依赖，可 file:// 直开）
+ * 依据：ui/tokens.css 令牌 + ui/pages.json 注册表。
+ * 页面用法：
+ *   <div data-kai-shell data-kai-active="install"></div>
+ *   <script src="assets/kai-ui.js"><\/script>   // 或构建期内联
+ * 由 mountShell 渲染顶栏五入口 + 侧栏导航 + 翻页条，页面自身只写内容。
+ */
+(function (global) {
+  'use strict';
+
+  var FALLBACK_PAGES = { entries: [], nav: [] };
+  var PAGES = global.KAI_PAGES || FALLBACK_PAGES;
+
+  var THEME_KEY = 'kai-theme';
+  var THEME_SVG = {
+    light: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
+    dark: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>'
+  };
+
+  /* ---------- 主题：全站唯一机制（data-theme + localStorage） ---------- */
+  var theme = {
+    get: function () {
+      try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; }
+    },
+    set: function (value) {
+      var v = value === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', v);
+      try { localStorage.setItem(THEME_KEY, v); } catch (e) {}
+      var btn = document.querySelector('[data-kai-theme-toggle]');
+      if (btn) { btn.innerHTML = THEME_SVG[v === 'dark' ? 'light' : 'dark']; btn.setAttribute('aria-label', v === 'dark' ? '切到浅色' : '切到深色'); }
+      document.dispatchEvent(new CustomEvent('kai:theme', { detail: v }));
+    },
+    toggle: function () { theme.set(theme.get() === 'dark' ? 'light' : 'dark'); },
+    init: function () { theme.set(theme.get()); }
+  };
+
+  /* ---------- 小工具 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function here() {
+    var p = location.pathname.replace(/\\/g, '/').split('/');
+    return p[p.length - 1] || 'index.html';
+  }
+
+  function currentId(active) {
+    if (active) return active;
+    var file = here();
+    var id = null;
+    (PAGES.nav || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) { if (it.file.split('/').pop() === file) id = it.id; });
+    });
+    return id;
+  }
+
+  function isExternal(href) { return /^(https?:)?\/\//.test(href || ''); }
+
+  /* 子目录页（如 manual/）导航基准：head 里写 <meta name="kai-base" content="../"> */
+  function basePrefix() {
+    if (typeof document === 'undefined') return '';
+    var m = document.querySelector('meta[name="kai-base"]');
+    var v = (m && m.getAttribute('content')) || '';
+    return v ? v.replace(/\/*$/, '/') : '';
+  }
+
+  function rel(href) {
+    if (!href || isExternal(href) || href.charAt(0) === '#' || href.charAt(0) === '/') return href;
+    return basePrefix() + href;
+  }
+
+  /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
+  function renderTopbar(active) {
+    var entryCount = (PAGES.entries || []).length;
+    var entries = (PAGES.entries || []).map(function (e) {
+      var cur = e.id === active ? ' aria-current="page"' : '';
+      var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
+      return '<a class="kai-entry" href="' + esc(rel(e.href)) + '"' + cur + ext + '>' + esc(e.label) + '</a>';
+    }).join('');
+    return '<div class="kai-topbar">' +
+      '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
+      '<nav class="kai-entries" aria-label="页面入口 ' + entryCount + ' 条">' + entries +
+      '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
+      '</nav></div>';
+  }
+
+  function renderSidebar(active) {
+    var groups = (PAGES.nav || []).map(function (g) {
+      var items = (g.items || []).map(function (it) {
+        var cur = it.id === active ? ' aria-current="page"' : '';
+        var tag = it.artifact ? '<span class="kai-ext" title="已发布 artifact">↗</span>' : '';
+        return '<a class="kai-nav-item" href="' + esc(rel(it.file)) + '"' + cur + '>' + esc(it.label) + tag + '</a>';
+      }).join('');
+      return '<div class="kai-nav-group"><h3>' + esc(g.group) + '</h3>' + items + '</div>';
+    }).join('');
+    return '<aside class="kai-sidebar" aria-label="手册导航">' + groups + '</aside>';
+  }
+
+  function flatNav() {
+    var out = [];
+    (PAGES.nav || []).forEach(function (g) { (g.items || []).forEach(function (it) { out.push(it); }); });
+    return out;
+  }
+
+  function renderPager(active) {
+    var list = flatNav();
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k].id === active) i = k;
+    if (i < 0) return '';
+    var prev = list[i - 1], next = list[i + 1];
+    var left = prev ? '<a href="' + esc(rel(prev.file)) + '"><small>上一页</small><span>' + esc(prev.label) + '</span></a>' : '<span></span>';
+    var right = next ? '<a class="kai-next" href="' + esc(rel(next.file)) + '"><small>下一页</small><span>' + esc(next.label) + '</span></a>' : '<span></span>';
+    return '<nav class="kai-pager" aria-label="翻页">' + left + right + '</nav>';
+  }
+
+  function mountShell() {
+    var host = document.querySelector('[data-kai-shell]');
+    if (!host) return;
+    var active = currentId(host.getAttribute('data-kai-active'));
+    var main = document.createElement('div');
+    main.className = 'kai-main';
+    while (host.firstChild) main.appendChild(host.firstChild);
+
+    var frame = document.createElement('div');
+    frame.className = 'kai-frame';
+    frame.appendChild(new DOMParser().parseFromString('<div>' + renderSidebar(active) + '</div>', 'text/html').body.firstChild);
+    frame.appendChild(main);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = renderTopbar(active);
+    host.parentNode.insertBefore(wrap.firstChild, host);
+    host.parentNode.insertBefore(frame, host);
+    host.parentNode.removeChild(host);
+
+    var pager = document.createElement('div');
+    pager.innerHTML = renderPager(active);
+    if (pager.firstChild) main.appendChild(pager.firstChild);
+
+    var btn = document.querySelector('[data-kai-theme-toggle]');
+    if (btn) btn.addEventListener('click', theme.toggle);
+    theme.init();
+
+    /* 键盘 ← / → 翻页：替代 manual.js 里硬编码的页名数组 */
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var list = flatNav(), j = -1;
+      for (var n = 0; n < list.length; n++) if (list[n].id === active) j = n;
+      if (j < 0) return;
+      if (e.key === 'ArrowLeft' && list[j - 1]) location.href = rel(list[j - 1].file);
+      if (e.key === 'ArrowRight' && list[j + 1]) location.href = rel(list[j + 1].file);
+    });
+  }
+
+  /* ---------- 组件 ---------- */
+  function statCard(opts) {
+    var tone = opts.tone ? ' data-tone="' + esc(opts.tone) + '"' : '';
+    return '<div class="kai-stat"><span class="kai-label">' + esc(opts.label) + '</span>' +
+      '<span class="kai-value">' + esc(opts.value) + (opts.unit ? '<small>' + esc(opts.unit) + '</small>' : '') + '</span>' +
+      (opts.delta ? '<span class="kai-delta"' + tone + '>' + esc(opts.delta) + '</span>' : '') + '</div>';
+  }
+
+  function bot(size) {
+    var s = size || 44, r = s / 2, eye = Math.max(2, Math.round(s * 0.09));
+    return '<svg class="kai-bot" width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '" aria-hidden="true">' +
+      '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 1) + '"/>' +
+      '<circle class="kai-bot-eye" cx="' + (r - r * 0.3) + '" cy="' + (r - r * 0.12) + '" r="' + eye + '"/>' +
+      '<circle class="kai-bot-eye" cx="' + (r + r * 0.3) + '" cy="' + (r - r * 0.12) + '" r="' + eye + '"/>' +
+      '</svg>';
+  }
+
+  function stateBlock(opts) {
+    return '<div class="kai-state">' + bot(opts.size || 44) +
+      '<div><div class="kai-state-title">' + esc(opts.title) + '</div>' +
+      '<div class="kai-state-desc">' + esc(opts.desc || '') + '</div></div></div>';
+  }
+
+  function tabs(items, activeId, onChange) {
+    var box = document.createElement('div');
+    box.className = 'kai-tabs';
+    box.setAttribute('role', 'tablist');
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'kai-tab';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(it.id === activeId));
+      b.textContent = it.label;
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.setAttribute('aria-selected', 'false'); });
+        b.setAttribute('aria-selected', 'true');
+        if (onChange) onChange(it.id);
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  global.KAI_UI = {
+    pages: PAGES,
+    theme: theme,
+    mountShell: mountShell,
+    statCard: statCard,
+    bot: bot,
+    stateBlock: stateBlock,
+    tabs: tabs,
+    esc: esc
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountShell);
+  } else {
+    mountShell();
+  }
+})(window);
+
+</script>
+<script>
+
+(function () {
+  var API = "http://127.0.0.1:8892";
+  window.KAI_CONSOLE_API = API;
+  var tabs = [].slice.call(document.querySelectorAll(".kc-bar .kai-tab"));
+  var panes = [].slice.call(document.querySelectorAll(".kc-pane"));
+  function show(id, focus) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("data-pane") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.setAttribute("tabindex", on ? "0" : "-1");
+      if (on && focus) t.focus();
+    });
+    panes.forEach(function (p) {
+      p.classList.toggle("is-on", p.id === "pane-" + id);
+    });
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { show(t.getAttribute("data-pane"), false); });
+    t.addEventListener("keydown", function (ev) {
+      var k = ev.key, next = -1;
+      if (k === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (k === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (k === "Home") next = 0;
+      else if (k === "End") next = tabs.length - 1;
+      if (next < 0) return;
+      ev.preventDefault();
+      show(tabs[next].getAttribute("data-pane"), true);
+    });
+  });
+  var want = (location.hash || "").replace("#", "");
+  if (want && document.getElementById("pane-" + want)) show(want, false);
+})();
+
+</script>
+</body>
+</html>
