@@ -55,7 +55,7 @@ window.KAI_SKILLS = [
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "gold",
-    "oneLine": "康娜的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
+    "oneLine": "鲨鱼妹的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
     "trigger": "默认入口；/gold；说「开工」「发货」「清理脏文件」",
     "command": "/gold",
     "version": "0.9.4"
@@ -176,7 +176,7 @@ window.KAI_SKILLS = [
     "pluginId": "core",
     "skill": "staff",
     "oneLine": "参谋部：把模糊需求收敛成规划表与拆票草案。",
-    "trigger": "由康娜调用；说「先规划」「想清楚再做」",
+    "trigger": "由鲨鱼妹调用；说「先规划」「想清楚再做」",
     "command": "/staff",
     "version": "4.2.1"
   },
@@ -396,7 +396,7 @@ window.KAI_SKILLS = [
     "pluginId": "engine",
     "skill": "fleet",
     "oneLine": "执行内核：一张票一个 run，宿主子代理施工，门点验收。",
-    "trigger": "由康娜调用；说「开个 run」「跑起来」",
+    "trigger": "由鲨鱼妹调用；说「开个 run」「跑起来」",
     "command": "",
     "version": "0.9.1"
   },
