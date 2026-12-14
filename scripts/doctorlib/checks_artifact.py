@@ -25,6 +25,10 @@ from datetime import datetime, timedelta, timezone
 # 没登记的 artifact 不审：历史页面各有各的发布账，本项只管"自己发、自己改"的那几张。
 ARTIFACT_SOURCES = {
     "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",
+    "g2waojswxffq4m5nlcxnqlqueq": "kai-mode-structure-flow.html",
+    "fzy2gg4mvdy3nft5fik7waudzm": "manual/troubleshooting.html",
+    "v2zdgzxzgs57bqa7z75e6pf7da": "boards/kai-mode/index.html",
+    "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",
 }
 
 # magpie artifacts 落盘根：默认本机 magpie data 目录，测试用环境变量换掉。

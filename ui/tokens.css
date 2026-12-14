@@ -200,7 +200,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   gap: var(--sp-6);
-  max-width: var(--container);
+  /* T19：宽屏两侧留白收窄——外壳跟着视口长，不再钉死在 75rem */
+  max-width: min(1760px, calc(100vw - 40px));
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) var(--sp-16);
 }

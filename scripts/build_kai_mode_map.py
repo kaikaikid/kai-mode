@@ -626,7 +626,7 @@ CSS = """
 body{margin:0;background:var(--bg);
 color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
 font-size:var(--fs-body);line-height:1.62;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1300px;margin:0 auto;padding:38px 26px 80px}
+.wrap{max-width:1680px;margin:0 auto;padding:38px 22px 80px}
 header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
 h1{font-size:var(--fs-screen-title);margin:0 0 10px;font-weight:650;letter-spacing:.3px}
 h1 small{font-size:12.5px;color:var(--dim);font-weight:400;margin-left:12px}
@@ -724,7 +724,7 @@ NAV_CSS = """
   #reader .ln.hl{background:var(--soft)}
   #reader .ln.hl .no{color:var(--ochre)}
 body{padding-left:236px}
-.wrap{max-width:1240px}
+.wrap{max-width:1620px}
 #prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:70;
 background:linear-gradient(90deg,var(--l0),var(--l1));box-shadow:0 0 8px var(--halo-1);transition:width .08s linear}
 nav.toc{position:fixed;top:0;left:0;bottom:0;width:236px;z-index:60;overflow:auto;padding:20px 12px 24px 14px;
@@ -805,9 +805,12 @@ font-weight:700;display:grid;place-items:center}
 .fnode .fd{font-size:12.4px;color:var(--dim);line-height:1.45}
 .fnode .fe{font-size:11.4px;color:var(--dim2);margin-top:auto}
 .farrow{align-self:center;color:var(--dim2);font-size:17px;padding:0 1px}
-.flow-svg{margin:14px 0 8px;padding:10px 10px 6px;border:1px solid var(--line);border-radius:16px;
-background:var(--ink);overflow-x:auto}
-.flow-svg svg{display:block;width:100%;height:auto;min-width:640px}
+.flow-svg{margin:14px 0 8px;padding:10px 6px 6px;border:1px solid var(--line);border-radius:16px;
+background:var(--panel2);color:var(--txt);overflow-x:auto}
+.flow-svg svg{display:block;width:100%;height:auto;min-width:0}
+.flow-svg .t-primary{font-size:13px;font-weight:600}
+.flow-svg .t-muted{font-size:12px;opacity:.78}
+.flow-svg .t-meta{font-size:11.5px;opacity:.72}
 .flow-svg .fgoal{margin:2px 4px 6px;display:flex;flex-wrap:wrap;gap:6px}
 .flow-svg .fgoal a{font-size:11.6px;color:var(--dim);text-decoration:none;border:1px solid var(--line);
 border-radius:999px;padding:3px 10px;background:var(--panel)}

@@ -16,7 +16,7 @@
       "href": "ui/dist/structure-entry.html",
       "kind": "local",
       "artifact": "g2waojswxffq4m5nlcxnqlqueq",
-      "note": "壳页入库，现场快照未生成时也不 404"
+      "note": "壳页入库；现场快照由 scripts/build_kai_mode_map.py 生成 kai-mode-structure-flow.html 后重发"
     },
     {
       "id": "troubleshoot",
@@ -30,7 +30,8 @@
       "label": "记忆控制台",
       "href": "http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/",
       "kind": "artifact",
-      "artifact": "rd5u47nokqchzmnfj2xgxbw7v4"
+      "artifact": "rd5u47nokqchzmnfj2xgxbw7v4",
+      "note": "无静态源：由 engine/memory/hindsight/memory_console.py 运行时出页再快照，不纳入 artifact-fresh 门禁"
     },
     {
       "id": "board",
@@ -46,6 +47,14 @@
       "kind": "artifact",
       "artifact": "gbmaawfxm2sxyp4azf353a6u6u",
       "note": "单文件 HTML 快照，源在 console/dist/kai-console.html；改源码须重跑 scripts/build_console.py 并重新发布"
+    },
+    {
+      "id": "make-agent-input",
+      "label": "造 agent 输入卡",
+      "href": "http://127.0.0.1:3425/a/amja6fo5kwwsoukyxed3fe6qyq/",
+      "kind": "artifact",
+      "artifact": "amja6fo5kwwsoukyxed3fe6qyq",
+      "note": "make-agent 五项必答表单；源在 ui/artifacts/make-agent-input.html，改源须重发"
     }
   ],
   "nav": [
@@ -112,6 +121,12 @@
           "id": "plugins",
           "file": "manual/plugins.html",
           "label": "插件与装配"
+        },
+        {
+          "id": "make-agent-input",
+          "file": "http://127.0.0.1:3425/a/amja6fo5kwwsoukyxed3fe6qyq/",
+          "label": "造 agent 输入卡（表单）",
+          "artifact": "amja6fo5kwwsoukyxed3fe6qyq"
         }
       ]
     },

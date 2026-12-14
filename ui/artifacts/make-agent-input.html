@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>make-agent 输入卡</title>
+<style>
+  :root{--ink:#1b1b1a;--sub:#6b6a66;--line:#dcd9d2;--bg:#faf8f4;--panel:#fff;--warn:#b23a2b;--ok:#2f6b3f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{padding:22px 28px 14px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:20px;letter-spacing:.5px}
+  header p{margin:6px 0 0;color:var(--sub);font-size:13px}
+  main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);gap:0;align-items:start}
+  section{padding:20px 28px 40px}
+  #left{border-right:1px solid var(--line)}
+  label{display:block;margin:14px 0 6px;font-size:13px;color:var(--sub)}
+  input[type=text],textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font:inherit;color:inherit}
+  textarea{min-height:56px;resize:vertical}
+  .hint{font-size:12px;color:var(--sub);margin:4px 0 0}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .checks label{margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)}
+  .warn{margin-top:14px;font-size:13px;color:var(--warn)}
+  .warn div{margin:2px 0}
+  pre{margin:0;padding:14px 16px;background:#1e1e1c;color:#ecebe6;border-radius:6px;font:12.5px/1.6 "Consolas","Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;min-height:220px}
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  button{padding:7px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--ink)}
+  #status{margin-left:auto;font-size:12px;color:var(--ok)}
+  h2{font-size:13px;letter-spacing:1px;color:var(--sub);font-weight:600;margin:0 0 8px;text-transform:uppercase}
+  @media (max-width:860px){main{grid-template-columns:1fr}#left{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>make-agent 输入卡</h1>
+  <p>五项填完再开工。右边出的草稿自带硬规则自检，红字是还没答清的项。</p>
+</header>
+<main>
+  <section id="left">
+    <h2>五项必答</h2>
+    <label for="job">job 一句话：它干哪一件</label>
+    <input id="job" type="text" placeholder="例：把一段操作记录做成可复用技能">
+    <label for="trig">入口 / 触发词（逗号分隔，覆盖口语）</label>
+    <input id="trig" type="text" placeholder="造 agent, 做个 bot, 把这活自动化">
+    <label for="out">输出：交什么</label>
+    <input id="out" type="text" placeholder="例：技能目录 + 校验脚本 + 三行交差">
+    <label for="no">不做什么（至少一条）</label>
+    <textarea id="no" placeholder="例：不写一次性任务脚本；不替人做岗位取舍"></textarea>
+    <label for="acc">验收：怎么算成（要能被机器或人一眼判）</label>
+    <input id="acc" type="text" placeholder="例：校验脚本 rc=0；抽一行路由能独立干完">
+
+    <h2 style="margin-top:22px">载体</h2>
+    <div class="checks">
+      <label><input type="checkbox" checked disabled>骨（永远做）</label>
+      <label><input type="checkbox" checked disabled>手（永远做）</label>
+      <label><input id="hasFace" type="checkbox">面：人要反复手填</label>
+      <label><input id="hasMine" type="checkbox">先挖历史</label>
+    </div>
+    <div id="warns" class="warn"></div>
+  </section>
+
+  <section id="right">
+    <div class="bar">
+      <button id="copy">复制草稿</button>
+      <button id="dl" class="ghost">下载 .md</button>
+      <span id="status"></span>
+    </div>
+    <pre id="draft"></pre>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fields = ["job", "trig", "out", "no", "acc"];
+
+function listOf(s) {
+  return s.split(/[,，、\n]/).map(x => x.trim()).filter(Boolean);
+}
+
+function draft() {
+  const job = $("job").value.trim();
+  const trig = listOf($("trig").value);
+  const out = $("out").value.trim();
+  const no = listOf($("no").value);
+  const acc = $("acc").value.trim();
+  const face = $("hasFace").checked;
+  const mine = $("hasMine").checked;
+
+  const lines = [];
+  lines.push("---");
+  lines.push("name: <kebab-case 名>");
+  lines.push("status: active");
+  lines.push("sources: []");
+  lines.push("description: >");
+  lines.push("  " + (job || "<做什么>") + "。");
+  lines.push("  触发：" + (trig.length ? trig.map(t => "「" + t + "」").join("、") : "<触发词>") + "。");
+  lines.push("  不做：" + (no.length ? no.join("；") : "<不做什么>") + "。");
+  lines.push("version: 0.1.0");
+  lines.push("---");
+  lines.push("");
+  lines.push("# " + (job || "<job>"));
+  lines.push("");
+  lines.push("## 交付");
+  lines.push("- " + (out || "<交什么>"));
+  lines.push("");
+  lines.push("## 硬规则（≤7 条，每条可判真假）");
+  no.slice(0, 5).forEach((n, i) => lines.push((i + 1) + ". " + n));
+  if (!no.length) lines.push("1. <不做什么>");
+  lines.push((no.length + 1) + ". 单文件 ≤120 行；引用只给路径不内联");
+  lines.push((no.length + 2) + ". 出稿必过 `scripts/check-skill.py`，红不许交");
+  lines.push("");
+  lines.push("## 验收");
+  lines.push("- " + (acc || "<怎么算成>"));
+  lines.push("- `python scripts/check-skill.py <技能目录>` 全绿");
+  lines.push("");
+  lines.push("## 交差三行");
+  lines.push("1. 做了什么：路径 + 文件数 + 行数");
+  lines.push("2. 证据：校验脚本真实输出（转述不算）");
+  lines.push("3. 还欠什么：没验证的假设 / 要人拍板的分歧");
+  if (mine) {
+    lines.push("");
+    lines.push("## 挖历史（先跑再写）");
+    lines.push("- 按时间切片：近 1 周 / 2~4 周前 / 更早");
+    lines.push("- 每片只取：被纠正过的、反复强调的、主动跳过的");
+    lines.push("- 同一偏好 ≥2 片独立出现才写，单次丢弃");
+  }
+  if (face) {
+    lines.push("");
+    lines.push("## 面（表单页，另托管不进技能目录）");
+    lines.push("- 只收输入，规则仍住骨");
+    lines.push("- 出页后给地址，明说不共享");
+  }
+  return { text: lines.join("\n"), job, trig, out, no, acc };
+}
+
+function warns(d) {
+  const w = [];
+  if (!d.job) w.push("job 没写：一句话说不清它干哪一件，回问一遍。");
+  if (d.trig.length < 2) w.push("触发词少于 2 个：人的口语说法没覆盖，触发会漏。");
+  if (!d.no.length) w.push("不做什么是空的：写不出边界，等于什么都能干。");
+  if (!d.acc) w.push("验收没写：交差没有判据。");
+  else if (!/rc|绿|命令|脚本|行|次|秒|个/.test(d.acc)) w.push("验收像形容词：换成能数、能跑、能看的判据。");
+  $("warns").innerHTML = w.map(x => "<div>· " + x + "</div>").join("");
+}
+
+function render() {
+  const d = draft();
+  $("draft").textContent = d.text;
+  warns(d);
+}
+
+fields.forEach(id => $(id).addEventListener("input", render));
+["hasFace", "hasMine"].forEach(id => $(id).addEventListener("change", render));
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("draft").textContent); $("status").textContent = "已复制"; }
+  catch (e) { $("status").textContent = "复制失败，手动选中"; }
+  setTimeout(() => $("status").textContent = "", 2000);
+});
+
+$("dl").addEventListener("click", () => {
+  const d = draft();
+  const blob = new Blob([d.text], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SKILL-draft.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $("status").textContent = "已下载";
+  setTimeout(() => $("status").textContent = "", 2000);
+});
+
+render();
+</script>
+</body>
+</html>
