@@ -23,11 +23,12 @@ from datetime import datetime, timedelta, timezone
 
 # artifact 的源文件登记：artifact id -> 仓内相对路径。
 # 没登记的 artifact 不审：历史页面各有各的发布账，本项只管"自己发、自己改"的那几张。
+# 看板（v2zdgzxzgs57bqa7z75e6pf7da）不登记：boards/kai-mode/index.html 由 board_live
+# 实时重写，任一时刻都比快照新，比对必然伪造红项；实时口径看 live 服务，不看快照。
 ARTIFACT_SOURCES = {
     "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",
     "g2waojswxffq4m5nlcxnqlqueq": "kai-mode-structure-flow.html",
     "fzy2gg4mvdy3nft5fik7waudzm": "manual/troubleshooting.html",
-    "v2zdgzxzgs57bqa7z75e6pf7da": "boards/kai-mode/index.html",
     "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",
 }
 

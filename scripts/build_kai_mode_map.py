@@ -858,7 +858,7 @@ header h1 small{font-size:12px;margin-left:8px}
 .flow-svg{margin:4px 0 6px;padding:8px 8px 4px}
 .flow-svg .fgoal{margin:0 2px 5px;gap:5px}
 .flow-svg .fgoal a{font-size:11px;padding:2px 8px}
-.flow-svg svg{width:min(100%,calc((100vh - 215px) * 1.571428));margin:0 auto}
+.flow-svg svg{width:min(100%,calc((100vh - 160px) * 1.571428));margin:0 auto}
 .meta-facts{margin:12px 0 2px}
 .scope{margin:14px 0 18px}
 @media (max-width:780px){.flow-svg svg{width:100%}}

@@ -38,7 +38,8 @@
       "label": "看板",
       "href": "boards/kai-mode/index.html",
       "kind": "local",
-      "artifact": "v2zdgzxzgs57bqa7z75e6pf7da"
+      "artifact": "v2zdgzxzgs57bqa7z75e6pf7da",
+      "note": "看板快照；实时版由 board_live 服务直出 boards/kai-mode/，源由服务持续重写，故不纳入 artifact-fresh 比对"
     },
     {
       "id": "console-center",
