@@ -36,6 +36,25 @@ AIGC:
 
 调用链：`8888` → `8890/v1/embeddings` → `8899`。8899 挂掉时 8890 返回 503，不会静默出零向量。
 
+## 控制台接口与写动作令牌
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/` | 控制台页面（服务端把写动作令牌注入进页面） |
+| GET | `/api/status` | 服务 / 模型 / 空闲策略状态 |
+| GET | `/api/models` | 模型清单与当前生效项 |
+| GET | `/api/banks` | 代理 `8888 /v1/default/banks`，返回 bank 条数给「记忆条目」卡片 |
+| POST | `/api/action` | 写动作（启停、切模型）：**必须带 `X-Kai-Token`** |
+
+写动作令牌只从本机文件读，**不进仓**：
+
+- 默认路径 `%LOCALAPPDATA%\kai-mode\console-token.txt`，首次启动自动生成 32 字节随机串，权限尽量收到 600；
+- 可用 `KAI_CONSOLE_TOKEN_FILE` 改路径、`KAI_CONSOLE_TOKEN` 临时覆盖；
+- 令牌由 8891 在响应本页 HTML 时注入 `var TOKEN=…`，页面自动带 `X-Kai-Token`，同源页操作无感；
+- 令牌读不到 → `POST /api/action` 一律 503，不存在「无令牌即放行」的分支；
+- HTML 响应只反射本机同源 Origin，sandbox iframe（`Origin: null`）读不到页面，也就拿不到令牌；
+- 由此 magpie 上的静态中控台 artifact 是**只读**的：能看状态，停不了服务、切不了模型；要写动作请开 <http://127.0.0.1:8891>。
+
 **8890 是全库唯一嵌入入口**，任何调用方不得直连 8899。512 维由代理按 MRL 截前 512 维并 L2 归一化，
 对外声明模型名 `eg2-512`（后端 GGUF 原生输出 768 维）；维度不足直接 400，不出半条向量。
 判据正本：[`docs/adr/0056-embed-backend-and-media-ingest.md`](../../../docs/adr/0056-embed-backend-and-media-ingest.md)。

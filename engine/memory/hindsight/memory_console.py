@@ -18,6 +18,7 @@ Env overrides: KAI_CONSOLE_PORT, KAI_LLAMA_DIR, KAI_EMBED_PYTHON, KAI_HINDSIGHT_
 import json
 import os
 import re
+import secrets
 import socket
 import subprocess
 import sys
@@ -94,9 +95,50 @@ if not _ALLOWED:
         "http://localhost:3425",
     ]
 ALLOW_ANY = "*" in _ALLOWED
-# Optional shared secret. Unset by default: a token would have to be shipped inside the artifact
-# page, which defeats the point on a 127.0.0.1-only console.
-CONSOLE_TOKEN = os.environ.get("KAI_CONSOLE_TOKEN", "").strip()
+
+# 写动作令牌（T9 #40）。只从本机文件读，**绝不进仓**：默认 %LOCALAPPDATA%\kai-mode\console-token.txt。
+# 首次启动自动生成 32 字节随机串；KAI_CONSOLE_TOKEN 非空时优先用它（人工临时覆盖）。
+# 令牌不可用时写动作一律拒绝（503），不存在"无令牌即放行"的分支。
+CONSOLE_TOKEN_FILE = os.environ.get("KAI_CONSOLE_TOKEN_FILE") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
+    "kai-mode",
+    "console-token.txt",
+)
+
+
+def console_token(create=True):
+    """读写动作令牌；返回空串表示不可用，调用方必须拒绝写动作。"""
+    env = os.environ.get("KAI_CONSOLE_TOKEN", "").strip()
+    if env:
+        return env
+    try:
+        with open(CONSOLE_TOKEN_FILE, encoding="utf-8") as fh:
+            tok = fh.read().strip()
+        if tok:
+            return tok
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return ""
+    if not create:
+        return ""
+    tok = secrets.token_urlsafe(32)
+    try:
+        parent = os.path.dirname(CONSOLE_TOKEN_FILE)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(CONSOLE_TOKEN_FILE, "w", encoding="utf-8") as fh:
+            fh.write(tok + "\n")
+        try:  # best effort: Windows ignores the mode, POSIX honours it
+            os.chmod(CONSOLE_TOKEN_FILE, 0o600)
+        except OSError:
+            pass
+    except OSError:
+        return ""
+    return tok
+
+
+CONSOLE_TOKEN = console_token()
 
 STARTUP_DIR = os.path.join(
     os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup"
@@ -1093,6 +1135,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:12px;font-weight:600}
 所以：<b>主模型不能删</b>；<b>mmproj 删了也不影响纯文本检索</b>，只是失去图片进同一向量空间的能力。库里已存的 512 维向量两者都不受影响。
 </div></details></div>
 
+<div class="card"><h2>记忆条目</h2><div id="banks" class="note">—</div></div>
 <div class="card"><h2>GPU</h2><div id="gpu" class="note">—</div></div>
 <div class="card"><h2>日志目录</h2><div class="note mono" id="logs">—</div></div>
 <div class="foot mono" id="foot">—</div>
@@ -1101,6 +1144,8 @@ details summary{cursor:pointer;color:var(--dim);font-size:12px;font-weight:600}
 var $=function(i){return document.getElementById(i)}
 // This page also runs inside the magpie artifact iframe (origin null), so never use relative URLs.
 var API='http://127.0.0.1:8891';
+// 写动作令牌由 8891 在服务本页时注入（T9 #40）；iframe 里的静态页拿不到，写动作一律被拒。
+var TOKEN=__KAI_CONSOLE_TOKEN_JSON__;
 var busy=false,cfg={idle_minutes:30,auto_wake:true,load_mmproj:false},loadedOnce=false,curBuild=null,blockedKey=null,lastChatCfg={};
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},3200)}
 function lock(v){busy=v;document.querySelectorAll('button').forEach(function(b){b.disabled=v})}
@@ -1114,7 +1159,7 @@ async function act(action,extra,forceable){
   lock(true);toast('执行中…');
   try{
     var body=Object.assign({action:action},opt);
-    var r=await fetch(API+'/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var r=await fetch(API+'/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Kai-Token':TOKEN},body:JSON.stringify(body)});
     var d=await r.json();
     var msg=(d.messages||[]).join(' / ');
     if(!d.ok&&forceable&&msg.indexOf('再点一次')>=0)blockedKey=action;
@@ -1138,6 +1183,14 @@ function bind(){document.querySelectorAll('button[data-a]').forEach(function(b){
   if(b._arm){clearTimeout(b._arm);b._arm=null;b.textContent=b._orig}
   act(b.getAttribute('data-a'));
 })})}
+async function loadBanks(){
+  var el=$('banks');if(!el)return;
+  try{
+    var r=await fetch(API+'/api/banks',{cache:'no-store'});var d=await r.json();
+    if(d.ok&&d.count!=null)el.textContent='bank '+d.count+' 个（8888 /v1/default/banks 代理）';
+    else el.textContent='8888 banks 未就绪：'+(d.error||'未知原因');
+  }catch(e){el.textContent='8888 banks 读不到：'+e.message}
+}
 async function refresh(){
   var d;
   try{
@@ -1237,6 +1290,7 @@ async function refresh(){
   var g=d.gpu;
   $('gpu').textContent=g?(g.name+'　显存 '+g.used_mb+' / '+g.total_mb+' MB ('+g.pct+'%)　负载 '+g.util_pct+'%'):'未读到 nvidia-smi';
   $('logs').textContent=d.logs||'—';
+  loadBanks();
   if(!loadedOnce){
     try{
       var r2=await fetch(API+'/api/models',{cache:'no-store'});var m=await r2.json();
@@ -1272,18 +1326,34 @@ bind();refresh();setInterval(refresh,3000);
 """
 
 
+def page_html():
+    """把写动作令牌注入页面。令牌只出现在本机同源响应里：HTML 响应不外发 CORS，sandbox iframe 读不到。"""
+    return PAGE.replace("__KAI_CONSOLE_TOKEN_JSON__", json.dumps(console_token()))
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "kai-console/1.0"
 
     def log_message(self, fmt, *args):  # silence request log
         return
 
-    def _cors(self):
+    def _cors(self, same_origin_only=False):
         """Reflect only the origins we actually serve: our own page, and `null` from the
-        sandboxed magpie artifact iframe. Anything else gets no CORS headers at all."""
+        sandboxed magpie artifact iframe. Anything else gets no CORS headers at all.
+
+        same_origin_only: HTML 页面走这条。页面里带着写动作令牌，所以只反射本机同源 origin，
+        永不反射 iframe 的 `null`，也不认 KAI_CONSOLE_ALLOWED_ORIGINS 的通配。
+        """
         origin = self.headers.get("Origin")
         allow = None
-        if ALLOW_ANY:
+        if same_origin_only:
+            own = (
+                "http://127.0.0.1:%d" % CONSOLE_PORT,
+                "http://localhost:%d" % CONSOLE_PORT,
+            )
+            if origin and origin in own:
+                allow = origin
+        elif ALLOW_ANY:
             allow = origin or "*"
         elif origin and origin in _ALLOWED:
             allow = origin
@@ -1303,7 +1373,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
-        self._cors()
+        self._cors(ctype.startswith("text/html"))
         self.end_headers()
         try:
             self.wfile.write(raw)
@@ -1316,10 +1386,29 @@ class Handler(BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
 
+    def _banks_payload(self):
+        """代理 8888 /v1/default/banks：页面只读 bank 条数，不直连 8888（跨端口、无 CORS）。"""
+        url = "http://127.0.0.1:%d/v1/default/banks" % API_PORT
+        try:
+            with urllib.request.urlopen(url, timeout=8) as resp:
+                payload = json.loads(resp.read().decode("utf-8", "replace") or "{}")
+        except Exception as exc:  # noqa: BLE001
+            return 502, json.dumps(
+                {"ok": False, "count": None, "error": "8888 /v1/default/banks 不可用：%s" % exc},
+                ensure_ascii=False,
+            )
+        items = payload.get("banks") if isinstance(payload, dict) else payload
+        if items is None and isinstance(payload, dict):
+            items = payload.get("items")
+        count = len(items) if isinstance(items, list) else None
+        return 200, json.dumps({"ok": True, "count": count, "banks": items}, ensure_ascii=False)
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
-            self._send(200, PAGE, "text/html; charset=utf-8")
+            self._send(200, page_html(), "text/html; charset=utf-8")
+        elif path == "/api/banks":
+            self._send(*self._banks_payload())
         elif path == "/api/status":
             try:
                 self._send(200, json.dumps(status(), ensure_ascii=False))
@@ -1338,11 +1427,30 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/api/action":
             self._send(404, json.dumps({"error": "not found"}))
             return
-        if CONSOLE_TOKEN and (self.headers.get("X-Kai-Token") or "") != CONSOLE_TOKEN:
+        token = console_token()
+        if not token:
+            self._send(
+                503,
+                json.dumps(
+                    {
+                        "ok": False,
+                        "messages": ["写动作令牌不可用（%s 读写失败），已拒绝" % CONSOLE_TOKEN_FILE],
+                    },
+                    ensure_ascii=False,
+                ),
+            )
+            return
+        given = (self.headers.get("X-Kai-Token") or "").strip()
+        if not (given and secrets.compare_digest(given, token)):
             self._send(
                 401,
                 json.dumps(
-                    {"ok": False, "messages": ["缺少或错误的 X-Kai-Token（KAI_CONSOLE_TOKEN）"]},
+                    {
+                        "ok": False,
+                        "messages": [
+                            "缺少或错误的 X-Kai-Token（令牌见 %s）" % CONSOLE_TOKEN_FILE
+                        ],
+                    },
                     ensure_ascii=False,
                 ),
             )
