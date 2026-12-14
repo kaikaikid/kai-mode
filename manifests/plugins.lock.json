@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "813854fa5735055e7580e34955b5b8a81f9f1522e7927b260caf61089103aa8a",
+      "digest": "72c09d5c5e46a8113d05f4adf074d7df374174f37b11f4dbe20af8f461910c26",
       "skills": {
         "board": "1.8.0"
       },

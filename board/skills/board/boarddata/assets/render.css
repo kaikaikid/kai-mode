@@ -281,7 +281,7 @@ align-items:center;gap:6px 12px;padding:10px 12px;box-shadow:0 1px 0 var(--borde
 .nav{flex-wrap:nowrap}.nav a{white-space:nowrap}.brand b{display:none}
 .sect-body{overflow-x:auto;scrollbar-width:none}
 .sect-body::-webkit-scrollbar{display:none}table{min-width:520px}
-.page-head h1{font-size:20px}}
+.page-head h1{font-size:var(--fs-page-title)}}
 .pstamp{display:none}
 @media print{.side,.tools,.statusbar,.ov{display:none}
 .pstamp{display:block;margin:0 0 12px;font-size:12px;color:var(--text-muted)}
