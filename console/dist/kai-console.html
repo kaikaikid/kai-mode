@@ -538,9 +538,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 <path data-edge-from="boardlive" data-edge-to="artifact" data-edge-key="0" data-edge-label="发布" d="M 283 181 L 383 217" class="a-emphasis" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 <text x="20" y="286" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="external"><rect x="20" y="298" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="40" y="309" fill="currentColor" class="t-muted">页面</text></g><g data-legend-semantic-kind="security"><rect x="116" y="298" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="136" y="309" fill="currentColor" class="t-muted">聚合</text></g><g data-legend-semantic-kind="backend"><rect x="212" y="298" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="232" y="309" fill="currentColor" class="t-muted">数据正本</text></g><g data-legend-semantic-kind="database"><rect x="308" y="298" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="328" y="309" fill="currentColor" class="t-muted">产物</text></g>
 </svg></figure>
-    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">42</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">58</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">11</b><span class="kai-label">张 · 源 boards/kai-mode/board.json</span></div></div>
-    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 11 张、其中 11 张可领：先动手把手册分区（T13）填起来。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T12:24:17+08:00（源 board.json）</p>
+    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">42</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">58</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">6</b><span class="kai-label">张 · 源 boards/kai-mode/board.json</span></div></div>
+    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 6 张、其中 6 张可领：先动手把手册分区（T13）填起来。</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T12:52:52+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -550,7 +550,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   <h2>五组手册，一页看全</h2>
   <p class="kai-label">按「我现在要做什么」分组，不按文件分。图是链路，表是术语与原文出处。</p>
   <ul class="kai-list">
-    <li>技能 <strong>42</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>58</strong>项 · 在办票 <strong>11</strong>张</li>
+    <li>技能 <strong>42</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>58</strong>项 · 在办票 <strong>6</strong>张</li>
     <li>数字全部构建期从正本取；取不到的项写「本项不提供」，不显示零值。</li>
   </ul>
   <nav class="kai-nav kc-jump">
@@ -606,10 +606,76 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
-    <span class="kai-chip">T14</span>
-    <p class="kai-label">看板分区骨架已就位：流程、卡点、里程碑与刷新入口在本票填充，读数对齐 board.json。</p>
+    <h2>看板</h2>
+    <p class="kai-label">数据年龄：3 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T12:52:52+08:00</p>
+    <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
+    <div class="kc-toolbar">
+      <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
+      <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh；60 秒内重复点会被限流并提示还需等几秒。</span>
+    </div>
+  </div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>41</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>21</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>6</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div></div>
+  
+  <div class="kai-card kai-card--plain">
+    <h2>这一份读数的降级项</h2>
+    <p class="kai-label">这些源没读到，页面如实标注，不当成零。</p>
+    <ul class="kai-list"><li><code>ship-queue</code>：项目配置实例缺 paths.state_dir，读不到队列（skipped）</li><li><code>tower</code>：项目配置实例缺 paths.state_dir，读不到令牌（skipped）</li></ul>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>当前卡在哪一步</h2>
+    <svg class="kc-figure" viewBox="0 0 900 168" role="img" aria-label="票从排队到已收尾的五步链路，标出当前卡点"><defs><marker id="arrowhead-emphasis" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-normal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-faint" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity=".55"/></marker></defs><g data-swimlane-kind="backend"><rect x="8" y="8" width="884" height="88" rx="12" fill="none" stroke="var(--layer-1)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="26" fill="currentColor" class="t-muted">票的链路：排队 → 施工中 → 审查 → 待发货 → 已收尾</text></g><g data-node-id="queued" class="semantic-sigil s-backend"><rect x="20" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="95" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">排队</text></g><g data-node-id="in_flight" class="semantic-sigil s-cloud"><rect x="200" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-3)" stroke-width="1.4"/><text x="275" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">施工中</text></g><g data-node-id="review" class="semantic-sigil s-security"><rect x="380" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-4)" stroke-width="1.4"/><text x="455" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">审查</text></g><g data-node-id="to_ship" class="semantic-sigil s-database"><rect x="560" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-2)" stroke-width="1.4"/><text x="635" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">待发货</text></g><g data-node-id="closed" class="semantic-sigil s-external"><rect x="740" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="815" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">已收尾</text></g><path data-edge-from="queued" data-edge-to="in_flight" data-edge-key="0" d="M 170 54 L 200 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="in_flight" data-edge-to="review" data-edge-key="0" d="M 350 54 L 380 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="review" data-edge-to="to_ship" data-edge-key="0" d="M 530 54 L 560 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="to_ship" data-edge-to="closed" data-edge-key="0" d="M 710 54 L 740 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><g data-badge-kind="security"><rect x="200" y="82" width="96" height="20" rx="10" fill="none" stroke="var(--layer-4)" stroke-width="1.2"/><text x="248" y="92" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-meta">当前 6 张</text></g><text x="20" y="144" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="backend"><rect x="20" y="156" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="40" y="167" fill="currentColor" class="t-muted">排队等槽</text></g><g data-legend-semantic-kind="cloud"><rect x="124" y="156" width="12" height="12" rx="3" fill="var(--layer-3)" stroke="none"/><text x="144" y="167" fill="currentColor" class="t-muted">施工中</text></g><g data-legend-semantic-kind="security"><rect x="228" y="156" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="248" y="167" fill="currentColor" class="t-muted">审查口</text></g><g data-legend-semantic-kind="database"><rect x="332" y="156" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="352" y="167" fill="currentColor" class="t-muted">待发货</text></g><g data-legend-semantic-kind="external"><rect x="436" y="156" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="456" y="167" fill="currentColor" class="t-muted">已收尾</text></g></svg>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>待发货</h2>
+    <p class="kc-miss">当前没有待发货的票（正本 to_ship=0）</p>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>里程碑</h2>
+    <table class="kai-table"><thead><tr><th>里程碑</th><th>已收</th><th>总数</th></tr></thead><tbody><tr><td>（无里程碑）</td><td>20</td><td>41</td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>交接日报</h2>
+    <p class="kc-miss">本项不提供（正本没有交接日报）</p>
   </div>
 </section>
+<script>
+(function () {
+  var btn = document.getElementById("kc-refresh");
+  var out = document.getElementById("kc-refresh-msg");
+  if (!btn || !out) return;
+  var FALLBACK = "python board/skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30";
+  function say(text) { out.innerHTML = ""; out.appendChild(document.createTextNode(text)); }
+  btn.addEventListener("click", function () {
+    var api = (window.KAI_CONSOLE_API || "") + "/api/refresh";
+    say("正在请聚合服务重采……");
+    btn.disabled = true;
+    fetch(api, {method: "POST"})
+      .then(function (resp) {
+        if (!resp.ok) {
+          say("聚合服务没接这活（HTTP " + resp.status + "）：手动跑 " + FALLBACK);
+          return null;
+        }
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+        if (data.refreshed === false && data.next_allowed_in) {
+          say("刷新太频繁（限流）：还要等 " + data.next_allowed_in + " 秒；急用就手动跑 " + FALLBACK);
+          return;
+        }
+        if (data.ok === false) {
+          say("重采失败：" + (data.detail || data.reason || "聚合服务没给原因") + "；手动跑 " + FALLBACK);
+          return;
+        }
+        say("已重采（run " + (data.run_id || "未给") + "），刷新本页看新读数。");
+      })
+      .catch(function () {
+        say("聚合服务没起来（8892 不在线）：先跑 python engine/console/server.py，或手动跑 " + FALLBACK);
+      })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
 
 <section class="kc-pane" id="pane-memory" role="tabpanel" aria-labelledby="tab-memory" tabindex="0">
   <div class="kai-card kai-card--plain">
@@ -625,7 +691,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   </div>
 </section>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-14T12:24:17+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-14T12:52:52+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>
