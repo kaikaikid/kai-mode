@@ -111,6 +111,17 @@ class Handler(BaseHTTPRequestHandler):
                     "total": len(checks),
                     "groups": sources.group_checks(payload),
                 })
+            elif path == "/api/refresh":
+                # 按需刷新看板（#41/T10）。GET 而非 POST：这个服务一个写方法都不设，
+                # 刷新是「把仓外数据重新采集一遍」，不改仓内文件，动作幂等且 60 秒限流。
+                board = "kai-mode"
+                for part in self.path.split("?", 1)[-1].split("&"):
+                    if part.startswith("board="):
+                        board = part.split("=", 1)[1] or board
+                force = "force=1" in self.path
+                result = sources.refresh_board(self.repo_root, board=board, force=force)
+                code = 200 if result.get("ok") or result.get("refreshed") is False else 502
+                self._send(code, result)
             elif path == "/health":
                 self._send(200, {"ok": True, "service": "kai-console", "port": PORT})
             else:

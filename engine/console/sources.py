@@ -204,6 +204,95 @@ def section_board(root: str, board: str = "kai-mode") -> dict:
     }
 
 
+# ── 按需刷新（#41/T10）────────────────────────────────────────────────────
+# 规矩：人工点一下就刷，但 60 秒内不许重复采集——采集要跑 GitHub + 读写 board.db，
+# 连点会把这台机器和 rate limit 一起打满。限流状态只在内存里，进程重启即清，够用。
+REFRESH_MIN_INTERVAL = 60.0
+REFRESH_TIMEOUT = 180.0
+_REFRESH_LOCK = threading.Lock()
+_REFRESH_STATE: dict = {"at": 0.0, "ok": None, "detail": "", "duration": None}
+
+
+def _iso(ts: float | None = None) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() if ts is None else ts))
+
+
+def refresh_state() -> dict:
+    with _REFRESH_LOCK:
+        at = _REFRESH_STATE["at"]
+        return {
+            "last_refresh_at": _iso(at) if at else None,
+            "seconds_since": int(time.time() - at) if at else None,
+            "ok": _REFRESH_STATE["ok"],
+            "detail": _REFRESH_STATE["detail"],
+            "duration_seconds": _REFRESH_STATE["duration"],
+        }
+
+
+def _default_refresh_runner(root: str, config: str) -> tuple:
+    """跑一次 board 采集。用 refresh_if_dirty.py --force：它是仓内既有入口，
+    脏标记与 max-age 的账都在它那里算，聚合服务不另起一套采集。"""
+    script = os.path.join(root, "board", "skills", "board", "scripts", "refresh_if_dirty.py")
+    if not os.path.isfile(script):
+        return 2, "采集脚本缺失：%s" % script
+    cmd = [sys.executable, script, "--repo-root", root, "--config", config, "--force", "--quiet"]
+    try:
+        p = subprocess.run(cmd, cwd=root, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=REFRESH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return 124, "采集超时（%.0f 秒）" % REFRESH_TIMEOUT
+    except OSError as exc:
+        return 2, "采集起不来：%s" % exc
+    tail = ((p.stdout or "") + (p.stderr or "")).strip().splitlines()
+    return p.returncode, (tail[-1] if tail else "")
+
+
+def refresh_board(root: str, board: str = "kai-mode", force: bool = False,
+                  runner=None) -> dict:
+    """触发一次看板刷新。
+
+    返回里无论成败都带当前 board 分区读数：采集失败时页面显示的是上一份 board.json
+    和它的年龄，而不是空白——这条是 #41 的 AC4。
+    """
+    now = time.time()
+    with _REFRESH_LOCK:
+        last = _REFRESH_STATE["at"]
+        if last and (now - last) < REFRESH_MIN_INTERVAL and not force:
+            since = int(now - last)
+            return {
+                "refreshed": False,
+                "reason": "刚刷过",
+                "last_refresh_at": _iso(last),
+                "seconds_since": since,
+                "next_allowed_in": int(REFRESH_MIN_INTERVAL - since),
+                "board": section_board(root, board),
+            }
+
+    config = os.path.join(root, "board.config.json")
+    started = time.time()
+    runner = runner or _default_refresh_runner
+    rc, detail = runner(root, config)
+    duration = round(time.time() - started, 1)
+    ok = rc == 0
+    with _REFRESH_LOCK:
+        _REFRESH_STATE.update({"at": time.time(), "ok": ok,
+                               "detail": detail, "duration": duration})
+    out = {
+        "refreshed": ok,
+        "ok": ok,
+        "rc": rc,
+        "detail": detail,
+        "duration_seconds": duration,
+        "last_refresh_at": _iso(_REFRESH_STATE["at"]),
+        "board": section_board(root, board),
+    }
+    if not ok:
+        # 失败不改仓内任何字节，只把上一次读数和年龄交出去，页面据此标「陈旧」
+        out["reason"] = "采集失败，返回上一次 board.json"
+        out["stale"] = True
+    return out
+
+
 # ── 分区三：记忆 ───────────────────────────────────────────────────────────
 def _parse_paths(path: str) -> dict:
     out = {}

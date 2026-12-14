@@ -28,21 +28,48 @@ import urllib.request
 DEFAULT_DIR = os.path.join("boards", "kai-mode")
 DEFAULT_PORT = 8791
 
+# CORS 白名单：只放行本机看板真正的两个消费方——artifact 页（3425）与看板实时服务自身。
+# 以前是 "*"，等于把仓里看板数据对任意网页敞开：任何站点都能在本机上下文读这份数据。
+# null 留给 file:// 打开的本地外壳页；localhost 与 127.0.0.1 视为同一台机，两个都放。
+ALLOWED_ORIGINS = frozenset({
+    "null",
+    "http://127.0.0.1:3425",
+    "http://localhost:3425",
+    "http://127.0.0.1:8791",
+    "http://localhost:8791",
+    "http://127.0.0.1:8892",
+    "http://localhost:8892",
+})
+
+
+def origin_allowed(origin: str) -> bool:
+    return origin in ALLOWED_ORIGINS
+
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """静态服务 + CORS + 禁止缓存。"""
+    """静态服务 + 白名单 CORS + 禁止缓存。"""
 
     live_dir = ""
 
     def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "*")
+        origin = self.headers.get("Origin") or ""
+        # 白名单外的 Origin 一律不下发 Allow-Origin：浏览器侧就是拒绝，
+        # 服务端不回 "其他值" 兜底，免得看起来像放行了。
+        if origin and origin_allowed(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Range, If-None-Match")
+            self.send_header("Vary", "Origin")
         self.send_header("Cache-Control", "no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
         super().end_headers()
 
     def do_OPTIONS(self):  # noqa: N802
+        origin = self.headers.get("Origin") or ""
+        if origin and not origin_allowed(origin):
+            self.send_response(403)
+            self.end_headers()
+            return
         self.send_response(204)
         self.end_headers()
 

@@ -280,3 +280,107 @@ def test_domain_map_matches_real_checks():
     assert not (real - mapped), "有判据没归类：%s" % sorted(real - mapped)
     for domain in set(sources.DOMAIN_OF.values()):
         assert domain in sources.DOMAIN_TITLE, "域 %s 缺中文标题" % domain
+
+
+# ── 6. 按需刷新（#41/T10）与 doctor 缓存（#42/T11）───────────────
+
+def _reset_refresh():
+    sources._REFRESH_STATE.update({"at": 0.0, "ok": None, "detail": "", "duration": None})
+
+
+def test_refresh_rate_limited_within_60s():
+    """连点两次：第二次不许再跑采集，回「刚刷过」+ 上次时间。"""
+    _reset_refresh()
+    calls = []
+
+    def runner(root, config):
+        calls.append(1)
+        return 0, "ok"
+
+    first = sources.refresh_board(str(ROOT), runner=runner)
+    assert first["refreshed"] is True and first["ok"] is True
+    assert first["last_refresh_at"]
+    second = sources.refresh_board(str(ROOT), runner=runner)
+    assert second["refreshed"] is False
+    assert second["reason"] == "刚刷过"
+    assert second["last_refresh_at"] == first["last_refresh_at"]
+    assert second["next_allowed_in"] > 0
+    assert len(calls) == 1, "60 秒内第二次不该再跑采集"
+    _reset_refresh()
+
+
+def test_refresh_failure_returns_previous_board():
+    """采集失败：不改仓内字节，把上一次 board.json 和它的年龄交出去。"""
+    _reset_refresh()
+
+    def runner(root, config):
+        return 3, "写不出"
+
+    out = sources.refresh_board(str(ROOT), runner=runner)
+    assert out["refreshed"] is False and out["ok"] is False
+    assert out["stale"] is True
+    assert out["board"]["available"] is True
+    assert out["board"]["flight_count"] >= 1
+    assert out["board"]["generated_at"]
+    _reset_refresh()
+
+
+def test_refresh_payload_carries_board_readings():
+    _reset_refresh()
+    out = sources.refresh_board(str(ROOT), runner=lambda root, config: (0, "ok"))
+    assert out["board"]["available"] is True
+    assert out["duration_seconds"] is not None
+    assert sources.refresh_state()["last_refresh_at"]
+    _reset_refresh()
+
+
+def test_refresh_endpoint_over_http():
+    _reset_refresh()
+    monkey = sources.refresh_board
+    sources.refresh_board = lambda root, board="kai-mode", force=False: {
+        "refreshed": False, "reason": "刚刷过", "last_refresh_at": "2026-12-14T10:00:00",
+        "board": {"available": True, "flight_count": 17},
+    }
+    try:
+        httpd = _serve()
+        port = httpd.server_address[1]
+        try:
+            status, headers, body = _get(port, "/api/refresh", origin="null")
+            assert status == 200
+            data = json.loads(body)
+            assert data["refreshed"] is False and data["reason"] == "刚刷过"
+            assert data["board"]["flight_count"] == 17
+        finally:
+            httpd.shutdown()
+    finally:
+        sources.refresh_board = monkey
+        _reset_refresh()
+
+
+def test_doctor_cache_ttl_and_reuse(monkeypatch):
+    """doctor 读数 60 秒内复用；带缓存时间与 rc，且不跑 --with-tests。"""
+    calls = []
+
+    def fake(root, timeout=180.0):
+        calls.append(1)
+        return _fake_doctor()
+
+    sources._DOCTOR_CACHE["payload"] = None
+    monkeypatch.setattr(sources, "_run_doctor", fake)
+    a = sources.doctor_report(str(ROOT))
+    b = sources.doctor_report(str(ROOT))
+    assert a["cached"] is False and b["cached"] is True
+    assert len(calls) == 1
+    assert b["checked_at"] and b["cache_age_seconds"] >= 0
+    assert a["ttl_seconds"] == sources.DOCTOR_TTL
+    assert "rc" in a
+    src = (CONSOLE / "sources.py").read_text(encoding="utf-8")
+    # 注释里提「不跑 --with-tests」是合规的，要钉的是命令行参数本身
+    assert '"--with-tests"' not in src, "聚合服务不该跑带测试的体检"
+
+
+def test_doctor_script_untouched_by_service():
+    """/api/doctor 只读调用 doctor.py，判据零改动（票面硬约束）。"""
+    src = (CONSOLE / "sources.py").read_text(encoding="utf-8")
+    assert "doctor.py" in src
+    assert "from doctorlib import CHECKS" not in src, "聚合服务不许改判据清单"
