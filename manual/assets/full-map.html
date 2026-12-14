@@ -1094,7 +1094,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     h1 {
-      font-size: 1.5rem;
+      font-size: var(--fs-doc-h2);
       font-weight: 650;
       line-height: 1.25;
       letter-spacing: -0.015em;
@@ -1102,7 +1102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.875rem;
+      font-size: var(--fs-body);
       line-height: 1.55;
       margin-left: 1.375rem;
     }
@@ -1151,7 +1151,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       font-family: Georgia, 'Times New Roman', 'Songti SC', STSong, serif;
       letter-spacing: -0.02em;
     }
-    html[data-preset="editorial"] h1 { font-size: 1.72rem; font-weight: 600; }
+    html[data-preset="editorial"] h1 { font-size: var(--fs-screen-title); font-weight: 600; }
     html[data-preset="editorial"] .pulse-dot {
       width: 9px;
       height: 9px;
@@ -2023,7 +2023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       margin-top: 0.14rem;
       overflow: hidden;
       color: var(--toolbar-text);
-      font-size: 0.875rem;
+      font-size: var(--fs-body);
       font-weight: 600;
       line-height: 1.3;
       white-space: nowrap;
@@ -2827,7 +2827,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
     }
     html[data-preset="blueprint"] .node-finder-search { border-radius: 0.18rem; }
-    .node-finder-search > span { color: var(--frontend-stroke); font-size: 0.875rem; }
+    .node-finder-search > span { color: var(--frontend-stroke); font-size: var(--fs-body); }
     .node-finder-search:focus-within {
       border-color: var(--frontend-stroke);
       box-shadow: 0 0 0 2px color-mix(in srgb, var(--frontend-stroke) 14%, transparent);
@@ -3097,7 +3097,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards .card::before { display: none; }
     html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .card-header { gap: 0.55rem; margin-bottom: 0.45rem; }
-    html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards .card h3 { font-size: 0.875rem; letter-spacing: -0.005em; }
+    html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards .card h3 { font-size: var(--fs-body); letter-spacing: -0.005em; }
     html:is([data-reader-rail="true"], [data-reader-rail="overlay"]) .cards .card ul { font-size: 0.8125rem; line-height: 1.6; }
 
     .node-outline { display: none; }
@@ -3262,7 +3262,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     .node-outline-head strong {
       color: var(--text);
-      font-size: 0.875rem;
+      font-size: var(--fs-body);
       font-weight: 600;
       letter-spacing: -0.005em;
     }
@@ -4094,7 +4094,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .export-menu-header span { display: block; }
     .export-menu-header strong {
       color: var(--text);
-      font-size: 0.875rem;
+      font-size: var(--fs-body);
       font-weight: 600;
       letter-spacing: -0.005em;
     }
@@ -4312,7 +4312,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         order: 3;
       }
       h1 {
-        font-size: 1.25rem;
+        font-size: var(--fs-page-title);
         line-height: 1.25;
       }
       .subtitle {
@@ -4524,7 +4524,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
-        font-size: 0.875rem;
+        font-size: var(--fs-body);
         text-overflow: ellipsis;
         white-space: nowrap;
       }

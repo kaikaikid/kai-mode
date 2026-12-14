@@ -13,6 +13,7 @@
  */
 
 :root {
+  --fs-body:14px; --fs-sub-title:18px;
   /* 纸张与墨水 */
   --paper: #FFFFFF;
   --card: #F2F2F0;
@@ -461,9 +462,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 <style>
   :root { --bg:#F2F2F0; --card:#fff; --ink:#0B0A09; --sub:#64748b; --line:#e2e8f0; --accent:#BE9344; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 'Microsoft YaHei','PingFang SC',sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:var(--fs-body)/1.6 'Microsoft YaHei','PingFang SC',sans-serif; }
   header { padding:16px 24px; background:#0B0A09; color:#fff; }
-  header h1 { margin:0; font-size:18px; }
+  header h1 { margin:0; font-size:var(--fs-sub-title); }
   header p { margin:2px 0 0; font-size:12px; color:#94a3b8; }
   main { max-width:1000px; margin:0 auto; padding:16px 24px 48px; }
   .banks { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }

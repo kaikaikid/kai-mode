@@ -159,7 +159,7 @@ font-size:12.5px;white-space:nowrap;text-decoration:none}
 SHELL_FIX_CSS = """
 body{padding-left:0;background:var(--bg)}
 .kai-main .wrap{max-width:none;margin:0;padding:0}
-.kai-main > header h1{font-size:20px}
+.kai-main > header h1{font-size:var(--fs-page-title)}
 .kai-main > header p{color:var(--dim);font-size:12.5px}
 .kai-sidebar{margin-bottom:0}
 @media (max-width:960px){body{padding-left:0}.kai-main .wrap{max-width:none}}
@@ -625,17 +625,17 @@ CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);
 color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-font-size:14px;line-height:1.62;-webkit-font-smoothing:antialiased}
+font-size:var(--fs-body);line-height:1.62;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1300px;margin:0 auto;padding:38px 26px 80px}
 header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
-h1{font-size:26px;margin:0 0 10px;font-weight:650;letter-spacing:.3px}
+h1{font-size:var(--fs-screen-title);margin:0 0 10px;font-weight:650;letter-spacing:.3px}
 h1 small{font-size:12.5px;color:var(--dim);font-weight:400;margin-left:12px}
 .meta{display:flex;flex-wrap:wrap;gap:8px}
 .tag{font-family:var(--mono);font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);
 color:var(--dim);background:var(--panel2)}
 .tag.ok{color:var(--ok);border-color:var(--card);background:var(--card)}
 .tag.hi{color:var(--warn);border-color:var(--card);background:var(--soft)}
-h2{font-size:16px;margin:40px 0 4px;font-weight:620;display:flex;align-items:center;gap:10px}
+h2{font-size:var(--fs-sub-title);margin:40px 0 4px;font-weight:620;display:flex;align-items:center;gap:10px}
 h2::before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--l0),var(--l1))}
 .sub{color:var(--dim2);font-size:12.5px;margin:0 0 16px}
 details.layer{border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,var(--panel),var(--panel2));
@@ -847,11 +847,11 @@ SCOPE_CSS = """
 # 头部只留标题 + 一行操作提示，repo/meta 徽标与「本页边界」下移到图之后，不占首屏。
 FOLD_CSS = """
 .wrap{padding-top:8px}
-header h1{font-size:21px;margin:0}
+header h1{font-size:var(--fs-page-title);margin:0}
 header h1 small{font-size:12px;margin-left:8px}
 .hintbar{margin:10px 0 6px;padding:6px 10px;font-size:12.2px;line-height:1.5}
 .flow{margin:2px 0 4px}
-.flow h2{margin:2px 0 2px;font-size:15px}
+.flow h2{margin:2px 0 2px;font-size:var(--fs-card-title)}
 .flow-svg{margin:4px 0 6px;padding:8px 8px 4px}
 .flow-svg .fgoal{margin:0 2px 5px;gap:5px}
 .flow-svg .fgoal a{font-size:11px;padding:2px 8px}

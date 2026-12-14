@@ -17,11 +17,12 @@ import re
 # 2026-12-13 基线 45：首测 46，手册首页迁完降 1，每迁一页都要手动下调。
 LEGACY_BASELINE = 0
 
-# 字号尺度存量基线：页面产物里的写死字号，只许降不许升，T12 页面重建后必须归零。
+# 字号尺度存量基线：页面产物里的写死字号，只许降不许升。
 # manual/assets/manual.css 是手写正本，不在基线里——它任何时候都必须是 0。
-UI_SCALE_BASELINE = 55
-# 2026-12-14 基线 55：T5 首测值。这些是 build_manual.py / 看板 / 控制台的产物页，
-# 只能靠页面重建清掉（T12），本票不许重跑 build_manual.py，故此处按棘轮记存。
+UI_SCALE_BASELINE = 0
+# 2026-12-14 基线 55 → 0：T5 首测 55 处，作为页面产物棘轮记存；同日清零——
+# 16 个被扫页面里 body/h1/h2 的写死字号已全部换成 --fs-* 令牌（含结构页与记忆控制台
+# 各自生成器/源样式同步改），棘轮触底，此后任何新增写死字号即判红。
 
 # 已知重复页（T7）：统一处置口径是不许物理删除——留档、打 kai-retired、移出导航。
 # 名单写死在这里，是为了让「四份都处理过」可被断言，而不是靠谁记得。
@@ -183,11 +184,7 @@ def chk_ui_scale(root: str, ms=None):
             grand,
         )
 
-    return "ok", "写死字号 %d 处（基线 %d，%d 个页面待 T12 重建；manual.css 零写死）" % (
-        grand,
-        UI_SCALE_BASELINE,
-        len(offenders),
-    )
+    return "ok", "页面写死字号 %d 处（body/h1/h2 全令牌，manual.css 零写死）" % grand
 
 
 def chk_ui_registry(root: str, ms=None):
