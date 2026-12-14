@@ -607,14 +607,14 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>看板</h2>
-    <p class="kai-label">数据年龄：3 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T12:52:52+08:00</p>
+    <p class="kai-label">数据年龄：18 分钟前｜正本 <code>boards/kai-mode/board.json</code>｜2026-12-14T12:52:52+08:00</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
     <div class="kc-toolbar">
       <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh；60 秒内重复点会被限流并提示还需等几秒。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>41</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>21</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>6</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：3 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>41</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办票</span><p><strong>21</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">可领</span><p><strong>6</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>14</strong></p><span class="kai-chip">数据年龄：18 分钟前</span></div></div>
   
   <div class="kai-card kai-card--plain">
     <h2>这一份读数的降级项</h2>
@@ -678,9 +678,27 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 </script>
 
 <section class="kc-pane" id="pane-memory" role="tabpanel" aria-labelledby="tab-memory" tabindex="0">
+
+<div class="kai-card kai-card--plain">
+  <h2>记忆</h2>
+  <p class="kai-label">记忆服务 http://127.0.0.1:8888（库 kai-mode）｜可回溯原文入口 http://127.0.0.1:8889｜本分区只读，不做语义检索、不写、不代做高亮定位。</p>
+</div>
   <div class="kai-card kai-card--plain">
-    <span class="kai-chip">T15</span>
-    <p class="kai-label">记忆分区骨架已就位：五端口拓扑与 bank 读数在本票填充，服务不可达给一句话命令。</p>
+    <h2>最近决策 <span class="kai-chip">可用</span></h2>
+    <p class="kai-label">按最近写入取 8 条；没有决策类标记的条目时，如实退回展示最近条目并注明。</p>
+    <table class="kai-table"><thead><tr><th>内容</th><th>类型</th><th>日期</th><th>原文出处</th></tr></thead><tbody><tr><td>D:\kaikaikid\tools\llama.cpp 升级按目录级替换、不入 git；替换后必须重跑三模态探活并把读…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>9c430036-e5eb-41c8-a9cb-3f0618d1cd74</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 升级按目录级替换、不入 git；替换后必须重跑三模态探活并把读…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>docs/projects-index.md 的 tools 表该行改为标注「由 kai-mode 的引擎启停、受 ka…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>10dbeb9b-11d4-4678-9da8-c88666b9f3a1</code></details></td></tr><tr><td>docs/projects-index.md 的 tools 表该行改为标注「由 kai-mode 的引擎启停、受 ka…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 归 kai-mode 管理，不作为独立项目看待；它是 kai-…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>4d49f87a-c712-4e5c-bc36-3c408a772ae3</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 归 kai-mode 管理，不作为独立项目看待；它是 kai-…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>ST 侧（sentence-transformers EmbeddingGemma-2 多模态编码）当前不能原生读 vi…</td><td>observation</td><td>2026-12-10T15:44:21</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>26f00931-a63c-470e-88a9-f96b6ef0e7d3</code></details></td></tr><tr><td>条件满足后，ST 侧（sentence-transformers EmbeddingGemma-2 多模态编码）由 Py…</td><td>world</td><td>2026-12-10T15:44:21</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=dedd89c0-8a31-45d5-b563-ce97ed735370">dedd89c0-8a31-45d5-b563-ce97ed735370</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_dedd89c0-8a31-45d5-b563-ce97ed735370_0</code></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>记忆变更 <span class="kai-chip">可用</span></h2>
+    <table class="kai-table"><thead><tr><th>项</th><th>读数</th><th>数据年龄</th></tr></thead>
+    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>类型分布</td><td>experience 4、observation 81、world 85</td><td></td></tr></tbody></table>
+    <p class="kai-label">审计日志 0 条（该库未开启审计，变更看上面的写入与整合时间）。</p>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2>可回溯原文 <span class="kai-chip">降级为只读跳转</span></h2>
+    <p class="kai-label">点出处跳到记忆服务的原文页（只读）。高亮定位要写动作令牌，令牌这版没批（T9 未放行），
+    所以本分区只做跳转、不代做定位，令牌不出现在本页任何位置。</p>
+    <p class="kai-label">降级说明：原定「可逆高亮定位」需聚合服务令牌；T9（8891 bank 代理 + 写动作令牌）未放行，按票面降级为只读跳转。</p>
   </div>
 </section>
 
