@@ -518,6 +518,17 @@
       "plugin": "core",
       "version": "0.1.0",
       "since": "1.5.0"
+    },
+    {
+      "name": "smith",
+      "path": "core/skills/smith",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "铸件流水线：代码分析→结构化数据→门禁校验→可交互交付物。取数、过四道闸、交原生 Viewer，附错误码修法。",
+      "plugin": "core",
+      "version": "0.1.0",
+      "since": "1.7.0"
     }
   ]
 }

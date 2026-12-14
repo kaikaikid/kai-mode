@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "1f9afe6dc54c89f3a1f1489ea3244a374d28127962725bfd4d467bfc99098c90",
+      "digest": "f4705b09df9ad288d7e074ccd5fee887fa88e19cb4171186f3aca5bd27c2743f",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -46,6 +46,7 @@
         "principles": "1.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
+        "smith": "0.1.0",
         "staff": "4.2.1",
         "upgrade-kai-mode": "0.2.1",
         "warrior": "0.2.0",

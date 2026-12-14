@@ -1,6 +1,6 @@
 {
   "schema": "kai-mode-install-profiles/1",
-  "version": 6,
+  "version": 7,
   "_note": "安装档位正本。只列 install:auto 条目；core 是最小闭环，full 是当前全部自动件。手动件（harness-audit）不在此表，按需单独装。技能清单由 marketplace 的插件目录派生，本文件只写档位成员；旧专家唤醒入口按退役标记处理，不进自动安装档位",
   "profiles": {
     "core": {
@@ -20,7 +20,8 @@
         "how",
         "why",
         "sharpen",
-        "card-output"
+        "card-output",
+        "smith"
       ]
     },
     "full": {
@@ -63,7 +64,8 @@
         "why",
         "sharpen",
         "card-output",
-        "make-agent"
+        "make-agent",
+        "smith"
       ]
     }
   }

@@ -127,6 +127,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sa
 .wb-side a[aria-current="page"]{background:var(--soft);color:var(--ink);font-weight:600}
 .wb-side a .wb-ext{color:var(--ink-28);font-size:var(--fs-label)}
 .wb-main{overflow-y:auto;position:relative;background:var(--paper);scrollbar-width:thin}
+#wb-main{display:block;grid-template-columns:none;width:100%;max-width:none}
 .wb-page[hidden]{display:none}
 .wb-page > .kai-main-body{max-width:none;margin:0 auto;padding:var(--sp-4) clamp(16px,3vw,44px) 64px}
 .wb-page > .kai-main-body > .kicker:first-child{margin-top:0}
@@ -399,10 +400,61 @@ def split_scripts(html: str):
     return out
 
 
-def collect_styles(html: str, token_names: set):
+LAYOUT_ELEM_RE = re.compile(r"""(?<![\w.#\[:>+~-])(main|header|footer|nav|article|aside|body|html)(?![\w-])""")
+
+
+def scope_layout_selectors(css: str, pid: str) -> str:
+    """把裸布局元素选择器（main／header／body …）限定到本页 section 内。
+
+    为什么要有这一步：页级样式是整站共用一张表的，一条裸 `main{display:grid;
+    grid-template-columns:…}` 就会命中工作台自己的 <main class="wb-main">，把整站
+    内容切成左右两列、每页只剩半边可用宽。页内 68ch 之类的正常限宽不受影响，
+    受影响的只有这七个元素级选择器。
+    """
+    scope = '[data-page="%s"] ' % pid
+    out = []
+    i, n = 0, len(css)
+    while i < n:
+        brace = css.find("{", i)
+        if brace < 0:
+            out.append(css[i:])
+            break
+        head = css[i:brace]
+        depth, j = 0, brace
+        while j < n:
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        block = css[brace:j + 1]
+        selector = head.strip()
+        if selector.startswith("@media") or selector.startswith("@supports"):
+            inner = block[1:-1]
+            out.append(head + "{" + scope_layout_selectors(inner, pid) + "}")
+        elif selector.startswith("@"):
+            out.append(head + block)
+        else:
+            parts = []
+            for s in (x.strip() for x in selector.split(",")):
+                if not s:
+                    continue
+                parts.append(LAYOUT_ELEM_RE.sub(lambda m: scope + m.group(1), s, count=1)
+                             if LAYOUT_ELEM_RE.search(s) else s)
+            if parts:
+                out.append("\n" + ",\n".join(parts) + block)
+        i = j + 1
+    return "".join(out)
+
+
+def collect_styles(html: str, token_names: set, pid: str = ""):
     styles = []
     for block in re.findall(r"<style[^>]*>(.*?)</style>", html, re.S | re.I):
         css = strip_global_rules(strip_token_decls(strip_comments(block), token_names))
+        if pid:
+            css = scope_layout_selectors(css, pid)
         css = css.strip()
         if css:
             styles.append(css)
@@ -421,7 +473,7 @@ def build_pages(pages: dict, token_names: set):
     def take(pid, label, src):
         html = _read(os.path.join(ROOT, src))
         inner = rewrite_links(strip_page_header(extract_shell(html)))
-        for css in collect_styles(html, token_names):
+        for css in collect_styles(html, token_names, pid):
             h = hashlib.sha256(css.encode("utf-8")).hexdigest()
             if h not in seen_css:
                 seen_css.add(h)

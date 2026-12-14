@@ -164,8 +164,12 @@ def record_layer(D: dict, top: int):
         "label": "记录层",
         "sublabel": "override %d · 贯穿留痕" % total,
         "icon": "clock",
-        "pos": [70, top],
-        "size": [1230, 54],
+        # 左端头要容下三条留痕边（每条约 30px 端口），54px 只够两条，
+        # 会给 finalize 报 "fits 2 ports" 并要求重摆；84px 刚好放下三条。
+        # x 必须和各层首列（70）错开：两端同列时路由只能往画布左侧外扩，
+        # 会被门禁判成负坐标越界（-3）。
+        "pos": [290, top],
+        "size": [930, 84],
         "sources": [{"path": "roles/output-override", "label": "override"}],
     }
     return [node], ["record_ledger"]
@@ -341,7 +345,7 @@ def build(root: str, quality: str = "showcase") -> dict:
                 },
             },
             "views": views,
-            "viewBox": [1320, 840],
+            "viewBox": [1320, 880],
         }, **({"repository": repo_meta} if repo_meta else {})),
         "components": components,
         "boundaries": boundaries,
