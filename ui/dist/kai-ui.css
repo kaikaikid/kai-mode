@@ -39,6 +39,19 @@
   --fs-screen-title: 26px;
   --fs-number: 28px;
 
+  /* 长文页尺度（手册/文档）：与界面尺度分档，页面一律引用这两个令牌，不得写死 px。
+     值即 T5 时点的实测，改值属页面重建（T12）范畴。 */
+  --fs-read: 16px;
+  --lh-read: 1.75;
+  --fs-doc-title: clamp(30px, 4.2vw, 44px);
+  --fs-doc-h2: 24px;
+  --fs-page-title: 22px;
+  --fs-sub-title: 18px;
+
+  /* 光晕（旧强调橙的半透明替身，页面不得再写旧橙的 rgba 字面量） */
+  --halo-1: rgba(190, 147, 68, .45);
+  --halo-2: rgba(190, 147, 68, .25);
+
   /* 形状与深度 */
   --r-card: 28px;
   --r-inner: 20px;

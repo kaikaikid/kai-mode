@@ -94,6 +94,11 @@ from .checks_ui import (
     chk_ui_registry,
 )
 
+from .checks_artifact import (
+    chk_artifact_fresh,
+    chk_fact_sync,
+)
+
 CHECKS = (
     ("registry-file", "市场清单/注册表", chk_registry_file),
     ("registry-fields", "注册表字段", chk_registry_fields),
@@ -153,6 +158,8 @@ CHECKS = (
     ("ui-legacy-palette", "退役色值棘轮（总量不增／已接壳页面必须为零）", chk_ui_legacy_palette),
     ("ui-scale", "字号尺度（body/h1/h2 只认 --fs-* 令牌，manual.css 零写死）", chk_ui_scale),
     ("ui-registry", "页面注册表自洽（id 唯一／本地目标都存在）", chk_ui_registry),
+    ("artifact-fresh", "artifact 发布新鲜（源改了没重发即判红）", chk_artifact_fresh),
+    ("fact-sync", "手册事实同步（技能数／插件数／ADR 数／默认入口跟正本）", chk_fact_sync),
 )
 
 
