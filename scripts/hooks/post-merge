@@ -13,6 +13,11 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 mkdir -p logs
 
+# 递归闸：本钩子末尾会为看板产物自行提交，那次内部提交不得再次触发本钩子。
+if [ "${KAI_HOOK_GUARD:-0}" = "1" ]; then
+    exit 0
+fi
+
 kai_python() {
     for cand in "$KAI_PYTHON" python3 python; do
         [ -n "$cand" ] || continue
@@ -47,15 +52,37 @@ KAI_SYNC_TRIGGER="post-merge" "$PY" scripts/downstream-sync.py >> logs/downstrea
 # --- 看板：打脏标记 ＋ 后台尽力刷一次（不阻塞 git；KAI_BOARD_REFRESH=0 可关）---
 # 与 post-commit / post-checkout 同一形态：只打标记并起后台子壳，退出码恒 0，
 # 任何失败只写 logs/board-hook.log；board 的 install_hook.py 遇到本钩子会让路。
+#
+# 刷新后产物（board.json / index.html）由本钩子自行收口提交（KAI_BOARD_AUTOCOMMIT=0 可关）：
+# 产物若留给下一次 commit -a 连坐，提交文案会与实际内容错位。收口规矩与 post-commit 一致：
+# 只在产物确有变化时提交；显式 pathspec，绝不用 add -A（board.db 不入库）；失败只写日志。
+BOARD_CFG="boards/kai-mode/board.config.json"
+BOARD_DIR=${BOARD_CFG%/board.config.json}
 if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f board/skills/board/scripts/refresh_if_dirty.py ]; then
     printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .git/board-dirty 2>/dev/null || true
     (
         echo "[$(date '+%F %T')] trigger=post-merge board refresh start" >> logs/board-hook.log
         "$PY" board/skills/board/scripts/refresh_if_dirty.py \
-            --repo-root "$ROOT" --config boards/kai-mode/board.config.json --max-age 30 --quiet \
+            --repo-root "$ROOT" --config "$BOARD_CFG" --max-age 30 --quiet \
             >> logs/board-hook.log 2>&1
         rc=$?
         rm -f .git/board-dirty 2>/dev/null || true
+
+        if [ "${KAI_BOARD_AUTOCOMMIT:-1}" != "0" ]; then
+            ART="$BOARD_DIR/board.json $BOARD_DIR/index.html"
+            if [ -n "$(git status --porcelain -- $ART 2>/dev/null)" ]; then
+                if git add -- $ART 2>/dev/null; then
+                    if KAI_HOOK_GUARD=1 git commit \
+                        -m "chore(board): 刷新看板运行记录（$(date '+%m-%d %H:%M') 自动收口）" \
+                        -- $ART >> logs/board-hook.log 2>&1; then
+                        echo "[$(date '+%F %T')] trigger=post-merge board autocommit ok" >> logs/board-hook.log
+                    else
+                        echo "[$(date '+%F %T')] trigger=post-merge board autocommit failed" >> logs/board-hook.log
+                    fi
+                fi
+            fi
+        fi
+
         echo "[$(date '+%F %T')] trigger=post-merge board rc=$rc end" >> logs/board-hook.log
     ) >/dev/null 2>&1 &
 fi
