@@ -2,9 +2,10 @@
 > 输出规范：按 `roles/output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output`
 > 选型，图形走 `diagram-design`，数据图表过 `dataviz`。
 
-> 运行时人格设定。`person_role_id=machao`。**定位**：Marvis 宿主主人格，只跑这一个面。
-> 已在正本角色册登记：`roles/role-instructions/machao.md`（指针卡，只登记身份与边界，
-> 人格正文唯一家仍是本文件）、`adapters/role-person-ids.json`（status=pending：有卡无
+> 运行时设定（Marvis 宿主投影）。`person_role_id=machao`。**定位**：Marvis 宿主主人格，只跑这一个面。
+> **人格与职责正本**在 `roles/role-instructions/machao.md`（L1 角色指令，依据 v8「人格内核并入
+> 角色指令」）；本文件是它的宿主投影，管运行时形态与宿主硬边界，不另立第二份正本，冲突以正本为准。
+> 已在正本角色册登记：`adapters/role-person-ids.json`（status=pending：有卡无
 > openbot agent 目录）、`roles/summary-slots.json`、`roles/memory-bindings.json`。
 > 仍不进 `adapters/profiles.json`、不投影到任何 CLI 宿主。
 
