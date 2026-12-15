@@ -1,178 +1,68 @@
 # kai-mode
 
-Framework repo, independent of any project repo; also the central entry and project index for all of them. Run `python scripts/doctor.py` before and after
-every change — the 总结 line prints the check count; red means `rc=1`.  
-`engine/skills/` holds the execution kernel (`fleet`) and our own method skill (`pk`); generic
-methods are used by upstream name from the host library, never copied here (see `docs/method-pointers.md`);
-`scripts/tests/` runs under `doctor.py --with-tests` (needs pytest) and is part of that gate; the three test segments take ~11m30s chained, so split with `--tests repo` (repo-level only) or `--tests skills` (skill-bundled only) when a single call would time out.
+框架仓，独立于任何项目仓；也是全项目的中央入口与项目索引。
 
-## Writing docs: run the script, don't hand-write
+## 定位
 
-| What you're writing | Do this instead |
-|---|---|
-| New skill | `python scripts/new-skill.py <name> --summary "..."` (skeleton + frontmatter + registry in one go) |
-| Handoff doc | copy `handoff/templates/HANDOFF-template.md` → land in `handoff/<slot>/<YYYY-MM>/` |
-| Cross-agent task | `python scripts/handoff-board.py new \| claim \| close \| archive` |
+只放跨项目通用件。项目专属内容留在项目仓，本仓只放指针。
+项目地图唯一家：`docs/projects-index.md`（机器读：`python scripts/list-projects.py`）。
 
-Five hard rules (reasons live in the pointers below, they are **not** repeated here — this file
-stays short on purpose, it is read every session):
+## 入口
 
-1. frontmatter: fixed fields in fixed order — skill 8 / handoff 6; never new top keys
-2. Paths are always repo-root relative; **no drive-letter absolute paths**
-3. Terse, conclusion-first; no marketing words
-4. One rule has one home — everywhere else, leave a pointer only
-5. `python scripts/doctor.py` green before you stop
+- 治理总纲：`docs/governance/README.md`；四份正文：`charter.md`、`manual.md`、`index-tooling.md`、`route.md`。
+- 注册视图：`docs/governance/registry/`（生成物，禁手改）；技能清单正本：`registry.json`。
+- 方法指针：`docs/method-pointers.md`；技能与 frontmatter 契约：`docs/skill-layout.md`。
+- 详细规则只在正本，本文件只留指针。
 
-## Project map
-
-Every project on this machine has exactly one map: `docs/projects-index.md` (scope, exclusions and path rules live there — not repeated here). Machine read: `python scripts/list-projects.py`. Never keep a second map; `map.json` + `map-check` / `map-write` are retired (ADR-0038, see GLOSSARY history entry).
-
-## Communication
-
-Explain professional problems in plain language — no jargon without explanation, use everyday analogies when possible. If a term is unavoidable, explain it first before using it.
-
-## Agent effort policy
-
-Sub-agents inherit the session's effort by default (currently max). To avoid wasting tokens, always pass `effort` explicitly when spawning agents:
-
-| Task type | effort | Examples |
-|---|---|---|
-| Mechanical (read files, grep, rename, run tests) | low | scan files, run doctor, read single file |
-| Standard work (bug fix, feature, code review) | medium | fix a bug, implement a function, review a PR |
-| Complex (architecture, root-cause debug, multi-file refactor) | high | diagnose hard bug, design module interface |
-| Extreme (deep reasoning, adversarial review) | xhigh/max | only when truly needed |
-
-Rule: never omit `effort` and let it inherit max. Pass it explicitly per task type.
-
-Outputs follow `roles/output-contract.md` (D0–D3 depth; carrier enum and hard rules there).
-
-## Red lines (the only hard stops; everything else is a default)
-
-| Red line | Meaning |
-|---|---|
-| Spend money | paid executors, cloud resources, third-party services |
-| Publish outward | deploy, release, post publicly, send mail |
-| Irreversible | history rewrite, force-push, data migration, destructive schema change, permission/security boundary change |
-| Run on the host agent's private runtime | any gate, script or hook using the host's bundled interpreter or node (path like `.../<AgentHome>/<Agent>/<ver>/runtime/python*`); use the system default environment |
-| Delete uncommitted work | anyone's uncommitted files, worktrees, or logs |
-| Commit/push development data | runtime sessions, logs, DBs, caches, verification reports, agent data, this repo's own `handoff/` records |
-
-Development data stays outside the repo (`KAI_AGENT_DATA_ROOT`) or in an ignored path. What a clone
-should contain is methodology + installer only. If dev data is already tracked, remove it from the
-index and add an ignore rule — never just hide it, never delete the on-disk evidence.
-
-The system default environment is the only execution environment: `python` / `node` come from the OS
-PATH, never from a host agent's bundled runtime, which sits under a versioned directory (e.g.
-`.../<ver>/runtime/python311`) and vanishes on the next host upgrade. An entry point finds its
-interpreter as `KAI_PYTHON`, then the OS install location, then the first PATH candidate outside an agent
-private tree (`*Marvis*`, `*/runtime/python*`); with none, record why and exit 0, never fall back to the
-bundle. Covered: `kai_python()` in `scripts/hooks/post-commit` / `post-merge`, `Resolve-Python` in
-`scripts/kai-jobs-*.ps1` / `scripts/release.ps1`, `kai_python()` in `engine/bin/_host-python.{sh,cmd}`
-(the `coding` / `fleet` / `kai` / `travel` launchers), `engine/memory/hindsight/start-console.ps1`, and
-`KAI_EMBED_PYTHON` in `start-memory.ps1`. Scripts spawn children via `sys.executable`; start them with
-the system interpreter. `node` follows the same rule; the repo has no node entry point today.
-
-On a red line: stop that ticket only, record why, ask the human. Never self-approve by editing the
-approval rule (or your own permissions) first. An approval must be traceable — it binds ticket +
-scope + risk, and goes stale when scope changes.
-
-## Entry fence
-
-One conversational surface and one default entry: 鲨鱼妹（艾莲·乔 / `ellen_joe`, `default_entry` + `top_router`).
-She routes work to project leads (康娜 = Kai-vass, 莱恩 = Kai-mode, 露伴 = creation) and picks up unowned work herself.
-`gold` is 康娜's method, not a separate role or the default entry. Work clothes (role keys) declare
-capabilities and tools; a person wears them on demand. Temporary subagents wear a role key for one turn
-and return only a summary. Source of truth: `docs/adr/0053-role-architecture-v7.md`
-(entry shape inherited from `docs/adr/0028-bridge-entry-and-airport-retirement.md`).
-
-## Where each kind of rule lives (one kind, one home)
-
-| Kind | Only home | Elsewhere |
-|---|---|---|
-| Non-negotiable constraints (red lines) | this file | pointer |
-| Run-level protocol (slots, fail/retry counts, receipt, shipping) | `skills/fleet/SKILL.md` | pointer |
-| Dispatch (when to delegate, context budget, report shape) | `skills/fleet/SKILL.md` | pointer |
-| Method (how to explore / review / plan / implement) | 宿主中央库上游原版（按名调用；索引见 `docs/method-pointers.md`） | pointer |
-| Output contract (depth D0–D3; carrier enum and hard rules) | `roles/output-contract.md` | pointer |
-| Host differences (launcher per role, how a persona becomes a native agent file, permissions, model) | `adapters/README.md` + `adapters/<host>.md` | pointer |
-| Artifact packaging (dev records vs host payload vs project scaffold) | `manifests/package-layout.json` + `docs/package-layout.md` | pointer |
-| Agent global data layout (non-project data root, per-agent override, project boundary) | `docs/agent-data-layout.md` | pointer in adapters |
-| Project config instance: key set | `docs/adr/0015-schema-4-keys-with-consumers.md` (a key must have a live consumer) | pointer |
-| Project config instance: default-value policy | `docs/adr/0014-config-instance-no-invented-values.md` + `templates/kai-mode.project.json` | pointer |
-| Role wake permissions (who may wake whom) | `docs/adr/0010-role-wake-fence.md` | pointer in role skills |
-| Role layer (primary agent, role template vs instance, memory writer, own-host-only dispatch) | `docs/adr/0033-guild-role-layer.md` | pointer; per-sentence conflict ledger in `docs/design/2026-11-08-guild-role-layer-conflicts.md` |
-| Dual-repo policy (dev vs release repo, export chain, immutable tags) | `templates/dual-repo.md` | pointer; QA answers land in each project's `<项目>/.ai/dual-repo.md` |
-| Runtime mechanics (retry, timeout, circuit breaker, budget, TTL) | **not in docs** — belongs to the host runtime | — |
-| Project instance values (thresholds, paths, ticket ids) | project config instance | template only |
-
-Dependency direction is one-way: project config may point at framework skills; installed skills
-must never point back at the project. `docs/canon.json` + doctor's `canon-dup` check enforce this
-mechanically. To write about a retired mechanism on purpose, mark that line `canon:allow-retired`.
-
-## Where the rules actually live
-
-| Topic | Source of truth |
-|---|---|
-| Skill layout & frontmatter contract | `docs/skill-layout.md` |
-| Writing a SKILL / AGENTS doc | skill `writing-for-agents`（宿主中央库上游原版） |
-| Sub-session dispatch contract (depth, context budget, report shape) | `skills/fleet/SKILL.md` |
-| Handoff docs & cross-agent board | `handoff/README.md` · `handoff/60-board/README.md` |
-| External skills kept as reference material | `docs/skill-sources/README.md` |
-| Architecture decisions | `docs/adr/` |
-| Run lifecycle (one issue, one run) | `skills/fleet/SKILL.md` |
-
-## Issue tracker
-
-Issues live in GitHub Issues, driven by the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-**开票归属**：本仓 Issue 只收框架自身问题，项目票一律开到项目仓。`gh issue create` / `gh pr create`
-必须显式带 `--repo <owner/name>`，**不得靠 cwd 推断**——cwd 在项目仓时 `gh` 会自动落到项目仓，
-这就是「票开错仓」的常见成因。目标仓从项目配置实例或 `git remote -v` 读；读不到就停手问人。
-
-**能否杜绝**：只写在 AGENTS.md **不能**机械杜绝，模型仍可能不带 `--repo` 直接跑。真正的拦截靠宿主
-hook（PreToolUse 拦 `gh issue create|gh pr create`，缺 `--repo` 即拒）：脚本 `issue-guard.py`、
-接法与验收住 `adapters/claude.md`「开票归属钩子」，**只能由 `set-kai-mode` 第 6 步探到缺口并问过用户后安装**。
-**本仓当前未装该 hook ⇒ 状态＝规则约束、未机械拦截**；装好后把这句改成「已机械拦截」并写 hook 落点。
-
-## Triage labels
-
-The five canonical triage labels are listed in `docs/agents/triage-labels.md`. The V1 lane labels
-(`main-queue`, `deputy-queue`, `second-queue`, `ace-queue`) are retired with the airport system;
-no skill reads them anymore.
-
-## Domain docs
-
-Single-context: one `GLOSSARY.md` plus `docs/adr/` at the repo root, this repo's own numbering from `0001`. See `docs/agents/domain.md`.
-
-## Handoff docs
-
-Session handoffs and one-off working docs live in `handoff/`, sorted by purpose into numbered slots
-(`10-session/` `20-plan/` `30-research/` `40-review/`, plus `00-inbox/` and `90-archive/`).
-Pick the slot from the type word in the filename. Full rules: `handoff/README.md`.
-
-## Hooks: every commit syncs all downstreams
-
-After **every** commit (and every merge) in this repo, a git hook runs `scripts/downstream-sync.py`:
-host manifests, the Magpie central skill bank, the zh skill copies and the OpenBot `AGENTS.md` projections.
-It never blocks a commit; failures land in `logs/downstream-sync.log` (check `red=` there after committing).
-Hooks do not travel with a clone: run `python scripts/install-hooks.py` once per machine.
-The central bank is written on every commit, tagged or not (团长决定 2026-12-08); `pre-apply-check.ps1`
-guards only `release.ps1 -Apply`. Downstream list and details: `README.md` → 「提交后自动同步下游」.
-
-## Commands
-
-Run these with the system interpreter (see Red lines); export it first, since bare `python` may be the host's
-bundle:
+## 命令
 
 ```bash
-export KAI_PYTHON="C:/Users/<user>/AppData/Local/Programs/Python/Python312/python.exe"   # PowerShell: $env:KAI_PYTHON = '...'
+python scripts/doctor.py
+python scripts/plugin-check.py
+python scripts/check-instance.py --repo <项目仓>
+python scripts/new-skill.py <n> --summary "..."
+python scripts/source-check.py
+python scripts/handoff-board.py list
+python scripts/gen-governance-registry.py
+python scripts/render_page_spec.py --spec <规格.json> --check
+python scripts/install-hooks.py
 ```
 
-```bash
-python scripts/doctor.py [--with-tests]          # 项数以 stdout 汇总行为准；--with-tests 含 scripts/tests
-python scripts/check-instance.py --repo <项目仓>   # 校验项目仓那份配置实例（键集/占位/机器路径/落点/退役键）
-python scripts/new-skill.py <n> --summary "..."  # skill scaffold
-python scripts/source-check.py                   # external source drift check (no 30-day reconcile; ADR-0050)
-python scripts/handoff-board.py list             # cross-agent board
-powershell -File scripts/setup-agent-data.ps1 -Root "<本机数据根>"   # agent 全局数据根（dry-run；加 -Apply）
-```
+Windows：解释器只用系统默认（`KAI_PYTHON` 或 PATH），禁止宿主私有 runtime（见红线）。
+
+## 边界
+
+- 一条规则一个家；其余位置只留指针。
+- 路径一律仓根相对；禁止机器绝对路径。
+- 技能只用上游原版（按名索引，见方法指针）；本仓原创方法才进 `skills/`。
+
+## 验证
+
+- 改动前后各跑一次 `python scripts/doctor.py`（含 `--with-tests` 长跑时拆 `--tests repo` / `--tests skills`）。
+- 发版前看：plugin-check、doctor、magpie-sync check、pytest。
+- 钩子：已装钩子与 `scripts/hooks/` 一致（doctor `git-hooks`）。
+
+## 红线（只有这些硬停；其余为默认）
+
+| 红线 | 含义 |
+|---|---|
+| 花钱 | 付费执行器、云资源、第三方服务 |
+| 对外发布 | 部署、发版、公开投稿、发邮件 |
+| 不可逆 | 历史重写、force-push、数据迁移、破坏性 schema、权限/安全边界变更 |
+| 跑宿主私有 runtime | 门禁/脚本/钩子用宿主捆绑解释器；只用系统默认环境 |
+| 删除未提交内容 | 他人未提交文件、worktree、日志 |
+| 提交/推送开发数据 | 运行时会话、日志、DB、缓存、验证报告、agent 数据、`handoff/` 记录 |
+
+触红线：只停当前票，记原因，问人。不得自己改批准规则先行。
+
+---
+
+### 细节正本（指针）
+
+- 五条写作硬规则与写作脚本：`docs/governance/manual.md`（§4）、`scripts/new-skill.py`、`handoff/README.md`。
+- 人力分工表（子代理 effort）：`skills/fleet/SKILL.md`；输出契约：`roles/output-contract.md`。
+- 单入口 fence（鲨鱼妹路由）：`docs/adr/0053-role-architecture-v7.md`。
+- 规则归位表（每种规则的家）：`docs/governance/charter.md`。
+- 开票归属（gh 必须带 `--repo`）：`docs/agents/issue-tracker.md`、`docs/adr/`（ADR-0052）。
+- Triage 标签：`docs/agents/triage-labels.md`；领域文档：`docs/agents/domain.md`。
+- 钩子下游同步：`README.md`「提交后自动同步下游」。
