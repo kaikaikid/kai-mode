@@ -27,9 +27,9 @@ def repo(tmp_path):
     write(root, "roles/summary-convention.md", SUMMARY)
     write(root, "roles/summary-slots.json", "{}")
     write(root, "roles/output-routing.md", "正文已迁至 roles/output-contract.md\n")
-    write(root, "core/skills/gold/references/output-contract.md", "正文已迁至 roles/output-contract.md\n")
-    write(root, "core/skills/principles/SKILL.md", "---\nname: principles\n---\n\nP\n")
-    write(root, "core/skills/gold/SKILL.md", "G\n")
+    write(root, "skills/gold/references/output-contract.md", "正文已迁至 roles/output-contract.md\n")
+    write(root, "skills/principles/SKILL.md", "---\nname: principles\n---\n\nP\n")
+    write(root, "skills/gold/SKILL.md", "G\n")
     write(root, "roles/role-instructions/coordinator.md", "C\n")
     write(root, "roles/role-instructions/writer.md", "W\n")
     write(root, "scripts/rolelib.py", "R\n")
@@ -162,7 +162,7 @@ def test_t05b_explicit_library_requires_principles(repo):
 
 
 def test_t05c_principles_norm_preserves_non_generated_text(repo):
-    source = repo[0] / "core/skills/principles/SKILL.md"
+    source = repo[0] / "skills/principles/SKILL.md"
     original = source.read_text(encoding="utf-8")
     source.write_text(original + "name: body\nT \n", encoding="utf-8")
     assert check(repo)[0] == 1
