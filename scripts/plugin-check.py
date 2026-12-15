@@ -4,9 +4,14 @@
 检查五件事：
   1. .claude-plugin/marketplace.json 是合法市场清单，本地 source 目录都在；
   2. 每个插件有两份 plugin.json（Claude Code / Qoder），name 与 version 一致且为 semver；
-  3. 每个 skills/<名>/SKILL.md 的 frontmatter name 与目录名一致、version 是 semver；
-  4. 同一技能名不跨插件重复；每个插件至少一个技能；
+  3. 每个技能按 registry.json 的 skills[].path / plugin 定位：<path>/SKILL.md 的
+     frontmatter name 与目录名一致、version 是 semver；
+  4. 同一技能名不跨插件重复；每个插件至少一个技能（按 registry 路径计数）；
   5. manifests/install-profiles.json 的 core/full 只引用发现的自动技能，core ⊆ full，full 覆盖全部自动技能。
+
+路径驱动（2026-12-15）：技能来源的唯一家是仓根 registry.json 的 skills[].path
+（如 skills/board）与 skills[].plugin；plugin-check 不再硬性要求每个插件目录下
+有非空 skills/（那是旧布局的物理检查）。物理目录是断言对象，不是发现源。
 
 版本钉死：manifests/plugins.lock.json 记录每个插件的 version、内容摘要与逐技能版本。
 默认运行比对锁文件；不一致即红，并提示跑 `--bump` 刷新。`--bump` 重写锁文件。
@@ -52,6 +57,30 @@ PROFILES_SCHEMA = "kai-mode-install-profiles/1"
 def read_json(path: str):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def registry_skills_by_plugin(root: str):
+    """registry.json 的 skills[] 按 plugin 分组（路径驱动发现的唯一家）。
+
+    返回 {插件名: [skills[] 条目]}；registry 缺失/不可读时返回 {}，
+    调用方回落到旧的物理目录扫描。
+    """
+    path = os.path.join(root, *REGISTRY_REL.split("/"))
+    if not os.path.isfile(path):
+        return {}
+    try:
+        reg = read_json(path)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for entry in reg.get("skills", []) if isinstance(reg, dict) else []:
+        if not isinstance(entry, dict):
+            continue
+        plugin = entry.get("plugin")
+        if not isinstance(plugin, str) or not plugin:
+            continue
+        out.setdefault(plugin, []).append(entry)
+    return out
 
 
 def sha256_file(path: str) -> str:
@@ -175,14 +204,20 @@ def discover(root: str):
         else:
             version = next(iter(versions), "0.0.0")
 
-        skills_dir = os.path.join(plugin_dir, "skills")
         skills = {}
-        if not os.path.isdir(skills_dir):
-            problems.append(f"{name}：没有 skills/ 目录")
-        else:
-            for skill in sorted(os.listdir(skills_dir)):
-                smd = os.path.join(skills_dir, skill, "SKILL.md")
+        # registry 路径驱动的技能发现：本插件在 registry.json 登记的技能条目，
+        # 按各自的 path 逐个断言物理目录存在（断言对象≠发现源）。
+        registered = registry_skills_by_plugin(root).get(name, [])
+        if registered:
+            for entry in registered:
+                rel = (entry.get("path") or "").replace("/", os.sep)
+                if not isinstance(rel, str) or not rel:
+                    problems.append(f"{name}：registry skills[] 有缺 path 的条目：{entry!r}")
+                    continue
+                skill = os.path.basename(rel.rstrip(os.sep))
+                smd = os.path.join(root, rel, "SKILL.md")
                 if not os.path.isfile(smd):
+                    problems.append(f"{name}/{skill}：registry 路径 {entry.get('path')}/SKILL.md 不存在")
                     continue
                 try:
                     with open(smd, encoding="utf-8") as f:
@@ -195,8 +230,29 @@ def discover(root: str):
                 if not SEMVER_RE.match(fm.get("version", "")):
                     problems.append(f"{name}/{skill}：version 不是 semver：{fm.get('version')!r}")
                 skills[skill] = fm.get("version", "")
+        else:
+            # 旧仓回落：没有 registry 登记时才扫物理 skills/ 目录。
+            skills_dir = os.path.join(plugin_dir, "skills")
+            if not os.path.isdir(skills_dir):
+                problems.append(f"{name}：registry 无登记且没有 skills/ 目录")
+            else:
+                for skill in sorted(os.listdir(skills_dir)):
+                    smd = os.path.join(skills_dir, skill, "SKILL.md")
+                    if not os.path.isfile(smd):
+                        continue
+                    try:
+                        with open(smd, encoding="utf-8") as f:
+                            fm = frontmatter(f.read())
+                    except (OSError, UnicodeDecodeError) as exc:
+                        problems.append(f"{name}/{skill}：SKILL.md 读不出：{exc}")
+                        continue
+                    if fm.get("name") != skill:
+                        problems.append(f"{name}/{skill}：frontmatter name={fm.get('name')!r} 与目录名不一致")
+                    if not SEMVER_RE.match(fm.get("version", "")):
+                        problems.append(f"{name}/{skill}：version 不是 semver：{fm.get('version')!r}")
+                    skills[skill] = fm.get("version", "")
         if not skills:
-            problems.append(f"{name}：一个技能都没有")
+            problems.append(f"{name}：一个技能都没有（registry 未登记或目录为空）")
         plugins[name] = {"dir": plugin_dir, "version": version, "skills": skills,
                          "source": source}
 
