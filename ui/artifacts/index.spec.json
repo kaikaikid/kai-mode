@@ -1,0 +1,163 @@
+{
+  "specVersion": "0",
+  "kind": "doc",
+  "id": "manual-index",
+  "title": "kai-mode 是什么",
+  "summary": "一句话说清你想要什么。kai-mode 把它变成一张票，派给固定的角色去做、去查，做完留记录。你不用记角色，也不用懂代码。",
+  "nav": {
+    "group": "上手 · 第一页",
+    "label": "这是甚么",
+    "order": 0,
+    "icon": "index"
+  },
+  "meta": {
+    "source": "manual/index.html",
+    "dataHash": "sha256:old-index-2026-12-15",
+    "generatedAt": "2026-12-15T16:00:00+08:00",
+    "owner": "kai-mode"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "四条入口",
+      "id": "start"
+    },
+    {
+      "type": "prose",
+      "text": "第一次来：去安装。 要让它干活：看开票与施工。 想知道能干什么：看能力清单。 已经卡住：去排障。"
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "唯一的硬停",
+      "text": "会花钱、会对外发布、会不可逆改东西、要删别人还没提交的工作——先停下来问人。除了这四条，其余都可以边做边改。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "它替你解决三件麻烦事",
+      "id": "solves"
+    },
+    {
+      "type": "prose",
+      "text": "你 → 康娜（整理成票） → 开 run（任务表 / 发货） → 施工 / 审查（带施工和审查） → 审查（新上下文 / 只判不修）。一句话、开票、任务表、派活，verdict=pass → 待发货。只有康娜能合并、推送、关票；施工和审查都不碰。"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "title": "想法不会停在聊天里",
+          "text": "一句话会被整理成一张票：目标、验收标准、允许改什么、禁止改什么、怎么验证。"
+        },
+        {
+          "title": "干活和检查不是同一个人",
+          "text": "施工的人只负责改；审查的人用新的上下文独立判断，只出「过 / 不过」和逐条证据。"
+        },
+        {
+          "title": "做完有记录，换人也能接",
+          "text": "状态写在 Issue 与 .coding/runs/ 里，代码在分支里；换人接手照这两样续跑。"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "谁把活交给谁",
+      "id": "who"
+    },
+    {
+      "type": "prose",
+      "text": "你只跟鲨鱼妹说话：它把需求整理成票、开 run、派子会话施工与独立审查，最后统一发货。中间任何一步卡住，只停当前 run，不会把整条线拖垮。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "两个体系，各管一摊",
+      "id": "systems"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "title": "执行内核 · 管代码和工程",
+          "text": "用票来推进：开票 → 任务表 → 施工 → 审查 → 发货。适合修功能、改文档、做发布。"
+        },
+        {
+          "title": "武器集 · 管作品和创作",
+          "text": "用项目来推进：企划 → 主笔 / 主美 / 导演 → 终审 → 宣发。适合绘本、文案、动画、海报。"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "第一次用，按这个顺序",
+      "id": "order"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "title": "先装好",
+          "text": "把一句安装的话发给你的 AI，让它先扫描缺什么、只装缺的。"
+        },
+        {
+          "title": "再开一张小票",
+          "text": "拿一件很小的事试一遍，走完「开票 → 施工 → 审查 → 发货」。"
+        },
+        {
+          "title": "最后学看进度",
+          "text": "知道去 Issue、fleet status 和看板哪里看「现在在跑什么」。"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "一个判断",
+      "text": "如果一件事会花钱、会对外发布、会不可逆地改东西，或者要删别人还没提交的工作——先停，问人。这是整套办法里唯一的「硬停」。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "统一入口",
+      "id": "entries"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "title": "使用手册（本页）",
+          "text": "人工维护的读本：装、开票、施工、看进度、创作体系、插件与技能速查、故障处置。从本页往下读，或直接进技能速查。"
+        },
+        {
+          "title": "结构快照",
+          "text": "机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。"
+        },
+        {
+          "title": "记忆控制台",
+          "text": "记忆控制台、记忆栈与 llama.cpp 启停、模型切换、任务进度；页面由 memory_console.py 提供 API（127.0.0.1:8891），经 magpie artifact 托管。"
+        }
+      ]
+    },
+    {
+      "type": "prose",
+      "text": "结构快照由 scripts/build_kai_mode_map.py 自动重生成，内容随时点变化，非人工维护；手册里的数字若与快照不一致，以快照与仓内实测为准。"
+    },
+    {
+      "type": "details",
+      "summary": "给技术同事：这套东西由什么组成",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "本仓是宿主装机正本：7 个插件、43 份技能（自动档 39 件）；执行内核正本在 skills/fleet/SKILL.md。插件：core（康娜 / 安装 / 交接 / 原则 / 记录）、engine（执行内核：fleet / pk / cast-route）、dna（DNA 飞轮）、studio（武器集十三件）、intake（想法池）、ops（事故与运维）、board（看板）。完整结构、装配链路和记录面，见插件与装配。"
+        }
+      ]
+    }
+  ]
+}

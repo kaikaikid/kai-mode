@@ -111,15 +111,23 @@ def render_inner(spec: dict) -> str:
         elif t == "prose":
             out.append("<p>" + _esc(b.get("text", "")) + "</p>")
         elif t == "list":
-            tag = "ol" if b.get("ordered") else "ul"
-            cls = ' class="steps"' if b.get("ordered") else ""
-            out.append(f"<{tag}{cls}>")
-            for item in b.get("items", []):
-                if isinstance(item, dict):
-                    out.append("<li><h3>" + _esc(item.get("title", "")) + "</h3><p>" + _esc(item.get("text", "")) + "</p></li>")
-                else:
-                    out.append("<li>" + _esc(item) + "</li>")
-            out.append(f"</{tag}>")
+            # 卡片列表：items 是 {title,text} 且非有序时，走 cards 布局（manual 既有样式）。
+            items = b.get("items", [])
+            if not b.get("ordered") and items and all(isinstance(x, dict) for x in items):
+                out.append('<div class="cards">')
+                for item in items:
+                    out.append('<div class="card"><h3>' + _esc(item.get("title", "")) + "</h3><p>" + _esc(item.get("text", "")) + "</p></div>")
+                out.append("</div>")
+            else:
+                tag = "ol" if b.get("ordered") else "ul"
+                cls = ' class="steps"' if b.get("ordered") else ""
+                out.append(f"<{tag}{cls}>")
+                for item in items:
+                    if isinstance(item, dict):
+                        out.append("<li><h3>" + _esc(item.get("title", "")) + "</h3><p>" + _esc(item.get("text", "")) + "</p></li>")
+                    else:
+                        out.append("<li>" + _esc(item) + "</li>")
+                out.append(f"</{tag}>")
         elif t == "table":
             cols = b.get("columns", []) or []
             out.append('<div class="table-wrap"><table><thead><tr>')
