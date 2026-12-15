@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ui-tokens-001",
+    "kind": "rule",
+    "title": "令牌唯一源 ui/tokens.css",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor board-tokens-sync + scripts/sync_board_tokens.py --check"
+  },
+  {
+    "id": "security-guardrail-001",
+    "kind": "rule",
+    "title": "护栏：沙箱、工具白名单、凭证隔离",
+    "level": "L0",
+    "domain": "security",
+    "class": "safety",
+    "status": "draft",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：沙箱/钩子/网关强制证据"
+  },
+  {
+    "id": "security-scope-002",
+    "kind": "rule",
+    "title": "权限：源系统透传、作用域令牌、逐事实授权",
+    "level": "L0",
+    "domain": "security",
+    "class": "safety",
+    "status": "draft",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：沙箱/钩子/网关强制证据"
+  },
+  {
+    "id": "security-policy-003",
+    "kind": "rule",
+    "title": "策略：审批人、可承诺边界",
+    "level": "L0",
+    "domain": "security",
+    "class": "safety",
+    "status": "draft",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：沙箱/钩子/网关强制证据"
+  },
+  {
+    "id": "security-enforce-004",
+    "kind": "rule",
+    "title": "执行点：调用前强制校验，放行/拦截/转人工",
+    "level": "L0",
+    "domain": "security",
+    "class": "safety",
+    "status": "draft",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：沙箱/钩子/网关强制证据"
+  }
+]

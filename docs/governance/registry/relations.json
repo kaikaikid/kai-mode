@@ -1,0 +1,14 @@
+[
+  {
+    "from": "security-guardrail-001",
+    "to": "skills/cast-route",
+    "type": "enforced-by",
+    "evidence": "待补"
+  },
+  {
+    "from": "ui-tokens-001",
+    "to": "skills/board",
+    "type": "verified-by",
+    "evidence": "doctor board-tokens-sync"
+  }
+]

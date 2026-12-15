@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kai-mode-governance-rule/1",
+  "title": "kai-mode 规范记录（G1 元模型 v1.1）",
+  "description": "G1 记录字段与 kind=agent 资产。规则正文混合组织：域文档为主，高风险规则单独成文件。ID 生效后不改，退役号永不复用。",
+  "type": "object",
+  "required": ["id", "kind", "title", "level", "domain", "class", "status", "version", "owner", "scope", "verification"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*-([a-z0-9]+-)*[0-9]{3}$",
+      "description": "<域>-<短名>-<三位序号>，如 ui-tokens-001；域取自固定清单"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["rule", "agent"],
+      "description": "rule=规范规则；agent=Agent 资产（v1.1 新增）"
+    },
+    "title": {"type": "string", "minLength": 1},
+    "level": {"type": "string", "description": "L0–L3 作用域"},
+    "domain": {
+      "type": "string",
+      "enum": ["common", "design-ui", "frontend", "architecture", "code-quality", "testing", "security", "documentation", "data-api"],
+      "description": "G2 九域固定清单"
+    },
+    "type": {"type": "string", "description": "规则正文组织：域文档为主，高风险单独成文件"},
+    "class": {
+      "type": "string",
+      "enum": ["safety", "invariant", "default", "decision"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "draft", "trial", "active", "deprecated", "retired", "paused"],
+      "description": "paused 仅 kind=agent 可用"
+    },
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "owner": {"type": "string", "minLength": 1},
+    "scope": {"type": "string"},
+    "verification": {"type": "string", "description": "晋升 active 的验证证据；无证据最多 trial"},
+    "supersedes": {"type": "array", "items": {"type": "string"}},
+    "references": {"type": "array", "items": {"type": "string"}},
+    "review_after": {"type": "string"},
+    "agent": {
+      "type": "object",
+      "description": "kind=agent 时必填（v1.1）：身份、权限、生命周期与撕销",
+      "required": ["agent_id", "identity_source", "project", "read", "write", "agent_version", "lifecycle"],
+      "properties": {
+        "agent_id": {"type": "string"},
+        "identity_source": {"type": "string"},
+        "project": {"type": "string"},
+        "read": {"type": "array", "items": {"type": "string"}},
+        "write": {"type": "array", "items": {"type": "string"}},
+        "agent_version": {"type": "string"},
+        "gold_samples": {"type": "array", "items": {"type": "string"}},
+        "lifecycle": {"type": "string", "enum": ["trial", "active", "paused", "retired"]},
+        "retire_condition": {"type": "string"},
+        "credential_revocation": {"type": "string"}
+      }
+    },
+    "delegation_chain": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "委派链只递减不放大：原始用户 → 发起 Agent → 被委派 Agent → 任务 ID，全程留痕"
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "agent"}}}, "then": {"required": ["agent"]}}
+  ]
+}

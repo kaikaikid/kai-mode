@@ -1,0 +1,303 @@
+[
+  {
+    "id": "gold",
+    "path": "skills/gold",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "8524289c686e"
+  },
+  {
+    "id": "warrior",
+    "path": "skills/warrior",
+    "version": "0.2.0",
+    "plugin": "core",
+    "sha": "cde3f6c2a4c9"
+  },
+  {
+    "id": "druid",
+    "path": "skills/druid",
+    "version": "0.2.0",
+    "plugin": "core",
+    "sha": "1e5309ad9c3c"
+  },
+  {
+    "id": "hunter",
+    "path": "skills/hunter",
+    "version": "0.2.0",
+    "plugin": "core",
+    "sha": "5107348917bd"
+  },
+  {
+    "id": "paladin",
+    "path": "skills/paladin",
+    "version": "0.2.0",
+    "plugin": "core",
+    "sha": "e29b8d6ce238"
+  },
+  {
+    "id": "elite-team-intake",
+    "path": "skills/elite-team-intake",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "c78450ec46a2"
+  },
+  {
+    "id": "kai-mode-sync",
+    "path": "skills/kai-mode-sync",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "25645999ae7b"
+  },
+  {
+    "id": "how",
+    "path": "skills/how",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "a9d5e1ddc755"
+  },
+  {
+    "id": "why",
+    "path": "skills/why",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "db74f4b7552e"
+  },
+  {
+    "id": "sharpen",
+    "path": "skills/sharpen",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "7ee993c635e8"
+  },
+  {
+    "id": "harness-audit",
+    "path": "skills/harness-audit",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "3d48c08fe22e"
+  },
+  {
+    "id": "kai-handoff",
+    "path": "skills/kai-handoff",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "3a652d049f57"
+  },
+  {
+    "id": "kai-persona-deep",
+    "path": "skills/kai-persona-deep",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "d4f58c62538d"
+  },
+  {
+    "id": "principles",
+    "path": "skills/principles",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "7e442da0a2f5"
+  },
+  {
+    "id": "set-kai-mode",
+    "path": "skills/set-kai-mode",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "5feac655ffbe"
+  },
+  {
+    "id": "staff",
+    "path": "skills/staff",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "c2154f8d63c7"
+  },
+  {
+    "id": "upgrade-kai-mode",
+    "path": "skills/upgrade-kai-mode",
+    "version": "1.4.0",
+    "plugin": "core",
+    "sha": "38cdbcb993e4"
+  },
+  {
+    "id": "BOOK",
+    "path": "skills/BOOK",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "c034067e5023"
+  },
+  {
+    "id": "dream",
+    "path": "skills/dream",
+    "version": "0.3.0",
+    "plugin": "core",
+    "sha": "ad3ff173ad8d"
+  },
+  {
+    "id": "board",
+    "path": "skills/board",
+    "version": "1.4.0",
+    "plugin": "board",
+    "sha": "08a17a3dec5f"
+  },
+  {
+    "id": "kai-boom-idea-log",
+    "path": "skills/kai-boom-idea-log",
+    "version": "1.0.1",
+    "plugin": "intake",
+    "sha": "557c6efefdf3"
+  },
+  {
+    "id": "incident-response",
+    "path": "skills/incident-response",
+    "version": "1.0.1",
+    "plugin": "ops",
+    "sha": "6b4ba1892e2b"
+  },
+  {
+    "id": "runbook",
+    "path": "skills/runbook",
+    "version": "1.0.1",
+    "plugin": "ops",
+    "sha": "b909112cf854"
+  },
+  {
+    "id": "accessibility-audit",
+    "path": "skills/accessibility-audit",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "580dd18aa5fe"
+  },
+  {
+    "id": "alt-text",
+    "path": "skills/alt-text",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "d8c4da5c0230"
+  },
+  {
+    "id": "astryx-ui",
+    "path": "skills/astryx-ui",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "065ef91d6353"
+  },
+  {
+    "id": "design-critique",
+    "path": "skills/design-critique",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "12e65fb71060"
+  },
+  {
+    "id": "design-handoff",
+    "path": "skills/design-handoff",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "e51d0710dcc8"
+  },
+  {
+    "id": "director",
+    "path": "skills/director",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "17b90ab9ba2a"
+  },
+  {
+    "id": "final-review",
+    "path": "skills/final-review",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "21f3ac8c1a55"
+  },
+  {
+    "id": "lead-artist",
+    "path": "skills/lead-artist",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "2e5acd8188ba"
+  },
+  {
+    "id": "lead-writer",
+    "path": "skills/lead-writer",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "8179917d48d6"
+  },
+  {
+    "id": "marketing",
+    "path": "skills/marketing",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "8854a735af37"
+  },
+  {
+    "id": "producer",
+    "path": "skills/producer",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "9208cd1fc690"
+  },
+  {
+    "id": "prototype-demo",
+    "path": "skills/prototype-demo",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "4cb1e0425d91"
+  },
+  {
+    "id": "security-review-desk",
+    "path": "skills/security-review-desk",
+    "version": "1.1.0",
+    "plugin": "studio",
+    "sha": "5d63af73f10f"
+  },
+  {
+    "id": "fleet",
+    "path": "skills/fleet",
+    "version": "0.6.0",
+    "plugin": "engine",
+    "sha": "d3d7edf61ba6"
+  },
+  {
+    "id": "cast-route",
+    "path": "skills/cast-route",
+    "version": "0.1.0",
+    "plugin": "engine",
+    "sha": "3f1af49871c0"
+  },
+  {
+    "id": "pk",
+    "path": "skills/pk",
+    "version": "0.6.0",
+    "plugin": "engine",
+    "sha": "4f841c18f5a5"
+  },
+  {
+    "id": "dna-flywheel",
+    "path": "skills/dna-flywheel",
+    "version": "0.1.0",
+    "plugin": "dna",
+    "sha": "0528949e7749"
+  },
+  {
+    "id": "card-output",
+    "path": "skills/card-output",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "991f54984a8f"
+  },
+  {
+    "id": "make-agent",
+    "path": "skills/make-agent",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "f80e772c008e"
+  },
+  {
+    "id": "smith",
+    "path": "skills/smith",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "811908f49d37"
+  }
+]

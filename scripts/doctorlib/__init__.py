@@ -83,6 +83,9 @@ from .checks_trails import (
 from .checks_hooks import (
     chk_git_hooks,
 )
+from .checks_governance import (
+    chk_governance_registry,
+)
 from .checks_page import (
     chk_structure_page,
 )
@@ -149,6 +152,7 @@ CHECKS = (
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
     ("trails-integrity", "trails 账本结构（列数/日期/符号/`x` 签核）", chk_trails),
     ("git-hooks", "已安装钩子与 scripts/hooks 源一致", chk_git_hooks),
+    ("governance-registry", "G1/G6 Registry 生成物一致（禁手改）", chk_governance_registry),
     ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),

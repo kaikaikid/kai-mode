@@ -1,0 +1,9 @@
+{
+  "schema": "kai-mode-project-profile/1",
+  "id": "kai-mode",
+  "repo": "D:/kaikaikid/tools/kai-mode",
+  "owner": "kai-mode 规范维护线（莱恩·逐星）",
+  "agents": [],
+  "write_owners": ["human:kaikaikid"],
+  "single_thread_write": true
+}
