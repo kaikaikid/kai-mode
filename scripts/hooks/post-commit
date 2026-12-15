@@ -52,7 +52,7 @@ KAI_SYNC_TRIGGER="post-commit" "$PY" scripts/downstream-sync.py >> logs/downstre
 # --- 看板：打脏标记 ＋ 后台尽力刷一次（不阻塞 git；KAI_BOARD_REFRESH=0 可关）---
 # 看板钩子的正本在这里，与 post-merge / post-checkout 同一形态：
 # 只打标记并起后台子壳，退出码恒 0，任何失败只写 logs/board-hook.log。
-# board/skills/board/scripts/install_hook.py 遇到本钩子会让路，不再抢同一文件。
+# skills/board/scripts/install_hook.py 遇到本钩子会让路，不再抢同一文件。
 #
 # 刷新后产物（board.json / index.html）由本钩子自行收口提交（KAI_BOARD_AUTOCOMMIT=0 可关）：
 # 产物若留给下一次 commit -a 连坐，提交文案会与实际内容错位（文案写 A、内容只是重刷）。
@@ -60,11 +60,11 @@ KAI_SYNC_TRIGGER="post-commit" "$PY" scripts/downstream-sync.py >> logs/downstre
 # 文案按实际内容生成；失败只写日志，退出码恒 0。
 BOARD_CFG="boards/kai-mode/board.config.json"
 BOARD_DIR=${BOARD_CFG%/board.config.json}
-if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f board/skills/board/scripts/refresh_if_dirty.py ]; then
+if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f skills/board/scripts/refresh_if_dirty.py ]; then
     printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .git/board-dirty 2>/dev/null || true
     (
         echo "[$(date '+%F %T')] trigger=post-commit board refresh start" >> logs/board-hook.log
-        "$PY" board/skills/board/scripts/refresh_if_dirty.py \
+        "$PY" skills/board/scripts/refresh_if_dirty.py \
             --repo-root "$ROOT" --config "$BOARD_CFG" --max-age 30 --quiet \
             >> logs/board-hook.log 2>&1
         rc=$?

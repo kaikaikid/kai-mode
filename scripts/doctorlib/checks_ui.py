@@ -353,7 +353,7 @@ def chk_board_tokens_sync(root: str, ms=None):
 
     为什么单列一条：board 是独立插件，随插件分发到别的仓时没有仓根 ui/tokens.css，
     产物又必须单文件自包含，所以插件内带了一份派生副本
-    （board/skills/board/boarddata/assets/tokens.css）。
+    （skills/board/boarddata/assets/tokens.css）。
     副本一旦漂移，看板就静默换皮；而 111845f 的教训是——源头被改、产物裸奔，
     全仓其它判据都看不见。这里把「副本 = 正本」钉死，改令牌忘了同步就红。
     """

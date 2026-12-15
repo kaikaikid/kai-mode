@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""给看板渲染源（board/skills/board/boarddata/render.py）接入统一外壳。
+"""给看板渲染源（skills/board/boarddata/render.py）接入统一外壳。
 
 为什么改源而不是改产物：boards/kai-mode/index.html 由 refresh 链按分钟重渲，
 手改产物会被覆盖。这里在 render.py 的 build_output_files 里加一道包装，

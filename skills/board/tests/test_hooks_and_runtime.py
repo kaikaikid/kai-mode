@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """钩子链路与保留策略的回归网：脏标记、max-age 兜底、无黑窗入口、库修剪。
 
-跑法：pytest board/skills/board/tests
+跑法：pytest skills/board/tests
 约定：每个用例一个临时 git 仓，不联网（issues 源一律 state=none）。
 """
 import json

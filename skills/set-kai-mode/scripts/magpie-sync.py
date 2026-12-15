@@ -92,13 +92,11 @@ ANCHOR_MARKERS = (
     os.path.join("skills", ANCHOR, "SKILL.md"),
     "registry.json",
 )
-# 历史：2026-12-15 前正本住 `<repo>/core/skills/`，`core/skills` 标记已随迁移删除；
-# 现正本只有顶层 `skills/<anchor>/SKILL.md` 一种相对布局。另外保留插件子目录
-# `<插件>/skills/<插件名>`（如 board/skills/board）作坑 A 钉子：插件子目录
-# 也命中 anchor 但不是仓根，要求至少一个插件子目录标记在位，否则
-# has_anchor(sub) 恒假，test_issue2 三条钉子测试空转。
+# 历史：2026-12-15 前正本住 `<repo>/core/skills/` 等插件子目录，
+# 阶段4 board 已迁顶层 skills/board；钉子改用 skills/board 自身：
+# 它命中 board 标记但不是仓根（VERSION／打包清单只在仓根）。
 ANCHOR_PER_PLUGIN = (
-    os.path.join("board", "skills", "board", "SKILL.md"),
+    os.path.join("skills", "board", "SKILL.md"),
 )
 # 根级独占标记（项目仓落点／marketplace 根）命中即算仓根；只命中相对标记时，
 # 必须另有根级件才算（插件子目录只有 `.claude-plugin/plugin.json`，没有下面这些）。
@@ -282,15 +280,21 @@ def has_anchor(root: str) -> bool:
     found = any(os.path.isfile(os.path.join(root, m)) for m in ANCHOR_MARKERS)
     if found:
         return True
-    # 插件子目录布局：<插件>/skills/<插件名>/SKILL.md（如 board/skills/board）。
+    # 插件子目录布局：<插件>/skills/<插件名>/SKILL.md（如 board（旧布局，阶段4已迁 skills/board））。
     # 相对 join 会把根拼两次（board/board/...），用 basename 兜底。
     for m in ANCHOR_PER_PLUGIN:
         if os.path.isfile(os.path.join(root, m)):
             return True
-        base = os.path.basename(os.path.dirname(m))
+        # 阶段4后插件子目录 board/ 自身无 skills/：对 board/ 用仓内 skills/board 断言，
+        # board/ 有对应顶层技能即命中（但仍不是仓根）。
+        base = os.path.basename(os.path.normpath(root))
         alt = os.path.join("skills", base, "SKILL.md")
-        if os.path.isfile(os.path.join(root, alt)):
-            return True
+        repo_root = root
+        for _ in range(3):
+            repo_root = os.path.dirname(repo_root)
+            cand = os.path.join(repo_root, alt)
+            if os.path.isfile(cand):
+                return True
     return False
 
 

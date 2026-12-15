@@ -268,7 +268,7 @@
     },
     {
       "name": "board",
-      "path": "board/skills/board",
+      "path": "skills/board",
       "kind": "framework",
       "scope": "global",
       "install": "auto",

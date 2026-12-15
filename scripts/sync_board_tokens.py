@@ -19,7 +19,7 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO_ROOT, "ui", "tokens.css")
-DST = os.path.join(REPO_ROOT, "board", "skills", "board", "boarddata", "assets", "tokens.css")
+DST = os.path.join(REPO_ROOT, "skills", "board", "boarddata", "assets", "tokens.css")
 
 HEADER = """/* kai-mode 看板皮肤 · 令牌派生副本（勿手改）
  * 派生来源：ui/tokens.css（全站唯一令牌来源）
