@@ -99,6 +99,6 @@
 ## 与其他层的关系
 
 - **判据细则**：`skills/gold/SKILL.md`（唯一家，本文件不复述）
-- **派工执行**：`engine/skills/fleet/SKILL.md`
+- **派工执行**：`skills/fleet/SKILL.md`
 - **工作契约**：`core/protocol/agent-core-protocol.md`（L0）
 - **谁在跑**：队长（康娜／莱恩）穿工程能力时跑这条；不是某个角色的专属

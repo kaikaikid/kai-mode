@@ -6,7 +6,7 @@ approved: 2026-10-21
 sources:
   - resource: "../gold/SKILL.md"
     note: "对外唯一入口；本技能负责把它装到宿主并设为默认"
-  - resource: "../../engine/skills/fleet/SKILL.md"
+  - resource: "../../skills/fleet/SKILL.md"
     note: "施工与发货内核；装默认入口时一并装它"
   - resource: "scripts/magpie-sync.py"
     note: "技能正本 → 中央库 → 各家宿主链接的回写口"
@@ -104,8 +104,8 @@ v8 不落角色件，初始化只跑 `validate`／`profiles` 报读数。
 正本全部住在仓库里（中立层），任何宿主一进仓库即生效：
 
 - 入口 `skills/gold/SKILL.md`；规划 `skills/staff/SKILL.md`
-- 执行内核 `engine/skills/fleet/SKILL.md`（命令 `engine/bin/fleet`，安装见 `engine/README.md`）
-- 想法池 `intake/skills/kai-boom-idea-log/SKILL.md`；看板（可选）`board/skills/board/SKILL.md`
+- 执行内核 `skills/fleet/SKILL.md`（命令 `engine/bin/fleet`，安装见 `engine/README.md`）
+- 想法池 `skills/kai-boom-idea-log/SKILL.md`；看板（可选）`board/skills/board/SKILL.md`
 - 方法不随装，按名用宿主中央库原版
 
 项目仓落点从配置实例读 `registry.skills.project_skills_dir`；剧本登记行收进 `registry.playbooks[]`。
@@ -214,8 +214,8 @@ schema 5 删掉了 V1 的任务表、工作树槽位、定时器与三键门禁�
 |---|---|
 | 用户入口、清场、发货 | `../gold/SKILL.md` |
 | 参谋部（规划与拷问方法） | `../staff/SKILL.md` |
-| 施工与发货命令 | `../../engine/skills/fleet/SKILL.md` |
+| 施工与发货命令 | `../../skills/fleet/SKILL.md` |
 | 方法库 | 宿主中央库原版（按名调用，本仓不存拷贝） |
-| 想法池 | `../../intake/skills/kai-boom-idea-log/SKILL.md` |
+| 想法池 | `../../skills/kai-boom-idea-log/SKILL.md` |
 | 看板（可选） | `../../board/skills/board/SKILL.md` |
 | 改了技能正本怎么让各家吃到 | 本技能「2. 装技能到宿主」 |

@@ -373,7 +373,9 @@ def chk_machine_path(root, ms):
     # 2026-10-28：扫描面从根 skills/ 扩到插件 skills×5 ＋ templates/adapters/manifests。
     # 旧扫描面在本仓只含一个 .vbs（不在 TEXT_EXT）——循环 0 次执行、构造性恒绿（体检 H5）。
     scan_roots = [os.path.join(root, "skills")]
-    scan_roots += [os.path.join(root, p, "skills") for p in ("core", "board", "intake", "ops")]
+    # 2026-12-15 迁移后正本为顶层 skills/：插件技能已搬入，保留 board（阶段4未搬）
+    # 与 studio/engine/ops/intake/dna（阶段3已搬空）作回落。
+    scan_roots += [os.path.join(root, p, "skills") for p in ("board", "studio", "engine", "ops", "intake", "dna")]
     scan_roots += [os.path.join(root, d) for d in ("templates", "adapters", "manifests")]
     scan_roots = [d for d in scan_roots if os.path.isdir(d)]
     if not scan_roots:

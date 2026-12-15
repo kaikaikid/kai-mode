@@ -211,7 +211,7 @@ CANON_REL = "docs/canon.json"
 
 
 # ── 宿主中立（ADR-0008）：宿主专有 token 只许住 adapters/ ─────────────────
-HOST_NEUTRAL_DIRS = ("core", "board", "intake", "ops", "methods", "skills")
+HOST_NEUTRAL_DIRS = ("skills", "board", "intake", "ops", "methods", "studio", "engine", "dna", "core")
 
 
 HOST_TOKENS = (

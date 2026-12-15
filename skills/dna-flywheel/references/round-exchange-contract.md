@@ -86,7 +86,7 @@ pred[i] = {asset_id: records[i].asset_id, alleles: records[i].ai_allele_id ? [�
 | 顶层四键存在、`records` 为数组 | 飞轮（运行时） | `ValueError`，退出码 2 |
 | `asset_id` / `subfield_key` 非空 | **产出方**（见 §3） | 飞轮不拦，会静默归入 `"None"` / `"-"` 桶 |
 | `locus_key` 合法且非退役 | **产出方** | `CategoryTagError` |
-| record 字段集 ⊆ §2 允许集 | **产出方**（测试拦截） | 由 `backend/test/test_round_exchange_export_contract.py` 守住 |
+| record 字段集 ⊆ §2 允许集 | **产出方**（测试拦截） | 由 `tests/test_round_exchange_contract.py` 守住 |
 | schema 与飞轮实际消费键一致 | **飞轮侧**（测试拦截） | 由 `tests/test_round_exchange_contract.py` 守住 |
 
 飞轮**不做**字段级 schema 校验，这是有意的：飞轮面向多来源轮次文件，只硬拦形状；字段级质量由产出方自校验保证。

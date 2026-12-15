@@ -8,7 +8,7 @@
 
 | 想干什么 | 按名用哪个上游原版 | 本仓承载「流程」的那一份 |
 |---|---|---|
-| 施工：先红后绿 | `tdd` | `engine/skills/fleet/SKILL.md`（接缝＝任务 AC 里的验证命令） |
+| 施工：先红后绿 | `tdd` | `skills/fleet/SKILL.md`（接缝＝任务 AC 里的验证命令） |
 | 审查：双轴出判词 | `code-review` | 同文件「任务卡与审查卡」 |
 | 连续失败／原因不明 | `diagnosing-bugs` | 同文件「失败处理」 |
 | 定稿：术语与 ADR | `domain-modeling` | `skills/staff/SKILL.md` 定稿段 |

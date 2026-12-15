@@ -35,45 +35,45 @@
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `kai-boom-idea-log` | 收想法：全文落项目配置 paths.ideas_dir 下的一天一份文件，想法池汇总票只贴简述（不回堆长文）。 只收不开票、不… | 侍从长分流到想法；用户说「记个想法／丢进想法池」 | `intake/skills/kai-boom-idea-log/SKILL.md` |
+| `kai-boom-idea-log` | 收想法：全文落项目配置 paths.ideas_dir 下的一天一份文件，想法池汇总票只贴简述（不回堆长文）。 只收不开票、不… | 侍从长分流到想法；用户说「记个想法／丢进想法池」 | `skills/kai-boom-idea-log/SKILL.md` |
 
 ## ops · 事故与运维（2）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `incident-response` | 事故处置：先分级与止损，再记录时间线，最后出复盘与后续票；不在事故中改产品代码。 不做：不接监控就不编造指标，不猜根因，不把「… | 说「出事了」「线上挂了」「告警」「事故复盘」「postmortem」 | `ops/skills/incident-response/SKILL.md` |
-| `runbook` | 运维手册：把一件会重复做的操作写成可照着跑的步骤，每步带预期结果与失败分支。 不做：不写没有验证办法的步骤，不把破坏性动作藏在… | 说「写个 runbook」「运维手册」「这个操作怎么重复做」「上线步骤」「回滚步骤」 | `ops/skills/runbook/SKILL.md` |
+| `incident-response` | 事故处置：先分级与止损，再记录时间线，最后出复盘与后续票；不在事故中改产品代码。 不做：不接监控就不编造指标，不猜根因，不把「… | 说「出事了」「线上挂了」「告警」「事故复盘」「postmortem」 | `skills/incident-response/SKILL.md` |
+| `runbook` | 运维手册：把一件会重复做的操作写成可照着跑的步骤，每步带预期结果与失败分支。 不做：不写没有验证办法的步骤，不把破坏性动作藏在… | 说「写个 runbook」「运维手册」「这个操作怎么重复做」「上线步骤」「回滚步骤」 | `skills/runbook/SKILL.md` |
 
 ## studio · 武器集（13）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `accessibility-audit` | 武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明 | `/a11y`，或说「无障碍审计」「WCAG 审查」「键盘走一遍」 | `studio/skills/accessibility-audit/SKILL.md` |
-| `alt-text` | 武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则 | `/alt`，或说「替代文本」「alt 怎么写」「图片描述」 | `studio/skills/alt-text/SKILL.md` |
-| `astryx-ui` | 只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx… | 新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设… | `studio/skills/astryx-ui/SKILL.md` |
-| `design-critique` | 武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件 | `/critique`，或说「评审这个界面」「先改哪里」「设计评审」 | `studio/skills/design-critique/SKILL.md` |
-| `design-handoff` | 武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值 | `/handoff`，或说「交接规格」「开发照着建」「出交付规格」 | `studio/skills/design-handoff/SKILL.md` |
-| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 属创作域；切到创作域或用户点名时调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `studio/skills/director/SKILL.md` |
-| `final-review` | 武器｜交付终审：独立验收，逐条对委托与清单核证据，出 verdict=accept|return|defer。 由 fresh… | `/review`，或说「终审」「审片」「验收」「过一遍」 | `studio/skills/final-review/SKILL.md` |
-| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 属创作域；切到创作域或用户点名时调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `studio/skills/lead-artist/SKILL.md` |
-| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 属创作域；创作任务中或用户点名时调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `studio/skills/lead-writer/SKILL.md` |
-| `marketing` | 武器｜物料投放：把作品包装成能到达受众的物料，排渠道与投放节奏，回收数据。 归 岸边露伴（造境艺术家）在创作任务中调用；用户点… | `/marketing`，或说「宣发」「投放」「物料」「渠道」「推一下」 | `studio/skills/marketing/SKILL.md` |
-| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 属创作域；创作委托或顶层路由转派时调用。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `studio/skills/producer/SKILL.md` |
-| `prototype-demo` | 武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛 | `/proto`，或说「做个能点的原型」「点击演示」「先走一遍流程」 | `studio/skills/prototype-demo/SKILL.md` |
-| `security-review-desk` | 武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法 | `/security`，或说「安全审查」「安全审计」「威胁建模」 | `studio/skills/security-review-desk/SKILL.md` |
+| `accessibility-audit` | 武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明 | `/a11y`，或说「无障碍审计」「WCAG 审查」「键盘走一遍」 | `skills/accessibility-audit/SKILL.md` |
+| `alt-text` | 武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则 | `/alt`，或说「替代文本」「alt 怎么写」「图片描述」 | `skills/alt-text/SKILL.md` |
+| `astryx-ui` | 只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx… | 新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设… | `skills/astryx-ui/SKILL.md` |
+| `design-critique` | 武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件 | `/critique`，或说「评审这个界面」「先改哪里」「设计评审」 | `skills/design-critique/SKILL.md` |
+| `design-handoff` | 武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值 | `/handoff`，或说「交接规格」「开发照着建」「出交付规格」 | `skills/design-handoff/SKILL.md` |
+| `director` | 武器｜分镜成片：分镜、动态分镜、节奏、声音、成片。 属创作域；切到创作域或用户点名时调用。 产出＝分镜表 ＋ 动… | `/director`，或说「分镜」「剪辑」「成片」「配音」「节奏」 | `skills/director/SKILL.md` |
+| `final-review` | 武器｜交付终审：独立验收，逐条对委托与清单核证据，出 verdict=accept|return|defer。 由 fresh… | `/review`，或说「终审」「审片」「验收」「过一遍」 | `skills/final-review/SKILL.md` |
+| `lead-artist` | 武器｜视觉成稿：风格板、角色、色彩、版面、成稿。 属创作域；切到创作域或用户点名时调用。 产出＝风格板 ＋ 色脚… | `/artist`，或说「画」「风格板」「角色设定」「排版」「配色」 | `skills/lead-artist/SKILL.md` |
+| `lead-writer` | 武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。 属创作域；创作任务中或用户点名时调用。 产出＝稿… | `/writer`，或说「写稿」「改文案」「剧本」「台词」 | `skills/lead-writer/SKILL.md` |
+| `marketing` | 武器｜物料投放：把作品包装成能到达受众的物料，排渠道与投放节奏，回收数据。 归 岸边露伴（造境艺术家）在创作任务中调用；用户点… | `/marketing`，或说「宣发」「投放」「物料」「渠道」「推一下」 | `skills/marketing/SKILL.md` |
+| `producer` | 武器｜立项排期：把一件创作类委托拆成可交付的阶段、排期与验收标准。 属创作域；创作委托或顶层路由转派时调用。 产出… | `/producer`，或说「立项」「排期」「开个创作项目」「这活怎么拆」 | `skills/producer/SKILL.md` |
+| `prototype-demo` | 武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛 | `/proto`，或说「做个能点的原型」「点击演示」「先走一遍流程」 | `skills/prototype-demo/SKILL.md` |
+| `security-review-desk` | 武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法 | `/security`，或说「安全审查」「安全审计」「威胁建模」 | `skills/security-review-desk/SKILL.md` |
 
 ## engine · 执行内核（2）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `fleet` | 执行内核（由队长调度）：一张票一个 run，主会话规划与验收，宿主自己的子代理执行； 一个 run 集合的并发上限是 ru… | — | `engine/skills/fleet/SKILL.md` |
-| `pk` | 通用对比分析 PK：对项目/图像/文章等多对象做维度化对比，输出图表与结论。 不做：不改代码、不开票、不走施工流水线、不做单对… | `/pk`、`/PK`、`/对比`，或用户说「PK」「对比」「比一比」「PK 一下」 | `engine/skills/pk/SKILL.md` |
+| `fleet` | 执行内核（由队长调度）：一张票一个 run，主会话规划与验收，宿主自己的子代理执行； 一个 run 集合的并发上限是 ru… | — | `skills/fleet/SKILL.md` |
+| `pk` | 通用对比分析 PK：对项目/图像/文章等多对象做维度化对比，输出图表与结论。 不做：不改代码、不开票、不走施工流水线、不做单对… | `/pk`、`/PK`、`/对比`，或用户说「PK」「对比」「比一比」「PK 一下」 | `skills/pk/SKILL.md` |
 
 ## dna · DNA 飞轮（1）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
-| `dna-flywheel` | DNA 飞轮：视觉 DNA 阅卷的数据工程入口。一个入口七个子命令，v1 只实现 validate（规则校验）／evaluat… | 说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」 | `dna/skills/dna-flywheel/SKILL.md` |
+| `dna-flywheel` | DNA 飞轮：视觉 DNA 阅卷的数据工程入口。一个入口七个子命令，v1 只实现 validate（规则校验）／evaluat… | 说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」 | `skills/dna-flywheel/SKILL.md` |
 
 
 ## 校验入口

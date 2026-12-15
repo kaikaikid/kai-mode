@@ -90,8 +90,8 @@ and return only a summary. Source of truth: `docs/adr/0053-role-architecture-v7.
 | Kind | Only home | Elsewhere |
 |---|---|---|
 | Non-negotiable constraints (red lines) | this file | pointer |
-| Run-level protocol (slots, fail/retry counts, receipt, shipping) | `engine/skills/fleet/SKILL.md` | pointer |
-| Dispatch (when to delegate, context budget, report shape) | `engine/skills/fleet/SKILL.md` | pointer |
+| Run-level protocol (slots, fail/retry counts, receipt, shipping) | `skills/fleet/SKILL.md` | pointer |
+| Dispatch (when to delegate, context budget, report shape) | `skills/fleet/SKILL.md` | pointer |
 | Method (how to explore / review / plan / implement) | 宿主中央库上游原版（按名调用；索引见 `docs/method-pointers.md`） | pointer |
 | Output contract (depth D0–D3; carrier enum and hard rules) | `roles/output-contract.md` | pointer |
 | Host differences (launcher per role, how a persona becomes a native agent file, permissions, model) | `adapters/README.md` + `adapters/<host>.md` | pointer |
@@ -115,11 +115,11 @@ mechanically. To write about a retired mechanism on purpose, mark that line `can
 |---|---|
 | Skill layout & frontmatter contract | `docs/skill-layout.md` |
 | Writing a SKILL / AGENTS doc | skill `writing-for-agents`（宿主中央库上游原版） |
-| Sub-session dispatch contract (depth, context budget, report shape) | `engine/skills/fleet/SKILL.md` |
+| Sub-session dispatch contract (depth, context budget, report shape) | `skills/fleet/SKILL.md` |
 | Handoff docs & cross-agent board | `handoff/README.md` · `handoff/60-board/README.md` |
 | External skills kept as reference material | `docs/skill-sources/README.md` |
 | Architecture decisions | `docs/adr/` |
-| Run lifecycle (one issue, one run) | `engine/skills/fleet/SKILL.md` |
+| Run lifecycle (one issue, one run) | `skills/fleet/SKILL.md` |
 
 ## Issue tracker
 

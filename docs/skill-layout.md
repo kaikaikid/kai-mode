@@ -176,5 +176,5 @@ python scripts/doctor.py --with-tests   # 一条命令验全仓
 唯一正本 ＋ 宿主侧带指纹的派生物。逐句冲突清单见
 [`docs/design/2026-11-08-guild-role-layer-conflicts.md`](design/2026-11-08-guild-role-layer-conflicts.md)。
 
-派活规则与裁决形状仍住 [`engine/skills/fleet/SKILL.md`](../engine/skills/fleet/SKILL.md)。
+派活规则与裁决形状仍住 [`skills/fleet/SKILL.md`](../skills/fleet/SKILL.md)。
 审查独立性由「另一段新上下文」保证；宿主上怎么起新上下文见 [`adapters/`](../adapters/README.md)。

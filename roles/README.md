@@ -4,7 +4,7 @@ v8 是**三层 + 零同步**：核心协议 核心协议一份全员逐字共用
 Profile 声明「人 × 运行空间」。层与层之间没有拷贝、没有派生比对——改一处即全局生效。
 
 本文只写**目录契约与渲染口径**。宿主字段与落点的唯一家是 [`adapters/`](../adapters/README.md)；
-派活规则的唯一家是 `engine/skills/fleet/SKILL.md`，本目录一句都不复述。
+派活规则的唯一家是 `skills/fleet/SKILL.md`，本目录一句都不复述。
 v8 之前的分层（canon × 皮肤 × persona depth）与其对账登记见
 [`docs/adr/0036-role-layer-reconcile.md`](../docs/adr/0036-role-layer-reconcile.md)，
 那一套的实体文件已于 2026-12-07 移出工作区（归档 `C:/tmp/kai-mode-v7-archive/2026-12-07/`）。

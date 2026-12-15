@@ -24,7 +24,7 @@
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
 | 有文档在手要盘问计划 | `grill-with-docs` | 盘问的事实依据必须来自被引用的仓内文档，不许凭记忆 |
 | 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
-| 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `engine/skills/fleet/SKILL.md` 方法表，本表不复述 |
+| 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
 | 写 PR 正文 | `pr` | 正文按本仓提交口径（门禁读数＋变更面），不贴内部绝对路径 |
 | 先做一次性验证 | `prototype` | 原型不进正本、不进 registry；验完即弃 |

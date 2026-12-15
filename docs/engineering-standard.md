@@ -156,7 +156,7 @@
 | 文档写作体例、frontmatter、路径相对化 | `AGENTS.md` + `docs/skill-layout.md` |
 | 输出契约（深度 D0–D3、载体与硬规则） | `roles/output-contract.md` |
 | 方法与探索、评审流程 | 宿主中央库上游原版，索引见 `docs/method-pointers.md` |
-| 分发与运行协议（槽位、失败重试、回执） | `engine/skills/fleet/SKILL.md` |
+| 分发与运行协议（槽位、失败重试、回执） | `skills/fleet/SKILL.md` |
 | 打包边界与安装面预算 | `docs/package-layout.md` + `manifests/package-layout.json` |
 | Agent 全局数据根与项目边界 | `docs/agent-data-layout.md` |
 | 解释器解析实现 | `AGENTS.md`（覆盖清单）+ `engine/bin/_host-python.{sh,cmd}` |

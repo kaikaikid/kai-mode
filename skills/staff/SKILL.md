@@ -65,5 +65,5 @@ metadata:
 | 仪式随规模塌缩 | `../principles/SKILL.md`（§6 仪式随规模塌缩） |
 | 术语与 ADR | 中央库原版 `domain-modeling` |
 | 拆票 | 中央库原版 `to-tickets` |
-| 施工与发货 | `../../engine/skills/fleet/SKILL.md` |
+| 施工与发货 | `../../skills/fleet/SKILL.md` |
 | 统一入口 | `../gold/SKILL.md` |

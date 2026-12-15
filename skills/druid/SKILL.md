@@ -3,7 +3,7 @@ name: druid
 status: active
 approved_by: human:kaikaikid
 approved: 2026-12-11
-sources: [skills/gold/SKILL.md, studio/skills/producer/SKILL.md, studio/skills/lead-writer/SKILL.md, studio/skills/lead-artist/SKILL.md, studio/skills/director/SKILL.md]
+sources: [skills/gold/SKILL.md, skills/producer/SKILL.md, skills/lead-writer/SKILL.md, skills/lead-artist/SKILL.md, skills/director/SKILL.md]
 description: 德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。触发（酒馆）：出稿、变形、画一张、写一段、开个镜头；（通用）设计、文案、视觉、分镜、原型、界面、配色、design、copy、visual、mock；（行业）agent 交互稿、prompt 文案、RAG 结果页版式、模型对比图、AI 产品落地页、多模态稿。不做：不改业务代码、不定归属、不自己验收。
 version: 0.2.0
 updated: 2026-12-11

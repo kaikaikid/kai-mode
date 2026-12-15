@@ -92,5 +92,5 @@ dependencies:
 
 ## 正本
 
-- `engine/skills/pk/SKILL.md` —— 本文件。
+- `skills/pk/SKILL.md` —— 本文件。
 - diagram-design（外援：外部宿主技能，持续关注其版本与 API 变动）—— 图表渲染。

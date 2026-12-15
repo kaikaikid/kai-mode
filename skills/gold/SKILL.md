@@ -4,9 +4,9 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-10-31
 sources:
-  - resource: "../../engine/skills/fleet/SKILL.md"
+  - resource: "../../skills/fleet/SKILL.md"
     note: "施工与发货的内核；流程执行者只做判断与决策，状态推进走它"
-  - resource: "../../intake/skills/kai-boom-idea-log/SKILL.md"
+  - resource: "../../skills/kai-boom-idea-log/SKILL.md"
     note: "还没成形、不能开工的想法落这里"
 description: >
   通用工程流程：接单 → 判断 → 开票 → 清场 → 施工（开团／速推）→ 审查 → 发货 → 收尾（知识对齐）→ 白话回报。
@@ -257,13 +257,13 @@ push 目标按项目自身的默认分支（各项目仓的配置说了算，本
 
 ## 正本
 
-- 施工与发货内核：`../../engine/skills/fleet/SKILL.md`
-- 想法分流：`../../intake/skills/kai-boom-idea-log/SKILL.md`
-- 事故与运维：`../../ops/skills/incident-response/SKILL.md`、`../../ops/skills/runbook/SKILL.md`
+- 施工与发货内核：`../../skills/fleet/SKILL.md`
+- 想法分流：`../../skills/kai-boom-idea-log/SKILL.md`
+- 事故与运维：`../../skills/incident-response/SKILL.md`、`../../skills/runbook/SKILL.md`
 - 创作与设计交付：武器集十二把（`producer`／`lead-writer`／`lead-artist`／`director`／`design-critique`／`design-handoff`／`prototype-demo`／`alt-text`／`accessibility-audit`／`security-review-desk`／`final-review`／`marketing`），按角色认领
 - 施工方法：直接按名用宿主中央库的上游原版——`tdd`（先红后绿）、`code-review`（双轴审 diff）、
   `diagnosing-bugs`（连续失败找根因）、`domain-modeling`（术语／ADR）、`writing-for-agents`（写技能／AGENTS）；
   本仓不复述正文，也不用 `kai-` 拷贝。
 - 开工前任务书与收尾知识对齐：同样按名用中央库原版——`leader`（§1.6）、`neat-freak`（§6.5）；本仓只写接到哪一步与判据，不存正文。
 - 来料分诊与票面规格（本仓只补这两处缺口，其余上游件不重复挂）：委托挤在一起先分轻重 → `triage`；讨论已经够、只差把话压成规格写进票面 → `to-spec`。两件都要团长显式叫（`disable-model-invocation`），主会话不自行触发。
-- 跨模型派活路由：`../../engine/skills/cast-route/SKILL.md`（本体仍是库内 `agent-cast`，本仓只放形状）。
+- 跨模型派活路由：`../../skills/cast-route/SKILL.md`（本体仍是库内 `agent-cast`，本仓只放形状）。

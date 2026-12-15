@@ -279,7 +279,7 @@
     },
     {
       "name": "kai-boom-idea-log",
-      "path": "intake/skills/kai-boom-idea-log",
+      "path": "skills/kai-boom-idea-log",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -290,7 +290,7 @@
     },
     {
       "name": "incident-response",
-      "path": "ops/skills/incident-response",
+      "path": "skills/incident-response",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -301,7 +301,7 @@
     },
     {
       "name": "runbook",
-      "path": "ops/skills/runbook",
+      "path": "skills/runbook",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -312,7 +312,7 @@
     },
     {
       "name": "accessibility-audit",
-      "path": "studio/skills/accessibility-audit",
+      "path": "skills/accessibility-audit",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -323,7 +323,7 @@
     },
     {
       "name": "alt-text",
-      "path": "studio/skills/alt-text",
+      "path": "skills/alt-text",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -334,7 +334,7 @@
     },
     {
       "name": "astryx-ui",
-      "path": "studio/skills/astryx-ui",
+      "path": "skills/astryx-ui",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -345,7 +345,7 @@
     },
     {
       "name": "design-critique",
-      "path": "studio/skills/design-critique",
+      "path": "skills/design-critique",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -356,7 +356,7 @@
     },
     {
       "name": "design-handoff",
-      "path": "studio/skills/design-handoff",
+      "path": "skills/design-handoff",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -367,7 +367,7 @@
     },
     {
       "name": "director",
-      "path": "studio/skills/director",
+      "path": "skills/director",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -378,7 +378,7 @@
     },
     {
       "name": "final-review",
-      "path": "studio/skills/final-review",
+      "path": "skills/final-review",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -389,7 +389,7 @@
     },
     {
       "name": "lead-artist",
-      "path": "studio/skills/lead-artist",
+      "path": "skills/lead-artist",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -400,7 +400,7 @@
     },
     {
       "name": "lead-writer",
-      "path": "studio/skills/lead-writer",
+      "path": "skills/lead-writer",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -411,7 +411,7 @@
     },
     {
       "name": "marketing",
-      "path": "studio/skills/marketing",
+      "path": "skills/marketing",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -422,7 +422,7 @@
     },
     {
       "name": "producer",
-      "path": "studio/skills/producer",
+      "path": "skills/producer",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -433,7 +433,7 @@
     },
     {
       "name": "prototype-demo",
-      "path": "studio/skills/prototype-demo",
+      "path": "skills/prototype-demo",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -444,7 +444,7 @@
     },
     {
       "name": "security-review-desk",
-      "path": "studio/skills/security-review-desk",
+      "path": "skills/security-review-desk",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -455,7 +455,7 @@
     },
     {
       "name": "fleet",
-      "path": "engine/skills/fleet",
+      "path": "skills/fleet",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -466,7 +466,7 @@
     },
     {
       "name": "cast-route",
-      "path": "engine/skills/cast-route",
+      "path": "skills/cast-route",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -477,7 +477,7 @@
     },
     {
       "name": "pk",
-      "path": "engine/skills/pk",
+      "path": "skills/pk",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -488,7 +488,7 @@
     },
     {
       "name": "dna-flywheel",
-      "path": "dna/skills/dna-flywheel",
+      "path": "skills/dna-flywheel",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
