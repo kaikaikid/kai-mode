@@ -68,6 +68,11 @@ SPEC_PAGES = {
     "install.html": "ui/artifacts/install.spec.json",
     "tickets.html": "ui/artifacts/tickets.spec.json",
     "skills.html": "ui/artifacts/skills.spec.json",
+    "progress.html": "ui/artifacts/progress.spec.json",
+    "studio.html": "ui/artifacts/studio.spec.json",
+    "others.html": "ui/artifacts/others.spec.json",
+    "plugins.html": "ui/artifacts/plugins.spec.json",
+    "troubleshooting.html": "ui/artifacts/troubleshooting.spec.json",
 }
 
 # 已失效的 artifact 发布地址 → 本地页（手册是唯一入口，不允许挂死链）

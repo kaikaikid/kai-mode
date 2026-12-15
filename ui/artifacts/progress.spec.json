@@ -1,0 +1,119 @@
+{
+  "specVersion": "0",
+  "kind": "doc",
+  "id": "manual-progress",
+  "title": "看进度",
+  "summary": "不要问“做完了吗”。去看三个地方：Issue 说验收， fleet status 说 run 跑到哪，看板把两者画成一张图。",
+  "nav": {
+    "group": "日常",
+    "label": "看进度",
+    "order": 4,
+    "icon": "progress"
+  },
+  "meta": {
+    "source": "manual/progress.html",
+    "dataHash": "sha256:legacy-progress.html",
+    "generatedAt": "2026-12-15T16:00:00+08:00",
+    "owner": "kai-mode"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "三个地方，各看什么",
+      "id": "sec-0"
+    },
+    {
+      "type": "prose",
+      "text": "Issue：现在是什么状态 每张票的评论里会写：开工、施工完成、审查完成、待发货、卡点。"
+    },
+    {
+      "type": "prose",
+      "text": "这是唯一事实源。"
+    },
+    {
+      "type": "prose",
+      "text": "run 状态：谁在跑 fleet status 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 fleet 写，AI 不手改。"
+    },
+    {
+      "type": "prose",
+      "text": "旧名 coding 仍作兼容别名。"
+    },
+    {
+      "type": "prose",
+      "text": "看板：一眼看全 fleet status --html 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "想直接问一句",
+      "id": "sec-1"
+    },
+    {
+      "type": "prose",
+      "text": "对 AI 说： “看现在施工中什么。"
+    },
+    {
+      "type": "prose",
+      "text": "” 或者用口令 /任务看板 。"
+    },
+    {
+      "type": "prose",
+      "text": "它会读看板数据，告诉你哪些施工中、哪些待发货、哪里卡住。"
+    },
+    {
+      "type": "prose",
+      "text": "“待发货”是什么意思 施工和审查都过了，但还没合并、推送、关票。"
+    },
+    {
+      "type": "prose",
+      "text": "此时槽位已释放，可以继续派下一张；只有发货还没做。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "看板是怎么更新的",
+      "id": "sec-2"
+    },
+    {
+      "type": "prose",
+      "text": "每次提交或合并，git 钩子会打一个“脏”标记。"
+    },
+    {
+      "type": "prose",
+      "text": "一个 30 分钟的定时器会把脏数据重新采集、落库、出页面；页面自己也会定时刷新。"
+    },
+    {
+      "type": "prose",
+      "text": "GitHub 那边有更新时， --max-age 会兜底重拉。"
+    },
+    {
+      "type": "prose",
+      "text": "任何一个来源失败，只在页面上点名，不会让整页崩掉。"
+    },
+    {
+      "type": "prose",
+      "text": "给技术同事：看板的数据与产物 一块板 ＝ 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。"
+    },
+    {
+      "type": "prose",
+      "text": "配置在 board.config.json ，必填 name 、 output.root 、 sources[] 、 stages[] 、 stage_rules[] ； stage_rules 按顺序取第一条命中，最后必须是 else 。"
+    },
+    {
+      "type": "prose",
+      "text": "产物在 &lt;output.root&gt;/&lt;板名&gt;/ ： board.db 、 board.json （AI 只读，≤25KB）、 index.html （人读）。"
+    },
+    {
+      "type": "prose",
+      "text": "展示层只读各源，不改票面、不改 run 状态、不写回卡片。"
+    },
+    {
+      "type": "prose",
+      "text": "模块依赖是单向的： db / stage / sources / collect / render / config ；加一个源＝在 sources/ 放一个模块并在 REGISTRY 加一行。"
+    },
+    {
+      "type": "prose",
+      "text": "技能正本： board/skills/board/SKILL.md ；命令： /refresh 。"
+    }
+  ]
+}

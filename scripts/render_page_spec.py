@@ -218,6 +218,11 @@ def render_page(spec: dict) -> str:
         "manual-install": "install",
         "manual-tickets": "tickets",
         "manual-skills": "skills",
+        "manual-progress": "progress",
+        "manual-studio": "studio",
+        "manual-others": "others",
+        "manual-plugins": "plugins",
+        "manual-troubleshoot": "troubleshoot",
     }.get(spec["id"], spec["id"])
     title = spec["title"]
     full_title = "kai-mode · " + title if not title.startswith("kai-mode") else title
@@ -250,6 +255,11 @@ def main() -> int:
         "manual-install": "install.html",
         "manual-tickets": "tickets.html",
         "manual-skills": "skills.html",
+        "manual-progress": "progress.html",
+        "manual-studio": "studio.html",
+        "manual-others": "others.html",
+        "manual-plugins": "plugins.html",
+        "manual-troubleshoot": "troubleshooting.html",
     }.get(spec["id"], "tickets.html")
     out_path = a.out or os.path.join(ROOT, "manual", default_out)
     html_text = render_page(spec)

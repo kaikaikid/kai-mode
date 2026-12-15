@@ -1,0 +1,141 @@
+{
+  "specVersion": "0",
+  "kind": "doc",
+  "id": "manual-plugins",
+  "title": "插件与装配",
+  "summary": "这一页回答“这套东西由什么组成、装的时候发生了什么”。日常使用不需要读；想改它、排查它、或者想知道技能从哪来，再往下看。",
+  "nav": {
+    "group": "参考",
+    "label": "插件与装配",
+    "order": 8,
+    "icon": "plugins"
+  },
+  "meta": {
+    "source": "manual/plugins.html",
+    "dataHash": "sha256:legacy-plugins.html",
+    "generatedAt": "2026-12-15T16:00:00+08:00",
+    "owner": "kai-mode"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "七个插件",
+      "id": "sec-0"
+    },
+    {
+      "type": "prose",
+      "text": "插件 显示名 技能 命令 管什么 core 酒馆冒险团与安装 20 4 个（ handoff / set-kai-mode / staff / upgrade-kai-mode ） 康娜入口、安装与升级、交接、记录、六条原则、语义体检 engine 执行内核 3 fleet （ travel / coding 兼容别名） 一张票一个 run；任务图、worktree、验收、发货；另有 pk 、 cast-route dna DNA 飞轮 1 技能名即口令 把反复出现的活儿沉淀成可复用的飞轮 studio 武器集 13 技能名即口令 共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查 intake 想法池 1 1 个（ /idea ） 收想法，全文落盘，汇总票只贴简述 ops 事故与运维 2 2 个（ /incident 、 /runbook ） 事故分级、时间线、复盘补票；可重复运维步骤 board 看板 1 1 个（ /refresh ） Flight Information：SQLite 落库，出 board.json 与 index.html 合计 43 份插件技能（ core 22 + board 1 + intake 1 + ops 2 + studio 13 + engine 3 + dna 1）。"
+    },
+    {
+      "type": "prose",
+      "text": "逐条清单见 技能速查 。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "三层打包边界",
+      "id": "sec-1"
+    },
+    {
+      "type": "prose",
+      "text": "本仓开发件 docs/ 、 handoff/ 历史、 scripts/ 、 adapters/ 、 manifests/ 。"
+    },
+    {
+      "type": "prose",
+      "text": "这些不随技能装走。"
+    },
+    {
+      "type": "prose",
+      "text": "宿主安装件 每个插件的 skills/* 、 commands/ 、 PLAYBOOK.md 、 CONNECTORS.md ，以及两份 plugin.json 。"
+    },
+    {
+      "type": "prose",
+      "text": "项目生成件 .ai/kai-mode.project.json 、 handoff/ 八槽、 GLOSSARY.md 、空的 docs/adr/ 。"
+    },
+    {
+      "type": "prose",
+      "text": "框架仓的 docs/ 永不复制。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "装配链路",
+      "id": "sec-2"
+    },
+    {
+      "type": "prose",
+      "text": "市场清单是唯一分发清单；安装档位和版本锁是两种“护栏”；安装器把技能从插件目录搬到中央库，再链到宿主；项目里只生成自己的骨架。"
+    },
+    {
+      "type": "prose",
+      "text": "marketplace.json（7 个插件） → install-profiles.json（core 7 / full 34） → plugins.lock.json（版本与摘要） → set-kai-mode + magpie-sync.py → Magpie 中央库（library.json） → 宿主 skills/ 与 commands/ → 项目 .ai/ + handoff/ + GLOSSARY.md + docs/adr/"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "六家宿主，落法不同",
+      "id": "sec-3"
+    },
+    {
+      "type": "prose",
+      "text": "宿主 技能落点 新上下文 定时口 Claude Code .claude/skills/ 或中央库副本 原生子代理 无内置，人工或外部调度 Qoder .qoder/skills/ （项目）/ ~/.qoder/skills/ 原生 subagent 或新会话 CLI 定时任务 / /loop / IDE Automations Codex 项目技能目录 独立 codex exec 进程 无 OpenCode 项目技能目录 独立 opencode run 进程 无 Copilot .github/agents/ 宿主 agent 视版本 Cursor .cursor/agents/ 宿主 agent 视版本 装机前要按“入口、新上下文口、权限口、定时口”四步实测，不许凭印象。"
+    },
+    {
+      "type": "prose",
+      "text": "权限降级分三级：硬权限最好，工具白名单次之，只读提示最弱；降到第三级必须在回执里标“软约束”。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "七个子代理模板",
+      "id": "sec-4"
+    },
+    {
+      "type": "prose",
+      "text": "四个自建：施工（可写）、审查（只读、新上下文）、裁决（只读、新上下文）、调查（只读）。"
+    },
+    {
+      "type": "prose",
+      "text": "三个同名覆盖宿主内置： Explore 、 Plan 、 general-purpose 。"
+    },
+    {
+      "type": "prose",
+      "text": "模板只写模型、工具、轮次上限，一句判据都不写；判据的家在 loop 与 studio 的 references。"
+    },
+    {
+      "type": "prose",
+      "text": "派生深度固定一层：子代理不再派子代理。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "上游方法：零拷贝指针",
+      "id": "sec-5"
+    },
+    {
+      "type": "prose",
+      "text": "通用方法不再 fork 进本仓： tdd 、 code-review 、 diagnosing-bugs 、 domain-modeling 、 security-audit 、 to-tickets 、 writing-for-agents 等上游原版从中央库按名调用，本仓只留「什么时候用哪个、用之前补哪条本仓约束」，不存正文（同名技能目录出现在本仓即为违规）。"
+    },
+    {
+      "type": "prose",
+      "text": "清单正本 docs/method-pointers.md ，机器可读拷贝 manifests/method-upstream.json （39 项：28 项逐条给约束、11 项只登记名字、1 项登记不引入），裁决见 ADR-0050。"
+    },
+    {
+      "type": "prose",
+      "text": "给技术同事：文件与门禁 清单正本： .claude-plugin/marketplace.json ；档位： manifests/install-profiles.json ；版本锁： manifests/plugins.lock.json ；三层边界： manifests/package-layout.json + docs/package-layout.md 。"
+    },
+    {
+      "type": "prose",
+      "text": "目录契约： &lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md ，目录名＝frontmatter 的 name ； commands/&lt;role&gt;.md 只做“读取并执行哪份技能”，不写长规则。"
+    },
+    {
+      "type": "prose",
+      "text": "门禁： python scripts/doctor.py （53 项：50 绿 / 3 跳过，当前无红）、 python scripts/plugin-check.py （清单与版本锁）、 python scripts/source-check.py （外部素材对账）、 python scripts/check-instance.py --repo &lt;项目仓&gt; （配置实例）。"
+    },
+    {
+      "type": "prose",
+      "text": "安装面不得出现框架仓 URL、ADR 编号、维护者门禁命令；开发件不进安装面，项目骨架只从清单生成。"
+    }
+  ]
+}

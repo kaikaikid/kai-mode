@@ -4119,23 +4119,6 @@ a{ color: inherit; text-decoration: underline; }
   text-align: right;
 }
 .nav-list .tx{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kai-main-body > .page,
-.kai-main-body .page{
-  width: auto;
-  max-width: none;
-  margin:0;
-  padding: 0 0 var(--sp-12);
-}
-.kai-main-body .page > h1{ display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot{ display: none; }
-.kai-main-body .page > :first-child{ margin-top:0; }
-.kai-main-body .lede{ max-width: 68ch; }
-.kai-main-body .page-toc,
-.kai-main-body .to-top{ display: none; }
-@media (max-width: 900px) {
-.kai-main-body .page{ padding-bottom: var(--sp-8); }
-}
 a{ color: inherit; text-decoration: none; }
 h1,
 h2,
@@ -5043,23 +5026,6 @@ a{ color: inherit; text-decoration: underline; }
   text-align: right;
 }
 .nav-list .tx{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kai-main-body > .page,
-.kai-main-body .page{
-  width: auto;
-  max-width: none;
-  margin:0;
-  padding: 0 0 var(--sp-12);
-}
-.kai-main-body .page > h1{ display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot{ display: none; }
-.kai-main-body .page > :first-child{ margin-top:0; }
-.kai-main-body .lede{ max-width: 68ch; }
-.kai-main-body .page-toc,
-.kai-main-body .to-top{ display: none; }
-@media (max-width: 900px) {
-.kai-main-body .page{ padding-bottom: var(--sp-8); }
-}
 a{ color: inherit; text-decoration: none; }
 h1,
 h2,
@@ -5967,23 +5933,6 @@ a{ color: inherit; text-decoration: underline; }
   text-align: right;
 }
 .nav-list .tx{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kai-main-body > .page,
-.kai-main-body .page{
-  width: auto;
-  max-width: none;
-  margin:0;
-  padding: 0 0 var(--sp-12);
-}
-.kai-main-body .page > h1{ display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot{ display: none; }
-.kai-main-body .page > :first-child{ margin-top:0; }
-.kai-main-body .lede{ max-width: 68ch; }
-.kai-main-body .page-toc,
-.kai-main-body .to-top{ display: none; }
-@media (max-width: 900px) {
-.kai-main-body .page{ padding-bottom: var(--sp-8); }
-}
 a{ color: inherit; text-decoration: none; }
 h1,
 h2,
@@ -6891,23 +6840,6 @@ a{ color: inherit; text-decoration: underline; }
   text-align: right;
 }
 .nav-list .tx{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kai-main-body > .page,
-.kai-main-body .page{
-  width: auto;
-  max-width: none;
-  margin:0;
-  padding: 0 0 var(--sp-12);
-}
-.kai-main-body .page > h1{ display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot{ display: none; }
-.kai-main-body .page > :first-child{ margin-top:0; }
-.kai-main-body .lede{ max-width: 68ch; }
-.kai-main-body .page-toc,
-.kai-main-body .to-top{ display: none; }
-@media (max-width: 900px) {
-.kai-main-body .page{ padding-bottom: var(--sp-8); }
-}
 a{ color: inherit; text-decoration: none; }
 h1,
 h2,
@@ -8722,23 +8654,6 @@ a{ color: inherit; text-decoration: underline; }
   text-align: right;
 }
 .nav-list .tx{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kai-main-body > .page,
-.kai-main-body .page{
-  width: auto;
-  max-width: none;
-  margin:0;
-  padding: 0 0 var(--sp-12);
-}
-.kai-main-body .page > h1{ display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot{ display: none; }
-.kai-main-body .page > :first-child{ margin-top:0; }
-.kai-main-body .lede{ max-width: 68ch; }
-.kai-main-body .page-toc,
-.kai-main-body .to-top{ display: none; }
-@media (max-width: 900px) {
-.kai-main-body .page{ padding-bottom: var(--sp-8); }
-}
 [data-page="make-agent-input"] header{padding:var(--sp-6) var(--sp-8) var(--sp-4);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:var(--fs-page-title);letter-spacing:.5px}
 [data-page="make-agent-input"] header p{margin:var(--sp-2) 0 0;color:var(--ink-55);font-size:var(--fs-meta)}
@@ -9415,323 +9330,173 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sa
 <section class="wb-page" data-page="progress" data-src="manual/progress.html" hidden>
 <div class="kai-main-body">
 <p class="kicker">日常</p>
-    <h1>看进度</h1>
-    <p class="lede">不要问“做完了吗”。去看三个地方：Issue 说验收，<code>fleet status</code> 说 run 跑到哪，看板把两者画成一张图。</p>
-
-    <h2>三个地方，各看什么</h2>
-    <svg class="diagram" viewBox="0 0 900 250" role="img" aria-label="四种记录：Issue 评论、run 状态、项目记录、分支与提交">
-      <rect class="d-box-accent" x="25" y="45" width="195" height="105" rx="10"/>
-      <text class="d-t" x="122" y="75" text-anchor="middle">Issue 评论</text>
-      <text class="d-s" x="122" y="99" text-anchor="middle">票与状态的唯一事实源</text>
-      <text class="d-s" x="122" y="119" text-anchor="middle">开工 / 待发货 / 卡点</text>
-
-      <rect class="d-box" x="250" y="45" width="195" height="105" rx="10"/>
-      <text class="d-t" x="347" y="75" text-anchor="middle">run 状态</text>
-      <text class="d-s" x="347" y="99" text-anchor="middle">谁在跑哪张票</text>
-      <text class="d-s" x="347" y="119" text-anchor="middle">普通槽 / 加急槽</text>
-
-      <rect class="d-box" x="475" y="45" width="195" height="105" rx="10"/>
-      <text class="d-t" x="572" y="75" text-anchor="middle">项目记录</text>
-      <text class="d-s" x="572" y="99" text-anchor="middle">brief / decisions / delivery</text>
-      <text class="d-s" x="572" y="119" text-anchor="middle">创作项目用这一套</text>
-
-      <rect class="d-box" x="700" y="45" width="175" height="105" rx="10"/>
-      <text class="d-t" x="787" y="75" text-anchor="middle">分支与提交</text>
-      <text class="d-s" x="787" y="99" text-anchor="middle">代码与回执</text>
-      <text class="d-s" x="787" y="119" text-anchor="middle">只在发货时合并推送</text>
-
-      <text class="d-l" x="450" y="200" text-anchor="middle">断点三件 = run 状态 ＋ Issue 评论 ＋ 分支提交；换人接手，照着这三样续跑。</text>
-    </svg>
-
-    <div class="cards">
-      <div class="card">
-        <h3>Issue：现在是什么状态</h3>
-        <p>每张票的评论里会写：开工、施工完成、审查完成、待发货、卡点。这是唯一事实源。</p>
-      </div>
-      <div class="card">
-        <h3>run 状态：谁在跑</h3>
-        <p><code>fleet status</code> 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 <code>fleet</code> 写，AI 不手改。旧名 <code>coding</code> 仍作兼容别名。</p>
-      </div>
-      <div class="card">
-        <h3>看板：一眼看全</h3>
-        <p><code>fleet status --html</code> 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。</p>
-      </div>
-    </div>
-
-    <h2>想直接问一句</h2>
-    <p>对 AI 说：<strong>“看现在施工中什么。”</strong> 或者用口令 <code>/任务看板</code>。它会读看板数据，告诉你哪些施工中、哪些待发货、哪里卡住。</p>
-
-    <div class="callout">
-      <span class="label">“待发货”是什么意思</span>
-      <p>施工和审查都过了，但还没合并、推送、关票。此时槽位已释放，可以继续派下一张；只有发货还没做。</p>
-    </div>
-
-    <h2>看板是怎么更新的</h2>
-    <ul>
-      <li>每次提交或合并，git 钩子会打一个“脏”标记。</li>
-      <li>一个 30 分钟的定时器会把脏数据重新采集、落库、出页面；页面自己也会定时刷新。</li>
-      <li>GitHub 那边有更新时，<code>--max-age</code> 会兜底重拉。</li>
-      <li>任何一个来源失败，只在页面上点名，不会让整页崩掉。</li>
-    </ul>
-
-    <details class="fold">
-      <summary>给技术同事：看板的数据与产物</summary>
-      <div class="fold-body">
-        <p>一块板 ＝ 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。配置在 <code>board.config.json</code>，必填 <code>name</code>、<code>output.root</code>、<code>sources[]</code>、<code>stages[]</code>、<code>stage_rules[]</code>；<code>stage_rules</code> 按顺序取第一条命中，最后必须是 <code>else</code>。</p>
-        <p>产物在 <code>&lt;output.root&gt;/&lt;板名&gt;/</code>：<code>board.db</code>、<code>board.json</code>（AI 只读，≤25KB）、<code>index.html</code>（人读）。展示层只读各源，不改票面、不改 run 状态、不写回卡片。</p>
-        <p>模块依赖是单向的：<code>db</code> / <code>stage</code> / <code>sources</code> / <code>collect</code> / <code>render</code> / <code>config</code>；加一个源＝在 <code>sources/</code> 放一个模块并在 <code>REGISTRY</code> 加一行。</p>
-        <p>技能正本：<code>board/skills/board/SKILL.md</code>；命令：<code>/refresh</code>。</p>
-      </div>
-    </details>
-
-    <!-- kai-pager:start -->
-    
-    <!-- kai-pager:end -->
+<h1>看进度</h1>
+<p class="lede">不要问“做完了吗”。去看三个地方：Issue 说验收， fleet status 说 run 跑到哪，看板把两者画成一张图。</p>
+<nav class="toc"><ol>
+<li><a href="#sec-0">三个地方，各看什么</a></li>
+<li><a href="#sec-1">想直接问一句</a></li>
+<li><a href="#sec-2">看板是怎么更新的</a></li>
+</ol></nav>
+<h2 id="sec-0">三个地方，各看什么</h2>
+<p>Issue：现在是什么状态 每张票的评论里会写：开工、施工完成、审查完成、待发货、卡点。</p>
+<p>这是唯一事实源。</p>
+<p>run 状态：谁在跑 fleet status 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 fleet 写，AI 不手改。</p>
+<p>旧名 coding 仍作兼容别名。</p>
+<p>看板：一眼看全 fleet status --html 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。</p>
+<h2 id="sec-1">想直接问一句</h2>
+<p>对 AI 说： “看现在施工中什么。</p>
+<p>” 或者用口令 /任务看板 。</p>
+<p>它会读看板数据，告诉你哪些施工中、哪些待发货、哪里卡住。</p>
+<p>“待发货”是什么意思 施工和审查都过了，但还没合并、推送、关票。</p>
+<p>此时槽位已释放，可以继续派下一张；只有发货还没做。</p>
+<h2 id="sec-2">看板是怎么更新的</h2>
+<p>每次提交或合并，git 钩子会打一个“脏”标记。</p>
+<p>一个 30 分钟的定时器会把脏数据重新采集、落库、出页面；页面自己也会定时刷新。</p>
+<p>GitHub 那边有更新时， --max-age 会兜底重拉。</p>
+<p>任何一个来源失败，只在页面上点名，不会让整页崩掉。</p>
+<p>给技术同事：看板的数据与产物 一块板 ＝ 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。</p>
+<p>配置在 board.config.json ，必填 name 、 output.root 、 sources[] 、 stages[] 、 stage_rules[] ； stage_rules 按顺序取第一条命中，最后必须是 else 。</p>
+<p>产物在 &amp;lt;output.root&amp;gt;/&amp;lt;板名&amp;gt;/ ： board.db 、 board.json （AI 只读，≤25KB）、 index.html （人读）。</p>
+<p>展示层只读各源，不改票面、不改 run 状态、不写回卡片。</p>
+<p>模块依赖是单向的： db / stage / sources / collect / render / config ；加一个源＝在 sources/ 放一个模块并在 REGISTRY 加一行。</p>
+<p>技能正本： board/skills/board/SKILL.md ；命令： /refresh 。</p>
 </div>
 </section>
 <section class="wb-page" data-page="studio" data-src="manual/studio.html" hidden>
 <div class="kai-main-body">
 <p class="kicker">日常</p>
-    <h1>创作体系</h1>
-    <p class="lede">做绘本、文案、动画、海报这类作品，不走“票”，走“项目”。企划立项，三条创作线各管一段，终审独立验收，宣发提前进场。</p>
-
-    <h2>和 执行内核怎么分工</h2>
-    <svg class="diagram" viewBox="0 0 900 300" role="img" aria-label="两个体系：执行内核管代码和工程，武器集管作品和创作">
-      <rect class="d-box" x="25" y="35" width="405" height="215" rx="12"/>
-      <text class="d-t" x="227" y="68" text-anchor="middle">执行内核 · 票制</text>
-      <text class="d-s" x="227" y="94" text-anchor="middle">管代码、文档、发布</text>
-      <text class="d-s" x="227" y="128" text-anchor="middle">康娜 → 开 run → 子会话 / 门卫</text>
-      <text class="d-s" x="227" y="152" text-anchor="middle">康娜独占 push 与关票</text>
-      <text class="d-l" x="227" y="188" text-anchor="middle">记录：Issue · run 状态 · 分支提交</text>
-      <text class="d-l" x="227" y="212" text-anchor="middle">核心单位：一张票</text>
-
-      <rect class="d-box-accent" x="470" y="35" width="405" height="215" rx="12"/>
-      <text class="d-t" x="672" y="68" text-anchor="middle">武器集 · 项目制</text>
-      <text class="d-s" x="672" y="94" text-anchor="middle">管绘本、文案、动画、海报</text>
-      <text class="d-s" x="672" y="128" text-anchor="middle">企划 → 主笔 / 主美 / 导演 → 终审 → 宣发</text>
-      <text class="d-s" x="672" y="152" text-anchor="middle">G0–G5 六道门，终审只判不修</text>
-      <text class="d-l" x="672" y="188" text-anchor="middle">记录：brief · decisions · delivery</text>
-      <text class="d-l" x="672" y="212" text-anchor="middle">核心单位：一个项目</text>
-
-      <text class="d-l" x="450" y="282" text-anchor="middle">执行内核管代码，武器管作品；两边都只在你拍板时停。</text>
-    </svg>
-
-    <h2>六个岗位</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>岗位</th><th>只负责</th><th>绝不做</th></tr></thead>
-        <tbody>
-          <tr><td>企划</td><td>立项、排期、预算、跨部门协调、指派项目负责人</td><td>替部门做创作决定</td></tr>
-          <tr><td>主笔</td><td>故事骨架、剧本、台词、文案、字幕</td><td>排版、定色、改视觉风格</td></tr>
-          <tr><td>主美</td><td>风格板、角色、色彩、版面、成稿</td><td>改故事结构、改节奏</td></tr>
-          <tr><td>导演</td><td>分镜、动态分镜、节奏、声音、成片</td><td>改文字定稿、改视觉风格</td></tr>
-          <tr><td>终审</td><td>独立验收、逐条证据、出 pass/fail</td><td>修稿、改判据</td></tr>
-          <tr><td>宣发</td><td>物料、渠道、投放排期、数据回收</td><td>改作品内容、替部门定风格</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>六道门</h2>
-    <ol class="steps">
-      <li>
-        <h3>G0 立项 · 你拍板</h3>
-        <p>受众、形态、主创部门、期限、预算、交付规格。产出 <code>brief.md</code>。</p>
-      </li>
-      <li>
-        <h3>G1 方向 · 主创自决</h3>
-        <p>一句话承诺、参考、情绪。不用你签字。</p>
-      </li>
-      <li>
-        <h3>G2 风格 / 语感 · 你拍板</h3>
-        <p>一页能约束全项目的风格板或语感指南。宣发从这之后就可以进场做物料。</p>
-      </li>
-      <li>
-        <h3>G3 草案 · 你拍板</h3>
-        <p>草图、初稿或动态分镜，要能看出成品方向。</p>
-      </li>
-      <li>
-        <h3>G4 终审 · 终审自决</h3>
-        <p>新上下文，逐条对 brief 和各线清单，出 <code>verdict=pass|fail</code> 与证据。只判不修。</p>
-      </li>
-      <li>
-        <h3>G5 上线 · 你拍板</h3>
-        <p>格式、尺寸、字幕、命名、归档、投放。企划与宣发一起收口。</p>
-      </li>
-    </ol>
-
-    <div class="callout">
-      <span class="label">主流程</span>
-      <p>文字 → 图 → 音像 → 宣发。文字定稿后，图和音像可以并行；宣发在 G2 风格定稿后就进场，不等到最后。</p>
-    </div>
-
-    <h2>怎么开始</h2>
-    <p>对 AI 说：<strong>“我想做一本给 6 岁孩子看的绘本，三个月，先立项。”</strong> 或者直接 <code>/producer</code>。企划会从 G0 开始问，问完给你一份 brief。</p>
-
-    <h2>跨部门只走接口卡</h2>
-    <p>每条线交件时附一张小卡：需要什么、交付什么、规格（尺寸 / 时长 / 格式 / 命名）、下一线什么时候要。不靠“总导演盯着”，靠接口。子代理不跨部门串联，深度固定一层；跨部门只走项目负责人或接口卡。</p>
-
-    <details class="fold">
-      <summary>给技术同事：协议、记录面与新上下文</summary>
-      <div class="fold-body">
-        <p>正本：<code>studio/PLAYBOOK.md</code>；六个武器技能只写各自的执行清单与产出规格。派活规则住 <code>engine/skills/fleet/SKILL.md</code>，取舍裁决住本技能集自带的裁决角色，不各写一份。</p>
-        <p>记录面（项目内 <code>studio/</code>，首次立项时创建）：<code>brief.md</code>（企划）、<code>decisions.md</code>（拍板与代决）、<code>delivery.md</code>（交付规格）、各线记录（<code>visual/</code>、<code>text/</code>、<code>time/</code>）、<code>review/</code>。</p>
-        <p>终审必须另起新上下文；起不了就登记 <code>no-new-context</code>，不许记“已审”。这条和旧体系的“审查独立”是同一条判据。</p>
-        <p>命令：<code>/producer</code> <code>/writer</code> <code>/artist</code> <code>/director</code> <code>/review</code> <code>/marketing</code>。</p>
-      </div>
-    </details>
-
-    <!-- kai-pager:start -->
-    
-    <!-- kai-pager:end -->
+<h1>创作体系</h1>
+<p class="lede">做绘本、文案、动画、海报这类作品，不走“票”，走“项目”。企划立项，三条创作线各管一段，终审独立验收，宣发提前进场。</p>
+<nav class="toc"><ol>
+<li><a href="#sec-0">和 执行内核怎么分工</a></li>
+<li><a href="#sec-1">六个岗位</a></li>
+<li><a href="#sec-2">六道门</a></li>
+<li><a href="#sec-3">怎么开始</a></li>
+<li><a href="#sec-4">跨部门只走接口卡</a></li>
+</ol></nav>
+<h2 id="sec-0">和 执行内核怎么分工</h2>
+<h2 id="sec-1">六个岗位</h2>
+<p>岗位 只负责 绝不做 企划 立项、排期、预算、跨部门协调、指派项目负责人 替部门做创作决定 主笔 故事骨架、剧本、台词、文案、字幕 排版、定色、改视觉风格 主美 风格板、角色、色彩、版面、成稿 改故事结构、改节奏 导演 分镜、动态分镜、节奏、声音、成片 改文字定稿、改视觉风格 终审 独立验收、逐条证据、出 pass/fail 修稿、改判据 宣发 物料、渠道、投放排期、数据回收 改作品内容、替部门定风格</p>
+<h2 id="sec-2">六道门</h2>
+<p>G0 立项 · 你拍板 受众、形态、主创部门、期限、预算、交付规格。</p>
+<p>产出 brief.md 。</p>
+<p>G1 方向 · 主创自决 一句话承诺、参考、情绪。</p>
+<p>G2 风格 / 语感 · 你拍板 一页能约束全项目的风格板或语感指南。</p>
+<p>宣发从这之后就可以进场做物料。</p>
+<p>G3 草案 · 你拍板 草图、初稿或动态分镜，要能看出成品方向。</p>
+<p>G4 终审 · 终审自决 新上下文，逐条对 brief 和各线清单，出 verdict=pass|fail 与证据。</p>
+<p>G5 上线 · 你拍板 格式、尺寸、字幕、命名、归档、投放。</p>
+<p>企划与宣发一起收口。</p>
+<p>主流程 文字 → 图 → 音像 → 宣发。</p>
+<p>文字定稿后，图和音像可以并行；宣发在 G2 风格定稿后就进场，不等到最后。</p>
+<h2 id="sec-3">怎么开始</h2>
+<p>对 AI 说： “我想做一本给 6 岁孩子看的绘本，三个月，先立项。</p>
+<p>” 或者直接 /producer 。</p>
+<p>企划会从 G0 开始问，问完给你一份 brief。</p>
+<h2 id="sec-4">跨部门只走接口卡</h2>
+<p>每条线交件时附一张小卡：需要什么、交付什么、规格（尺寸 / 时长 / 格式 / 命名）、下一线什么时候要。</p>
+<p>不靠“总导演盯着”，靠接口。</p>
+<p>子代理不跨部门串联，深度固定一层；跨部门只走项目负责人或接口卡。</p>
+<p>给技术同事：协议、记录面与新上下文 正本： studio/PLAYBOOK.md ；六个武器技能只写各自的执行清单与产出规格。</p>
+<p>派活规则住 engine/skills/fleet/SKILL.md ，取舍裁决住本技能集自带的裁决角色，不各写一份。</p>
+<p>记录面（项目内 studio/ ，首次立项时创建）： brief.md （企划）、 decisions.md （拍板与代决）、 delivery.md （交付规格）、各线记录（ visual/ 、 text/ 、 time/ ）、 review/ 。</p>
+<p>终审必须另起新上下文；起不了就登记 no-new-context ，不许记“已审”。</p>
+<p>这条和旧体系的“审查独立”是同一条判据。</p>
+<p>命令： /producer /writer /artist /director /review /marketing 。</p>
 </div>
 </section>
 <section class="wb-page" data-page="others" data-src="manual/others.html" hidden>
 <div class="kai-main-body">
 <p class="kicker">日常</p>
-    <h1>其他能力</h1>
-    <p class="lede">除了开票和创作，还有四件常做的事：记想法、处理事故、写重复操作、看进度。它们都很轻，不改变主线。</p>
-
-    <h2>你想做什么，就说哪句话</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>你想…</th><th>说这句话 / 用这个口令</th><th>会发生什么</th></tr></thead>
-        <tbody>
-          <tr><td>记个想法</td><td><code>/idea</code>，或说“记个想法”</td><td>全文收进想法池，不开票、不改代码</td></tr>
-          <tr><td>处理线上事故</td><td><code>/incident</code>，或说“出事了”</td><td>先分级止损，再记时间线、出复盘和后续票</td></tr>
-          <tr><td>把重复操作写下来</td><td><code>/runbook</code>，或说“写个 runbook”</td><td>产出能照着跑的步骤，带预期结果和失败分支</td></tr>
-          <tr><td>看现在施工中什么</td><td><code>/任务看板</code>，或说“看现在施工中什么”</td><td>读看板，汇报施工中、待发货和卡点</td></tr>
-          <tr><td>写交接</td><td><code>/handoff</code>，或说“写交接”</td><td>把当前会话压成一份可续接的交接文档</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>想法池：只收，不做</h2>
-    <p>想法会全文落在项目配置的 <code>ideas_dir</code> 里，一天一份文件；汇总票只贴一句简述，不把长文堆进 Issue。它不会自动变成票——要不要做，交给康娜分流。</p>
-
-    <div class="callout">
-      <span class="label">一个边界</span>
-      <p>想法池只收想法，不开票、不改代码。真正要开工，还是走 <code>/gold</code>（旧名 <code>/bridge</code> 兼容） 或让康娜判断。</p>
-    </div>
-
-    <h2>事故与运维：先止损，再复盘</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>事故处置</h3>
-        <p>先分级、划影响面、记录止损动作和时间线，最后出复盘与后续票。事故中不改产品代码，修复走正常票。</p>
-      </div>
-      <div class="card">
-        <h3>运维手册</h3>
-        <p>把一件会重复做的操作写成步骤；每步写清“预期结果”和“失败怎么办”，破坏性动作不藏在普通步骤里。</p>
-      </div>
-    </div>
-
-    <p>两条纪律：不接监控就不编造指标，不猜根因，不把“没数据”写成“没问题”；复盘只对事不对人，每条行动项要么有票，要么写明“不做”的理由。</p>
-
-    <h2>六条原则：不是口令，是做事方式</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>原则</th><th>一句话</th></tr></thead>
-        <tbody>
-          <tr><td>一次一问</td><td>要问你时，一次只问一个，每题带推荐答案。</td></tr>
-          <tr><td>只问可见与红线</td><td>只有看得见的界面、文案、观感，和花钱 / 发布 / 不可逆这类红线，才拿来问你；其余自决并记代决清单。</td></tr>
-          <tr><td>一个语义一个家</td><td>同一条规则只留一个正本，别处只放指针，不抄第二份。</td></tr>
-          <tr><td>缺件如实登记</td><td>缺什么、卡在哪、要谁拍，三格写清；不写成已实现，不静默吞错，不猜路径。</td></tr>
-          <tr><td>能测就不问</td><td>能跑一下量出来的事实，自己量、留读数，不拿它问你。</td></tr>
-          <tr><td>仪式随规模缩</td><td>小改动不配大流程；每张工单带时限，到点交半成品并写明停在哪。</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <details class="fold">
-      <summary>给技术同事：插件与落点</summary>
-      <div class="fold-body">
-        <p><code>intake</code>：技能 <code>kai-boom-idea-log</code>，命令 <code>/idea</code>；只写 <code>paths.ideas_dir</code> 与想法池汇总票，不开票。</p>
-        <p><code>ops</code>：技能 <code>incident-response</code>（<code>/incident</code>）与 <code>runbook</code>（<code>/runbook</code>）；两者只产出记录与票，不直接改生产。</p>
-        <p><code>board</code>：技能 <code>board</code>（<code>/任务看板</code>，命令 <code>/refresh</code>）；产物是 <code>board.db</code> / <code>board.json</code> / <code>index.html</code>。</p>
-        <p><code>core</code> 的六条原则是技能，不是命令；它们随会话自动带入，影响 AI 怎么问你、怎么自决、怎么登记缺件。</p>
-      </div>
-    </details>
-
-    <!-- kai-pager:start -->
-    
-    <!-- kai-pager:end -->
+<h1>其他能力</h1>
+<p class="lede">除了开票和创作，还有四件常做的事：记想法、处理事故、写重复操作、看进度。它们都很轻，不改变主线。</p>
+<nav class="toc"><ol>
+<li><a href="#sec-0">你想做什么，就说哪句话</a></li>
+<li><a href="#sec-1">想法池：只收，不做</a></li>
+<li><a href="#sec-2">事故与运维：先止损，再复盘</a></li>
+<li><a href="#sec-3">六条原则：不是口令，是做事方式</a></li>
+</ol></nav>
+<h2 id="sec-0">你想做什么，就说哪句话</h2>
+<p>你想… 说这句话 / 用这个口令 会发生什么 记个想法 /idea ，或说“记个想法” 全文收进想法池，不开票、不改代码 处理线上事故 /incident ，或说“出事了” 先分级止损，再记时间线、出复盘和后续票 把重复操作写下来 /runbook ，或说“写个 runbook” 产出能照着跑的步骤，带预期结果和失败分支 看现在施工中什么 /任务看板 ，或说“看现在施工中什么” 读看板，汇报施工中、待发货和卡点 写交接 /handoff ，或说“写交接” 把当前会话压成一份可续接的交接文档</p>
+<h2 id="sec-1">想法池：只收，不做</h2>
+<p>想法会全文落在项目配置的 ideas_dir 里，一天一份文件；汇总票只贴一句简述，不把长文堆进 Issue。</p>
+<p>它不会自动变成票——要不要做，交给康娜分流。</p>
+<p>一个边界 想法池只收想法，不开票、不改代码。</p>
+<p>真正要开工，还是走 /gold （旧名 /bridge 兼容） 或让康娜判断。</p>
+<h2 id="sec-2">事故与运维：先止损，再复盘</h2>
+<p>事故处置 先分级、划影响面、记录止损动作和时间线，最后出复盘与后续票。</p>
+<p>事故中不改产品代码，修复走正常票。</p>
+<p>运维手册 把一件会重复做的操作写成步骤；每步写清“预期结果”和“失败怎么办”，破坏性动作不藏在普通步骤里。</p>
+<p>两条纪律：不接监控就不编造指标，不猜根因，不把“没数据”写成“没问题”；复盘只对事不对人，每条行动项要么有票，要么写明“不做”的理由。</p>
+<h2 id="sec-3">六条原则：不是口令，是做事方式</h2>
+<p>原则 一句话 一次一问 要问你时，一次只问一个，每题带推荐答案。</p>
+<p>只问可见与红线 只有看得见的界面、文案、观感，和花钱 / 发布 / 不可逆这类红线，才拿来问你；其余自决并记代决清单。</p>
+<p>一个语义一个家 同一条规则只留一个正本，别处只放指针，不抄第二份。</p>
+<p>缺件如实登记 缺什么、卡在哪、要谁拍，三格写清；不写成已实现，不静默吞错，不猜路径。</p>
+<p>能测就不问 能跑一下量出来的事实，自己量、留读数，不拿它问你。</p>
+<p>仪式随规模缩 小改动不配大流程；每张工单带时限，到点交半成品并写明停在哪。</p>
+<p>给技术同事：插件与落点 intake ：技能 kai-boom-idea-log ，命令 /idea ；只写 paths.ideas_dir 与想法池汇总票，不开票。</p>
+<p>ops ：技能 incident-response （ /incident ）与 runbook （ /runbook ）；两者只产出记录与票，不直接改生产。</p>
+<p>board ：技能 board （ /任务看板 ，命令 /refresh ）；产物是 board.db / board.json / index.html 。</p>
+<p>core 的六条原则是技能，不是命令；它们随会话自动带入，影响 AI 怎么问你、怎么自决、怎么登记缺件。</p>
 </div>
 </section>
 <section class="wb-page" data-page="troubleshoot" data-src="manual/troubleshooting.html" hidden>
 <div class="kai-main-body">
 <p class="kicker">日常</p>
-    <h1>遇到问题</h1>
-    <p class="lede">先记住一条：这套东西宁可说“缺”，也不会假装装好。看到“缺件”“卡点”“no-new-context”，不是坏了，是它在如实报告。</p>
-
-    <div class="scope"><b>本页边界</b>：这页只答症状怎么认、处置怎么做；仓库里有什么、数据怎么流转，看“参考 · 完整技术图”那份结构快照，两边不重复写。</div>
-
-    <h2>AI 说“缺件”</h2>
-    <p>缺件会按三格写：<strong>缺什么 / 卡在哪 / 要谁拍</strong>。机器只认最后一行 <code>missing: &lt;kind&gt;</code>，其余是给人看的。</p>
-    <ul>
-      <li><strong>缺什么</strong>：一句话说清，比如“没有定时器”“起不了新上下文”“只有软权限”。</li>
-      <li><strong>卡在哪</strong>：具体到探测的那一步或命令报错。</li>
-      <li><strong>要谁拍</strong>：人、换宿主、还是接受软约束。</li>
-    </ul>
-    <p>不要让它猜一个路径继续跑。缺件登记本身不算修好；补法走 <code>/set-kai-mode</code> 的缺口清单。</p>
-
-    <h2>装完技能没出现</h2>
-    <ul>
-      <li>先确认你问的是同一个宿主：在 Claude Code 里装的，不会自动出现在 Qoder 里。</li>
-      <li>看回执里的落点：技能应该在宿主的技能目录，或中央库链接到宿主。</li>
-      <li>落点必须是项目级，不要装全局，避免和别的框架同名打架。</li>
-      <li>还是看不到，就让 AI 重新扫描一次缺什么，不要手动复制正文改来改去——两份会漂移。</li>
-    </ul>
-
-    <h2>没有自动轮巡</h2>
-    <p>这是设计如此：旧体系下线后不再有 60 分钟唤醒定时器，也没有康娜轮巡。用户按需起会话；施工由 <code>fleet jump</code> 起子会话。</p>
-    <ul>
-      <li>旧体系曾有 60 分钟唤醒定时器与康娜轮巡，现已下线；宿主不支持定时器时，回执会写“没装上”。</li>
-      <li>门卫会先判断：上一轮还在跑、或者没活，就直接跳过，零模型调用。所以“没动静”可能是没活。</li>
-      <li>要看进度，直接问康娜或跑 <code>fleet status</code>；不要自己改宿主定时任务。</li>
-    </ul>
-
-    <h2>票卡住了 / 失败了</h2>
-    <p>单票失败会重试一次；再失败就写“卡点”停票，并说明原因。同一类错误连续出现会触发熔断。红线只停那一张票，不会拖垮整条线。</p>
-
-    <h2>审查说“起不了新上下文”</h2>
-    <p>审查必须换一段新上下文，不能施工的人自己审自己。宿主起不了子代理、独立进程或新会话时，会登记 <code>no-new-context</code>，并且<strong>不许记“已审查”</strong>。换一个能起新上下文的宿主，或先停下来问人。</p>
-
-    <h2>“体检红了”</h2>
-    <p>框架仓的红线是：<code>python scripts/doctor.py</code> 红了不许收工。总结行会写多少项、几绿几红；红了先修，不要绕过。项目仓那份配置实例用 <code>check-instance.py</code> 对账。</p>
-
-    <h2>红线：唯一需要“停下来问人”的五件事</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>红线</th><th>包括什么</th></tr></thead>
-        <tbody>
-          <tr><td>花钱</td><td>付费执行器、云资源、第三方服务</td></tr>
-          <tr><td>对外发布</td><td>部署、发布、公开发帖、发邮件</td></tr>
-          <tr><td>不可逆</td><td>改历史、force-push、数据迁移、破坏性改表、改权限 / 安全边界</td></tr>
-          <tr><td>删未提交的东西</td><td>任何人的未提交文件、工作树、日志</td></tr>
-          <tr><td>把开发数据提交进仓库</td><td>会话、日志、DB、缓存、验证报告、agent 数据、仓库自己的 handoff 记录</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>碰到红线时，正确说法是：“这张票停了，原因是……；需要你拍板：……”。不要先改审批规则或自己的权限，再自己批准。</p>
-
-    <div class="callout">
-      <span class="label">最后一条</span>
-      <p>如果你不确定一件事算不算红线，就按红线处理，先问。停下来问一句的成本，远低于不可逆地做错一次。</p>
-    </div>
-
-    <details class="fold">
-      <summary>给技术同事：缺件类型与自检命令</summary>
-      <div class="fold-body">
-        <p>缺件类型：<code>no-launcher</code> · <code>no-new-context</code> · <code>no-timer</code> · <code>no-model-field</code> · <code>soft-permission-only</code> · <code>paid-not-authorized</code> · <code>launch-failed</code> · <code>missing-instance</code>。</p>
-        <p>框架仓：<code>python scripts/doctor.py [--with-tests]</code>；项目实例：<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>；插件清单：<code>python scripts/plugin-check.py</code>；外部素材对账：<code>python scripts/source-check.py</code>。</p>
-        <p>run 状态与子会话日志：<code>.coding/runs/&lt;run&gt;/</code>；状态与 git 对账跑 <code>fleet doctor</code>。探测失败要如实报错，不等于零活。</p>
-        <p>路径一律相对仓库根，不写盘符绝对路径；技能落点必须项目级。</p>
-      </div>
-    </details>
-
-    <!-- kai-pager:start -->
-    
-    <!-- kai-pager:end -->
+<h1>遇到问题</h1>
+<p class="lede">先记住一条：这套东西宁可说“缺”，也不会假装装好。看到“缺件”“卡点”“no-new-context”，不是坏了，是它在如实报告。</p>
+<nav class="toc"><ol>
+<li><a href="#sec-0">AI 说“缺件”</a></li>
+<li><a href="#sec-1">装完技能没出现</a></li>
+<li><a href="#sec-2">没有自动轮巡</a></li>
+<li><a href="#sec-3">票卡住了 / 失败了</a></li>
+<li><a href="#sec-4">审查说“起不了新上下文”</a></li>
+<li><a href="#sec-5">“体检红了”</a></li>
+<li><a href="#sec-6">红线：唯一需要“停下来问人”的五件事</a></li>
+</ol></nav>
+<h2 id="sec-0">AI 说“缺件”</h2>
+<p>缺件会按三格写： 缺什么 / 卡在哪 / 要谁拍 。</p>
+<p>机器只认最后一行 missing: &amp;lt;kind&amp;gt; ，其余是给人看的。</p>
+<p>缺什么 ：一句话说清，比如“没有定时器”“起不了新上下文”“只有软权限”。</p>
+<p>卡在哪 ：具体到探测的那一步或命令报错。</p>
+<p>要谁拍 ：人、换宿主、还是接受软约束。</p>
+<p>不要让它猜一个路径继续跑。</p>
+<p>缺件登记本身不算修好；补法走 /set-kai-mode 的缺口清单。</p>
+<h2 id="sec-1">装完技能没出现</h2>
+<p>先确认你问的是同一个宿主：在 Claude Code 里装的，不会自动出现在 Qoder 里。</p>
+<p>看回执里的落点：技能应该在宿主的技能目录，或中央库链接到宿主。</p>
+<p>落点必须是项目级，不要装全局，避免和别的框架同名打架。</p>
+<p>还是看不到，就让 AI 重新扫描一次缺什么，不要手动复制正文改来改去——两份会漂移。</p>
+<h2 id="sec-2">没有自动轮巡</h2>
+<p>这是设计如此：旧体系下线后不再有 60 分钟唤醒定时器，也没有康娜轮巡。</p>
+<p>用户按需起会话；施工由 fleet jump 起子会话。</p>
+<p>旧体系曾有 60 分钟唤醒定时器与康娜轮巡，现已下线；宿主不支持定时器时，回执会写“没装上”。</p>
+<p>门卫会先判断：上一轮还在跑、或者没活，就直接跳过，零模型调用。</p>
+<p>所以“没动静”可能是没活。</p>
+<p>要看进度，直接问康娜或跑 fleet status ；不要自己改宿主定时任务。</p>
+<h2 id="sec-3">票卡住了 / 失败了</h2>
+<p>单票失败会重试一次；再失败就写“卡点”停票，并说明原因。</p>
+<p>同一类错误连续出现会触发熔断。</p>
+<p>红线只停那一张票，不会拖垮整条线。</p>
+<h2 id="sec-4">审查说“起不了新上下文”</h2>
+<p>审查必须换一段新上下文，不能施工的人自己审自己。</p>
+<p>宿主起不了子代理、独立进程或新会话时，会登记 no-new-context ，并且 不许记“已审查” 。</p>
+<p>换一个能起新上下文的宿主，或先停下来问人。</p>
+<h2 id="sec-5">“体检红了”</h2>
+<p>框架仓的红线是： python scripts/doctor.py 红了不许收工。</p>
+<p>总结行会写多少项、几绿几红；红了先修，不要绕过。</p>
+<p>项目仓那份配置实例用 check-instance.py 对账。</p>
+<h2 id="sec-6">红线：唯一需要“停下来问人”的五件事</h2>
+<p>红线 包括什么 花钱 付费执行器、云资源、第三方服务 对外发布 部署、发布、公开发帖、发邮件 不可逆 改历史、force-push、数据迁移、破坏性改表、改权限 / 安全边界 删未提交的东西 任何人的未提交文件、工作树、日志 把开发数据提交进仓库 会话、日志、DB、缓存、验证报告、agent 数据、仓库自己的 handoff 记录 碰到红线时，正确说法是：“这张票停了，原因是……；需要你拍板：……”。</p>
+<p>不要先改审批规则或自己的权限，再自己批准。</p>
+<p>最后一条 如果你不确定一件事算不算红线，就按红线处理，先问。</p>
+<p>停下来问一句的成本，远低于不可逆地做错一次。</p>
+<p>给技术同事：缺件类型与自检命令 缺件类型： no-launcher · no-new-context · no-timer · no-model-field · soft-permission-only · paid-not-authorized · launch-failed · missing-instance 。</p>
+<p>框架仓： python scripts/doctor.py [--with-tests] ；项目实例： python scripts/check-instance.py --repo &amp;lt;项目仓&amp;gt; ；插件清单： python scripts/plugin-check.py ；外部素材对账： python scripts/source-check.py 。</p>
+<p>run 状态与子会话日志： .coding/runs/&amp;lt;run&amp;gt;/ ；状态与 git 对账跑 fleet doctor 。</p>
+<p>探测失败要如实报错，不等于零活。</p>
+<p>路径一律相对仓库根，不写盘符绝对路径；技能落点必须项目级。</p>
 </div>
 </section>
 <section class="wb-page" data-page="skills" data-src="manual/skills.html" hidden>
@@ -10033,88 +9798,43 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sa
 <section class="wb-page" data-page="plugins" data-src="manual/plugins.html" hidden>
 <div class="kai-main-body">
 <p class="kicker">参考</p>
-    <h1>插件与装配</h1>
-    <p class="lede">这一页回答“这套东西由什么组成、装的时候发生了什么”。日常使用不需要读；想改它、排查它、或者想知道技能从哪来，再往下看。</p>
-
-    <h2>七个插件</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>插件</th><th>显示名</th><th>技能</th><th>命令</th><th>管什么</th></tr></thead>
-        <tbody>
-          <tr><td><code>core</code></td><td>酒馆冒险团与安装</td><td>20</td><td>4 个（<code>handoff</code> / <code>set-kai-mode</code> / <code>staff</code> / <code>upgrade-kai-mode</code>）</td><td>康娜入口、安装与升级、交接、记录、六条原则、语义体检</td></tr>
-          <tr><td><code>engine</code></td><td>执行内核</td><td>3</td><td><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）</td><td>一张票一个 run；任务图、worktree、验收、发货；另有 <code>pk</code>、<code>cast-route</code></td></tr>
-          <tr><td><code>dna</code></td><td>DNA 飞轮</td><td>1</td><td>技能名即口令</td><td>把反复出现的活儿沉淀成可复用的飞轮</td></tr>
-          <tr><td><code>studio</code></td><td>武器集</td><td>13</td><td>技能名即口令</td><td>共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查</td></tr>
-          <tr><td><code>intake</code></td><td>想法池</td><td>1</td><td>1 个（<code>/idea</code>）</td><td>收想法，全文落盘，汇总票只贴简述</td></tr>
-          <tr><td><code>ops</code></td><td>事故与运维</td><td>2</td><td>2 个（<code>/incident</code>、<code>/runbook</code>）</td><td>事故分级、时间线、复盘补票；可重复运维步骤</td></tr>
-          <tr><td><code>board</code></td><td>看板</td><td>1</td><td>1 个（<code>/refresh</code>）</td><td>Flight Information：SQLite 落库，出 board.json 与 index.html</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>合计 43 份插件技能（<code>core</code> 22 + <code>board</code> 1 + <code>intake</code> 1 + <code>ops</code> 2 + <code>studio</code> 13 + <code>engine</code> 3 + <code>dna</code> 1）。逐条清单见 <a href="#/skills">技能速查</a>。</p>
-
-    <h2>三层打包边界</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>本仓开发件</h3>
-        <p><code>docs/</code>、<code>handoff/</code> 历史、<code>scripts/</code>、<code>adapters/</code>、<code>manifests/</code>。这些不随技能装走。</p>
-      </div>
-      <div class="card">
-        <h3>宿主安装件</h3>
-        <p>每个插件的 <code>skills/*</code>、<code>commands/</code>、<code>PLAYBOOK.md</code>、<code>CONNECTORS.md</code>，以及两份 <code>plugin.json</code>。</p>
-      </div>
-      <div class="card">
-        <h3>项目生成件</h3>
-        <p><code>.ai/kai-mode.project.json</code>、<code>handoff/</code> 八槽、<code>GLOSSARY.md</code>、空的 <code>docs/adr/</code>。框架仓的 <code>docs/</code> 永不复制。</p>
-      </div>
-    </div>
-
-    <h2>装配链路</h2>
-    <p>市场清单是唯一分发清单；安装档位和版本锁是两种“护栏”；安装器把技能从插件目录搬到中央库，再链到宿主；项目里只生成自己的骨架。</p>
-    <pre><code>marketplace.json（7 个插件）
-  → install-profiles.json（core 7 / full 34）
-  → plugins.lock.json（版本与摘要）
-  → set-kai-mode + magpie-sync.py
-  → Magpie 中央库（library.json）
-  → 宿主 skills/ 与 commands/
-  → 项目 .ai/ + handoff/ + GLOSSARY.md + docs/adr/</code></pre>
-
-    <h2>六家宿主，落法不同</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>宿主</th><th>技能落点</th><th>新上下文</th><th>定时口</th></tr></thead>
-        <tbody>
-          <tr><td>Claude Code</td><td><code>.claude/skills/</code> 或中央库副本</td><td>原生子代理</td><td>无内置，人工或外部调度</td></tr>
-          <tr><td>Qoder</td><td><code>.qoder/skills/</code>（项目）/ <code>~/.qoder/skills/</code></td><td>原生 subagent 或新会话</td><td>CLI 定时任务 / <code>/loop</code> / IDE Automations</td></tr>
-          <tr><td>Codex</td><td>项目技能目录</td><td>独立 <code>codex exec</code> 进程</td><td>无</td></tr>
-          <tr><td>OpenCode</td><td>项目技能目录</td><td>独立 <code>opencode run</code> 进程</td><td>无</td></tr>
-          <tr><td>Copilot</td><td><code>.github/agents/</code></td><td>宿主 agent</td><td>视版本</td></tr>
-          <tr><td>Cursor</td><td><code>.cursor/agents/</code></td><td>宿主 agent</td><td>视版本</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>装机前要按“入口、新上下文口、权限口、定时口”四步实测，不许凭印象。权限降级分三级：硬权限最好，工具白名单次之，只读提示最弱；降到第三级必须在回执里标“软约束”。</p>
-
-    <h2>七个子代理模板</h2>
-    <p>四个自建：施工（可写）、审查（只读、新上下文）、裁决（只读、新上下文）、调查（只读）。三个同名覆盖宿主内置：<code>Explore</code>、<code>Plan</code>、<code>general-purpose</code>。</p>
-    <p>模板只写模型、工具、轮次上限，一句判据都不写；判据的家在 <code>loop</code> 与 <code>studio</code> 的 references。派生深度固定一层：子代理不再派子代理。</p>
-
-    <h2>上游方法：零拷贝指针</h2>
-    <p>通用方法不再 fork 进本仓：<code>tdd</code>、<code>code-review</code>、<code>diagnosing-bugs</code>、<code>domain-modeling</code>、<code>security-audit</code>、<code>to-tickets</code>、<code>writing-for-agents</code> 等上游原版从中央库按名调用，本仓只留「什么时候用哪个、用之前补哪条本仓约束」，不存正文（同名技能目录出现在本仓即为违规）。清单正本 <code>docs/method-pointers.md</code>，机器可读拷贝 <code>manifests/method-upstream.json</code>（39 项：28 项逐条给约束、11 项只登记名字、1 项登记不引入），裁决见 ADR-0050。</p>
-
-    <details class="fold">
-      <summary>给技术同事：文件与门禁</summary>
-      <div class="fold-body">
-        <p>清单正本：<code>.claude-plugin/marketplace.json</code>；档位：<code>manifests/install-profiles.json</code>；版本锁：<code>manifests/plugins.lock.json</code>；三层边界：<code>manifests/package-layout.json</code> + <code>docs/package-layout.md</code>。</p>
-        <p>目录契约：<code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code>，目录名＝frontmatter 的 <code>name</code>；<code>commands/&lt;role&gt;.md</code> 只做“读取并执行哪份技能”，不写长规则。</p>
-        <p>门禁：<code>python scripts/doctor.py</code>（53 项：50 绿 / 3 跳过，当前无红）、<code>python scripts/plugin-check.py</code>（清单与版本锁）、<code>python scripts/source-check.py</code>（外部素材对账）、<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>（配置实例）。</p>
-        <p>安装面不得出现框架仓 URL、ADR 编号、维护者门禁命令；开发件不进安装面，项目骨架只从清单生成。</p>
-      </div>
-    </details>
-
-    <!-- kai-pager:start -->
-    
-    <!-- kai-pager:end -->
+<h1>插件与装配</h1>
+<p class="lede">这一页回答“这套东西由什么组成、装的时候发生了什么”。日常使用不需要读；想改它、排查它、或者想知道技能从哪来，再往下看。</p>
+<nav class="toc"><ol>
+<li><a href="#sec-0">七个插件</a></li>
+<li><a href="#sec-1">三层打包边界</a></li>
+<li><a href="#sec-2">装配链路</a></li>
+<li><a href="#sec-3">六家宿主，落法不同</a></li>
+<li><a href="#sec-4">七个子代理模板</a></li>
+<li><a href="#sec-5">上游方法：零拷贝指针</a></li>
+</ol></nav>
+<h2 id="sec-0">七个插件</h2>
+<p>插件 显示名 技能 命令 管什么 core 酒馆冒险团与安装 20 4 个（ handoff / set-kai-mode / staff / upgrade-kai-mode ） 康娜入口、安装与升级、交接、记录、六条原则、语义体检 engine 执行内核 3 fleet （ travel / coding 兼容别名） 一张票一个 run；任务图、worktree、验收、发货；另有 pk 、 cast-route dna DNA 飞轮 1 技能名即口令 把反复出现的活儿沉淀成可复用的飞轮 studio 武器集 13 技能名即口令 共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查 intake 想法池 1 1 个（ /idea ） 收想法，全文落盘，汇总票只贴简述 ops 事故与运维 2 2 个（ /incident 、 /runbook ） 事故分级、时间线、复盘补票；可重复运维步骤 board 看板 1 1 个（ /refresh ） Flight Information：SQLite 落库，出 board.json 与 index.html 合计 43 份插件技能（ core 22 + board 1 + intake 1 + ops 2 + studio 13 + engine 3 + dna 1）。</p>
+<p>逐条清单见 技能速查 。</p>
+<h2 id="sec-1">三层打包边界</h2>
+<p>本仓开发件 docs/ 、 handoff/ 历史、 scripts/ 、 adapters/ 、 manifests/ 。</p>
+<p>这些不随技能装走。</p>
+<p>宿主安装件 每个插件的 skills/* 、 commands/ 、 PLAYBOOK.md 、 CONNECTORS.md ，以及两份 plugin.json 。</p>
+<p>项目生成件 .ai/kai-mode.project.json 、 handoff/ 八槽、 GLOSSARY.md 、空的 docs/adr/ 。</p>
+<p>框架仓的 docs/ 永不复制。</p>
+<h2 id="sec-2">装配链路</h2>
+<p>市场清单是唯一分发清单；安装档位和版本锁是两种“护栏”；安装器把技能从插件目录搬到中央库，再链到宿主；项目里只生成自己的骨架。</p>
+<p>marketplace.json（7 个插件） → install-profiles.json（core 7 / full 34） → plugins.lock.json（版本与摘要） → set-kai-mode + magpie-sync.py → Magpie 中央库（library.json） → 宿主 skills/ 与 commands/ → 项目 .ai/ + handoff/ + GLOSSARY.md + docs/adr/</p>
+<h2 id="sec-3">六家宿主，落法不同</h2>
+<p>宿主 技能落点 新上下文 定时口 Claude Code .claude/skills/ 或中央库副本 原生子代理 无内置，人工或外部调度 Qoder .qoder/skills/ （项目）/ ~/.qoder/skills/ 原生 subagent 或新会话 CLI 定时任务 / /loop / IDE Automations Codex 项目技能目录 独立 codex exec 进程 无 OpenCode 项目技能目录 独立 opencode run 进程 无 Copilot .github/agents/ 宿主 agent 视版本 Cursor .cursor/agents/ 宿主 agent 视版本 装机前要按“入口、新上下文口、权限口、定时口”四步实测，不许凭印象。</p>
+<p>权限降级分三级：硬权限最好，工具白名单次之，只读提示最弱；降到第三级必须在回执里标“软约束”。</p>
+<h2 id="sec-4">七个子代理模板</h2>
+<p>四个自建：施工（可写）、审查（只读、新上下文）、裁决（只读、新上下文）、调查（只读）。</p>
+<p>三个同名覆盖宿主内置： Explore 、 Plan 、 general-purpose 。</p>
+<p>模板只写模型、工具、轮次上限，一句判据都不写；判据的家在 loop 与 studio 的 references。</p>
+<p>派生深度固定一层：子代理不再派子代理。</p>
+<h2 id="sec-5">上游方法：零拷贝指针</h2>
+<p>通用方法不再 fork 进本仓： tdd 、 code-review 、 diagnosing-bugs 、 domain-modeling 、 security-audit 、 to-tickets 、 writing-for-agents 等上游原版从中央库按名调用，本仓只留「什么时候用哪个、用之前补哪条本仓约束」，不存正文（同名技能目录出现在本仓即为违规）。</p>
+<p>清单正本 docs/method-pointers.md ，机器可读拷贝 manifests/method-upstream.json （39 项：28 项逐条给约束、11 项只登记名字、1 项登记不引入），裁决见 ADR-0050。</p>
+<p>给技术同事：文件与门禁 清单正本： .claude-plugin/marketplace.json ；档位： manifests/install-profiles.json ；版本锁： manifests/plugins.lock.json ；三层边界： manifests/package-layout.json + docs/package-layout.md 。</p>
+<p>目录契约： &amp;lt;plugin&amp;gt;/skills/&amp;lt;name&amp;gt;/SKILL.md ，目录名＝frontmatter 的 name ； commands/&amp;lt;role&amp;gt;.md 只做“读取并执行哪份技能”，不写长规则。</p>
+<p>门禁： python scripts/doctor.py （53 项：50 绿 / 3 跳过，当前无红）、 python scripts/plugin-check.py （清单与版本锁）、 python scripts/source-check.py （外部素材对账）、 python scripts/check-instance.py --repo &amp;lt;项目仓&amp;gt; （配置实例）。</p>
+<p>安装面不得出现框架仓 URL、ADR 编号、维护者门禁命令；开发件不进安装面，项目骨架只从清单生成。</p>
 </div>
 </section>
 <section class="wb-page" data-page="make-agent-input" data-src="ui/artifacts/make-agent-input.html" hidden>
