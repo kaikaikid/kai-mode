@@ -12,6 +12,7 @@ import importlib.util
 import json
 import os
 import re
+import sys
 
 # 退役色值命中总量基线：只许降不许升。改造推进后应主动下调，不自动放宽。
 # 2026-12-13 基线 45：首测 46，手册首页迁完降 1，每迁一页都要手动下调。
@@ -345,3 +346,28 @@ def chk_ui_registry(root: str, ms=None):
         return "fail", "；".join(problems[:5])
 
     return "ok", "四入口 %d 条／导航 %d 组 %d 项／本地目标全部存在／口径统一" % (len(entries), len(nav), nav_count)
+
+
+def chk_board_tokens_sync(root: str, ms=None):
+    """看板插件内的令牌副本必须与正本 ui/tokens.css 逐值一致。
+
+    为什么单列一条：board 是独立插件，随插件分发到别的仓时没有仓根 ui/tokens.css，
+    产物又必须单文件自包含，所以插件内带了一份派生副本
+    （board/skills/board/boarddata/assets/tokens.css）。
+    副本一旦漂移，看板就静默换皮；而 111845f 的教训是——源头被改、产物裸奔，
+    全仓其它判据都看不见。这里把「副本 = 正本」钉死，改令牌忘了同步就红。
+    """
+    import subprocess
+    sync = os.path.join(root, "scripts", "sync_board_tokens.py")
+    if not os.path.exists(sync):
+        return "skip", "缺 scripts/sync_board_tokens.py，看板令牌副本无同步入口"
+    if not os.path.exists(os.path.join(root, "ui", "tokens.css")):
+        return "skip", "非仓内运行，缺 ui/tokens.css（插件独立分发场景）"
+    r = subprocess.run([sys.executable, sync, "--check"], cwd=root,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = (r.stdout or "").strip().splitlines()
+    head = out[0] if out else "（无输出）"
+    if r.returncode != 0:
+        detail = "；".join(out[1:4])
+        return "fail", head + ("：" + detail if detail else "")
+    return "ok", head

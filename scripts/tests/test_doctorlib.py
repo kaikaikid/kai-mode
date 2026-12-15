@@ -88,6 +88,7 @@ EXPECTED_IDS = [
     "ui-dangling-tokens",
     "ui-scale",
     "ui-registry",
+    "board-tokens-sync",
     "artifact-fresh",
     "fact-sync",
 ]

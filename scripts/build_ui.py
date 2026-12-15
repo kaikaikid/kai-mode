@@ -293,10 +293,11 @@ EXEMPT_ARTIFACTS = {
 }
 
 # 非构建产物：由常驻服务在运行时刷新，改源样式够不着当前这份文件。显式列出、纳入统计。
-RUNTIME_EXEMPT = {
-    "boards/kai-mode/index.html": "8892 看板服务运行时按 board/skills/board/boarddata/render.py 刷新，"
-                                  "非构建产物；源样式已收口，产物随下一次刷新生效",
-}
+# 2026-12-15：这里原挂着 boards/kai-mode/index.html，理由写「运行时刷新、非构建产物」。
+# 那条理由掩盖了真问题——111845f 口径清理把 render.css 的 :root 令牌块整段删掉、
+# 又把旧令牌改名成主站令牌，看板产物于是 29 个 var() 全部解析不出来（版式裸奔），
+# 却因为挂在这张豁免表下，没有任何判据看得见。看板是活的正本产物，现纳入扫描。
+RUNTIME_EXEMPT = {}
 
 _TOKEN_CACHE = {}
 

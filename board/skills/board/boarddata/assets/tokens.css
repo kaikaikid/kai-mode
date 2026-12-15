@@ -1,0 +1,113 @@
+/* kai-mode 看板皮肤 · 令牌派生副本（勿手改）
+ * 派生来源：ui/tokens.css（全站唯一令牌来源）
+ * 生成方式：python scripts/sync_board_tokens.py
+ * 为什么落一份：board 是独立插件，随插件分发到别的仓时没有 ui/tokens.css，
+ *   产物又要自包含（单文件内联），只能在插件内带一份逐字副本。
+ * 防漂移：doctor 判据 board-tokens-sync 逐令牌比对值，不一致即红。
+ */
+
+:root {
+  /* 纸张与墨水 */
+  --paper: #FFFFFF;
+  --card: #F2F2F0;
+  --soft: #F3F2F0;
+  --ink: #141310;
+  --ink-72: rgba(20, 19, 16, .72);
+  --ink-55: rgba(20, 19, 16, .55);
+  --ink-42: rgba(20, 19, 16, .42);
+  --ink-28: rgba(20, 19, 16, .28);
+  --line: rgba(20, 19, 16, .10);
+
+  /* 语义色：一个屏最多一个强调 */
+  --olive: #6C8544;   /* 成功 / 通过 / 在线 */
+  --wine: #901919;    /* 失败 / 阻塞 */
+  --ochre: #BE9344;   /* 需注意 / 计数 / 唯一强调 */
+  --lilac: #C9B8FF;   /* AI / 模型产物 */
+
+  /* 结构分层（替代旧 --l0..--l4 与自建五色） */
+  /* 元素级强调钩子：结构页 details 用 style="--layer-accent: var(--olive)" 覆盖 */
+--layer-accent: var(--ochre);
+--layer-1: var(--ink);
+  --layer-2: var(--olive);
+  --layer-3: var(--ochre);
+  --layer-4: var(--lilac);
+  --layer-5: var(--wine);
+
+  /* 字 */
+  --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 10px;   /* 角标 / 腿注：全站最小档，低于此不再分档 */
+  --fs-label: 11px;
+  --fs-meta: 12px;
+  --fs-body: 14px;
+  --fs-card-title: 15px;
+  --fs-screen-title: 26px;
+  --fs-number: 28px;
+
+  /* 长文页尺度（手册/文档）：与界面尺度分档，页面一律引用这两个令牌，不得写死 px。
+     值即 T5 时点的实测，改值属页面重建（T12）范畴。 */
+  --fs-read: 16px;
+  --lh-read: 1.75;
+  --fs-doc-title: clamp(30px, 4.2vw, 44px);
+  --fs-doc-h2: 24px;
+  --fs-page-title: 22px;
+  --fs-sub-title: 18px;
+
+  /* 光晕（旧强调橙的半透明替身，页面不得再写旧橙的 rgba 字面量） */
+  --halo-1: rgba(190, 147, 68, .45);
+  --halo-2: rgba(190, 147, 68, .25);
+
+  /* 形状与深度 */
+  /* 圆角档位：卡/内层/输入三档 + 芯片/发丝小档 + 胶囊/正圆两种形状。
+     页面的 border-radius 只许引这七档，不许写 px，也不许按需自造。 */
+  --r-card: 28px;
+  --r-inner: 20px;
+  --r-input: 14px;
+  --r-chip: 8px;
+  --r-hair: 4px;
+  --r-pill: 999px;
+  --r-round: 50%;
+  /* 阴影三档：发丝（卡内分隔）/ 浮起（下拉与浮层）/ 悬浮（模态与抽屉）。
+     页面不得再写 0 1px 2px rgba(...) 这类一次性阴影。 */
+  --shadow-hair: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, .10);
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
+
+  /* 空间 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  /* 流式留白：页边与栏间距随视口伸缩，取值写死在这里，页面只许引用。 */
+  --gutter-page: clamp(24px, 4vw, 64px);
+  --gutter-inline: clamp(14px, 3vw, 26px);
+  --gutter-wide: clamp(16px, 3vw, 44px);
+  --container: 75rem;
+  /* 空态下压：空页/加载页把内容从视觉中线再往下压一档，避免首屏空得像断页。
+     观感值，不是间距档位；页面只许引用，不许再写 14vh 之类的一次性字面量。 */
+  --sp-empty-lift: 14vh;
+
+  /* 动效 */
+  --spring-pop: cubic-bezier(.34, 1.8, .5, 1);
+  --spring-soft: cubic-bezier(.3, 1.3, .5, 1);
+  --ease: cubic-bezier(.3, .7, .4, 1);
+}
+
+html[data-theme="dark"] {
+  --paper: #0B0A09;
+  --card: #141310;
+  --soft: #22211E;
+  --ink: #F2F0EC;
+  --ink-72: rgba(242, 240, 236, .72);
+  --ink-55: rgba(242, 240, 236, .55);
+  --ink-42: rgba(242, 240, 236, .42);
+  --ink-28: rgba(242, 240, 236, .28);
+  --line: rgba(242, 240, 236, .12);
+  --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .55);
+  /* 强调色不随主题变：语义要保持可识别 */
+}

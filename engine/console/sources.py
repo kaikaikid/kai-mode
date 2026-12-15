@@ -92,8 +92,10 @@ DOMAIN_OF = {
     "host-root-links": "ui",
     "ui-single-source": "ui",
     "ui-legacy-palette": "ui",
+    "ui-dangling-tokens": "ui",
     "ui-scale": "ui",
     "ui-registry": "ui",
+    "board-tokens-sync": "ui",
     "artifact-fresh": "ui",
     # 手册事实同步（技能数／插件数／ADR 数／默认入口）
     "fact-sync": "manual",

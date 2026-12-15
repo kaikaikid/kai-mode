@@ -235,7 +235,7 @@ backdrop-filter:blur(12px) saturate(1.1);box-shadow:0 2px 8px var(--line)}
 .statusbar .lamp.bad i{background:var(--wine)}
 .statusbar .sp{margin-left:auto}
 .ov{position:fixed;inset:0;display:none;z-index:50;align-items:flex-start;
-justify-content:center;padding-top:14vh;background:var(--ink-28)}
+justify-content:center;padding-top:var(--sp-empty-lift);background:var(--ink-28)}
 .ov.open{display:flex}
 .pal{width:min(560px,92vw);background:var(--paper);border-radius:var(--r-input);
 box-shadow:0 12px 32px var(--ink-28);padding:var(--sp-4);border:1px solid var(--line)}

@@ -93,6 +93,7 @@ from .checks_ui import (
     chk_ui_dangling_tokens,
     chk_ui_scale,
     chk_ui_registry,
+    chk_board_tokens_sync,
 )
 
 from .checks_artifact import (
@@ -160,6 +161,7 @@ CHECKS = (
     ("ui-dangling-tokens", "悬空令牌（var(--x) 必须有定义：tokens.css 或产物内自建）", chk_ui_dangling_tokens),
     ("ui-scale", "字号与尺度（全部 font-size/圆角/间距只认 --fs-*/--r-*/--sp-*）", chk_ui_scale),
     ("ui-registry", "页面注册表自洽（id 唯一／本地目标都存在）", chk_ui_registry),
+    ("board-tokens-sync", "看板令牌副本与 ui/tokens.css 零漂移（副本值必须等于正本）", chk_board_tokens_sync),
     ("artifact-fresh", "artifact 发布新鲜（源改了没重发即判红）", chk_artifact_fresh),
     ("fact-sync", "手册事实同步（技能数／插件数／ADR 数／默认入口跟正本）", chk_fact_sync),
 )

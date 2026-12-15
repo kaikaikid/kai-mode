@@ -142,12 +142,27 @@ def _pages(root: str):
         return None
 
 
+def _is_kai_mode_repo(root: str) -> bool:
+    """判断这是不是"本仓"（有 UI 发布面的 kai-mode 仓），而不是别的什么目录。
+
+    为什么需要：artifact-fresh 与 fact-sync 的比对对象是「仓内源文件 ↔ 本机 magpie 台账」
+    「手册页 ↔ 正本计数」。本机台账是全局的（~/.magpie/artifacts 里躺着本仓那 4 个 artifact），
+    跑到别的仓、或测试用的最小假仓里跑 doctor 时，源文件天然不存在——那是「这里不是本仓」，
+    不是「本仓把源删了」。留着判红只会让人以为门禁坏了，久了就学会无视红灯。
+    所以：没有 UI 发布面（ui/pages.json）也没有手册页，就明说跳过。
+    """
+    markers = ("ui/pages.json", "manual/index.html")
+    return any(os.path.exists(os.path.join(root, m.replace("/", os.sep))) for m in markers)
+
+
 def chk_artifact_fresh(root: str, ms=None):
     """artifact 是快照：源文件比发布时刻新，就是"改了没重发"，判红。"""
     if not _artifacts_ready():
         return "skip", "本机没有 magpie artifacts 目录（%s），发布新鲜度无从比对" % _artifact_home()
     if not ARTIFACT_SOURCES:
         return "skip", "没有登记 artifact 源文件，本项无对象"
+    if not _is_kai_mode_repo(root):
+        return "skip", "这不是 kai-mode 仓（无 ui/pages.json／manual／plugin-check），发布表对不上号"
 
     stale, broken, checked = [], [], 0
     for aid, rel in sorted(ARTIFACT_SOURCES.items()):
@@ -185,6 +200,9 @@ def chk_artifact_fresh(root: str, ms=None):
 
 def chk_fact_sync(root: str, ms=None):
     """手册上的技能数／插件数／ADR 数／默认入口，与正本不一致即判红。"""
+    if not _is_kai_mode_repo(root):
+        return "skip", "这不是 kai-mode 仓（无 ui/pages.json／manual），手册与正本无从对比"
+
     problems = []
 
     counts = _canon_counts(root)

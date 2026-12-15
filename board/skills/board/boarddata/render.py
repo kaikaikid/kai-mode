@@ -499,8 +499,9 @@ def _asset(name: str) -> str:
 # 且会挡住首屏）。装了 Geist / Instrument Serif 的机器自动用上，否则落到系统字。
 # 要换成 web 字体：板配置 view.font_source = "web"。
 
-# 源文件：boarddata/assets/render.css（加载见上方 _asset）
-CSS = _asset("render.css")
+# 源文件：boarddata/assets/tokens.css（令牌，派生自 ui/tokens.css）+ render.css（题材皮肤）
+# 顺序不可颠倒：令牌先行，皮肤只许引用 var(--x)，不许自建色值与字号。
+CSS = _asset("tokens.css") + _asset("render.css")
 
 
 def _esc(x) -> str:
@@ -828,7 +829,7 @@ def _bento(payload: dict, kpi: dict, cfg: dict) -> str:
     day = max((s.get("table_date") or "") for s in sched) if sched else ""
     out.append('<div class="card b1"><p class="lab"><i aria-hidden="true"></i>今日任务表</p>'
                f'<div class="num">{len(sched)}'
-               '<span style="font-size:14px;font-weight:500;color:var(--text-muted)"> '
+               '<span style="font-size:var(--fs-body);font-weight:500;color:var(--ink-55)"> '
                '行 · 任务表只由康娜写</span></div>'
                f'<div class="sub">{_esc(day or "今天还没有任务表")}</div></div>')
     out.append('<div class="card b2 dir"><p class="lab"><i aria-hidden="true"></i>下一轮方向</p>'
@@ -1370,43 +1371,9 @@ def write_outputs(board_dir: str, payload: dict, cfg: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# kai-mode 统一外壳（生成期注入，勿手改；见 scripts/build_manual.py / build_ui.py）
+# kai-mode 统一外壳（实现见 shell.py，此处只留入口）
 # ---------------------------------------------------------------------------
 def _wrap_kai_shell(html_text: str) -> str:
-    """把人读面包进统一外壳（顶栏 + 侧栏 + 翻页 + 主题）。
-
-    失败一律原样返回：看板可用性优先于样式一致性。
-    """
-    try:
-        import importlib.util
-        import re as _re
-        import sys as _sys
-
-        here = os.path.dirname(os.path.abspath(__file__))
-        repo_root = os.path.normpath(os.path.join(here, "..", "..", "..", ".."))
-        ui_py = os.path.join(repo_root, "scripts", "build_ui.py")
-        if not os.path.exists(ui_py):
-            return html_text
-        mod = _sys.modules.get("kai_build_ui")
-        if mod is None:
-            spec = importlib.util.spec_from_file_location("kai_build_ui", ui_py)
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            _sys.modules["kai_build_ui"] = mod
-
-        body_m = _re.search(r"<body[^>]*>(.*?)</body>", html_text, _re.S | _re.I)
-        if not body_m:
-            return html_text
-        head_m = _re.search(r"<head[^>]*>(.*?)</head>", html_text, _re.S | _re.I)
-        head_html = head_m.group(1) if head_m else ""
-        inner = body_m.group(1)
-
-        scripts = _re.findall(r"<script\b[^>]*>.*?</script>", inner, _re.S | _re.I)
-        inner = _re.sub(r"<script\b[^>]*>.*?</script>", "", inner, flags=_re.S | _re.I).strip()
-        styles = _re.findall(r"<style[^>]*>.*?</style>", head_html, _re.S | _re.I)
-        # 看板产物自包含：只搬 <style>，其余头部（title/meta/图标）由外壳提供
-        head_extra = '<meta name="kai-base" content="../../">\n' + "\n".join(styles)
-        return mod.document("kai-mode · 任务看板", "board", inner,
-                            head_extra=head_extra, tail="\n".join(scripts))
-    except Exception:
-        return html_text
+    """把人读面包进统一外壳；失败原样返回（细节见 shell.wrap_kai_shell）。"""
+    from .shell import wrap_kai_shell
+    return wrap_kai_shell(html_text)
