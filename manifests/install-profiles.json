@@ -21,7 +21,8 @@
         "why",
         "sharpen",
         "card-output",
-        "smith"
+        "smith",
+        "ui-workbench-astryx"
       ]
     },
     "full": {
@@ -65,7 +66,8 @@
         "sharpen",
         "card-output",
         "make-agent",
-        "smith"
+        "smith",
+        "ui-workbench-astryx"
       ]
     }
   }

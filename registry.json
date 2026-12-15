@@ -529,6 +529,17 @@
       "plugin": "core",
       "version": "0.1.0",
       "since": "1.7.0"
+    },
+    {
+      "name": "ui-workbench-astryx",
+      "path": "skills/ui-workbench-astryx",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "工作台 astryx 默认流程：建项目→生成→单文件打包→发布 artifact。",
+      "plugin": "core",
+      "version": "1.0.0",
+      "since": "0.58.0"
     }
   ]
 }

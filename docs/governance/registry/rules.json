@@ -91,6 +91,19 @@
     "verification": "doctor machine-path"
   },
   {
+    "id": "design-ui-astryx-flow-005",
+    "kind": "rule",
+    "title": "工作台默认流程为 astryx（建项目→生成→单文件→发布）",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "skills/ui-workbench-astryx/SKILL.md 流程 + astryx doctor --built 0 fail"
+  },
+  {
     "id": "code-quality-generated-004",
     "kind": "rule",
     "title": "生成物禁手改（Registry 与锁文件）",

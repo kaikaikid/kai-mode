@@ -194,6 +194,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "ui-workbench-astryx",
+    "oneLine": "工作台 astryx 默认流程：建项目 → 生成页面 → 单文件打包 → 发布 artifact。",
+    "trigger": "工作台迁移、astryx 工作台、新页起架、page-spec 落地",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "upgrade-kai-mode",
     "oneLine": "把已经装好的 kai-mode 升到新版：先出清单，再备份、回写、验收。",
     "trigger": "/upgrade-kai-mode；说「升级 kai-mode」",

@@ -3,7 +3,7 @@
   "kind": "doc",
   "id": "manual-skills",
   "title": "技能速查",
-  "summary": "43 个技能分七组，按名字、口令或关键词筛。命令栏为 — 的技能随会话带入，不必口头触发。",
+  "summary": "44 个技能分七组，按名字、口令或关键词筛。命令栏为 — 的技能随会话带入，不必口头触发。",
   "nav": {
     "group": "manual",
     "label": "技能速查",
@@ -44,7 +44,7 @@
       "ordered": false,
       "items": [
         {
-          "title": "酒馆冒险团与安装 · 22",
+          "title": "酒馆冒险团与安装 · 23",
           "text": "康娜入口、安装、升级、交接、记录、语义体检、原则合集，加 druid / hunter / paladin / warrior 四个角色入口（随会话带入，命令栏为 —），以及 BOOK、dream、staff、gold 等常驻能力。"
         },
         {
@@ -217,6 +217,12 @@
           "oneLine": "参谋部：把模糊需求收敛成规划表与拆票草案。",
           "trigger": "由鲨鱼妹调用；说「先规划」「想清楚再做」",
           "command": "/staff"
+        },
+        {
+          "skill": "ui-workbench-astryx",
+          "oneLine": "工作台 astryx 默认流程：建项目 → 生成页面 → 单文件打包 → 发布 artifact。",
+          "trigger": "工作台迁移、astryx 工作台、新页起架、page-spec 落地",
+          "command": "—"
         },
         {
           "skill": "upgrade-kai-mode",

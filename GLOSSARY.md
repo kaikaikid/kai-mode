@@ -202,3 +202,9 @@
 - **待定**：用户没拍板的双仓参数一律记「待定」，AI 不得自行填默认值。
   规范正文住 `templates/dual-repo.md`，项目侧结论落 `<项目>/.ai/dual-repo.md`。
 - **推送边界**：工作区留本地；远端推送由用户执行。正本住 `templates/push-policy.md`。
+
+## 工作台 astryx 默认流程
+
+- **astryx 工作台**：新工作台页默认走 astryx React（独立项目目录、模板起架、单文件打包、官方通道发布），流程正本是 `skills/ui-workbench-astryx/SKILL.md`。
+- **强调色**：accent = ochre（`#96702A`，白底 4.52:1）；lilac 只标记 AI 产出，不并行第二套强调色。
+- **令牌派生**：astryx 主题从 `ui/tokens.css` 派生（映射见 `docs/governance/domains/design-ui/tokens-derivation.md`），不两套并行。

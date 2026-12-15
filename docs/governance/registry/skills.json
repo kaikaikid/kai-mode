@@ -299,5 +299,12 @@
     "version": "0.1.0",
     "plugin": "core",
     "sha": "811908f49d37"
+  },
+  {
+    "id": "ui-workbench-astryx",
+    "path": "skills/ui-workbench-astryx",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "0f8d806e71d6"
   }
 ]
