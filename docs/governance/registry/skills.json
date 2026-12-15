@@ -179,7 +179,7 @@
     "path": "skills/astryx-ui",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "065ef91d6353"
+    "sha": "8b7e88ec041f"
   },
   {
     "id": "design-critique",
@@ -263,7 +263,7 @@
     "path": "skills/cast-route",
     "version": "0.1.0",
     "plugin": "engine",
-    "sha": "3f1af49871c0"
+    "sha": "f48d93e17725"
   },
   {
     "id": "pk",

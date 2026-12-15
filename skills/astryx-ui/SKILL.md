@@ -18,7 +18,7 @@ metadata:
 
 # astryx-ui —— 新 React 界面才进场的组件库
 
-> 本机在 `D:\kaikaikid\tools\astryx` 部署了 Meta 开源设计系统 Astryx（v0.7.16，React 19+ ＋ StyleX）。
+> 依赖 Meta 开源设计系统 Astryx（v0.7.16，React 19+ ＋ StyleX）的 CLI；本机安装位置按 tools/ 区登记在框架仓 `docs/projects-index.md`，正文不写死路径。
 > 这份技能只管「什么时候进场、怎么走 CLI」；组件文档、主题、模板一律由 CLI 现场回答，不在此复制。
 
 ## 角色定位
@@ -43,11 +43,11 @@ Kai-vass 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有�
 3. **从模板起页** —— `pnpm exec astryx build "<需求>"` 选模板，`pnpm exec astryx template <name> <path>` 落骨架，缺的块用 `template <Block>` 补；用组件前先 `component <Name>` 读 props。**终点**：页面框架来自模板，不是裸 `<div>` 拼装。
 4. **查文档／省 token** —— 全量命令看 `astryx manifest --json`；查组件／文档用 `--json`、`--dense`，需要中文试 `--zh`（无翻译会回落英文）。`--json/--dense/--zh` 是全局旗标（各读命令通用，`component --help` 不列出但可用）。**终点**：引用的是当前版本 CLI 的答案，不是记忆中的 API。
 5. **交付前自检** —— `pnpm exec astryx doctor --built <dir>`；复查裸 `div`／`className`／硬编码 hex/px 并换成组件或 token；再跑项目构建。**终点**：doctor 0 fail、构建通过、交付的是可跑产物。
-6. **看实物** —— 本机已构建好的 Storybook：`pnpm -C D:\kaikaikid\tools\astryx dev` → http://localhost:6006（首次预览慢，Vite 预 bundling，等或重载预览 iframe）。**终点**：组件外观有真渲染证据。
+6. **看实物** —— 在 Astryx 安装目录起 Storybook：从框架仓 `docs/projects-index.md` 的 tools/ 区取本机路径后 `pnpm -C <astryx 安装目录> dev` → http://localhost:6006（首次预览慢，Vite 预 bundling，等或重载预览 iframe）。**终点**：组件外观有真渲染证据。
 
 ## 硬规则
 
-- 不全局安装 CLI、不改 kai-mode 正本、不装 Claude/Codex 插件；项目内版本优先。
+- 不全局安装 CLI、不改 kai-mode 正本、不装各宿主插件（Claude/Codex 等，详见 `adapters/`）；项目内版本优先。 <!-- canon:allow-host -->
 - 不替用户做观感取舍；主题定制走主题包／主题编辑器，不写 `:root` 覆盖。
 - 目标项目缺 React 19＋或包管理器异常 ⇒ 按三格登记（缺什么／卡在哪步／要谁拍），不降级硬上。
 - 只引本机已部署的 v0.7.16 事实；组件数量、props、模板名一律以 CLI 现场输出为准。

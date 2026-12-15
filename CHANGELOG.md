@@ -2,7 +2,7 @@
 
 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
 
-> 历史版本节（0.40.0 及更早）已移至 [`docs/archive/CHANGELOG-archive.md`](docs/archive/CHANGELOG-archive.md)，本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
+> 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
 ## 0.58.0 — 2026-12-10
 

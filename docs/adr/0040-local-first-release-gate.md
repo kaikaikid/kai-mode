@@ -2,7 +2,7 @@
 
 ## Status
 
-**accepted —— 2026-11-26 提出，2026-12-05 按实现对账结论回写正文后接受。** 逐条差异见 `docs/adr-reconcile-0040-local-release-gate.md`。
+**accepted —— 2026-11-26 提出，2026-12-05 按实现对账结论回写正文后接受。** 当时的逐条对账登记件已于 2026-12-15 归档，可从 git 历史查阅。
 
 ## Context
 
@@ -46,4 +46,4 @@ kai-mode 现有 `gold` → `fleet` 流程覆盖「需求 → 票 → run → 施
 - 新文件只落在 `scripts/` 与 `docs/adr/`，不进安装面，避免 `install-sync` 因技能副本漂移判红。
 - 验证脚本是确定性工具，不消耗 LLM token；没有可用的确定性工具时如实登记缺口，不用 AI 审查冒充门禁。
 - 数据库迁移、密钥轮换、公网部署仍需按项目单独审批，不由本 ADR 自动放行。
-- 2026-12-05 按 `docs/adr-reconcile-0040-local-release-gate.md` 的对账结论回写：D2 卡点由「G2 批准前」订正为「发货 preflight」，D3 补记 CLI（`rc=2` 硬拒）与接入层（`not_applicable` 降级）两层口径，Deploy Gate 零实例登记为本意而非遗漏。回写不改实现、不改 G2 语义。
+- 2026-12-05 按当时的对账结论（登记件已归档，可从 git 历史查阅）回写：D2 卡点由「G2 批准前」订正为「发货 preflight」，D3 补记 CLI（`rc=2` 硬拒）与接入层（`not_applicable` 降级）两层口径，Deploy Gate 零实例登记为本意而非遗漏。回写不改实现、不改 G2 语义。
