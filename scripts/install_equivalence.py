@@ -6,7 +6,7 @@ install surface goes through this one place.
 
 Consumers (all delegate here, no second implementation):
 - scripts/output-contract.py — principles-copy ``norm_hash`` + install parity
-- core/skills/set-kai-mode/scripts/magpie-sync.py — ``sha256``,
+- skills/set-kai-mode/scripts/magpie-sync.py — ``sha256``,
   ``payload_rules`` / ``payload_files`` / ``tree_digest``, host-face
   ``strip_generated`` copy compare
 - scripts/doctorlib/checks_skills.py (install-sync gate) — tree compare
@@ -17,7 +17,7 @@ Two normalizations live here because the install surface has two kinds of
 generated copies, and mixing them up is exactly the old red-in-one-gate /
 green-in-another bug:
 - ``principles_norm_hash``: output-contract parity for
-  ``core/skills/principles/SKILL.md`` copies (strip exact ``<!-- kai-... -->``
+  ``skills/principles/SKILL.md`` copies (strip exact ``<!-- kai-... -->``
   generator-comment lines + frontmatter ``name:`` line, then hash).
 - ``strip_generated_copy``: magpie host-face compare (strip exact zh-generator
   comment lines + frontmatter ``name:`` line, kept line-for-line otherwise).

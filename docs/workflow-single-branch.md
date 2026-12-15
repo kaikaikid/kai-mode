@@ -52,7 +52,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Tag v0.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pre-apply-check.ps1
-python core/skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>
+python skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>
 ```
 
 顺序固定：**体检绿 → 发布 → 守卫过 → apply**。原因：apply 会把仓内技能写进宿主中央库，若基于未打 tag 的 `HEAD` 执行，宿主侧那份载荷没有任何版本号能追回来。

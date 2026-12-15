@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "5ac604654df4e9f3341067fc13b29cfc1c016d1a1f05fe52a72625b00f5e3d7c",
+      "digest": "44211a0bd638ba7037303e17d9f6d984f11536a802476f9cd600f6f327f982d3",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -83,7 +83,7 @@
     },
     "intake": {
       "version": "1.0.1",
-      "digest": "badc6811c34c19123ae4e46e3c2a8694eab8e0e9f47c591b1442401f13462ce6",
+      "digest": "15ae7f680606fa58095f9771dbbd481de7de1033d4d2e5bcb7a85ff91caf3221",
       "skills": {
         "kai-boom-idea-log": "0.1.4"
       },

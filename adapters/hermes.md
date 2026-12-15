@@ -33,13 +33,13 @@
 
 - 非交互一次性：`hermes -z "<委托原文>"`。
 - 交互：`hermes chat`；指定技能：`hermes chat --skills gold`（多技能逗号分隔）。
-- 人格与入口口径由 `SOUL.md` 注入；未点名技能时第一步读 `core/skills/gold/SKILL.md`（委托板）全文，由委托板派到 `warrior`／`druid`／`hunter`／`paladin`。
+- 人格与入口口径由 `SOUL.md` 注入；未点名技能时第一步读 `skills/gold/SKILL.md`（委托板）全文，由委托板派到 `warrior`／`druid`／`hunter`／`paladin`。
 - 会话命名：`hermes-gold-<时间戳>`，只做委托板该做的动作。
 
 ## 开票归属钩子
 
 - **HERMES 实测**：`$env:HERMES_HOME\hooks` 目录存在但为空，目前没有 Claude 那种 `PreToolUse` 配置位。
-- 过渡做法：把 `core/skills/set-kai-mode/scripts/issue-guard.py` 前置到命令腿——凡走 `gh issue`／`gh pr` 一律带 `--repo`；由 `SOUL.md` 与 `gold` 第 3 步双写这条硬门。
+- 过渡做法：把 `skills/set-kai-mode/scripts/issue-guard.py` 前置到命令腿——凡走 `gh issue`／`gh pr` 一律带 `--repo`；由 `SOUL.md` 与 `gold` 第 3 步双写这条硬门。
 - **待测**：`hermes gateway`／`hermes codex-runtime` 是否暴露等价钩子位。验证前不承诺「已装钩子」，回执里写 `hook=absent`。
 
 ## 内置子代理

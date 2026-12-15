@@ -63,7 +63,7 @@
     "职能角色"
   ],
   "scan_roots": [
-    "core",
+    "skills",
     "board",
     "intake",
     "ops",
@@ -99,10 +99,10 @@
     "handoff/60-board/done",
     "handoff/60-board/open",
     "manual/assets/full-map.html",
-    "core/skills/.retired",
     "scripts/naming-audit.py",
     "scripts/tests/test_naming_audit.py",
-    "docs/archive"
+    "docs/archive",
+    "skills/.retired"
   ],
   "canon_text_ext": [
     ".md",

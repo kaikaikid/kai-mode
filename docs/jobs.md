@@ -25,7 +25,7 @@
 | `dream-nightly` | 每日 09:00 | `python scripts/dream.py run --window 24h --cluster-window 7d --json` | 体检通过即成功 | 否（只出候选池） |
 | `memory-audit-weekly` | 每周一 09:00 | `python scripts/memory-audit.py --json` | 扫描跑完即成功 | 否 |
 | `skill-drift` | 每日 09:00 | `python D:\kaikaikid\tools\magpie\scripts\kai-mode-skill-governance.py weekly` | 跑完即成功（`ignore_exit_code`） | 否 |
-| ~~keep-fit-weekly~~（已退役） | — | 原 `core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/scripts/keep_fit_audit.py`，keepfit 插件 2026-12-11 退役，脚本归档于 `core/skills/.retired/keepfit-20261211-插件退役/` | — | — |
+| ~~keep-fit-weekly~~（已退役） | — | 原 `skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/scripts/keep_fit_audit.py`，keepfit 插件 2026-12-11 退役，脚本归档于 `skills/.retired/keepfit-20261211-插件退役/` | — | — |
 
 ### 2.1 dream-nightly 做的事
 
@@ -138,7 +138,7 @@ Get-ScheduledTaskInfo -TaskPath "\kai-mode\" -TaskName "jobs-daily-0900"
 
 ## 7. 与角色下线的关系
 
-- `dream` 技能（`core/skills/dream/SKILL.md`）保留为**人类手动入口**，不再是某角色的专属能力，也不再是唯一执行路径。
+- `dream` 技能（`skills/dream/SKILL.md`）保留为**人类手动入口**，不再是某角色的专属能力，也不再是唯一执行路径。
 - 诺兹多姆 bank `assistant:nordrassil` 不再作为默认写入目标；`dream.py` 默认 bank 改为 `agent-30bc9422`（冒险团），可用 `DREAM_BANK` 覆盖。
 - `scripts/role-memory.py` 已标 DEPRECATED（2026-12-01），逻辑已并入 `dream.py`，可安全退役；其写者契约（`WRITER_ROLE='shaman'`、shaman token）随已退役的 8788 记忆服务一并作废，`engine/memory/archive/` 下保留的实现仅作历史兼容，勿在新代码引用。
 - 记忆接口契约已切换：`roles/persona/` 下 8 个角色（coordinator / architect / engineer / designer / primary / researcher / reviewer / writer）的 `memory.adapter` 统一为 `hindsight`；旧 persona 校验器按白名单 `MEMORY_ADAPTERS = {"hindsight"}` 校验（该层与其单测已于 v8 退役，归档见 C:/tmp/kai-mode-v7-archive/2026-12-07/）。persona 层只声明接口、只提候选（`write_policy=candidate_only`），**不直接写库**。（2026-12-04 补：运行期写入分级与窄口子见 `roles/memory-bank-policy.md` §七、§八。）

@@ -2,7 +2,7 @@
 
 > **L4 执行层**。多步骤任务的流程编排：步骤顺序、检查点、异常分支。
 > 判据（v1.1 §8.1）：有明确步骤顺序、需多工具协同、需检查点与异常处理、需重复执行 → 才建 workflow。
-> 本 workflow 的**执行体**是 `core/skills/gold/SKILL.md`（工程流正文）；这里只定义「步骤、门点、异常分支、交付物」，
+> 本 workflow 的**执行体**是 `skills/gold/SKILL.md`（工程流正文）；这里只定义「步骤、门点、异常分支、交付物」，
 > 不复制 gold 的判据细则——判据唯一家在 gold。
 >
 > 状态词只用四词：完成／部分完成／阻塞／失败。
@@ -98,7 +98,7 @@
 
 ## 与其他层的关系
 
-- **判据细则**：`core/skills/gold/SKILL.md`（唯一家，本文件不复述）
+- **判据细则**：`skills/gold/SKILL.md`（唯一家，本文件不复述）
 - **派工执行**：`engine/skills/fleet/SKILL.md`
 - **工作契约**：`core/protocol/agent-core-protocol.md`（L0）
 - **谁在跑**：队长（康娜／莱恩）穿工程能力时跑这条；不是某个角色的专属

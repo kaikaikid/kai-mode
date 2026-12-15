@@ -79,5 +79,5 @@
 
 - **格式规范唯一家**：`docs/skill-layout.md`
 - **门禁**：`scripts/doctor.py`（`skill-spec`／`command-surface`／`payload-refs`／`plugin-manifest`／`role-registry`）
-- **执行体**：`core/skills/set-kai-mode/SKILL.md`、`core/skills/kai-mode-sync/SKILL.md`
+- **执行体**：`skills/set-kai-mode/SKILL.md`、`skills/kai-mode-sync/SKILL.md`
 - **工作契约**：`core/protocol/agent-core-protocol.md`（L0）

@@ -24,7 +24,7 @@ ENVELOPE_REL = "roles/envelope-header.md"
 SUMMARY_REL = "roles/summary-convention.md"
 OLD_POINTER_RELS = (
     "roles/output-routing.md",
-    "core/skills/gold/references/output-contract.md",
+    "skills/gold/references/output-contract.md",
 )
 BLOCK_RELS = (NEW_CONTRACT_REL, ENVELOPE_REL, SUMMARY_REL)
 SKIP_DIRS = {"archive", "backups", ".backups", ".git", ".claude", ".coding", ".worktrees", "node_modules", "dist", "__pycache__"}
@@ -45,7 +45,7 @@ DECL_RE = re.compile(
 )
 OUTPUT_SCAN_PATHS = (
     "AGENTS.md", "core/PLAYBOOK.md", "docs/prompt-spec.md", "roles/",
-    "core/skills/principles/SKILL.md", "core/skills/gold/",
+    "skills/principles/SKILL.md", "skills/gold/",
 )
 SHARED_OUTPUT_SCAN_PATHS = {"output-ladder.md", "TEAM.md", "decision-defaults.md"}
 NEXT_STEP_RE = re.compile(r"(?m)^\s*(?:#{1,6}\s*)?(?:[-*+]\s*)?(?:\*\*)?下一步(?:规则|动作|步骤)(?:\*\*)?\s*(?:[:：]|$)")
@@ -314,9 +314,9 @@ def check_contract(args) -> int:
                 violations.append(f"{label}: next-step rule appears after summary block")
 
     # 5. principles copies under explicit roots.
-    source_principles = repo / "core/skills/principles/SKILL.md"
+    source_principles = repo / "skills/principles/SKILL.md"
     if not source_principles.is_file():
-        missing.append("core/skills/principles/SKILL.md")
+        missing.append("skills/principles/SKILL.md")
     else:
         want = norm_hash(read_text(source_principles))
         for root in (library, agent, shared, *projections):
@@ -332,7 +332,7 @@ def check_contract(args) -> int:
     # 7. Canonical/install parity.
     parity = [
         NEW_CONTRACT_REL, ENVELOPE_REL, SUMMARY_REL, "roles/summary-slots.json",
-        "core/skills/principles/SKILL.md", "core/skills/gold/SKILL.md",
+        "skills/principles/SKILL.md", "skills/gold/SKILL.md",
         "scripts/rolelib.py", "scripts/output-contract.py",
     ]
     if installed:

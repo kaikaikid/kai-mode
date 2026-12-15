@@ -76,15 +76,15 @@ V1 岗位体系下线后没有定时轮巡，也没有 60 分钟唤醒定时器�
   `omo_config` 下），逐家回读前先按 `magpie <agent>` 显示的配置文件路径找对文件。
 
 写全局前留 magpie 旧文本与目标文件两份备份（magpie 自己也在其 `data/backups/` 留档）；
-写后逐家数 `## 默认入口`＝1、兜底句在位、且与 `core/skills/set-kai-mode/references/default-entry.md`
+写后逐家数 `## 默认入口`＝1、兜底句在位、且与 `skills/set-kai-mode/references/default-entry.md`
 的 fenced 块逐字相同。
-正文段、三条硬规矩与验收口径的家在 `core/skills/set-kai-mode/references/default-entry.md`，本节只记宿主差异。
+正文段、三条硬规矩与验收口径的家在 `skills/set-kai-mode/references/default-entry.md`，本节只记宿主差异。
 
 ### 3 续：本次实测三条（2026-11-09，Desktop CN 构建）
 
 - **没有用户级钩子口**：宿主 `settings.json` 里没有 `hooks` 键，App 设置注册表按 hook 搜 0 命中
   ⇒ 默认入口与角色层在这台只能靠共享指令文本，登记为软约束；别再找钩子落点。
-  **软约束的实测边界**（口径住 `core/skills/set-kai-mode/references/default-entry.md`）：
+  **软约束的实测边界**（口径住 `skills/set-kai-mode/references/default-entry.md`）：
   两发只读探针（任务书都不给角色名与路径）各自证实「那一节随起手上下文到达」「被问就能自己
   找到 `_primary` 并核指纹」，但**开工主动照做的 0/2**——两发都是被问到才第一次读进去，
   连装它的那个会话自己也漏读了。⇒ 这台**做不到**「装好即自动带人格」，不许在回执里那样写。

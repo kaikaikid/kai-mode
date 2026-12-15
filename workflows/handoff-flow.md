@@ -76,5 +76,5 @@
 
 - **字段与槽位唯一家**：`handoff/README.md`
 - **门禁**：`scripts/doctor.py` 的 `handoff-slots` 项
-- **执行体**：`core/skills/kai-handoff/SKILL.md`
+- **执行体**：`skills/kai-handoff/SKILL.md`
 - **工作契约**：`core/protocol/agent-core-protocol.md`（L0）

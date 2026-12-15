@@ -220,7 +220,7 @@ def chk_install_sync(root, ms):
     lib = ms.find_library()
     if not lib or not os.path.isdir(lib):
         return "skip", f"中央库定位不到（{getattr(ms, 'LIBRARY_ENV', 'KAI_MAGPIE_LIBRARY')} 未设，~/*/skills/staff 没有指向库的链接）"
-    fix = (f"python core/skills/set-kai-mode/scripts/magpie-sync.py apply --root {root} --library {lib}")
+    fix = (f"python skills/set-kai-mode/scripts/magpie-sync.py apply --root {root} --library {lib}")
     try:
         plan = ms.install_plan(root)
     except SystemExit as exc:

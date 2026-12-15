@@ -349,7 +349,7 @@ def chk_summary_derived(root: str, ms):
             if not str((slot.get("slot_sources") or {}).get(key) or "").strip():
                 bad.append(f"summary-slots.json：{rid} 缺 slot_sources.{key}")
 
-    gold = os.path.join(root, "core", "skills", "gold", "SKILL.md")
+    gold = os.path.join(root, "skills", "gold", "SKILL.md")
     if os.path.isfile(gold):
         text = open(gold, encoding="utf-8").read()
         hit = RETIRED_SUMMARY_RE.search(text)
@@ -363,7 +363,7 @@ def chk_summary_derived(root: str, ms):
     else:
         bad.append("gold/SKILL.md：文件不在")
 
-    cmds = os.path.join(root, "core", "skills", "gold", "references", "commands.md")
+    cmds = os.path.join(root, "skills", "gold", "references", "commands.md")
     if os.path.isfile(cmds):
         with open(cmds, encoding="utf-8") as fh:
             text = fh.read()
@@ -401,10 +401,10 @@ def chk_summary_derived(root: str, ms):
         bad.append("eval-cases.md：文件不在")
 
     # 反向扫描：三个标记词只许出现在唯一家与两份受准派生件里；别处出现即第二个家。
-    sanctioned = {"core/skills/gold/SKILL.md", "docs/eval-cases.md"}
-    generated = "core/skills/kai-persona-deep/resources"   # 由 persona depth 生成的投影，不算拷贝
+    sanctioned = {"skills/gold/SKILL.md", "docs/eval-cases.md"}
+    generated = "skills/kai-persona-deep/resources"   # 由 persona depth 生成的投影，不算拷贝
     home = "roles/summary-slots.json"                      # 唯一家自身
-    for tree in ("core", "docs", "roles"):
+    for tree in ("skills", "board", "studio", "engine", "ops", "intake", "dna", "core", "docs", "roles"):
         base = os.path.join(root, *tree.split("/"))
         for dirpath, _dirs, files in os.walk(base):
             rel_dir = os.path.relpath(dirpath, root).replace("\\", "/")
@@ -569,7 +569,7 @@ def chk_role_person_candidates(root: str, ms):
       全文件不许出现 assistant: 库名，出现就是把临时工当团队成员；
     ② status 封闭为 on_call／commissioned／dropped，出现 commissioned 即红
       （建了编制就该移出本池），旧的 activated 字段残留也算红；
-    ③ 借的能力得是真东西——skill_pack 非空，每个名字在 core/skills/<名>/SKILL.md 有正本，
+    ③ 借的能力得是真东西——skill_pack 非空，每个名字在 skills/<名>/SKILL.md 有正本，
       proposed_person_role_id 不得与 role-person-ids.json 在册重名。任一条即红。
     """
     path = os.path.join(root, *ROLE_CAND_REL.split("/"))
@@ -622,7 +622,7 @@ def chk_role_person_candidates(root: str, ms):
         roster = {}
     enrolled = {e.get("person_role_id") for e in (roster.get("entries") or [])
                 if isinstance(e, dict) and e.get("person_role_id")}
-    skills_root = os.path.join(root, "core", "skills")
+    skills_root = os.path.join(root, "skills")
 
     cands = data.get("candidates")
     if not isinstance(cands, list) or not cands:
@@ -692,14 +692,14 @@ def chk_role_person_candidates(root: str, ms):
                 problems.append(f"{cid}.skill_pack 里 {name} 重复")
             local.add(name)
             if not os.path.isfile(os.path.join(skills_root, name, "SKILL.md")):
-                problems.append(f"{cid}.skill_pack 里的 {name} 在 core/skills/ 下没有 SKILL.md 正本")
+                problems.append(f"{cid}.skill_pack 里的 {name} 在 skills/ 下没有 SKILL.md 正本")
         pack_total += len(local)
 
     if problems:
         return "fail", "；".join(problems)
     return "ok", (f"{ROLE_CAND_REL}：临时工 {len(cands)} 条（on_call {on_call}，dropped {dropped}），"
                   f"均在册外、无宿主机／工牌／记忆银行；借的技能包共 {pack_total} 件，"
-                  f"逐个在 core/skills/ 有正本")
+                  f"逐个在 skills/ 有正本")
 
 
 def chk_adr_index(root: str, ms):

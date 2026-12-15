@@ -12,7 +12,7 @@ kai-mode 框架仓 doctor（单一校验入口）
 
 仓根默认＝脚本上溯一级（`<仓根>/scripts/doctor.py` → `<仓根>`），`--root` 可指到别的根（假仓自测用）。
 只读：除 pytest 自己的缓存外不写盘；只用标准库，不装任何东西。
-注册表口径只有一份：本仓 `core/skills/set-kai-mode/scripts/magpie-sync.py` 里的注册表读写与装机集派生，
+注册表口径只有一份：本仓 `skills/set-kai-mode/scripts/magpie-sync.py` 里的注册表读写与装机集派生，
 这里 import 那个模块来比，不复制第二份逻辑。
 第 `install-sync` 项依赖宿主状态（中央库在不在、装没装）：库定位不到 ⇒ 跳过，不是红。
 

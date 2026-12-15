@@ -45,7 +45,7 @@
 |---|---|---|
 | 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
 | 想压力测试自己的思路 | `grilling` | 与 `grill-me` 择一，不连用两轮 |
-| 会话要交给下一个 agent | `handoff` | 交接件落 `handoff/10-session`，槽位与命名走 `core/skills/kai-handoff` |
+| 会话要交给下一个 agent | `handoff` | 交接件落 `handoff/10-session`，槽位与命名走 `skills/kai-handoff` |
 | 讲个新技能 / 新概念 | `teach` | 本仓不引入（见第五节缺件登记）；要学写技能的用 `writing-for-agents` |
 | 有个决定自己答不了 | `to-questionnaire` | 问卷落 `handoff/50-comms`；问卷不代替裁决 |
 | 上一条没落地，要重讲 | `wait-what` | 重讲只换说法，不改事实与数字 |
@@ -128,7 +128,7 @@
 | `dna-flywheel` | 数据工程入口（validate / evaluate / reflux），本仓独有 |
 | `kai-boom-idea-log` | 想法收件口，只贴简述，本仓独有 |
 | `board` | 看板三件套（库＋配置＋产物），本仓独有 |
-| `keep-fit`（已退役，并入 `core/skills/paladin/references/text-debt.md`） | 散文治理体检（清点／分三箱／对账门禁／收口留指针）四步编排为本仓独有；判据词表按名调用上游件，正文不复制 |
+| `keep-fit`（已退役，并入 `skills/paladin/references/text-debt.md`） | 散文治理体检（清点／分三箱／对账门禁／收口留指针）四步编排为本仓独有；判据词表按名调用上游件，正文不复制 |
 
 ## 六、缺件三格登记
 
@@ -186,6 +186,6 @@
 | 要另一个模型独立出方案／看方案／审改动 | `agent-cast`（本体） | 本体留库；本仓只在 `cast-route` 里放形状（成员映射、场景卡、薄封装），不把上游正文抄进仓 |
 
 「已在别处承接」的两项不再单挂指针：土豆姐的 Text Debt 骨架由
-`core/skills/paladin/references/text-debt.md` 承接；`ask-matt` 处于
+`skills/paladin/references/text-debt.md` 承接；`ask-matt` 处于
 `_disabled-2026-11-26-final` 禁用壳内，本仓只作主表登记，不启用、不引作入口。
 

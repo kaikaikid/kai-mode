@@ -14,22 +14,22 @@
   },
   "allow": {
     "13b668d00dbd1773": {
-      "path": "core/skills/gold/references/commands.md",
+      "path": "skills/gold/references/commands.md",
       "line": 25,
       "count": 2
     },
     "9bb2f8d16ea08c79": {
-      "path": "core/skills/set-kai-mode/SKILL.md",
+      "path": "skills/set-kai-mode/SKILL.md",
       "line": 122,
       "count": 2
     },
     "66ba0551b6fb3335": {
-      "path": "core/skills/set-kai-mode/SKILL.md",
+      "path": "skills/set-kai-mode/SKILL.md",
       "line": 123,
       "count": 2
     },
     "0a1eed9fcdcc9b73": {
-      "path": "core/skills/set-kai-mode/SKILL.md",
+      "path": "skills/set-kai-mode/SKILL.md",
       "line": 155,
       "count": 2
     }

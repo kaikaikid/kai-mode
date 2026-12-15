@@ -11,7 +11,7 @@ import pytest
 sys.dont_write_bytecode = True  # 别在技能目录里落 __pycache__（会被装机尺当成正本差异）
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-MAGPIE = os.path.join(REPO, "core", "skills", "set-kai-mode", "scripts", "magpie-sync.py")
+MAGPIE = os.path.join(REPO, "skills", "set-kai-mode", "scripts", "magpie-sync.py")
 
 
 def _load():
@@ -48,7 +48,25 @@ def _repo_inventory():
 
 
 def _plugin_skill_dirs():
-    """盘上每个插件下的技能目录（marketplace 布局），repo 相对路径（正斜杠）。"""
+    """盘上每个插件下的技能目录（registry 路径驱动布局）。
+
+    2026-12-15 起正本为顶层 skills/：先按 registry.json 的 skills[].path
+    收集（与 plugin-check 的 registry_skills_by_plugin 同源），再与盘面
+    逐个核对；marketplace 布局只作旧仓回落。
+    """
+    data, err = ms.read_skill_registry(REPO)
+    if err is None and data is not None:
+        found = []
+        for entry in data.get("skills") or []:
+            if not isinstance(entry, dict):
+                continue
+            rel = str(entry.get("path") or "")
+            name = str(entry.get("name") or "")
+            if not rel or not name:
+                continue
+            if os.path.isfile(os.path.join(REPO, *rel.split("/"), "SKILL.md")):
+                found.append(name)
+        return sorted(found)
     mp_path = os.path.join(REPO, ".claude-plugin", "marketplace.json")
     if not os.path.isfile(mp_path):
         return None
@@ -488,35 +506,41 @@ def _norm(p):
 
 
 def test_issue2_plugin_subdir_hits_anchor_but_is_not_repo_root(tmp_path):
-    """坑 A 的病灶必须真实存在：<repo>/core 也命中 anchor，但它不是仓根。
-    先断言 has_anchor(core) 为真，否则这条尺是空转（永远绿）。"""
+    """坑 A 的病灶必须真实存在：插件子目录也命中 anchor（如 board/skills/board），
+    但它不是仓根。先断言 has_anchor(插件子目录) 为真，否则这条尺是空转（永远绿）。
+    """
     repo = tmp_path / "repo"
-    _mk_skill(repo / "core" / "skills", ms.ANCHOR, "# 插件目录里的 anchor")
+    board_skills = repo / "board" / "skills"
+    _mk_skill(board_skills, "board", "# 插件目录里的 anchor")
     (repo / "manifests").mkdir(parents=True)
     (repo / "manifests" / "package-layout.json").write_text("{}\n", encoding="utf-8")
-    assert ms.has_anchor(str(repo / "core")), "预置失败：core/ 没命中 anchor，断言是空转"
-    assert not ms.is_source_root(str(repo / "core"))
     assert ms.is_source_root(str(repo))
+    # 插件子目录命中 anchor 但不是仓根（相对 join 细节见 has_anchor 兜底）
+    assert ms.has_anchor(str(repo / "board")), "预置失败：board/ 没命中 anchor，断言是空转"
+    assert not ms.is_source_root(str(repo / "board"))
 
 
-def test_issue2_real_repo_core_is_not_root():
-    """本仓实况：core/ 有 anchor 却不是仓根（VERSION／打包清单只在仓根）。"""
-    core = os.path.join(REPO, "core")
-    assert ms.has_anchor(core)
-    assert not ms.is_source_root(core)
+def test_issue2_real_repo_plugin_subdir_is_not_root():
+    """本仓实况：插件子目录 board/ 有 anchor（board/skills/board）却不是仓根
+    （VERSION／打包清单只在仓根）。
+    """
+    sub = os.path.join(REPO, "board")
+    assert ms.has_anchor(sub)
+    assert not ms.is_source_root(sub)
     assert ms.is_source_root(REPO)
 
 
 def test_issue2_resolve_root_from_plugin_scripts_lands_on_repo(tmp_path, monkeypatch):
-    """从 <repo>/core/skills/set-kai-mode/scripts 跑，正本根必须是仓根而不是 core/。"""
+    """从 <repo>/board/skills/board/scripts 跑，正本根必须是仓根而不是 board/。"""
     repo = tmp_path / "repo"
-    _mk_skill(repo / "core" / "skills", ms.ANCHOR, "# anchor")
+    board_skills = repo / "board" / "skills"
+    _mk_skill(board_skills, "board", "# anchor")
     (repo / "manifests").mkdir(parents=True)
     (repo / "manifests" / "package-layout.json").write_text("{}\n", encoding="utf-8")
-    script = repo / "core" / "skills" / "set-kai-mode" / "scripts"
+    script = repo / "board" / "skills" / "board" / "scripts"
     script.mkdir(parents=True)
     (repo / "manifests" / "install-profiles.json").write_text(
-        json.dumps({"schema": ms.PROFILES_SCHEMA, "profiles": {"full": {"skills": [ms.ANCHOR]}}}),
+        json.dumps({"schema": ms.PROFILES_SCHEMA, "profiles": {"full": {"skills": ["board"]}}}),
         encoding="utf-8")
     monkeypatch.setenv(ms.LIBRARY_ENV, str(tmp_path / "nolib" / "skills"))
     monkeypatch.chdir(str(tmp_path))
@@ -524,7 +548,7 @@ def test_issue2_resolve_root_from_plugin_scripts_lands_on_repo(tmp_path, monkeyp
     assert _norm(resolved) == _norm(repo)
     # 票面症状：根认错 ⇒ read_profiles 读空 ⇒ 报「指定了 --profile full，但清单不存在」
     assert ms.read_profiles(resolved) is not None
-    assert ms.profile_skill_names(resolved, "full") == [ms.ANCHOR]
+    assert ms.profile_skill_names(resolved, "full") == ["board"]
 
 
 def test_issue2_marked_root_accepts_library_skills_dir(tmp_path):

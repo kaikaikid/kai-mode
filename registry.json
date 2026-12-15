@@ -59,7 +59,7 @@
   "skills": [
     {
       "name": "gold",
-      "path": "core/skills/gold",
+      "path": "skills/gold",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -70,7 +70,7 @@
     },
     {
       "name": "warrior",
-      "path": "core/skills/warrior",
+      "path": "skills/warrior",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -81,7 +81,7 @@
     },
     {
       "name": "druid",
-      "path": "core/skills/druid",
+      "path": "skills/druid",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -92,7 +92,7 @@
     },
     {
       "name": "hunter",
-      "path": "core/skills/hunter",
+      "path": "skills/hunter",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -103,7 +103,7 @@
     },
     {
       "name": "paladin",
-      "path": "core/skills/paladin",
+      "path": "skills/paladin",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -114,7 +114,7 @@
     },
     {
       "name": "elite-team-intake",
-      "path": "core/skills/elite-team-intake",
+      "path": "skills/elite-team-intake",
       "kind": "framework",
       "scope": "global",
       "install": "manual",
@@ -125,7 +125,7 @@
     },
     {
       "name": "kai-mode-sync",
-      "path": "core/skills/kai-mode-sync",
+      "path": "skills/kai-mode-sync",
       "kind": "personal",
       "scope": "owner",
       "install": "manual",
@@ -136,7 +136,7 @@
     },
     {
       "name": "how",
-      "path": "core/skills/how",
+      "path": "skills/how",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -147,7 +147,7 @@
     },
     {
       "name": "why",
-      "path": "core/skills/why",
+      "path": "skills/why",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -158,7 +158,7 @@
     },
     {
       "name": "sharpen",
-      "path": "core/skills/sharpen",
+      "path": "skills/sharpen",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -169,7 +169,7 @@
     },
     {
       "name": "harness-audit",
-      "path": "core/skills/harness-audit",
+      "path": "skills/harness-audit",
       "kind": "framework",
       "scope": "global",
       "install": "manual",
@@ -180,7 +180,7 @@
     },
     {
       "name": "kai-handoff",
-      "path": "core/skills/kai-handoff",
+      "path": "skills/kai-handoff",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -191,7 +191,7 @@
     },
     {
       "name": "kai-persona-deep",
-      "path": "core/skills/kai-persona-deep",
+      "path": "skills/kai-persona-deep",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -202,7 +202,7 @@
     },
     {
       "name": "principles",
-      "path": "core/skills/principles",
+      "path": "skills/principles",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -213,7 +213,7 @@
     },
     {
       "name": "set-kai-mode",
-      "path": "core/skills/set-kai-mode",
+      "path": "skills/set-kai-mode",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -224,7 +224,7 @@
     },
     {
       "name": "staff",
-      "path": "core/skills/staff",
+      "path": "skills/staff",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -235,7 +235,7 @@
     },
     {
       "name": "upgrade-kai-mode",
-      "path": "core/skills/upgrade-kai-mode",
+      "path": "skills/upgrade-kai-mode",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -246,7 +246,7 @@
     },
     {
       "name": "BOOK",
-      "path": "core/skills/BOOK",
+      "path": "skills/BOOK",
       "kind": "personal",
       "scope": "owner",
       "install": "manual",
@@ -257,7 +257,7 @@
     },
     {
       "name": "dream",
-      "path": "core/skills/dream",
+      "path": "skills/dream",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -499,7 +499,7 @@
     },
     {
       "name": "card-output",
-      "path": "core/skills/card-output",
+      "path": "skills/card-output",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -510,7 +510,7 @@
     },
     {
       "name": "make-agent",
-      "path": "core/skills/make-agent",
+      "path": "skills/make-agent",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
@@ -521,7 +521,7 @@
     },
     {
       "name": "smith",
-      "path": "core/skills/smith",
+      "path": "skills/smith",
       "kind": "framework",
       "scope": "global",
       "install": "auto",

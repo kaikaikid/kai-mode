@@ -275,7 +275,7 @@ def collect(root: str, run_doctor: bool) -> dict:
         sk = os.path.join(sd, "skills")
         if os.path.isdir(sk):
             dirs = [d for d in os.listdir(sk) if os.path.isdir(os.path.join(sk, d))]
-            # 有效技能以 SKILL.md 为准：无 SKILL.md 的目录（如 core/skills/.retired 归档区）不计入技能数
+            # 有效技能以 SKILL.md 为准：无 SKILL.md 的目录（如 skills/.retired 归档区）不计入技能数
             n = len([d for d in dirs if os.path.exists(os.path.join(sk, d, "SKILL.md"))])
             archived += len(dirs) - n
         plugins.append({"name": p.get("name"), "display": p.get("displayName"),
@@ -1480,7 +1480,7 @@ window.__LINKMAP = {{}};
     prof_rows = [[f'<code class="i">{esc(k)}</code>', esc(v["desc"]), f'<span class="mono">{len(v["skills"])}</span>',
                   esc(", ".join(v["skills"]))] for k, v in D["profiles"].items()]
     p.append(f"""<h2 id="tool">四、工具层 · 插件与技能</h2>
-<p class="sub">插件 {len(D["plugins"])} 个、有效技能 {D["skill_total"]} 份（现场点数，不引用文档口径）；另有 {D["skill_archived"]} 个无 SKILL.md 的目录（如 core/skills/.retired 归档区）不计入技能数。</p>
+<p class="sub">插件 {len(D["plugins"])} 个、有效技能 {D["skill_total"]} 份（现场点数，不引用文档口径）；另有 {D["skill_archived"]} 个无 SKILL.md 的目录（如 skills/.retired 归档区）不计入技能数。</p>
 <div class="note">流程件按名引用宿主中央库原版，不在本仓复制正文：<code class="i">leader</code>（开工前任务书）、<code class="i">neat-freak</code>（收尾知识对齐，gold §6.5）、<code class="i">triage</code>（来料分诊）、<code class="i">to-spec</code>（任务转票面）。跨模型派发走 <code class="i">cast-route</code>（engine/skills/cast-route/，本仓自带，只定路由不钉模型）。</div>
 <details class="layer" style="--layer-accent:var(--olive)"><summary><b>插件分发</b><span class="cn">registry.json</span>
 <span class="cnt">{len(D["plugins"])} 插件 · {D["skill_total"]} 技能</span></summary><div class="body">

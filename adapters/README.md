@@ -20,7 +20,7 @@
 | 层 | 谁写 | 写在哪 |
 |---|---|---|
 | 插件与技能 | 框架 | `.claude-plugin/marketplace.json` ＋ `<plugin>/skills/<名>/SKILL.md` |
-| 默认入口 | 框架 | `core/skills/gold/SKILL.md` ＋ 项目指令文件一段 |
+| 默认入口 | 框架 | `skills/gold/SKILL.md` ＋ 项目指令文件一段 |
 | 落法 | 装机 agent | 本文 §2 表 + 现场实测；不写回框架正文 |
 
 **框架仓不保存任何宿主产物**（那是每台机器现场生成的），也不发明模型 slug。

@@ -161,5 +161,5 @@ if ($gateBlocked) {
     exit 3
 }
 Say "结论：四项全过，可以 apply"
-Say "  命令：python core/skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>"
+Say "  命令：python skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>"
 exit 0

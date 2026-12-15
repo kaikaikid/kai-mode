@@ -1,12 +1,12 @@
 {
   "schema": "kai-mode-capability-registry/1",
   "version": 1,
-  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：core/skills/*/SKILL.md（21）、core/skills/.retired 下退役技能（3，load 记 reference）、core/skills/*/references/*.md 与退役件 references（27，kind=playbook）、core/commands/*.md（8）、scripts/*.py（42）。core/skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（21）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（27，kind=playbook）、core/commands/*.md（8）、scripts/*.py（42）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
   "capabilities": [
     {
       "id": "skill.BOOK",
       "kind": "skill",
-      "path": "core/skills/BOOK/SKILL.md",
+      "path": "skills/BOOK/SKILL.md",
       "job": "把团长明确要求保存的叙述按四行格式落本地并出记录卡",
       "domain": null,
       "scene": [],
@@ -24,7 +24,7 @@
     {
       "id": "skill.card-output",
       "kind": "skill",
-      "path": "core/skills/card-output/SKILL.md",
+      "path": "skills/card-output/SKILL.md",
       "job": "按卡型把长文字回复组织成结构化出口并填证据槽",
       "domain": null,
       "scene": [
@@ -43,7 +43,7 @@
     {
       "id": "skill.dream",
       "kind": "skill",
-      "path": "core/skills/dream/SKILL.md",
+      "path": "skills/dream/SKILL.md",
       "job": "把任务痕迹整理成带证据引用的记忆候选并写入统一记忆 API",
       "domain": null,
       "scene": [],
@@ -61,7 +61,7 @@
     {
       "id": "skill.druid",
       "kind": "skill",
-      "path": "core/skills/druid/SKILL.md",
+      "path": "skills/druid/SKILL.md",
       "job": "把需求做成文字、视觉、分镜或原型之一并交付稿面产物",
       "domain": "druid",
       "scene": [
@@ -80,7 +80,7 @@
     {
       "id": "skill.elite-team-intake",
       "kind": "skill",
-      "path": "core/skills/elite-team-intake/SKILL.md",
+      "path": "skills/elite-team-intake/SKILL.md",
       "job": "用户只说需求时在职权内分诊、读唯一家并按宿主能力转接或执行",
       "domain": null,
       "scene": [
@@ -98,7 +98,7 @@
     {
       "id": "skill.gold",
       "kind": "skill",
-      "path": "core/skills/gold/SKILL.md",
+      "path": "skills/gold/SKILL.md",
       "job": "把一句话需求跑完接单、判断、开票、施工、审查、发货、白话回报七步",
       "domain": null,
       "scene": [
@@ -125,7 +125,7 @@
     {
       "id": "skill.harness-audit",
       "kind": "skill",
-      "path": "core/skills/harness-audit/SKILL.md",
+      "path": "skills/harness-audit/SKILL.md",
       "job": "盘技能、插件、ADR、协议的质量重叠与过期引用并出五类判词",
       "domain": null,
       "scene": [
@@ -145,7 +145,7 @@
     {
       "id": "skill.how",
       "kind": "skill",
-      "path": "core/skills/how/SKILL.md",
+      "path": "skills/how/SKILL.md",
       "job": "解释一段代码怎么运作、该放哪层、谁拥有它并给可点证据",
       "domain": null,
       "scene": [
@@ -165,7 +165,7 @@
     {
       "id": "skill.hunter",
       "kind": "skill",
-      "path": "core/skills/hunter/SKILL.md",
+      "path": "skills/hunter/SKILL.md",
       "job": "线上异常时先止损再给巡检读数或 runbook",
       "domain": "hunter",
       "scene": [
@@ -184,7 +184,7 @@
     {
       "id": "skill.kai-handoff",
       "kind": "skill",
-      "path": "core/skills/kai-handoff/SKILL.md",
+      "path": "skills/kai-handoff/SKILL.md",
       "job": "把当前会话压成一份 handoff 交接文档供下一个 agent 续接",
       "domain": null,
       "scene": [],
@@ -202,7 +202,7 @@
     {
       "id": "skill.kai-mode-sync",
       "kind": "skill",
-      "path": "core/skills/kai-mode-sync/SKILL.md",
+      "path": "skills/kai-mode-sync/SKILL.md",
       "job": "把正本、中央库、宿主落点与 OpenBot 投影四面同步并出回执",
       "domain": null,
       "scene": [],
@@ -219,7 +219,7 @@
     {
       "id": "skill.kai-persona-deep",
       "kind": "skill",
-      "path": "core/skills/kai-persona-deep/SKILL.md",
+      "path": "skills/kai-persona-deep/SKILL.md",
       "job": "深度扮演时从角色正本取语气与来历材料再接话",
       "domain": null,
       "scene": [
@@ -237,7 +237,7 @@
     {
       "id": "skill.make-agent",
       "kind": "skill",
-      "path": "core/skills/make-agent/SKILL.md",
+      "path": "skills/make-agent/SKILL.md",
       "job": "把一件事落成含技能、表单页与校验脚本的 agent 载体",
       "domain": null,
       "scene": [],
@@ -253,7 +253,7 @@
     {
       "id": "skill.paladin",
       "kind": "skill",
-      "path": "core/skills/paladin/SKILL.md",
+      "path": "skills/paladin/SKILL.md",
       "job": "对文档与技能出底账、分档、门禁候选与评分卡且不改正文",
       "domain": "paladin",
       "scene": [
@@ -274,7 +274,7 @@
     {
       "id": "skill.principles",
       "kind": "skill",
-      "path": "core/skills/principles/SKILL.md",
+      "path": "skills/principles/SKILL.md",
       "job": "回答沟通与决策该按哪条判据办：一次一问、能测就不问、一个语义一个家",
       "domain": null,
       "scene": [
@@ -294,7 +294,7 @@
     {
       "id": "skill.set-kai-mode",
       "kind": "skill",
-      "path": "core/skills/set-kai-mode/SKILL.md",
+      "path": "skills/set-kai-mode/SKILL.md",
       "job": "扫描缺口后只装缺的件把 kai-mode 初始化到目标仓",
       "domain": null,
       "scene": [],
@@ -311,7 +311,7 @@
     {
       "id": "skill.sharpen",
       "kind": "skill",
-      "path": "core/skills/sharpen/SKILL.md",
+      "path": "skills/sharpen/SKILL.md",
       "job": "把模糊需求收敛成一页五行锐化卡",
       "domain": null,
       "scene": [
@@ -330,7 +330,7 @@
     {
       "id": "skill.staff",
       "kind": "skill",
-      "path": "core/skills/staff/SKILL.md",
+      "path": "skills/staff/SKILL.md",
       "job": "把模糊需求收敛成规划表与拆票草案且不执行施工",
       "domain": null,
       "scene": [
@@ -350,7 +350,7 @@
     {
       "id": "skill.upgrade-kai-mode",
       "kind": "skill",
-      "path": "core/skills/upgrade-kai-mode/SKILL.md",
+      "path": "skills/upgrade-kai-mode/SKILL.md",
       "job": "把已装配的旧版 kai-mode 升到新版并逐项验收留回滚",
       "domain": null,
       "scene": [],
@@ -367,7 +367,7 @@
     {
       "id": "skill.warrior",
       "kind": "skill",
-      "path": "core/skills/warrior/SKILL.md",
+      "path": "skills/warrior/SKILL.md",
       "job": "把票面需求落成可运行代码或 diff 并自检出结果",
       "domain": "warrior",
       "scene": [
@@ -387,7 +387,7 @@
     {
       "id": "skill.why",
       "kind": "skill",
-      "path": "core/skills/why/SKILL.md",
+      "path": "skills/why/SKILL.md",
       "job": "回答一段代码或一个决策为什么长这样并逐类盘点七类证据源给置信度",
       "domain": null,
       "scene": [
@@ -406,7 +406,7 @@
     {
       "id": "skill.keep-fit",
       "kind": "skill",
-      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/SKILL.md",
+      "path": "skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/SKILL.md",
       "job": "已退役：文档散文三箱分档与把可机械判定规则转成门禁的候选流程",
       "domain": null,
       "scene": [
@@ -425,7 +425,7 @@
     {
       "id": "skill.project-lead-capability",
       "kind": "skill",
-      "path": "core/skills/.retired/project-lead-capability/SKILL.md",
+      "path": "skills/.retired/project-lead-capability/SKILL.md",
       "job": "已退役：登记队长（project_lead）能力并入 gold 与 fleet 的去向，不再作为技能加载",
       "domain": null,
       "scene": [],
@@ -441,7 +441,7 @@
     {
       "id": "skill.role-entry",
       "kind": "skill",
-      "path": "core/skills/.retired/role-entry/SKILL.md",
+      "path": "skills/.retired/role-entry/SKILL.md",
       "job": "已退役：记录按 profiles 逐个加载角色入口这条路走不通的原因",
       "domain": null,
       "scene": [],
@@ -456,7 +456,7 @@
     {
       "id": "ref.BOOK.协议",
       "kind": "playbook",
-      "path": "core/skills/BOOK/references/协议.md",
+      "path": "skills/BOOK/references/协议.md",
       "job": "BOOK 的回话字段白名单、三个出口落点与确认门禁细则",
       "domain": null,
       "scene": [],
@@ -472,7 +472,7 @@
     {
       "id": "ref.card-output.card-map",
       "kind": "playbook",
-      "path": "core/skills/card-output/references/card-map.md",
+      "path": "skills/card-output/references/card-map.md",
       "job": "13 类对话卡的逐卡槽位与要点",
       "domain": null,
       "scene": [],
@@ -487,7 +487,7 @@
     {
       "id": "ref.gold.change-completeness",
       "kind": "playbook",
-      "path": "core/skills/gold/references/change-completeness.md",
+      "path": "skills/gold/references/change-completeness.md",
       "job": "交付前同一事实改全与照用户用法走一遍的检查清单",
       "domain": null,
       "scene": [],
@@ -500,7 +500,7 @@
     {
       "id": "ref.gold.commands",
       "kind": "playbook",
-      "path": "core/skills/gold/references/commands.md",
+      "path": "skills/gold/references/commands.md",
       "job": "默认入口常用命令速查表",
       "domain": null,
       "scene": [],
@@ -515,7 +515,7 @@
     {
       "id": "ref.gold.dirty-triage",
       "kind": "playbook",
-      "path": "core/skills/gold/references/dirty-triage.md",
+      "path": "skills/gold/references/dirty-triage.md",
       "job": "主树脏件五类分类判据与每类唯一处置动作",
       "domain": null,
       "scene": [],
@@ -530,7 +530,7 @@
     {
       "id": "ref.gold.failure-modes",
       "kind": "playbook",
-      "path": "core/skills/gold/references/failure-modes.md",
+      "path": "skills/gold/references/failure-modes.md",
       "job": "施工失败与停止的八种现象、原因码与对应动作",
       "domain": null,
       "scene": [],
@@ -543,7 +543,7 @@
     {
       "id": "ref.gold.output-contract",
       "kind": "playbook",
-      "path": "core/skills/gold/references/output-contract.md",
+      "path": "skills/gold/references/output-contract.md",
       "job": "只留指针：人读回报硬约束已并入 roles/output-contract.md",
       "domain": null,
       "scene": [],
@@ -559,7 +559,7 @@
     {
       "id": "ref.gold.permissions",
       "kind": "playbook",
-      "path": "core/skills/gold/references/permissions.md",
+      "path": "skills/gold/references/permissions.md",
       "job": "执行内核可做与不可做的权限边界清单",
       "domain": null,
       "scene": [],
@@ -574,7 +574,7 @@
     {
       "id": "ref.kai-handoff.source",
       "kind": "playbook",
-      "path": "core/skills/kai-handoff/references/source.md",
+      "path": "skills/kai-handoff/references/source.md",
       "job": "上游 handoff 源技能的指针与对账入口",
       "domain": null,
       "scene": [],
@@ -589,7 +589,7 @@
     {
       "id": "ref.make-agent.carrier-choice",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/carrier-choice.md",
+      "path": "skills/make-agent/references/carrier-choice.md",
       "job": "骨、面、手三层载体的取舍判据与落地形态",
       "domain": null,
       "scene": [],
@@ -604,7 +604,7 @@
     {
       "id": "ref.make-agent.mined-habits",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/mined-habits.md",
+      "path": "skills/make-agent/references/mined-habits.md",
       "job": "2026-12-11 首次挖历史流程的取样与命中读数记录",
       "domain": null,
       "scene": [],
@@ -619,7 +619,7 @@
     {
       "id": "ref.make-agent.playbook-draft",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-draft.md",
+      "path": "skills/make-agent/references/playbook-draft.md",
       "job": "起草阶段先定名字触发词再写正文的五步顺序",
       "domain": null,
       "scene": [],
@@ -632,7 +632,7 @@
     {
       "id": "ref.make-agent.playbook-interview",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-interview.md",
+      "path": "skills/make-agent/references/playbook-interview.md",
       "job": "三轮内问出 job 等五项的问法与选项规则",
       "domain": null,
       "scene": [],
@@ -647,7 +647,7 @@
     {
       "id": "ref.make-agent.playbook-role",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-role.md",
+      "path": "skills/make-agent/references/playbook-role.md",
       "job": "角色层产出：人格卡七字段与职责正文禁入判定",
       "domain": null,
       "scene": [],
@@ -662,7 +662,7 @@
     {
       "id": "ref.make-agent.playbook-domain",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-domain.md",
+      "path": "skills/make-agent/references/playbook-domain.md",
       "job": "领域层产出：域壳八字段与六十行上限",
       "domain": null,
       "scene": [],
@@ -677,7 +677,7 @@
     {
       "id": "ref.make-agent.playbook-scene",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-scene.md",
+      "path": "skills/make-agent/references/playbook-scene.md",
       "job": "场景层产出：十键路由卡与首键 seq 规则",
       "domain": null,
       "scene": [],
@@ -692,7 +692,7 @@
     {
       "id": "ref.make-agent.playbook-tool",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-tool.md",
+      "path": "skills/make-agent/references/playbook-tool.md",
       "job": "工具层产出：九字段入册与双脚本验收",
       "domain": null,
       "scene": [],
@@ -707,7 +707,7 @@
     {
       "id": "ref.make-agent.playbook-mine-history",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-mine-history.md",
+      "path": "skills/make-agent/references/playbook-mine-history.md",
       "job": "按时间切片提取真惯例的取样与置信度方法",
       "domain": null,
       "scene": [],
@@ -720,7 +720,7 @@
     {
       "id": "ref.make-agent.playbook-verify",
       "kind": "playbook",
-      "path": "core/skills/make-agent/references/playbook-verify.md",
+      "path": "skills/make-agent/references/playbook-verify.md",
       "job": "脚本必跑加人工四条后补的载体验收步骤",
       "domain": null,
       "scene": [],
@@ -735,7 +735,7 @@
     {
       "id": "ref.paladin.text-debt",
       "kind": "playbook",
-      "path": "core/skills/paladin/references/text-debt.md",
+      "path": "skills/paladin/references/text-debt.md",
       "job": "文本债务治理的底账、分档、实证、候选四步判据与档位定义",
       "domain": "paladin",
       "scene": [],
@@ -752,7 +752,7 @@
     {
       "id": "ref.set-kai-mode.config-schema",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/config-schema.md",
+      "path": "skills/set-kai-mode/references/config-schema.md",
       "job": "schema 5 配置实例保留键与读者对照表",
       "domain": null,
       "scene": [],
@@ -767,7 +767,7 @@
     {
       "id": "ref.set-kai-mode.default-entry",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/default-entry.md",
+      "path": "skills/set-kai-mode/references/default-entry.md",
       "job": "默认 bot 与默认流程两层的落点与优先级判据",
       "domain": null,
       "scene": [],
@@ -780,7 +780,7 @@
     {
       "id": "ref.set-kai-mode.env-and-gates",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/env-and-gates.md",
+      "path": "skills/set-kai-mode/references/env-and-gates.md",
       "job": "worktree 环境三项自检标准与开票守卫",
       "domain": null,
       "scene": [],
@@ -795,7 +795,7 @@
     {
       "id": "ref.set-kai-mode.gap-scan",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/gap-scan.md",
+      "path": "skills/set-kai-mode/references/gap-scan.md",
       "job": "装机前十项缺口扫描的只读探法与判定标准",
       "domain": null,
       "scene": [],
@@ -810,7 +810,7 @@
     {
       "id": "ref.set-kai-mode.host-install",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/host-install.md",
+      "path": "skills/set-kai-mode/references/host-install.md",
       "job": "技能正本到宿主落点的安装、漂移检查与回写命令",
       "domain": null,
       "scene": [],
@@ -825,7 +825,7 @@
     {
       "id": "ref.set-kai-mode.setup-qa",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/setup-qa.md",
+      "path": "skills/set-kai-mode/references/setup-qa.md",
       "job": "装到新项目的十二问顺序与每问落点",
       "domain": null,
       "scene": [],
@@ -838,7 +838,7 @@
     {
       "id": "ref.set-kai-mode.uninstall-v1",
       "kind": "playbook",
-      "path": "core/skills/set-kai-mode/references/uninstall-v1.md",
+      "path": "skills/set-kai-mode/references/uninstall-v1.md",
       "job": "V1 残留探、退、核、回执四步流程与验收位",
       "domain": null,
       "scene": [],
@@ -853,7 +853,7 @@
     {
       "id": "ref.keep-fit.ledger-format",
       "kind": "playbook",
-      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/ledger-format.md",
+      "path": "skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/ledger-format.md",
       "job": "仓外账本 append-only 行格式与本地台账格式",
       "domain": null,
       "scene": [],
@@ -868,7 +868,7 @@
     {
       "id": "ref.keep-fit.rulebook",
       "kind": "playbook",
-      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/rulebook.md",
+      "path": "skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/rulebook.md",
       "job": "三箱边界定义与规则族登记表",
       "domain": null,
       "scene": [],
@@ -883,7 +883,7 @@
     {
       "id": "ref.keep-fit.whitelist",
       "kind": "playbook",
-      "path": "core/skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/whitelist.md",
+      "path": "skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/references/whitelist.md",
       "job": "永不许自动删的五类范围与理由",
       "domain": null,
       "scene": [],
@@ -898,7 +898,7 @@
     {
       "id": "ref.project-lead-capability.verification-cases",
       "kind": "playbook",
-      "path": "core/skills/.retired/project-lead-capability/references/verification-cases.md",
+      "path": "skills/.retired/project-lead-capability/references/verification-cases.md",
       "job": "队长的九条验证用例",
       "domain": null,
       "scene": [],
@@ -1224,7 +1224,7 @@
       "id": "script.handoff-board",
       "kind": "script",
       "path": "scripts/handoff-board.py",
-      "job": "框架仓兼容入口：实现住 `core/skills/kai-handoff/scripts/handoff-board.py`（随技能安装）",
+      "job": "框架仓兼容入口：实现住 `skills/kai-handoff/scripts/handoff-board.py`（随技能安装）",
       "domain": null,
       "scene": [],
       "load": "on-demand",

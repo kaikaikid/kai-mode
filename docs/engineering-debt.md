@@ -23,7 +23,7 @@
 | D-13 | §8.4 分支寿命 | 残留 `wip/*` 分支 | 3 个 | 2027-01-09 | 转 issue 后删除。**状态：已关闭（2026-12-09，d69288a）**——本地 `wip/*` 已清零，仅剩 main；远端孤悬分支已打 `archive/claude-infallible-885e0d` 保底 |
 | D-14 | §8.6 工作区滞留 | 未提交改动长期挂起 | 1 批 | 2027-01-09 | 转 handoff 或分批提交。**状态：已关闭（2026-12-09，2519958/8ba7f61/d69288a）**——滞留批分三次入仓，工作区与工作树均干净 |
 | D-15 | §5 静态检查存量 | `from x import *` 致 F405 未定义名告警 | 573 处 | 2027-03-09 | 逐文件改显式导入；阻断项已排除该规则，不设倒计时压力 |
-| D-16 | §技能面 判据复述 | 「验收／拍板／门禁」类判据在 11 个技能里各写一遍。红线四类已收敛（2026-12-09）：正本归 `core/skills/principles/SKILL.md`①-④，`gold`(2)／`staff`／`set-kai-mode`／`upgrade-kai-mode` 共 5 处改为编号指针；措辞漂移（「不可逆」vs「不可回滚或改写历史 git」）已消除 | 残留 7 技能 | 2027-03-09 | 按 `gold` 既有指针范式逐处收敛：技能内只留本技能特有判据 ＋ 指回 principles，不复述通用措辞 |
+| D-16 | §技能面 判据复述 | 「验收／拍板／门禁」类判据在 11 个技能里各写一遍。红线四类已收敛（2026-12-09）：正本归 `skills/principles/SKILL.md`①-④，`gold`(2)／`staff`／`set-kai-mode`／`upgrade-kai-mode` 共 5 处改为编号指针；措辞漂移（「不可逆」vs「不可回滚或改写历史 git」）已消除 | 残留 7 技能 | 2027-03-09 | 按 `gold` 既有指针范式逐处收敛：技能内只留本技能特有判据 ＋ 指回 principles，不复述通用措辞 |
 | D-17 | §技能面 权限面 | `allowed-tools` 用裸 `Bash`（等同不限子命令），与「必须备份／不静默覆盖」铁律冲突。`Bash(*)` 2 处已收窄为 `Bash(python:*) Bash(git:*)`（2026-12-09：`set-kai-mode`／`upgrade-kai-mode`） | 裸 `Bash` 8 处：`elite-team-intake`／`gold`／`harness-audit`／`how`／`kai-mode-sync`／`astryx-ui`／`prototype-demo`／`set-kai-mode/templates/verification-skill` | 2027-01-09 | 逐技能按实际命令面收窄到显式子命令；确需全量的补齐「备份先行」前置动作 |
 | D-18 | §技能面 数据字典内嵌 | 字段／参数／模板直接写在 SKILL.md 正文，无 references 外置 | `board` 12102 字符零 references、`fleet` 并发参数、`intake` 模板内联 | 2027-03-09 | 外置到技能内 references 子目录（字段表、并发参数表、模板各一件），正文只留判据与指针 |
 | D-19 | §技能面 薄件与机制复述 | 薄技能只有标题无判据；同一机制两处各写一遍 | `studio` 5 件（`producer` 831／`director` 792／`lead-artist` 792／`lead-writer` 759／`marketing` 746 字符）；`set-kai-mode`＋`upgrade-kai-mode` 机制复述合计 13.2k；`runbook` 1902 字符、0 强制词、0 references | 2027-03-09 | 薄件补可判判据或并入邻近件；机制留一处、另一处留指针 |
@@ -32,7 +32,7 @@
 ## 分组明细（按文件，取高频）
 
 - D-03 静默吞异常：`engine/memory/hindsight/memory_console.py`（3）、`engine/memory/hindsight/llama_embed_proxy.py`（2），其余 25 个文件各 1 处。
-- D-09 函数超长：`scripts/doctorlib/checks_contracts.py`（4）、`scripts/build_kai_mode_map.py`（`collect` 287 行、`render` 408 行）、`scripts/dream.py`、`scripts/output-contract.py`、`core/skills/set-kai-mode/scripts/magpie-sync.py`、`engine/coding/cli.py` 各 2 处。
+- D-09 函数超长：`scripts/doctorlib/checks_contracts.py`（4）、`scripts/build_kai_mode_map.py`（`collect` 287 行、`render` 408 行）、`scripts/dream.py`、`scripts/output-contract.py`、`skills/set-kai-mode/scripts/magpie-sync.py`、`engine/coding/cli.py` 各 2 处。
 - D-10 嵌套超深：`scripts/output-contract.py`（3）、`scripts/doctorlib/{checks_contracts,checks_paths,checks_roles}.py` 各 3 处。
 - D-12 盘符路径：`.coding/dispatch.py`、`.coding/gen-rules.py`、`scripts/downstream-sync.py`、`scripts/render-openbot.py`、`engine/memory/memory_paths.py`、`engine/memory/hindsight/{eg2_embedding_server,memory_console}.py`、`scripts/doctorlib/checks_paths.py`、`scripts/tests/{test_hostguard,test_roles}.py`。
 

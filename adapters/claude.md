@@ -31,7 +31,7 @@ claude --help             # 现场核对 plugin / agents / settings 相关 flag
 |---|---|---|---|
 | 插件清单 | `.claude-plugin/marketplace.json` ＋ `<plugin>/.claude-plugin/plugin.json` | 仓库根；作为本地 marketplace 交给宿主（`/plugin marketplace add <本仓路径>`，先按本机版本核对） | 插件名 `core`／`board`／`intake`／`ops`／`studio`／`engine` |
 | 技能 | `<plugin>/skills/<名>/SKILL.md` ＋ `scripts/`、`templates/`、`references/` | 项目 `.claude/skills/<名>/`；或中央库 `<...>/magpie/data/library/skills/<名>/`，宿主目录指向它 | 技能名；插件安装后按插件命名空间寻址 |
-| 默认入口 | 项目 `CLAUDE.md` / `AGENTS.md` 一段 ＋ `core/skills/gold/SKILL.md` | 项目根 | `/gold`；未点名其它技能时默认 |
+| 默认入口 | 项目 `CLAUDE.md` / `AGENTS.md` 一段 ＋ `skills/gold/SKILL.md` | 项目根 | `/gold`；未点名其它技能时默认 |
 | 子代理 | 宿主原生 `.claude/agents/<名>.md`（可选，宿主自有格式） | 项目 `.claude/agents/` | 宿主 agent 名 |
 
 - **不装全局**：`.claude/agents/` 与 `.claude/skills/` 只在项目级装，避免和用户其它框架的同名项打架。
@@ -47,7 +47,7 @@ claude --help             # 现场核对 plugin / agents / settings 相关 flag
 ```bash
 cd <项目仓根>
 claude
-# 会话内：未点名其它技能时，读取并执行 core/skills/gold/SKILL.md 全文；
+# 会话内：未点名其它技能时，读取并执行 skills/gold/SKILL.md 全文；
 # 你的会话名是 cc-gold-<时间戳>；只做该文件写的动作。
 ```
 
@@ -64,7 +64,7 @@ claude -p "读取并执行 <项目仓根>/.claude/skills/gold/SKILL.md 全文；
 ## 开票归属钩子（PreToolUse）
 
 `gh` 落在哪仓看 cwd：在项目仓里跑 `gh issue create` 就把票开到项目仓。治法是宿主钩子拒掉缺 `--repo` 的开票命令；
-判据住 `core/skills/set-kai-mode/scripts/issue-guard.py`，**只在 `set-kai-mode` 第 6 步安装**，本文件只写接法与验收。
+判据住 `skills/set-kai-mode/scripts/issue-guard.py`，**只在 `set-kai-mode` 第 6 步安装**，本文件只写接法与验收。
 
 ```json
 {

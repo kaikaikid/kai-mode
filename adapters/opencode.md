@@ -32,7 +32,7 @@ opencode --version          # 本机实测 2.1.4
 
 ```bash
 opencode run --model <free-model> \
-  "读取并执行 <仓库>/core/skills/gold/SKILL.md 全文；只做该文件写的动作。" &
+  "读取并执行 <仓库>/skills/gold/SKILL.md 全文；只做该文件写的动作。" &
 ```
 
 - **仅人工执行**：由人手动运行。

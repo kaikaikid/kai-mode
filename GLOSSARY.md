@@ -44,9 +44,9 @@
   顶层调度者：把工作按域归属递给各项目线**队长**（康娜＝Kai-vass、莱恩＝Kai-mode、露伴＝创作域），无归属的自己上手。
   她不是可派发的子代理；`gold` 是身份无关的**接单方法正文**（接单／清场／施工／发货），同时是**全局默认入口**，不绑任何角色。
   旧的 `role_id=primary` 档位已随 ADR-0053 退役；「康娜＝默认入口」是过期口径。
-- **职能**：口语词，指领域层的职责正文——`core/skills/<domain>/SKILL.md`（warrior／druid／hunter／paladin）
+- **职能**：口语词，指领域层的职责正文——`skills/<domain>/SKILL.md`（warrior／druid／hunter／paladin）
   里的流程、判据、门禁与禁止项：一个能力域，无人物、无工牌、无记忆银行、不可派单。
-  `roles/functions/` 不存在、也不建——领域层就住 `core/skills/<domain>/`，再开一层即重复。
+  `roles/functions/` 不存在、也不建——领域层就住 `skills/<domain>/`，再开一层即重复。
   「职能子代理」「职能角色」两个旧说法指的是按 Profile 装配出的派发件——域名单正本 `adapters/profiles.json`， <!-- canon:allow-retired -->
   人物正文正本 `roles/role-instructions/<person_id>.md`，两者都不是 agents 目录。
 - **岗位**：角色落到「有人坐」的那一格，行业称 position。三件事齐了才算岗位：有册上人物、
@@ -67,11 +67,11 @@
   团队分支、账号分人、`project_registry`、`share` 暂不开。
 - **角色模板**：稳定的身份、职责、专业方法、行为边界与输出契约；版本化唯一正本，
   不承载派活规则、不授予权限。按 ADR-0034 拆为「底座／脸」两层，ADR-0059 D1 起**底座（职责正文）归领域层**
-  （`core/skills/<domain>/SKILL.md`），角色模板只留「脸」：身份、脾气、记忆、`domain_ids` 与权限边界；
+  （`skills/<domain>/SKILL.md`），角色模板只留「脸」：身份、脾气、记忆、`domain_ids` 与权限边界；
   v8 起正文都住 `roles/role-instructions/<person_id>.md`
   （`roles/canon/`、`roles/skins/`、`roles/persona/` 均已退役，目录已移入隔离区）。
 - **可派发角色**：按需调出的子代理，全部 `kind: specialist`，进宿主 agent 目录、可发现不求常驻。
-  职能名以 `adapters/profiles.json` 的 Profile 名单为唯一正本；七份模板住 `core/skills/set-kai-mode/agents/`，只是渲染素材，不是第二正本。装几份看产品形态：
+  职能名以 `adapters/profiles.json` 的 Profile 名单为唯一正本；七份模板住 `skills/set-kai-mode/agents/`，只是渲染素材，不是第二正本。装几份看产品形态：
   `bot` 类七份具名全装；`nonbot` 类只装有模板的四份（`researcher`／`architect`→`Plan`／
   `engineer`→`implementer`／`reviewer`），其余无模板不装。用户点名可调，侍从长也可自己派。
 - **产品形态**：`bot`（有 bot 身份、独立记忆库与在岗角色）与 `nonbot`（普通项目里当助手）两类。
@@ -166,9 +166,9 @@
   （对应 Matt Pocock Home Repo Pattern 的 home repo：唯一启动入口 ＋ 跨项目资源唯一家）；
   家即团部，不另设「家」这个新词条。旧名「冒险公会／酒馆冒险公会」退役，只作历史引用。 <!-- canon:allow-retired -->
 - **副本攻坚队（L1）**：一个长期项目（副本）对应一个团队实例；保存队长、固定/临时成员、项目资料、运行实例、工具权限与项目｜攻坚队记忆边界。旧称「项目冒险团」退役。 <!-- canon:allow-retired -->
-- **class_id**（已废止，ADR-0059 D1）：旧「职业模板」键——`roles/classes/` 永不创建。职责正文归领域层 `core/skills/<domain>/SKILL.md`，能力与域归属登记在 `manifests/capability-registry.json`；`adapters/role-person-ids.json` 里的 `class_id` 只是人物卡的历史字段，不表示存在职业模板层。 <!-- canon:allow-retired -->
+- **class_id**（已废止，ADR-0059 D1）：旧「职业模板」键——`roles/classes/` 永不创建。职责正文归领域层 `skills/<domain>/SKILL.md`，能力与域归属登记在 `manifests/capability-registry.json`；`adapters/role-person-ids.json` 里的 `class_id` 只是人物卡的历史字段，不表示存在职业模板层。 <!-- canon:allow-retired -->
 - **role_id**：角色/人物卡 ID，回答“是谁”：身份、背景、关系、稳定人格、语言习惯与行为底线；角色名与人物卡唯一。
-- **L0 职业模板（已废止）**：奇想师／萨满／大法师／工匠／游侠／德鲁伊／学者／圣骑士／守夜人九个空壳模板已收敛至场景层——`roles/scenes/` 七张场景卡（`ask`／`plan`／`work`／`design`／`ops`／`govern`／`review`），按 ADR-0058 D5 落地；`roles/classes/` 永不创建。队长不设模板，只是人身上的 `project_lead` 字段。职责正文归领域层 `core/skills/<domain>/SKILL.md`。 <!-- canon:allow-retired -->
+- **L0 职业模板（已废止）**：奇想师／萨满／大法师／工匠／游侠／德鲁伊／学者／圣骑士／守夜人九个空壳模板已收敛至场景层——`roles/scenes/` 七张场景卡（`ask`／`plan`／`work`／`design`／`ops`／`govern`／`review`），按 ADR-0058 D5 落地；`roles/classes/` 永不创建。队长不设模板，只是人身上的 `project_lead` 字段。职责正文归领域层 `skills/<domain>/SKILL.md`。 <!-- canon:allow-retired -->
 - **副本**：长期项目（由「项目」认领定义）；一个副本对应一支副本攻坚队。单次任务叫**票／任务**（`task_id`），run、验收与证据挂在票上。旧义「副本＝单次任务」已翻面。
 - **开刷**：开始执行一个任务/票；保留为现行流程用语。
 - **team_id**：副本攻坚队唯一标识；一项目一团时取 region-id；若放开一项目多团须另立 ADR。是项目记忆 namespace 的稳定来源。

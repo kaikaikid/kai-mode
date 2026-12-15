@@ -32,7 +32,7 @@ SCRIPTS_DIR = os.path.dirname(PKG_DIR)
 # 沿用原 doctor.py 口径：HERE 指 scripts/ 目录，仓根＝scripts/ 上一级
 HERE = SCRIPTS_DIR
 OWN_ROOT = os.path.abspath(os.path.join(HERE, ".."))
-MAGPIE_SYNC = os.path.join(OWN_ROOT, "core", "skills", "set-kai-mode", "scripts", "magpie-sync.py")
+MAGPIE_SYNC = os.path.join(OWN_ROOT, "skills", "set-kai-mode", "scripts", "magpie-sync.py")
 
 FRONTMATTER_ORDER = ("name", "status", "approved_by", "approved", "sources", "description", "version", "updated")
 
@@ -236,7 +236,7 @@ HOST_TOKENS = (
 
 
 # 安装器按宿主分腿，点名宿主是它的职责（各宿主 flag 仍应下沉 adapters，见体检 M2 未完成项）
-HOST_NEUTRAL_ALLOW = ("core/skills/set-kai-mode/",)
+HOST_NEUTRAL_ALLOW = ("skills/set-kai-mode/",)
 
 
 # 角色提示词指纹注释解析正则（落点对照门与自发现共用，只扫一次）。

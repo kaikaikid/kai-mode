@@ -91,7 +91,7 @@ GROUPS = (
         "points": (
             ("装上就能用（技能装配）",
              "把 SKILL.md 落到宿主的技能目录，宿主自己就能认出；装完不必重启。",
-             "manual/install.html、core/skills/*/SKILL.md"),
+             "manual/install.html、skills/*/SKILL.md"),
             ("插件（插件包）",
              "技能按域打成七个插件包，一个插件里放同一摊事的技能。",
              "registry.json、plugins/*/.claude-plugin/plugin.json"),
@@ -122,7 +122,7 @@ GROUPS = (
              "engine/、fleet jump"),
             ("门卫（独立审查子会话）",
              "换一段新上下文逐条对验收标准判 accept / return，不认主会话的口头总结。",
-             "core/skills/warrior/SKILL.md"),
+             "skills/warrior/SKILL.md"),
         ),
     },
     {
@@ -194,7 +194,7 @@ GROUPS = (
              "manual/plugins.html、registry.json"),
             ("正本指针（单一口径）",
              "同一事实只说一次：入口认 AGENTS.md，目录认 registry.json，方法认 SKILL.md。",
-             "AGENTS.md、registry.json、core/skills/*/SKILL.md"),
+             "AGENTS.md、registry.json、skills/*/SKILL.md"),
         ),
     },
 )
