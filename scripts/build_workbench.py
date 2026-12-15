@@ -75,10 +75,10 @@ VIEWER_PAGES = {
     "console": "ui/dist/memory-console.html",
 }
 
-VIEWER_BOOT_JS = """  var tpl = root.querySelector('template[id="wb-viewer-src-%s"]');
+VIEWER_BOOT_JS = """  var srcEl = root.querySelector('script.wb-viewer-src[data-viewer="%s"]');
   var fr = root.querySelector('iframe.wb-viewer');
-  if (tpl && fr && fr.getAttribute('data-loaded') !== '1') {
-    fr.srcdoc = tpl.innerHTML;
+  if (srcEl && fr && fr.getAttribute('data-loaded') !== '1') {
+    fr.srcdoc = JSON.parse(srcEl.textContent);
     fr.setAttribute('data-loaded', '1');
   }"""
 
@@ -237,7 +237,9 @@ SHELL_JS = """
     });
   }
   window.addEventListener('hashchange', function () {
-    var id = (location.hash || '').replace(/^#\/?/, '');
+    var raw = location.hash || '';
+    if (raw.indexOf('#/') !== 0) return;
+    var id = raw.replace(/^#\/?/, '');
     if (id && id !== current) go(id, true);
   });
   document.addEventListener('click', function (e) {
@@ -257,13 +259,13 @@ SHELL_JS = """
     activate(current);
   };
 
-  var start = (location.hash || '').replace(/^#\/?/, '');
+  var start = (location.hash || '').indexOf('#/') === 0 ? (location.hash || '').replace(/^#\/?/, '') : '';
   go(start || (flat[0] && flat[0].item.id), true);
 })();
 """
 
 STRIP_SELECTORS = re.compile(r"^(html|body|\*|:root)", re.I)
-DECL_RE = re.compile(r"--([a-z0-9-]+)\s*:[^;}]*;?")
+DECL_RE = re.compile(r"(?<![-\w])--([a-z0-9-]+)\s*:[^;}]*;?")
 COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
 SHELL_RE = re.compile(r"<div[^>]*data-kai-shell[^>]*>", re.I)
 
@@ -364,6 +366,66 @@ def rewrite_links(inner: str) -> str:
             return '%s="%s"' % (attr, target)
         return m.group(0)
     return re.sub(r'(href)="([^"]+)"', repl, inner)
+
+
+def _prefix_script_ids(js: str, ids: set, prefix: str) -> str:
+    for id_ in sorted(ids, key=len, reverse=True):
+        new = prefix + "-" + id_
+        js = js.replace('"' + id_ + '"', '"' + new + '"')
+        js = js.replace("'" + id_ + "'", "'" + new + "'")
+        js = js.replace('"#' + id_ + '"', '"#' + new + '"')
+        js = js.replace("'#" + id_ + "'", "'#" + new + "'")
+    return js
+
+
+def prefix_ids(text: str, prefix: str) -> str:
+    """把页内/模板内所有 id 与引用加页前缀，保证合并后全文档 id 唯一。"""
+    ids = set(re.findall(r'\bid="([^"]+)"', text))
+    if not ids:
+        return text
+
+    def mid(value: str) -> str:
+        return prefix + "-" + value if value in ids else value
+
+    text = re.sub(r'\bid="([^"]+)"', lambda m: 'id="%s"' % mid(m.group(1)), text)
+    text = re.sub(r'\b(href|xlink:href)="#([^"]+)"',
+                  lambda m: '%s="#%s"' % (m.group(1), mid(m.group(2))), text)
+    text = re.sub(r'url\(#([^)]+)\)', lambda m: 'url(#%s)' % mid(m.group(1)), text)
+    for attr in ("for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "list", "form", "headers"):
+        def repl(m, _attr=attr):
+            vals = " ".join(mid(v) for v in m.group(2).split())
+            return '%s="%s"' % (_attr, vals)
+        text = re.sub(r'\b(' + attr + r')="([^"]+)"', repl, text)
+    # 样式块里的 #id 选择器
+    def style_repl(m):
+        css = m.group(1)
+        for id_ in sorted(ids, key=len, reverse=True):
+            css = re.sub(r'(?<![\w-])#' + re.escape(id_) + r'(?![\w-])', '#' + prefix + '-' + id_, css)
+        return "<style>" + css + "</style>"
+    text = re.sub(r"<style[^>]*>(.*?)</style>", style_repl, text, flags=re.S | re.I)
+    # 脚本里引用的 id 字符串
+    def script_repl(m):
+        return m.group(1) + _prefix_script_ids(m.group(2), ids, prefix) + m.group(3)
+    text = re.sub(r"(<script[^>]*>)(.*?)(</script>)", script_repl, text, flags=re.S | re.I)
+    return text
+
+
+def dedupe_svg_ids(html: str) -> str:
+    """每个内联 SVG 的 id 加独立前缀（多图复用 arrowhead-* 时不再撞车）。"""
+    counter = [0]
+
+    def repl(m):
+        svg = m.group(0)
+        counter[0] += 1
+        pref = "svg%d-" % counter[0]
+        ids = set(re.findall(r'(?<![-\w])id="([^"]+)"', svg))
+        for id_ in sorted(ids, key=len, reverse=True):
+            svg = re.sub(r'(?<![-\w])id="' + re.escape(id_) + r'"', 'id="' + pref + id_ + '"', svg)
+            svg = svg.replace("url(#" + id_ + ")", "url(#" + pref + id_ + ")")
+            svg = svg.replace('href="#' + id_ + '"', 'href="#' + pref + id_ + '"')
+        return svg
+
+    return re.sub(r"<svg\b.*?</svg>", repl, html, flags=re.S | re.I)
 
 
 def split_scripts(html: str):
@@ -476,8 +538,8 @@ def build_pages(pages: dict, token_names: set):
             '<section class="wb-page" data-page="%s" data-src="%s" hidden>\n%s\n'
             '<div class="wb-viewer-host"><iframe class="wb-viewer" title="%s（交互视图）" '
             'sandbox="allow-scripts allow-same-origin allow-downloads" loading="lazy"></iframe>'
-            '</div>\n<template id="wb-viewer-src-%s">%s</template>\n</section>'
-            % (pid, src, bar, label, pid, viewer)
+            '</div>\n<script type="application/json" class="wb-viewer-src" data-viewer="%s">%s</script>\n</section>'
+            % (pid, src, bar, label, pid, json.dumps(viewer, ensure_ascii=False).replace("<", "\\u003c"))
         )
         scripts.append([pid, VIEWER_BOOT_JS % pid])
         meta[pid] = {"title": label, "src": src, "viewer": True}
@@ -486,13 +548,16 @@ def build_pages(pages: dict, token_names: set):
         if pid in VIEWER_PAGES:
             return take_viewer(pid, label, VIEWER_PAGES[pid])
         html = _read(os.path.join(ROOT, src))
-        inner = rewrite_links(strip_page_header(extract_shell(html)))
+        inner = dedupe_svg_ids(rewrite_links(strip_page_header(extract_shell(html))))
+        inner = prefix_ids(inner, pid)
+        page_ids = set(re.findall(r'\bid="([^"]+)"', inner))
         for css in collect_styles(html, token_names, pid):
             h = hashlib.sha256(css.encode("utf-8")).hexdigest()
             if h not in seen_css:
                 seen_css.add(h)
                 styles.append(css)
         for js in split_scripts(html):
+            js = _prefix_script_ids(js, page_ids, pid)
             h = hashlib.sha256(js.encode("utf-8")).hexdigest()
             if h in seen_script:
                 continue
