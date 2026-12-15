@@ -91,6 +91,19 @@ def _esc(text: str) -> str:
     return html.escape(str(text or ""), quote=True)
 
 
+def _inline(text: str) -> str:
+    """有限行内 Markdown：只认 [label](href)，href 限相对路径/http/https/#锚点。"""
+    raw = _esc(text)
+
+    def repl(m):
+        label, href = m.group(1), m.group(2)
+        if href.startswith(("javascript:", "data:")):
+            return label
+        return '<a href="' + href + '">' + label + "</a>"
+
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", repl, raw)
+
+
 def render_inner(spec: dict) -> str:
     out = ['<p class="kicker">' + _esc((spec.get("nav") or {}).get("group", "")) + "</p>"]
     out.append("<h1>" + _esc(spec["title"]) + "</h1>")
@@ -109,14 +122,14 @@ def render_inner(spec: dict) -> str:
             aid = (' id="' + _esc(b["id"]) + '"') if b.get("id") else ""
             out.append(f"<h{lvl}{aid}>{_esc(b.get('text', ''))}</h{lvl}>")
         elif t == "prose":
-            out.append("<p>" + _esc(b.get("text", "")) + "</p>")
+            out.append("<p>" + _inline(b.get("text", "")) + "</p>")
         elif t == "list":
             # 卡片列表：items 是 {title,text} 且非有序时，走 cards 布局（manual 既有样式）。
             items = b.get("items", [])
             if not b.get("ordered") and items and all(isinstance(x, dict) for x in items):
                 out.append('<div class="cards">')
                 for item in items:
-                    out.append('<div class="card"><h3>' + _esc(item.get("title", "")) + "</h3><p>" + _esc(item.get("text", "")) + "</p></div>")
+                    out.append('<div class="card"><h3>' + _inline(item.get("title", "")) + "</h3><p>" + _inline(item.get("text", "")) + "</p></div>")
                 out.append("</div>")
             else:
                 tag = "ol" if b.get("ordered") else "ul"
@@ -124,9 +137,9 @@ def render_inner(spec: dict) -> str:
                 out.append(f"<{tag}{cls}>")
                 for item in items:
                     if isinstance(item, dict):
-                        out.append("<li><h3>" + _esc(item.get("title", "")) + "</h3><p>" + _esc(item.get("text", "")) + "</p></li>")
+                        out.append("<li><h3>" + _inline(item.get("title", "")) + "</h3><p>" + _inline(item.get("text", "")) + "</p></li>")
                     else:
-                        out.append("<li>" + _esc(item) + "</li>")
+                        out.append("<li>" + _inline(item) + "</li>")
                 out.append(f"</{tag}>")
         elif t == "table":
             cols = b.get("columns", []) or []
@@ -148,7 +161,7 @@ def render_inner(spec: dict) -> str:
             out.append('<div class="callout" data-tone="' + _esc(b.get("tone", "info")) + '">')
             if b.get("title"):
                 out.append('<span class="label">' + _esc(b["title"]) + "</span>")
-            out.append("<p>" + _esc(b.get("text", "")) + "</p></div>")
+            out.append("<p>" + _inline(b.get("text", "")) + "</p></div>")
         elif t == "details":
             out.append('<details class="fold"><summary>' + _esc(b.get("summary", "")) + '</summary><div class="fold-body">')
             for nb in (b.get("blocks") or []):
@@ -200,7 +213,12 @@ def render_block(b: dict) -> str:
 
 def render_page(spec: dict) -> str:
     nav = spec.get("nav") or {}
-    active = "tickets" if spec["id"] == "manual-tickets" else spec["id"]
+    active = {
+        "manual-index": "what",
+        "manual-install": "install",
+        "manual-tickets": "tickets",
+        "manual-skills": "skills",
+    }.get(spec["id"], spec["id"])
     title = spec["title"]
     full_title = "kai-mode · " + title if not title.startswith("kai-mode") else title
     head_extra = ""
@@ -227,7 +245,13 @@ def main() -> int:
     print(f"[校验绿] {spec['id']} kind={spec['kind']} blocks={len(spec['blocks'])}")
     if a.check:
         return 0
-    out_path = a.out or os.path.join(ROOT, "manual", "tickets.html")
+    default_out = {
+        "manual-index": "index.html",
+        "manual-install": "install.html",
+        "manual-tickets": "tickets.html",
+        "manual-skills": "skills.html",
+    }.get(spec["id"], "tickets.html")
+    out_path = a.out or os.path.join(ROOT, "manual", default_out)
     html_text = render_page(spec)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(html_text)

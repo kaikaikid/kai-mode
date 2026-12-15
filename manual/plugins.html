@@ -94,6 +94,9 @@
   --gutter-inline: clamp(14px, 3vw, 26px);
   --gutter-wide: clamp(16px, 3vw, 44px);
   --container: 75rem;
+  /* 空态下压：空页/加载页把内容从视觉中线再往下压一档，避免首屏空得像断页。
+     观感值，不是间距档位；页面只许引用，不许再写 14vh 之类的一次性字面量。 */
+  --sp-empty-lift: 14vh;
 
   /* 动效 */
   --spring-pop: cubic-bezier(.34, 1.8, .5, 1);
@@ -1200,7 +1203,7 @@ pre code { padding: 0; border: 0; background: none; }
         </tbody>
       </table>
     </div>
-    <p>合计 42 份插件技能（<code>core</code> 21 + <code>board</code> 1 + <code>intake</code> 1 + <code>ops</code> 2 + <code>studio</code> 13 + <code>engine</code> 3 + <code>dna</code> 1）。逐条清单见 <a href="skills.html">技能速查</a>。</p>
+    <p>合计 43 份插件技能（<code>core</code> 22 + <code>board</code> 1 + <code>intake</code> 1 + <code>ops</code> 2 + <code>studio</code> 13 + <code>engine</code> 3 + <code>dna</code> 1）。逐条清单见 <a href="skills.html">技能速查</a>。</p>
 
     <h2>三层打包边界</h2>
     <div class="cards">

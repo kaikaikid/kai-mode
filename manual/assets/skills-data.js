@@ -174,6 +174,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "smith",
+    "oneLine": "代码分析→结构化数据→门禁校验→可交互交付物，四阶段一条链。",
+    "trigger": "出架构图／结构快照／架构诊断／\"把这张图画出来\"／\"结构页又崩了\"／",
+    "command": "",
+    "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "staff",
     "oneLine": "参谋部：把模糊需求收敛成规划表与拆票草案。",
     "trigger": "由鲨鱼妹调用；说「先规划」「想清楚再做」",

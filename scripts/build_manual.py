@@ -61,6 +61,15 @@ PAGES = [
      "七个插件怎么打包、怎么装进六家宿主。"),
 ]
 
+# page-spec v0 已接管的页：正文源是 ui/artifacts/<id>.spec.json，由
+# scripts/render_page_spec.py 统一渲染；build_manual 不再从 _legacy 覆盖它们。
+SPEC_PAGES = {
+    "index.html": "ui/artifacts/index.spec.json",
+    "install.html": "ui/artifacts/install.spec.json",
+    "tickets.html": "ui/artifacts/tickets.spec.json",
+    "skills.html": "ui/artifacts/skills.spec.json",
+}
+
 # 已失效的 artifact 发布地址 → 本地页（手册是唯一入口，不允许挂死链）
 DEAD_ARTIFACTS = {
     "http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/": "troubleshooting.html",
@@ -218,11 +227,21 @@ def build_one(name: str, active: str, title: str, subtitle: str) -> str:
 
 
 def main(argv: list[str]) -> int:
+    import render_page_spec as _rps
     ensure_legacy()
     check_only = "--check" in argv
     written, stale = [], []
     for name, active, title, subtitle in PAGES:
-        doc = build_one(name, active, title, subtitle)
+        if name in SPEC_PAGES:
+            spec_path = os.path.join(ROOT, *SPEC_PAGES[name].split("/"))
+            spec = json.load(open(spec_path, encoding="utf-8"))
+            problems = _rps.validate(spec)
+            if problems:
+                print("page-spec 校验红：" + name + "：" + "；".join(problems))
+                return 1
+            doc = _rps.render_page(spec)
+        else:
+            doc = build_one(name, active, title, subtitle)
         target = os.path.join(MANUAL, name)
         old = _read(target) if os.path.exists(target) else ""
         if old == doc:

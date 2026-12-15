@@ -163,15 +163,15 @@ def main() -> int:
 
     for plugin in plugins:
         plugin_dir = ROOT / plugin["source"].lstrip("./")
-        skills_dir = plugin_dir / "skills"
-        if not skills_dir.is_dir():
-            continue
         commands = command_map(plugin_dir)
-
-        for skill_dir in sorted(skills_dir.iterdir()):
-            skill_file = skill_dir / "SKILL.md"
+        # 2026-12-15 迁移后技能正本统一在顶层 skills/<名>/，按 registry.json
+        # 的 skills[].plugin / path 归属分组；插件目录不再带 skills/。
+        plugin_skills = [s for s in registry.get("skills", []) if s.get("plugin") == plugin["name"]]
+        for entry in sorted(plugin_skills, key=lambda s: s.get("name", "")):
+            skill_file = ROOT / entry["path"] / "SKILL.md"
             if not skill_file.is_file():
                 continue
+            skill_dir = skill_file.parent
             front = parse_frontmatter(read_text(skill_file))
             skill = clean_text(front.get("name", "")) or skill_dir.name
             version = clean_text(front.get("version", ""))
