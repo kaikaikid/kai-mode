@@ -83,8 +83,8 @@
 > 试点产物（kai-mode 自己，G3 九步映射）见 `projects/kai-mode/`（档案、映射、例外三份已落桩）。
 > 中央指针见 `docs/governance/registry/projects.json`（Registry 生成物内）。
 
-- 项目仓：`docs/governance/project-profile.json`、`adopted-standards.md`、`exceptions.md`、ADR。
-- 中央仓：`projects/registry.json` 只存指针与摘要，脚本汇总，不复制正文。
+- 项目仓：档案见 `projects/<项目>/project-profile.json`（kai-mode 试点：projects/kai-mode/project-profile.json）、`adopted-standards.md`、`exceptions.md`、ADR。
+- 中央仓：指针见 `docs/governance/registry/projects.json`，只存指针与摘要，脚本汇总，不复制正文。
 - ADR 只记重大决策（采用/裁剪/例外、重大技术选择）。
 - 审批按一人规模塌缩：可逆、有脚本校验的日常事维护 AI 直接做并留证据；新团队或新外部服务、削弱 Invariant 的例外、退役共享正本、权限与不可逆操作必须主人批；提出者不审自己。
 - 项目档案增加 agent 清单与写权限人；写路径单线程（v1.1）。

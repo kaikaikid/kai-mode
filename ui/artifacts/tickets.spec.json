@@ -1,0 +1,146 @@
+{
+  "specVersion": "0",
+  "kind": "doc",
+  "id": "manual-tickets",
+  "title": "开票与施工",
+  "summary": "开票 → 施工 → 审查 → 发货，一条线走完的最小例子。\n\n一张票从「我想要」走到「已发货」，中间只有六步。你真正要做的，通常只是回答几个问题、拍一次板，然后等康娜回报。",
+  "nav": {
+    "group": "日常",
+    "label": "开票与施工",
+    "order": 3,
+    "icon": "tickets"
+  },
+  "meta": {
+    "source": "manual/tickets.html",
+    "dataHash": "sha256:old-tickets-2026-12-15",
+    "generatedAt": "2026-12-15T16:00:00+08:00",
+    "owner": "kai-mode"
+  },
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "开票与施工完成路径",
+      "id": "steps"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "title": "说需求",
+          "text": "把想要的东西用一句话说出来，交给康娜。需求大、方向未定时，它会问你不超过五个大方向的问题，每题都带推荐答案；答完你拍一次板。"
+        },
+        {
+          "title": "康娜开票",
+          "text": "康娜把需求整理成一张能执行的票：目标、验收标准、允许改什么、禁止改什么、怎么验证、依赖与红线。票会进 Issue。"
+        },
+        {
+          "title": "你选普通还是加急",
+          "text": "普通 run 排队等槽位；加急 run 走预留槽，不抢普通 run。两种都只有康娜一个发货口。"
+        },
+        {
+          "title": "康娜开 run",
+          "text": "康娜执行 fleet jump：一个 issue 一个 run，建独立 worktree 与分支，然后按任务图派子会话。"
+        },
+        {
+          "title": "子会话施工 + 门卫审查",
+          "text": "施工子会话在 run 的 worktree 里改；门卫用另一段新上下文只读审查，逐条对 AC 出 accept / return。施工者不得自审。"
+        },
+        {
+          "title": "康娜发货",
+          "text": "康娜在 G2 合并到 base、跑一次收尾门、push 一次、关票。这里只有康娜能做。"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "三层，权限分得很死",
+      "id": "layers"
+    },
+    {
+      "type": "table",
+      "columns": [
+        {
+          "key": "role",
+          "label": "角色",
+          "format": "text"
+        },
+        {
+          "key": "owns",
+          "label": "只负责",
+          "format": "text"
+        },
+        {
+          "key": "never",
+          "label": "绝不做",
+          "format": "text"
+        }
+      ],
+      "rows": [
+        {
+          "role": "康娜",
+          "owns": "对话、判断、开票、开 run、清场、发货、回报",
+          "never": "写产品代码、替用户做产品取舍"
+        },
+        {
+          "role": "施工子会话",
+          "owns": "按 brief 改代码、跑验证、提交到 run 分支",
+          "never": "push、合并、关票、改 state.json"
+        },
+        {
+          "role": "门卫审查",
+          "owns": "新上下文只读，逐条对 AC 出 accept / return",
+          "never": "复用施工上下文、替自己下结论"
+        },
+        {
+          "role": "执行内核",
+          "owns": "状态推进、槽位、worktree、验收、发货",
+          "never": "规划与产品判断"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "title": "为什么要分这么死",
+      "text": "施工的人容易「觉得自己做对了」；所以审查必须换一段新上下文，不能自己审自己。康娜独占推送和关票，是为了让「发货」只有一个出口。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "你会看到什么",
+      "id": "visible"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Issue 与 run 状态：票面写验收；.coding/runs/<run>/state.json 写阶段、任务、断点。状态只由 fleet 写。",
+        "run 状态：谁在跑哪个 run、哪个任务、占哪个槽位；fleet status 一眼看完。",
+        "分支与提交：代码只在 run 分支里，不在聊天里；康娜发货时才合并、推送。"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "卡住了会怎样",
+      "id": "stuck"
+    },
+    {
+      "type": "prose",
+      "text": "子会话超时或崩溃会自动重试；再失败转 blocked，保留产出。merge 冲突自动 rebase 一次；仍冲突转 blocked。红线（花钱、对外发布、不可逆、删未提交内容）只停当前 run，并且必须报人。"
+    },
+    {
+      "type": "details",
+      "summary": "给技术同事：协议与判词",
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "执行内核正本：engine/skills/fleet/SKILL.md。关键是三段：子会话报告固定字段 result/files_changed/verification/open_questions/notes，报告与 diff 必须对得上；门卫审查用新上下文只读逐条对 AC 出 accept/return 与证据；隔离是一个 run 一棵 worktree、一个分支、一组 touchset，touchset 重叠的 run 排队。入口：用户只跟康娜说话；施工由 fleet jump 起子会话。没有角色之间的唤醒，也没有康娜定时器。"
+        }
+      ]
+    }
+  ]
+}
