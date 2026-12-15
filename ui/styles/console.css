@@ -1,0 +1,107 @@
+
+.kc-bar { justify-content: flex-start; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
+.kai-tab[aria-selected="true"] { background:var(--paper); color:var(--ink); box-shadow:var(--shadow-float); }
+.kc-pane { display: none; }
+.kc-pane.is-on { display: block; }
+.kc-home { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto;
+  gap: var(--sp-3); height: calc(100vh - 200px); min-height: 420px; overflow: hidden; }
+.kc-panorama { margin:0; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.kc-panorama svg { width: 100%; height: 100%; max-height: 100%; }
+.kc-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+.kc-advice { display: flex; align-items: center; gap: var(--sp-2); margin:0; }
+.kc-stamp { margin:0; }
+.kc-foot { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.kc-degrade { margin-top: var(--sp-3); }
+
+/* 三色状态点：红＝失败、黄＝跳过、绿＝通过；颜色一律吃 tokens，不写死。 */
+.kc-dot { display: inline-block; width: .62em; height: .62em; border-radius:var(--r-round);
+  margin-right: var(--sp-2); vertical-align: middle; background:var(--ink-28); }
+.kc-dot--red { background:var(--wine); }
+.kc-dot--yellow { background:var(--ochre); }
+.kc-dot--green { background:var(--olive); }
+
+/* 取不到数据的统一样子：说清楚，不冒充零值。 */
+.kc-miss { color:var(--ink-55); font-style: italic; margin: var(--sp-1) 0; }
+.kc-chip--miss { border-style:dashed; color:var(--ink-55); }
+.kc-src { display: inline; }
+.kc-src > summary { cursor: pointer; color:var(--ink-72); }
+.kc-src > summary:hover { color:var(--ink); }
+
+/* 服务台：每个服务一行，状态由本页探活填，命令可复制。 */
+.kc-svc-list { list-style: none; margin: var(--sp-2) 0; padding:0; display: grid; gap: var(--sp-2); }
+.kc-svc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2);
+  padding: var(--sp-1) 0; border-bottom:1px dashed var(--line); }
+.kc-svc-row:last-child { border-bottom:0; }
+.kc-svc-name { font-weight: 600; }
+.kc-svc-state[data-state="ok"] { color:var(--olive); }
+.kc-svc-state[data-state="miss"] { color:var(--wine); }
+.kc-svc-state[data-state="wait"] { color:var(--ink-55); }
+.kc-svc-row code { font-family: var(--font-mono); font-size: var(--fs-meta);
+  background:var(--soft); padding: var(--sp-1) var(--sp-2); border-radius:var(--r-input); }
+
+/* 任务看板泳道：五步链一格一列，卡流各自滚动，票卡点开看判据与来源。
+   色值一律吃 tokens，字号一律用 --fs-*（ui 门禁按这条口径扫产物）。 */
+.kc-kb-board { display: flex; gap: var(--sp-3); align-items: flex-start; overflow-x: auto;
+  padding: var(--sp-1) var(--sp-1) var(--sp-3); scroll-snap-type: x proximity; scrollbar-gutter: stable; }
+.kc-kb-col { flex: 0 0 17rem; min-width: 15rem; max-width: 20rem; display: flex; flex-direction: column;
+  max-height: clamp(20rem, 58vh, 44rem); background:var(--soft); border-radius:var(--r-card);
+  scroll-snap-align: start; }
+.kc-kb-col--off { background:var(--paper); border:1px dashed var(--line); }
+.kc-kb-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border-bottom:1px solid var(--line); }
+.kc-kb-name { font-size: var(--fs-label); font-weight: 600; letter-spacing: .04em; color:var(--ink-72); }
+.kc-kb-cnt { font-size: var(--fs-meta); font-variant-numeric: tabular-nums; color:var(--ink-55);
+  background:var(--paper); border-radius:var(--r-input); padding: var(--sp-1) var(--sp-2); }
+.kc-kb-cards { flex: 1; min-height: 4rem; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3); }
+.kc-kb-card { margin: 0 0 var(--sp-1); padding: var(--sp-2) var(--sp-3); background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--r-inner); box-shadow:var(--shadow-float); }
+.kc-kb-card:hover { border-color:var(--ink-28); }
+.kc-kb-card > summary { display: block; list-style: none; cursor: pointer; }
+.kc-kb-card > summary::-webkit-details-marker { display: none; }
+.kc-kb-ttl { display: block; font-size: var(--fs-body); line-height: 1.45; color:var(--ink); }
+.kc-kb-no { margin-right: var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-meta);
+  font-weight: 600; color:var(--wine); }
+.kc-kb-no--miss { color:var(--ink-42); font-style: italic; }
+.kc-kb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1);
+  margin-top: var(--sp-1); font-size: var(--fs-meta); color:var(--ink-55); }
+.kc-kb-own { font-weight: 600; color:var(--ink); }
+.kc-kb-msl, .kc-kb-tag { padding: 0 var(--sp-2); border:1px solid var(--line); border-radius:var(--r-input); }
+.kc-kb-age { margin-left: auto; font-variant-numeric: tabular-nums; }
+.kc-kb-kv { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--sp-1) var(--sp-2);
+  margin-top: var(--sp-2); padding-top: var(--sp-2); border-top:1px dashed var(--line);
+  font-size: var(--fs-meta); }
+.kc-kb-k { color:var(--ink-55); }
+.kc-kb-v { color:var(--ink-72); overflow-wrap: anywhere; }
+.kc-kb-why { margin: var(--sp-1) 0 0; font-size: var(--fs-meta); color:var(--ink-55); line-height: 1.45; }
+.kc-kb-link { font-size: var(--fs-meta); color:var(--wine); }
+.kc-kb-empty { margin:0; padding: var(--sp-2); font-size: var(--fs-meta); color:var(--ink-42); font-style: italic; }
+
+/* 键盘可达：所有可聚焦元素都要看得见描边。 */
+a:focus-visible, button:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible, input:focus-visible, select:focus-visible {
+  outline:2px solid var(--wine); outline-offset: 2px; border-radius:var(--r-input);
+}
+.kai-tab:focus-visible { outline-offset: 3px; }
+
+/* 动效降级：连 SVG 里的动画与过渡一起停，不只是 CSS 过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  svg animate, svg animateTransform, svg animateMotion { display: none; }
+  svg[class], .kc-panorama svg * { animation: none !important; transition: none !important; }
+  .kai-tab, .kai-card { transition: none !important; }
+}
+
+@media (max-width: 900px) {
+  .kc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-kb-col { flex-basis: 15rem; max-height: 60vh; }
+  .kc-home { height: auto; min-height: 0; overflow: visible; }
+  .kc-panorama svg { height: auto; }
+  .kc-bar { gap: var(--sp-1); }
+  .kai-card { overflow-x: auto; }
+  .kai-table { min-width: 32rem; }
+  .kc-svc-row code { width: 100%; }
+}

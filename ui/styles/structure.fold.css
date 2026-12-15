@@ -1,0 +1,14 @@
+
+.wrap{padding-top: var(--sp-2)}
+header h1{font-size:var(--fs-page-title);margin:0}
+header h1 small{font-size:var(--fs-meta);margin-left: var(--sp-2)}
+.hintbar{margin: var(--sp-3) 0 var(--sp-2);padding: var(--sp-2) var(--sp-3);font-size:var(--fs-meta);line-height:1.5}
+.flow{margin: var(--sp-1) 0 var(--sp-1)}
+.flow h2{margin: var(--sp-1) 0 var(--sp-1);font-size:var(--fs-card-title)}
+.flow-svg{margin: var(--sp-1) 0 var(--sp-2);padding: var(--sp-2) var(--sp-2) var(--sp-1)}
+.flow-svg .fgoal{margin: 0 var(--sp-1) var(--sp-2);gap: var(--sp-2)}
+.flow-svg .fgoal a{font-size:var(--fs-label);padding: var(--sp-1) var(--sp-2)}
+.flow-svg svg{width:min(100%,calc((100vh - 160px) * 1.571428));margin: 0 auto}
+.meta-facts{margin: var(--sp-3) 0 var(--sp-1)}
+.scope{margin: var(--sp-4) 0 var(--sp-5)}
+@media (max-width:780px){.flow-svg svg{width:100%}}

@@ -85,6 +85,7 @@ EXPECTED_IDS = [
     "host-root-links",
     "ui-single-source",
     "ui-legacy-palette",
+    "ui-dangling-tokens",
     "ui-scale",
     "ui-registry",
     "artifact-fresh",

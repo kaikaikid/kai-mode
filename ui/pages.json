@@ -1,7 +1,7 @@
 {
   "version": 2,
   "generated_by": "ui/pages.json · kai-mode UI 统一改造唯一页面注册表",
-  "note": "所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。同一 id 在 entries 与 nav 里必须指向同一 href；标了 kai-retired 的页不得再出现在 nav 里。",
+  "note": "所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。同一 id 在 entries 与 nav 里必须指向同一 href；标了 retired 的页不得再出现在 nav 里。",
   "artifact_host": "http://127.0.0.1:3425/a/",
   "entries": [
     {

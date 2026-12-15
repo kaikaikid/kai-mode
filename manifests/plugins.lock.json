@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "72c09d5c5e46a8113d05f4adf074d7df374174f37b11f4dbe20af8f461910c26",
+      "digest": "4393dc3a3a5eddbd1613cdc9b03c26bedc8799e49268d11abea521c782cb1300",
       "skills": {
         "board": "1.8.0"
       },
@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "1b0aabee4c715aa7fc100906c6793bf75edcb41aed1332266d89f4b5ea4ddcbf",
+      "digest": "5ac604654df4e9f3341067fc13b29cfc1c016d1a1f05fe52a72625b00f5e3d7c",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -58,8 +58,8 @@
       "audited_on": null
     },
     "dna": {
-      "version": "0.1.0",
-      "digest": "41d3f15cd0dcbcd9afcffb8891f9cc551a46433e4b2b2b3ec0ac439ebe81ea54",
+      "version": "0.1.1",
+      "digest": "b05cd8e38fb0a961a7e8811cbf08f2b595bef7dd48b2b5a475062779ba7d735b",
       "skills": {
         "dna-flywheel": "0.1.0"
       },
@@ -70,7 +70,7 @@
     },
     "engine": {
       "version": "0.7.0",
-      "digest": "d383284d89b8216665cbd6d5b9d679b6afea2daab0d94fbbb9d4fce0bfe20fe8",
+      "digest": "1fdf779f8b0bc275bbf3c9916e13ca0cebcd02f79dfd456dc1dbb18b0c3220c6",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",

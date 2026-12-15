@@ -69,6 +69,8 @@ python <框架仓>/scripts/init-project.py --repo <项目根>
 v8 装配口径：装「核心协议 ＋ 角色指令 ＋ Profile」三层。装载器已退役——`render-roles.py` 只剩
 `validate`／`profiles`／`prompt --profile <id>`（现读现拼，不落角色件）；`<项目>/.ai/roles/_primary.md`
 与 `<项目>/.ai/BOOTSTRAP.md` 两个旧落点不再生成，别照旧卡片找文件。
+角色指令正本一律「按人一份」：`roles/role-instructions/<person_id>.md`（本仓）；`adapters/role-hosts.json`
+里的 `primary` 键只声明宿主落点（会话提示词写进 `AGENTS.md`／`CLAUDE.md`／`prompt`），不产出角色文件。
 
 ## 原生子代理（没有这一层，走宿主命令腿）
 

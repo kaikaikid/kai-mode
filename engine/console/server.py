@@ -14,7 +14,7 @@ CORS：只认三个来源——artifact 外壳页的 null、magpie artifact 宿�
 不拿它当转发层（ADR-0057 D3-4）。
 
 用法：
-    python engine/console/server.py                 # 前台跑
+    python engine/console/server.py                 # 就地跑（不走守护进程）
     python engine/console/server.py --ensure        # 端口活着就退出 0（自启动件反复调用不叠加）
 """
 from __future__ import annotations

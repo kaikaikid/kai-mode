@@ -1,0 +1,51 @@
+<!-- 设计系统预览页正文：样式与标记都在仓内，build_ui.py 只读取拼接，不再写样式字符串 -->
+<div class="kai-grid">
+  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">门禁项</span><span class="kai-value">54</span><span class="kai-delta" data-tone="up">绿 52 · 红 0</span></div></div>
+  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">结构节点</span><span class="kai-value">26</span><span class="kai-delta">svg 1 · 图例 6</span></div></div>
+  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">页面</span><span class="kai-value">17</span><span class="kai-delta" data-tone="warn">收敛至 4</span></div></div>
+  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">色板</span><span class="kai-value">1</span><span class="kai-delta" data-tone="up">由 8 套统一</span></div></div>
+
+  <div class="kai-card kai-card--span6">
+    <h2>状态位</h2>
+    <div class="kai-state" style="background:var(--soft)">
+      <svg class="kai-bot" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21"/><circle class="kai-bot-eye" cx="15.4" cy="19.4" r="4"/><circle class="kai-bot-eye" cx="28.6" cy="19.4" r="4"/></svg>
+      <div><div class="kai-state-title">还没有内容</div><div class="kai-state-desc">空 / 载入 / 失败 / 成功四态共用这一套。</div></div>
+    </div>
+  </div>
+
+  <div class="kai-card kai-card--span6">
+    <h2>语义色</h2>
+    <p style="color:var(--ink-55);font-size:var(--fs-meta)">一个屏最多一个强调，颜色只用于状态与数据。</p>
+    <div class="kai-legend" style="margin-top:var(--sp-3)">
+      <span><i style="background:var(--ink)"></i>层 1 结构</span>
+      <span><i style="background:var(--olive)"></i>通过</span>
+      <span><i style="background:var(--ochre)"></i>需注意</span>
+      <span><i style="background:var(--lilac)"></i>AI 产物</span>
+      <span><i style="background:var(--wine)"></i>阻塞</span>
+    </div>
+  </div>
+
+  <div class="kai-card">
+    <h2>按钮与芯片</h2>
+    <p style="display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center;margin:0">
+      <button class="kai-btn kai-btn--primary" type="button">保存改动</button>
+      <button class="kai-btn" type="button">取消</button>
+      <span class="kai-chip" data-tone="ok">通过</span>
+      <span class="kai-chip" data-tone="fail">失败</span>
+      <span class="kai-chip" data-tone="warn">待复核</span>
+      <span class="kai-chip" data-tone="ai">模型产出</span>
+    </p>
+  </div>
+
+  <div class="kai-card">
+    <h2>表格</h2>
+    <table class="kai-table">
+      <thead><tr><th>页面</th><th>形态</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="kai-key">manual/index.html</td><td>手写多页</td><td><span class="kai-dot" data-tone="warn"></span> 待迁移</td></tr>
+        <tr><td class="kai-key">structure-flow</td><td>单文件 + 内联 SVG</td><td><span class="kai-dot" data-tone="warn"></span> 待迁移</td></tr>
+        <tr><td class="kai-key">ui/tokens.css</td><td>唯一令牌</td><td><span class="kai-dot" data-tone="ok"></span> 已就位</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

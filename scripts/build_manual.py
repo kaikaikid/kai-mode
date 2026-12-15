@@ -68,25 +68,15 @@ DEAD_ARTIFACTS = {
     "file:///D:/kaikaikid/tools/kai-mode/manual/index.html": "index.html",
 }
 
-SHELL_FIT_CSS = """
-/* ===== 统一外壳适配（生成期注入，勿手改） ===== */
-.kai-main-body > .page,
-.kai-main-body .page {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0 0 48px;
-}
-.kai-main-body .page > h1 { display: none; }
-.kai-main-body .page > .pager,
-.kai-main-body .page > .page-foot { display: none; }
-.kai-main-body .page > :first-child { margin-top: 0; }
-.kai-main-body .lede { max-width: 68ch; }
-.kai-main-body .page-toc, .kai-main-body .to-top { display: none; }
-@media (max-width: 900px) {
-  .kai-main-body .page { padding-bottom: 32px; }
-}
-"""
+# 页面样式只认仓内 .css 文件：生成器不写样式字符串，只读取拼接。
+_STYLE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "styles"))
+
+
+def _style(name):
+    with open(os.path.join(_STYLE_DIR, name), encoding="utf-8") as fh:
+        return fh.read()
+
+SHELL_FIT_CSS = _style("manual.shell-fit.css")
 
 SKILLS_FILTER_JS = """
 (function () {

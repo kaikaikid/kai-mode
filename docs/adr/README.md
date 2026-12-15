@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 60 份 ｜ accepted 57 ｜ proposed 2 ｜ retired 1
+共 61 份 ｜ accepted 58 ｜ proposed 2 ｜ retired 1
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -67,3 +67,4 @@
 | 0057 | 0057 控制台页面入口归属：只许 magpie artifacts 托管或 kai-studio 前端承载，禁第三种裸端口自建页 | accepted | [0057-console-entry-ownership-and-artifact-hosting.md](0057-console-entry-ownership-and-artifact-hosting.md) |
 | 0058 | 0058 开发流程回到 ADR 先行：理解→拆解→完成→提交合并推送，并承接本轮五项校准 | proposed | [0058-adr-first-development-flow-and-calibration.md](0058-adr-first-development-flow-and-calibration.md) |
 | 0059 | 0059 四层架构定案与工具层标签登记册 | proposed | [0059-four-layer-architecture-and-capability-registry.md](0059-four-layer-architecture-and-capability-registry.md) |
+| 0060 | 0060 round-exchange 契约归属与版本约定：正本随插件分发，两侧测试各守一半 | accepted | [0060-round-exchange-contract-home-and-versioning.md](0060-round-exchange-contract-home-and-versioning.md) |

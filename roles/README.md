@@ -101,7 +101,7 @@ summary_emoji: 🦈
 
 | profile_id | role | status | tier | 入口 |
 |---|---|---|---|---|
-| shark | ellen_joe | active | T0 | 全局唯一主入口 |
+| shark | ellen_joe | active | T0 | 全局唯一默认入口 |
 | kona | kona | active | T1 | 主线工程项目入口 |
 | reinhardt | reinhardt | active | T1 | 框架单仓与本机管理入口 |
 | araki | koichi_araki | active | T1 | 创作域入口 |

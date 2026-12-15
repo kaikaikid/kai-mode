@@ -1,0 +1,7 @@
+
+body{padding-left:0;background:var(--paper)}
+.kai-main .wrap{max-width:none;margin:0;padding:0}
+.kai-main > header h1{font-size:var(--fs-page-title)}
+.kai-main > header p{color:var(--ink-55);font-size:var(--fs-meta)}
+.kai-sidebar{margin-bottom:0}
+@media (max-width:960px){body{padding-left:0}.kai-main .wrap{max-width:none}}

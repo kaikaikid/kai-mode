@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -198,58 +199,8 @@ def document(title: str, active: str, inner: str, subtitle: str = "", theme_colo
     )
 
 
-PREVIEW_INNER = """
-<div class="kai-grid">
-  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">门禁项</span><span class="kai-value">54</span><span class="kai-delta" data-tone="up">绿 52 · 红 0</span></div></div>
-  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">结构节点</span><span class="kai-value">26</span><span class="kai-delta">svg 1 · 图例 6</span></div></div>
-  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">页面</span><span class="kai-value">17</span><span class="kai-delta" data-tone="warn">收敛至 4</span></div></div>
-  <div class="kai-card kai-card--span3"><div class="kai-stat"><span class="kai-label">色板</span><span class="kai-value">1</span><span class="kai-delta" data-tone="up">由 8 套统一</span></div></div>
-
-  <div class="kai-card kai-card--span6">
-    <h2>状态位</h2>
-    <div class="kai-state" style="background:var(--soft)">
-      <svg class="kai-bot" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21"/><circle class="kai-bot-eye" cx="15.4" cy="19.4" r="4"/><circle class="kai-bot-eye" cx="28.6" cy="19.4" r="4"/></svg>
-      <div><div class="kai-state-title">还没有内容</div><div class="kai-state-desc">空 / 载入 / 失败 / 成功四态共用这一套。</div></div>
-    </div>
-  </div>
-
-  <div class="kai-card kai-card--span6">
-    <h2>语义色</h2>
-    <p style="color:var(--ink-55);font-size:12px">一个屏最多一个强调，颜色只用于状态与数据。</p>
-    <div class="kai-legend" style="margin-top:12px">
-      <span><i style="background:var(--ink)"></i>层 1 结构</span>
-      <span><i style="background:var(--olive)"></i>通过</span>
-      <span><i style="background:var(--ochre)"></i>需注意</span>
-      <span><i style="background:var(--lilac)"></i>AI 产物</span>
-      <span><i style="background:var(--wine)"></i>阻塞</span>
-    </div>
-  </div>
-
-  <div class="kai-card">
-    <h2>按钮与芯片</h2>
-    <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0">
-      <button class="kai-btn kai-btn--primary" type="button">保存改动</button>
-      <button class="kai-btn" type="button">取消</button>
-      <span class="kai-chip" data-tone="ok">通过</span>
-      <span class="kai-chip" data-tone="fail">失败</span>
-      <span class="kai-chip" data-tone="warn">待复核</span>
-      <span class="kai-chip" data-tone="ai">模型产出</span>
-    </p>
-  </div>
-
-  <div class="kai-card">
-    <h2>表格</h2>
-    <table class="kai-table">
-      <thead><tr><th>页面</th><th>形态</th><th>状态</th></tr></thead>
-      <tbody>
-        <tr><td class="kai-key">manual/index.html</td><td>手写多页</td><td><span class="kai-dot" data-tone="warn"></span> 待迁移</td></tr>
-        <tr><td class="kai-key">structure-flow</td><td>单文件 + 内联 SVG</td><td><span class="kai-dot" data-tone="warn"></span> 待迁移</td></tr>
-        <tr><td class="kai-key">ui/tokens.css</td><td>唯一令牌</td><td><span class="kai-dot" data-tone="ok"></span> 已就位</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-"""
+PREVIEW_BODY = os.path.join(os.path.dirname(TOKENS), "preview.body.html")
+PREVIEW_INNER = _read(PREVIEW_BODY)
 
 
 def build(write: bool = True) -> dict:
@@ -279,12 +230,217 @@ def build(write: bool = True) -> dict:
     }
 
 
-CSS_RULE_RE = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
-LITERAL_SIZE_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:px|rem|em|pt|%)|clamp\(|calc\(")
+# ───────────────────────── 样式面口径 ─────────────────────────
+# 约定：<style> 块与 style="" 属性是「页面样式面」，一律按声明级扫描；
+#       CSS 注释不计分（注释里的例子不是生效值）。
+STYLE_BLOCK_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
+STYLE_ATTR_RE = re.compile(r'style="([^"]*)"')
+CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+DECL_RE = re.compile(r"(--[a-zA-Z0-9-]+|[a-zA-Z-]+)\s*:\s*([^;{}]+)")
+HEX_RE = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
+RGB_ANY_RE = re.compile(r"\brgba?\(\s*\d", re.I)
+HSL_ANY_RE = re.compile(r"\bhsla?\(", re.I)
+VAR_REF_RE = re.compile(r"var\(\s*(--[a-z0-9-]+)")
+VAR_CALL_RE = re.compile(r"var\(\s*--[a-z0-9-]+\s*(?:,[^()]*)?\)")
+LITERAL_LEN_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:px|rem|em|pt|vw|vh|%)|calc\(|clamp\(|min\(|max\(")
+
+COLOR_PROPS = {
+    "color", "background", "background-color", "background-image", "border", "border-top",
+    "border-right", "border-bottom", "border-left", "border-color", "border-top-color",
+    "border-right-color", "border-bottom-color", "border-left-color", "outline",
+    "outline-color", "box-shadow", "text-shadow", "fill", "stroke", "stop-color",
+    "flood-color", "lighting-color", "caret-color", "accent-color", "column-rule-color",
+    "text-decoration-color", "-webkit-text-fill-color", "border-block", "border-inline",
+}
+RADIUS_PROPS = {
+    "border-radius", "border-top-left-radius", "border-top-right-radius",
+    "border-bottom-left-radius", "border-bottom-right-radius", "border-start-start-radius",
+    "border-start-end-radius", "border-end-start-radius", "border-end-end-radius",
+}
+TYPE_PROPS = {"font-size", "font"}
+# 间距档位只管“元素之间的呼吸”：gap / margin / padding。
+# 定位（top/right/bottom/left/inset）是几何位置，不是间距刻度，不纳入 --sp-* 判据；
+# 它仍会在“页面自建令牌”与私有机制变量里可见，不静默消失。
+SPACE_PROPS = {
+    "gap", "row-gap", "column-gap", "margin", "margin-top", "margin-right",
+    "margin-bottom", "margin-left", "padding", "padding-top", "padding-right",
+    "padding-bottom", "padding-left",
+}
+TEMPLATE_BLOCK_RE = re.compile(r"<template\b[^>]*>.*?</template>", re.S | re.I)
+SCALE_SELECTORS = ("body", "h1", "h2")  # 兼容旧接口；新判据覆盖全部 font-size
+
+
+KEYWORD_OK = {
+    "0", "auto", "none", "inherit", "initial", "unset", "revert", "normal",
+    "transparent", "currentcolor", "content-box", "border-box", "fit-content",
+    "max-content", "min-content",
+}
+
+# 内嵌载体的显式豁免：整块样式不属于本站色板，但**纳入统计并具名**，绝不静默剔除。
+EMBED_EXEMPT = {
+    "svg": "内联 SVG 图形（archify 导出的节点图）：图形的深色底与描边是图形数据的一部分，"
+           "按图例语义而非页面色板管理",
+    "template": "template 承载的第三方 viewer 文档（结构快照）：宿主只摆放不改写，"
+                "其样式属被承载文档",
+}
+
+# 退役留档页：已从导航摘除、不再发布，仅留证不再维护（checks_ui.RETIRED_DUPES 同一批）。
+EXEMPT_ARTIFACTS = {
+    "ui/dist/_verify_troubleshooting.html": "退役留证页（kai-retired）：迁移过程的对照快照，不发布、不参与阅读",
+    "manual/assets/full-map.html": "退役留档页（kai-retired）：被 ui/dist/structure-viewer.html 取代的旧全图",
+    "ui/dist/structure-viewer.html": "archify 导出的结构快照 viewer（被承载文档）：宿主只摆放不改写，"
+                                     "其样式与私有变量属导出件本身，与本站色板分账",
+}
+
+# 非构建产物：由常驻服务在运行时刷新，改源样式够不着当前这份文件。显式列出、纳入统计。
+RUNTIME_EXEMPT = {
+    "boards/kai-mode/index.html": "8892 看板服务运行时按 board/skills/board/boarddata/render.py 刷新，"
+                                  "非构建产物；源样式已收口，产物随下一次刷新生效",
+}
+
+_TOKEN_CACHE = {}
+
+
+def token_names() -> set:
+    """ui/tokens.css 里定义的令牌名集合（单一真源）。"""
+    if "names" not in _TOKEN_CACHE:
+        text = _read(TOKENS) if os.path.exists(TOKENS) else ""
+        _TOKEN_CACHE["names"] = set(re.findall(r"(--[a-z0-9-]+)\s*:", CSS_COMMENT_RE.sub("", text)))
+    return _TOKEN_CACHE["names"]
+
+
+def _css_of(text: str) -> str:
+    """把一段 HTML/CSS 文本压成待扫的 CSS 文本：<style> 内容 + style 属性值。"""
+    blocks = STYLE_BLOCK_RE.findall(text)
+    attrs = STYLE_ATTR_RE.findall(text)
+    if not blocks and not attrs:
+        return text  # 纯 .css 文件
+    return "\n".join(blocks + ["%s" % a for a in attrs])
+
+
+def split_surfaces(text: str) -> tuple:
+    """(页面样式面, {豁免类: [样式文本]})：先摘内嵌载体，再拿剩下的页面样式面。"""
+    exempt = {}
+    rest = text
+    for kind, pattern in (("template", TEMPLATE_BLOCK_RE),
+                          ("svg", re.compile(r"<svg\b.*?</svg>", re.S | re.I))):
+        found = pattern.findall(rest)
+        if found:
+            exempt.setdefault(kind, []).extend(found)
+            rest = pattern.sub("", rest)
+    return _css_of(rest), {k: _css_of("\n".join(v)) for k, v in exempt.items()}
+
+
+def _decls(css: str):
+    """逐条声明：跳过注释，跳过自定义属性定义（令牌定义处允许写字面值）。"""
+    body = CSS_COMMENT_RE.sub("", css)
+    for prop, val in DECL_RE.findall(body):
+        if prop.startswith("--"):
+            continue
+        # 值边界：遇到换行 / 尖括号 / 引号 / 注释就截断，避免把后面的正文当成样式值
+        val = re.split(r"[\n<>\"']|/\*", val)[0].strip()
+        yield prop.lower(), val
+
+
+def literal_color_hits(css: str) -> list:
+    """字面色值：hex / rgb() / hsl()。令牌定义处（--x: 值）不计。"""
+    out = []
+    for prop, val in _decls(css):
+        if prop not in COLOR_PROPS:
+            continue
+        for pat in (HEX_RE, RGB_ANY_RE, HSL_ANY_RE):
+            if pat.search(val):
+                out.append("%s: %s" % (prop, val[:48]))
+                break
+    return out
+
+
+def dangling_tokens(css: str, tokens=None) -> list:
+    """颜色/字号/圆角/间距类属性上引用了“全产物内都没有定义”的 var(--x)。
+
+    tokens 传入的是“令牌真源 + 本产物内自建定义”的并集：页内自建的机制变量（由 JS
+    或内联 style 赋值的几何量）不算悬空，但会单独计数进“页面自建令牌”，不会被吃掉。
+    """
+    tokens = token_names() if tokens is None else tokens
+    guard = COLOR_PROPS | RADIUS_PROPS | TYPE_PROPS | SPACE_PROPS
+    out = []
+    for prop, val in _decls(css):
+        if prop not in guard:
+            continue
+        for name in VAR_REF_RE.findall(val):
+            if name not in tokens:
+                out.append("%s: var(%s)" % (prop, name))
+    return out
+
+
+def private_mechanism_vars(css: str, tokens=None) -> list:
+    """非颜色/字号/圆角/间距用途的私有变量（动效/位移/尺寸机制），只统计不判红。"""
+    tokens = token_names() if tokens is None else tokens
+    guard = COLOR_PROPS | RADIUS_PROPS | TYPE_PROPS | SPACE_PROPS
+    out = []
+    for prop, val in _decls(css):
+        if prop in guard:
+            continue
+        for name in VAR_REF_RE.findall(val):
+            if name not in tokens:
+                out.append(name)
+    return out
+
+
+FLUID_RE = re.compile(r"\b(?:clamp|min|max|calc)\(")
+VIEWPORT_RE = re.compile(r"\d(?:vw|vh|vmin|vmax|dvw|dvh|svh|lvh|%)")
+
+
+def _is_fluid(val: str) -> bool:
+    """响应式流体值（clamp/calc 且含视口单位）不是硬档位：它随视口伸缩，没有固定刻度。"""
+    return bool(FLUID_RE.search(val)) and bool(VIEWPORT_RE.search(val))
+
+
+def scale_violations(css: str) -> list:
+    """字号 / 圆角 / 间距只认令牌：字面 px、半档、自造档位一律违规。"""
+    out = []
+    for prop, val in _decls(css):
+        low = val.lower()
+        if _is_fluid(val):
+            continue
+        if prop in TYPE_PROPS:
+            if not re.search(r"var\(\s*--fs-", val) and low not in KEYWORD_OK:
+                out.append("字号未引 --fs-*：%s: %s" % (prop, val[:40]))
+            elif LITERAL_LEN_RE.search(VAR_CALL_RE.sub("", val)):
+                out.append("字号字面量：%s: %s" % (prop, val[:40]))
+        elif prop in RADIUS_PROPS:
+            residue = VAR_CALL_RE.sub("", val)
+            if not re.search(r"var\(\s*--r-", val) and not re.fullmatch(r"[\s0]*", residue):
+                out.append("圆角未引 --r-*：%s: %s" % (prop, val[:40]))
+        elif prop in SPACE_PROPS:
+            residue = VAR_CALL_RE.sub("", val)
+            residue = re.sub(r"\b[a-zA-Z-]+\b", lambda m: "" if m.group(0).lower() in KEYWORD_OK else m.group(0), residue)
+            residue = re.sub(r"[\s0.,/;]*", "", residue)
+            if residue:
+                out.append("间距未引 --sp-*：%s: %s" % (prop, val[:40]))
+    return out
+
+
+def local_token_defs(text: str) -> set:
+    """产物内一切自定义属性定义（含 <style>、内联 style、脚本里 setProperty）。"""
+    return set(re.findall(r"(--[a-z0-9-]+)\s*:", CSS_COMMENT_RE.sub("", text)))
+
+
+def scan_css(css: str, tokens=None, local_defs=None) -> dict:
+    """单一样式面的全量判据结果（含内嵌载体的分类豁免与运行时产物分账）。"""
+    base = token_names() if tokens is None else set(tokens)
+    known = base | set(local_defs or ())
+    return {
+        "color": literal_color_hits(css),
+        "dangling": dangling_tokens(css, known),
+        "scale": scale_violations(css),
+        "private": private_mechanism_vars(css, known),
+        "local_tokens": sorted((set(local_defs or ()) - base)),
+    }
 
 
 def scan_text(text: str) -> dict:
-    """统计文本里的退役色命中：{形态: 次数}，形态形如 '#d97757' 或 'rgb(217,119,87)'。"""
+    """退役色值兼容接口（BANNED 黑名单）。新判据走 scan_css 的零字面口径。"""
     low = text.lower()
     hits = {}
     for hex_val in BANNED:
@@ -299,85 +455,142 @@ def scan_text(text: str) -> dict:
     return hits
 
 
-def _norm_selector(sel: str) -> str:
-    """选择器末位简单名：'html body' → 'body'，'h1:hover' → 'h1'。"""
-    sel = re.sub(r"::?[a-zA-Z-]+(\([^)]*\))?", "", sel)
-    m = re.search(r"([a-zA-Z][a-zA-Z0-9-]*)\s*$", sel.strip())
-    return m.group(1).lower() if m else ""
 
-
-def _is_pseudo_element(sel: str) -> bool:
-    """h1::before / h2::after 这类是伪元素，字号归伪元素自己，不算改写宿主。"""
-    return bool(re.search(r"::?(before|after|marker|first-line|first-letter|placeholder|selection|backdrop)\b",
-                          sel, re.I))
+def _strip_embedded_docs(text: str) -> str:
+    """兼容旧接口：只剥 template 载体。门禁统计改为显式豁免+计数，不再整块剔除。"""
+    return TEMPLATE_BLOCK_RE.sub("", text)
 
 
 def ui_scale_violations(css: str) -> list:
-    """页面自建 CSS 在 body/h1/h2 上写死字号 → 违规列表 [(选择器, 声明, 原因)]。"""
-    out = []
-    for rule in CSS_RULE_RE.finditer(css):
-        selectors = [s.strip() for s in rule.group(1).split(",")]
-        targets = [s for s in selectors
-                   if _norm_selector(s) in SCALE_SELECTORS and not _is_pseudo_element(s)]
-        if not targets:
+    """兼容旧接口：字号/圆角/间距的字面量违规（覆盖全部选择器，不再只限 body/h1/h2）。"""
+    return scale_violations(css)
+
+SCAN_STATIC = [
+    "kai-mode-manual.html",
+    "kai-mode-structure-flow.html",
+    "manual/index.html",
+    "manual/install.html",
+    "manual/others.html",
+    "manual/plugins.html",
+    "manual/progress.html",
+    "manual/skills.html",
+    "manual/studio.html",
+    "manual/tickets.html",
+    "manual/troubleshooting.html",
+    "manual/assets/full-map.html",
+    "manual/assets/manual.css",
+    "boards/kai-mode/index.html",
+    "state/jobs/dashboard.html",
+    "engine/memory/hindsight/ui/index.html",
+    "engine/memory/hindsight/console_artifact.html",
+    "console/dist/kai-console.html",
+    "workbench/dist/index.html",
+]
+# 发布产物按目录收口，避免新增页面漏扫（新增产物自动纳入，不再靠人工登记）。
+SCAN_GLOBS = (
+    "ui/dist/*.html",
+    "ui/dist/*.css",
+    "ui/artifacts/*.html",
+    "ui/styles/*.css",
+    "manual/*.html",
+    "console/dist/*.html",
+    "workbench/dist/*.html",
+)
+
+
+def scan_paths() -> list:
+    """全部发布产物 + 全部样式物理源 + 已登记页面，去重后返回相对路径。"""
+    rels = list(SCAN_STATIC)
+    for pattern in SCAN_GLOBS:
+        for abs_path in sorted(glob.glob(os.path.join(ROOT, pattern))):
+            rels.append(os.path.relpath(abs_path, ROOT).replace(os.sep, "/"))
+    seen, out = set(), []
+    for rel in rels:
+        if rel in seen:
             continue
-        for decl in rule.group(2).split(";"):
-            d = decl.strip()
-            if ":" not in d:
-                continue
-            key, val = d.split(":", 1)
-            key = key.strip().lower()
-            if key == "font-size":
-                if not FS_TOKEN_RE.search(val):
-                    out.append((targets[0], d, "font-size 未引 --fs-* 令牌"))
-            elif key == "font":
-                if LITERAL_SIZE_RE.search(val) and not FS_TOKEN_RE.search(val):
-                    out.append((targets[0], d, "font 简写含字面尺寸"))
+        seen.add(rel)
+        out.append(rel)
     return out
 
 
-def _style_blocks(html: str) -> list:
-    return re.findall(r"<style[^>]*>(.*?)</style>", html, re.S | re.I)
+SCAN = scan_paths()
+
+
+def scan_artifact(rel: str) -> dict:
+    """单个产物：页面样式面严格扫，内嵌载体按类豁免但计数。"""
+    path = os.path.join(ROOT, rel)
+    if not os.path.exists(path):
+        return {"missing": True}
+    text = _read(path)
+    page_css, exempt_css = split_surfaces(text)
+    result = scan_css(page_css, local_defs=local_token_defs(text))
+    result["exempt"] = {}
+    for kind, css in exempt_css.items():
+        sub = scan_css(css, local_defs=local_token_defs(text))
+        result["exempt"][kind] = {
+            "color": len(sub["color"]),
+            "dangling": len(sub["dangling"]),
+            "scale": len(sub["scale"]),
+            "reason": EMBED_EXEMPT.get(kind, ""),
+        }
+    result["missing"] = False
+    return result
 
 
 def check(quiet: bool = False) -> int:
-    """扫描全站页面：退役色值 + 是否已接入统一外壳 + 深色机制是否唯一 + 字号尺度是否守令牌。"""
+    """零容忍门禁：字面色值 / 悬空令牌 / 字号圆角间距字面量，全产物一起扫。"""
     rows = []
-    offenders = 0
-    scale_total = 0
+    totals = {"color": 0, "dangling": 0, "scale": 0, "private": 0}
+    exempt_totals = {"svg": 0, "template": 0}
+    runtime_rows = []
+    retired_rows = []
+    local_total = 0
     for rel in SCAN:
-        path = os.path.join(ROOT, rel)
-        if not os.path.exists(path):
+        r = scan_artifact(rel)
+        if r["missing"]:
             continue
-        text = _read(path)
-        hits = scan_text(text)
-        alias = 'name="kai-alias"' in text
-        migrated = "data-kai-shell" in text or "kai-ui.js" in text or alias
-        media_dark = "prefers-color-scheme: dark" in text or "prefers-color-scheme:dark" in text
-        scale_hits = []
-        for block in _style_blocks(text):
-            scale_hits.extend(ui_scale_violations(block))
-        scale_total += len(scale_hits)
-        if hits:
-            offenders += sum(hits.values())
-        rows.append((rel, sum(hits.values()), migrated, media_dark, hits, len(scale_hits)))
+        local_total += len(r.get("local_tokens") or ())
+        if rel in RUNTIME_EXEMPT:
+            runtime_rows.append((rel, r))
+            continue
+        if rel in EXEMPT_ARTIFACTS:
+            retired_rows.append((rel, r))
+            continue
+        rows.append((rel, r))
+        for key in totals:
+            totals[key] += len(r[key])
+        for kind, sub in r["exempt"].items():
+            exempt_totals[kind] = exempt_totals.get(kind, 0) + sub["color"] + sub["dangling"] + sub["scale"]
 
     if not quiet:
-        print("ui-token 扫描（退役色值 / 统一外壳 / 深色机制 / 字号尺度）")
+        print("ui 样式门禁（零字面色值 / 零悬空令牌 / 字号圆角间距只认令牌）")
         print("-" * 96)
-        for rel, n, migrated, media_dark, hits, scale_n in rows:
-            flag = "OK " if n == 0 else "BAD"
-            print("%-4s %-52s 违规色值=%d  已接壳=%s  媒体查询深色=%s  字号溢出=%d"
-                  % (flag, rel, n, "是" if migrated else "否", "是" if media_dark else "否", scale_n))
-            if hits:
-                detail = "、".join("%s×%d" % (k, v) for k, v in sorted(hits.items()))
-                print("      退役色：" + detail)
+        for rel, r in rows:
+            flag = "OK " if not (r["color"] or r["dangling"] or r["scale"]) else "BAD"
+            print("%-4s %-46s 色值=%-3d 悬空=%-3d 尺度=%-3d 私有变量=%d"
+                  % (flag, rel, len(r["color"]), len(r["dangling"]), len(r["scale"]), len(r["private"])))
+            for key, label in (("color", "字面色值"), ("dangling", "悬空令牌"), ("scale", "字面尺度")):
+                if r[key]:
+                    print("      %s：" % label + "；".join(r[key][:4]))
+            for kind, sub in r["exempt"].items():
+                if sub["color"] or sub["dangling"] or sub["scale"]:
+                    print("      豁免[%s] 色值=%d 悬空=%d 尺度=%d —— %s"
+                          % (kind, sub["color"], sub["dangling"], sub["scale"], sub["reason"]))
         print("-" * 96)
-        done = sum(1 for r in rows if r[2])
-        print("共 %d 个页面；已接入统一外壳 %d 个；待迁移 %d 个；退役色值命中 %d 处；字号溢出 %d 处"
-              % (len(rows), done, len(rows) - done, offenders, scale_total))
-    # rc 只由退役色决定；字号尺度是棘轮项，由 doctor 的 ui-scale 判据带基线裁决。
-    return 1 if offenders else 0
+        print("共 %d 个产物；字面色值 %d 处；悬空令牌 %d 处；字面尺度 %d 处；私有机制变量 %d 处"
+              % (len(rows), totals["color"], totals["dangling"], totals["scale"], totals["private"]))
+        for rel, r in retired_rows:
+            print("留档/载体文件（显式豁免，纳入统计）：%-32s 色值=%d 悬空=%d 尺度=%d —— %s"
+                  % (rel, len(r["color"]), len(r["dangling"]), len(r["scale"]), EXEMPT_ARTIFACTS[rel]))
+        for rel, r in runtime_rows:
+            print("运行时产物（显式豁免，纳入统计）：%-36s 色值=%d 悬空=%d 尺度=%d —— %s"
+                  % (rel, len(r["color"]), len(r["dangling"]), len(r["scale"]), RUNTIME_EXEMPT[rel]))
+        print("显式豁免（纳入统计，不静默剔除）：svg 内嵌图形 %d 处；template 载体 %d 处；"
+              "运行时产物 %d 个；留档/载体文件 %d 个" % (exempt_totals.get("svg", 0), exempt_totals.get("template", 0),
+                                    len(runtime_rows), len(retired_rows)))
+        print("页面自建令牌（产物内自带定义、不在 ui/tokens.css）：%d 个，仅统计不判红"
+              % local_total)
+    return 1 if (totals["color"] or totals["dangling"] or totals["scale"]) else 0
 
 
 def main(argv=None) -> int:

@@ -90,6 +90,7 @@ from .common import canon_scan, load_magpie_sync  # noqa: F401
 from .checks_ui import (
     chk_ui_single_source,
     chk_ui_legacy_palette,
+    chk_ui_dangling_tokens,
     chk_ui_scale,
     chk_ui_registry,
 )
@@ -155,8 +156,9 @@ CHECKS = (
     ("structure-page", "结构页首屏真图（内联 svg／图例／节点数，卡片糊弄判红）", chk_structure_page),
     ("host-root-links", "宿主根入口全软链（防漂移回实体）", chk_host_root_links),
     ("ui-single-source", "UI 单一真源（令牌/组件/注册表三件套，别名层零字面色值）", chk_ui_single_source),
-    ("ui-legacy-palette", "退役色值棘轮（总量不增／已接壳页面必须为零）", chk_ui_legacy_palette),
-    ("ui-scale", "字号尺度（body/h1/h2 只认 --fs-* 令牌，manual.css 零写死）", chk_ui_scale),
+    ("ui-legacy-palette", "退役色值零容忍（全产物零字面色值，令牌文件与注释除外）", chk_ui_legacy_palette),
+    ("ui-dangling-tokens", "悬空令牌（var(--x) 必须有定义：tokens.css 或产物内自建）", chk_ui_dangling_tokens),
+    ("ui-scale", "字号与尺度（全部 font-size/圆角/间距只认 --fs-*/--r-*/--sp-*）", chk_ui_scale),
     ("ui-registry", "页面注册表自洽（id 唯一／本地目标都存在）", chk_ui_registry),
     ("artifact-fresh", "artifact 发布新鲜（源改了没重发即判红）", chk_artifact_fresh),
     ("fact-sync", "手册事实同步（技能数／插件数／ADR 数／默认入口跟正本）", chk_fact_sync),

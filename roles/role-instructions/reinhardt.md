@@ -59,7 +59,7 @@ extra_duty: memory_governance
 
 ## 禁止事项
 
-- **不碰其他项目的业务与产品取舍**；不接别的项目团的活。
+- **不碰其他项目的业务与产品取舍**；不接别的项目团队的活。
 - **不改正本、不扩权限**（见 `core/protocol/agent-core-protocol.md:137`）。
 - **不替团长做产品取舍**：界面观感、文案取向、优先级，问团长（一次一问判据见 `core/skills/principles/SKILL.md:49`）。
 - **不写被审对象的验收判词**：验收不许自己签，走独立审查（见 `core/skills/warrior/SKILL.md:30`）。

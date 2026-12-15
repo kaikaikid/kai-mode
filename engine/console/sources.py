@@ -338,7 +338,17 @@ def refresh_board(root: str, board: str = "kai-mode", force: bool = False,
                 "board": section_board(root, board),
             }
 
-    config = os.path.join(root, "board.config.json")
+    # 板配置随板走：正本在 boards/<板>/board.config.json（与 console/boardfeed.py 的 CONFIG_REL 一致）
+    config = os.path.join(root, "boards", board, "board.config.json")
+    if not os.path.isfile(config):
+        return {
+            "refreshed": False,
+            "ok": False,
+            "reason": "板配置不在（boards/%s/board.config.json）" % board,
+            "detail": "板配置不在（boards/%s/board.config.json）" % board,
+            "last_refresh_at": _iso(_REFRESH_STATE["at"]),
+            "board": section_board(root, board),
+        }
     started = time.time()
     runner = runner or _default_refresh_runner
     rc, detail = runner(root, config)

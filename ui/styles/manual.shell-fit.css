@@ -1,0 +1,18 @@
+
+/* ===== 统一外壳适配（生成期注入，勿手改） ===== */
+.kai-main-body > .page,
+.kai-main-body .page {
+  width: auto;
+  max-width: none;
+  margin:0;
+  padding: 0 0 var(--sp-12);
+}
+.kai-main-body .page > h1 { display: none; }
+.kai-main-body .page > .pager,
+.kai-main-body .page > .page-foot { display: none; }
+.kai-main-body .page > :first-child { margin-top:0; }
+.kai-main-body .lede { max-width: 68ch; }
+.kai-main-body .page-toc, .kai-main-body .to-top { display: none; }
+@media (max-width: 900px) {
+  .kai-main-body .page { padding-bottom: var(--sp-8); }
+}

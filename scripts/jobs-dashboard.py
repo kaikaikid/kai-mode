@@ -60,38 +60,15 @@ def fmt_ts(value: str | None) -> str:
     return str(value).replace("T", " ").replace("+08:00", "")
 
 
-DASH_CSS = """<style>
-  .dash-sub { color: var(--ink-55); margin: 0 0 18px; }
-  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
-  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px;
-          padding: 6px 14px; color: var(--ink-55); font-size: var(--fs-meta); }
-  .chip b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-inner);
-          padding: 18px; border-top: 4px solid var(--ink-42); }
-  .card.ok { border-top-color: var(--olive); }
-  .card.bad { border-top-color: var(--wine); }
-  .card.warn { border-top-color: var(--ochre); }
-  .card header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-  .card h2 { margin: 0; font-size: var(--fs-card-title); color: var(--ink); }
-  .job { margin: 4px 0 0; color: var(--ink-55); font-size: var(--fs-meta); }
-  .badge { border-radius: 999px; padding: 3px 10px; font-size: var(--fs-meta); white-space: nowrap;
-           border: 1px solid var(--line); }
-  .badge.ok { color: var(--olive); border-color: var(--olive); }
-  .badge.bad { color: var(--wine); border-color: var(--wine); }
-  .badge.warn { color: var(--ochre); border-color: var(--ochre); }
-  .badge.muted { color: var(--ink-42); }
-  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 14px 0; }
-  dl div { display: flex; flex-direction: column; }
-  dt { color: var(--ink-55); font-size: var(--fs-meta); }
-  dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
-  details { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
-  summary { cursor: pointer; color: var(--ink-55); }
-  pre { white-space: pre-wrap; word-break: break-word; background: var(--soft); color: var(--ink);
-        border: 1px solid var(--line); border-radius: var(--r-input); padding: 10px;
-        max-height: 260px; overflow: auto; font-size: var(--fs-meta); }
-  .path { color: var(--ink-42); font-size: var(--fs-label); margin: 10px 0 0; word-break: break-all; }
-</style>"""
+# 页面样式只认仓内 .css 文件：生成器不写样式字符串，只读取拼接。
+_STYLE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "styles"))
+
+
+def _style(name):
+    with open(os.path.join(_STYLE_DIR, name), encoding="utf-8") as fh:
+        return fh.read()
+
+DASH_CSS = _style("jobs-dashboard.css")
 
 def render() -> tuple[str, list[dict]]:
     # 与 CLI 同一份快照：有哪些 job、什么状态，以 job_runner.build_snapshot

@@ -72,7 +72,7 @@ DISPATCHABLE_IDS = tuple(r for r in ROLE_IDS if r != PRIMARY_ID)
 # 同一套正本，两种装法。区别只在「人格几份」与「岗位槽装不装」，正本一个字都不改。
 #   bot    ：多个 agent 各有独立记忆库（role-registry 的 memory.agents），彼此要认得出
 #            对话对象，因此每个人格都要具名 → 用具名皮肤，岗位（在岗角色）在这一侧生效。
-#   非 bot ：只装一个主对话人格 + 若干职能子代理，职能子代理只做契约内的事、
+#   非 bot ：只装一个主对话人格 + 若干可派发子代理，可派发子代理只做契约内的事、
 #            不面向用户说话 → 用通用名皮肤，岗位槽不装，子代理默认不穿人格皮。
 TARGETS = ("bot", "nonbot")
 TARGET_SKIN = {"bot": "guild", "nonbot": "generic"}
@@ -140,7 +140,7 @@ PRESET_EXPIRES_MAX_DAYS = 30
 # resolve_preset 注入的回执私有键（回执溯源用）。校验时按白名单扣掉，
 # 否则「解析结果再喂回 validate」会把自家注的键判成未知字段（ADR-0049 D4）。
 PRESET_PRIVATE_KEYS = ("_source", "_path")
-# 可发现预算（ADR-0036 D2）：主 AI 角色表 + 职能子代理描述与触发词；无 tokenizer 时按 字符/4 估算。
+# 可发现预算（ADR-0036 D2）：主 AI 角色表 + 可派发子代理描述与触发词；无 tokenizer 时按 字符/4 估算。
 DISCOVERABLE_TOKEN_LIMIT = 15000
 
 FM_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.S)

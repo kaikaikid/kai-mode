@@ -2,9 +2,9 @@
 
 > 本页只做导览和指针，不承载判据。目录/frontmatter/正文规范唯一家是 [`docs/skill-layout.md`](skill-layout.md)；插件源唯一家是 [`registry.json`](../registry.json)；安装档位在 [`manifests/install-profiles.json`](../manifests/install-profiles.json)。
 
-当前活动技能 40 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
+当前活动技能 43 项，分 7 个插件。每个插件是一个剧本；命令只负责加载，技能写可执行步骤。
 
-## core · 酒馆冒险团与安装（20）
+## core · 酒馆冒险团与安装（22）
 
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|

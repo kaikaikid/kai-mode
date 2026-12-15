@@ -1,0 +1,16 @@
+
+.kai-top{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap: var(--sp-3);flex-wrap:wrap;
+padding: var(--sp-2) var(--gutter-inline) var(--sp-2) var(--sp-16);width:100%;box-sizing:border-box;margin:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.kai-top .kh{display:inline-flex;align-items:center;gap: var(--sp-2);color:var(--ink);font-size:var(--fs-card-title);
+font-weight:700;letter-spacing:-.01em;text-decoration:none}
+.kai-top .kh:hover{color:var(--ochre);text-decoration:none}
+.kai-top .kd{width:9px;height:9px;border-radius:var(--r-round);background:var(--ochre)}
+.kai-top .krb{display:inline-flex;align-items:center;gap: var(--sp-2);padding: var(--sp-1) var(--sp-3);border:1px solid var(--line);
+border-radius:var(--r-pill);background:var(--card);color:var(--ink-55);font-size:var(--fs-meta);font-weight:600;white-space:nowrap}
+.kai-top .krb::before{content:"";width:6px;height:6px;border-radius:var(--r-round);background:var(--ink-42)}
+.kai-top .krb.structure::before{background:var(--olive)}
+.kai-top .kentry{margin-left:auto;display:flex;gap: var(--sp-2);flex-wrap:wrap}
+.kai-top .kentry a{padding: var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-pill);color:var(--ink-55);
+font-size:var(--fs-meta);white-space:nowrap;text-decoration:none}
+.kai-top .kentry a:hover{border-color:var(--ochre);color:var(--ink);text-decoration:none}
+.kai-top .kentry a[aria-current="true"]{border-color:var(--ochre);background:var(--card);color:var(--ink);font-weight:650}

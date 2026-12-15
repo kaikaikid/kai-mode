@@ -65,7 +65,7 @@ def test_scan_text_ignores_alias_layer_ink_triple():
 
 def test_literal_font_size_on_body_is_flagged():
     bad = build_ui.ui_scale_violations("body { font-size: 16px; }")
-    assert len(bad) == 1 and bad[0][0] == "body"
+    assert len(bad) == 1 and "font-size: 16px" in bad[0]
 
 
 def test_font_shorthand_with_literal_size_is_flagged():
@@ -84,12 +84,14 @@ def test_descendant_selector_override_is_flagged():
     assert len(bad) == 1
 
 
-def test_pseudo_element_is_not_a_target():
-    assert build_ui.ui_scale_violations("h1::before { font-size: 12px; }") == []
+def test_pseudo_element_is_also_a_target():
+    # 零容忍口径：判据覆盖全部 font-size，不再按选择器白名单放行伪元素
+    assert len(build_ui.ui_scale_violations("h1::before { font-size: 12px; }")) == 1
 
 
-def test_non_target_selector_is_ignored():
-    assert build_ui.ui_scale_violations(".lede { font-size: 18px; }") == []
+def test_non_target_selector_is_also_flagged():
+    # 同上：非目标选择器里的写死字号同样判违规
+    assert len(build_ui.ui_scale_violations(".lede { font-size: 18px; }")) == 1
 
 
 # ── 3. 手写正本零写死 ────────────────────────────────────────────
@@ -114,27 +116,24 @@ def test_ui_scale_check_is_registered():
 
 
 def test_repo_pages_do_not_exceed_scale_baseline():
-    total = 0
-    for rel in build_ui.SCAN:
-        path = ROOT / rel
-        if not path.exists():
-            continue
-        # 与 checks_ui 同口径：<template> 里的内嵌原生文档不计本站尺度
-        html = checks_ui._strip_embedded_docs(path.read_text(encoding="utf-8", errors="replace"))
-        for block in _style_blocks(html):
-            total += len(build_ui.ui_scale_violations(block))
+    # 与 checks_ui 同口径：走 _ui_scan，豁免件由判据显式分流并单独计账，此处只验进红账的那部分
+    rows, _exempt = checks_ui._ui_scan(build_ui, str(ROOT))
+    total = sum(len(r["scale"]) for _rel, r in rows)
     assert total <= checks_ui.UI_SCALE_BASELINE
 
 
 def test_repo_pages_hold_zero_retired_colors():
-    total = 0
-    for rel in build_ui.SCAN:
-        path = ROOT / rel
-        if not path.exists():
-            continue
-        text = checks_ui._strip_embedded_docs(path.read_text(encoding="utf-8", errors="replace"))
-        total += sum(build_ui.scan_text(text).values())
+    rows, _exempt = checks_ui._ui_scan(build_ui, str(ROOT))
+    total = sum(len(r["color"]) for _rel, r in rows)
     assert total == 0
+
+
+def test_exempt_artifacts_are_explicit_not_whole_site():
+    # 豁免必须是显式白名单，且不得把本站主力页面整页豁免
+    _rows, exempt = checks_ui._ui_scan(build_ui, str(ROOT))
+    exempted = {rel for rel, _r, _why in exempt}
+    banned = {"workbench/dist/index.html", "console/dist/kai-console.html", "manual/index.html"}
+    assert not (exempted & banned), "主力页面不得整页豁免：%s" % (exempted & banned)
 
 
 def test_ui_scale_check_passes_on_repo():

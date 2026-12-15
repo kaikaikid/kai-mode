@@ -31,7 +31,9 @@
   --lilac: #C9B8FF;   /* AI / 模型产物 */
 
   /* 结构分层（替代旧 --l0..--l4 与自建五色） */
-  --layer-1: var(--ink);
+  /* 元素级强调钩子：结构页 details 用 style="--layer-accent: var(--olive)" 覆盖 */
+--layer-accent: var(--ochre);
+--layer-1: var(--ink);
   --layer-2: var(--olive);
   --layer-3: var(--ochre);
   --layer-4: var(--lilac);
@@ -40,6 +42,7 @@
   /* 字 */
   --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 10px;   /* 角标 / 腿注：全站最小档，低于此不再分档 */
   --fs-label: 11px;
   --fs-meta: 12px;
   --fs-body: 14px;
@@ -47,10 +50,33 @@
   --fs-screen-title: 26px;
   --fs-number: 28px;
 
+  /* 长文页尺度（手册/文档）：与界面尺度分档，页面一律引用这两个令牌，不得写死 px。
+     值即 T5 时点的实测，改值属页面重建（T12）范畴。 */
+  --fs-read: 16px;
+  --lh-read: 1.75;
+  --fs-doc-title: clamp(30px, 4.2vw, 44px);
+  --fs-doc-h2: 24px;
+  --fs-page-title: 22px;
+  --fs-sub-title: 18px;
+
+  /* 光晕（旧强调橙的半透明替身，页面不得再写旧橙的 rgba 字面量） */
+  --halo-1: rgba(190, 147, 68, .45);
+  --halo-2: rgba(190, 147, 68, .25);
+
   /* 形状与深度 */
+  /* 圆角档位：卡/内层/输入三档 + 芯片/发丝小档 + 胶囊/正圆两种形状。
+     页面的 border-radius 只许引这七档，不许写 px，也不许按需自造。 */
   --r-card: 28px;
   --r-inner: 20px;
   --r-input: 14px;
+  --r-chip: 8px;
+  --r-hair: 4px;
+  --r-pill: 999px;
+  --r-round: 50%;
+  /* 阴影三档：发丝（卡内分隔）/ 浮起（下拉与浮层）/ 悬浮（模态与抽屉）。
+     页面不得再写 0 1px 2px rgba(...) 这类一次性阴影。 */
+  --shadow-hair: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, .10);
   --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
 
   /* 空间 */
@@ -63,6 +89,10 @@
   --sp-8: 32px;
   --sp-12: 48px;
   --sp-16: 64px;
+  /* 流式留白：页边与栏间距随视口伸缩，取值写死在这里，页面只许引用。 */
+  --gutter-page: clamp(24px, 4vw, 64px);
+  --gutter-inline: clamp(14px, 3vw, 26px);
+  --gutter-wide: clamp(16px, 3vw, 44px);
   --container: 75rem;
 
   /* 动效 */
@@ -108,7 +138,6 @@ h1, h2, h3 {
 }
 
 h1 { font-size: var(--fs-screen-title); }
-.kai-site-title { margin: 0; font-weight: 600; line-height: 1.2; font-size: var(--fs-screen-title); }
 h2 { font-size: var(--fs-card-title); }
 h3 { font-size: var(--fs-meta); color: var(--ink-55); font-weight: 500; }
 
@@ -161,8 +190,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-entry {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--spring-soft);
@@ -182,11 +211,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--fs-body);
   transition: transform .2s var(--spring-pop);
 }
 
@@ -197,7 +226,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   gap: var(--sp-6);
-  max-width: var(--container);
+  /* T19：宽屏两侧留白收窄——外壳跟着视口长，不再钉死在 75rem */
+  max-width: min(1760px, calc(100vw - 40px));
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) var(--sp-16);
 }
@@ -222,7 +252,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item {
   display: block;
-  padding: 7px var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-input);
   font-size: var(--fs-meta);
   color: var(--ink-72);
@@ -233,13 +263,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; }
 
-.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: var(--fs-micro); margin-left: var(--sp-1); }
 
 .kai-main { min-width: 0; }
 
 .kai-main > header { margin-bottom: var(--sp-6); }
 
-.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: 6px 0 0; }
+.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: var(--sp-1) 0 0; }
 
 /* ---------- 卡片与栅格 ---------- */
 .kai-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -265,7 +295,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-section { margin-top: var(--sp-12); }
 
 /* ---------- 统计卡 ---------- */
-.kai-stat { display: flex; flex-direction: column; gap: 4px; }
+.kai-stat { display: flex; flex-direction: column; gap: var(--sp-1); }
 
 .kai-stat .kai-label {
   font-size: var(--fs-label);
@@ -290,11 +320,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-1);
   height: 40px;
   padding: 0 var(--sp-4);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
@@ -312,9 +342,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
   background: var(--soft);
   font-size: var(--fs-label);
   color: var(--ink-72);
@@ -341,7 +371,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-table td {
-  padding: 10px var(--sp-3) 10px 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink-72);
   vertical-align: top;
@@ -363,7 +393,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-state .kai-bot { flex: 0 0 auto; }
 
 .kai-state .kai-state-title { font-weight: 600; font-size: var(--fs-card-title); }
-.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: 2px; }
+.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: var(--sp-1); }
 
 .kai-bot { display: block; }
 .kai-bot circle, .kai-bot rect { fill: var(--ink); }
@@ -373,7 +403,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--ink-28);
   vertical-align: middle;
 }
@@ -385,9 +415,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 /* ---------- 标签页 ---------- */
 .kai-tabs {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
   background: var(--soft);
 }
 
@@ -397,13 +427,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   color: var(--ink-55);
   font: inherit;
   font-size: var(--fs-meta);
-  padding: 7px var(--sp-4);
-  border-radius: 999px;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill);
   cursor: pointer;
   transition: background .2s var(--spring-soft), color .2s var(--ease);
 }
 
-.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-hair); }
 
 /* ---------- 翻页 ---------- */
 .kai-pager {
@@ -418,7 +448,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-pager a {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   max-width: 45%;
@@ -437,11 +467,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--ink-55); }
-.kai-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.kai-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-28); }
+.kai-legend span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.kai-legend i { width: 10px; height: 10px; border-radius: var(--r-hair); background: var(--ink-28); }
 
 /* ---------- 无障碍与降级 ---------- */
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-chip); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -455,7 +485,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   .kai-frame { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) var(--sp-4) var(--sp-12); }
   .kai-sidebar { position: static; max-height: none; display: flex; gap: var(--sp-4); overflow-x: auto; margin-bottom: var(--sp-3); }
   .kai-nav-group { margin: 0; flex: 0 0 auto; }
-  .kai-entry { padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+  .kai-entry { padding: var(--sp-2) var(--sp-3); min-height: 44px; display: inline-flex; align-items: center; }
 }
 </style>
 <meta name="kai-base" content="../">
@@ -467,24 +497,6 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
  */
 
 :root {
-  --bg-primary: var(--paper);
-  --bg-secondary: var(--soft);
-  --bg-card: var(--card);
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-72);
-  --text-muted: var(--ink-55);
-  --accent: var(--ochre);
-  --accent-hover: color-mix(in srgb, var(--ochre) 80%, var(--ink));
-  --border: var(--line);
-  --border-light: var(--line);
-  --positive: var(--olive);
-  --negative: var(--wine);
-  --info: var(--ink-42);
-  --radius: var(--r-input);
-  --radius-lg: var(--r-inner);
-  --sidebar-w: 232px;
-  --font: var(--font-sans);
-  --mono: var(--font-mono);
 }
 
 * { box-sizing: border-box; }
@@ -493,18 +505,18 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font: var(--fs-read)/var(--lh-read) var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--fs-read)/var(--lh-read) var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent); text-decoration: none; }
-a:hover { color: var(--accent-hover); text-decoration: underline; }
+a { color: var(--ochre); text-decoration: none; }
+a:hover { color: color-mix(in srgb, var(--ochre) 80%, var(--ink)); text-decoration: underline; }
 
 .shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -515,129 +527,129 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 22px 16px;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--soft);
+  border-right: 1px solid var(--line);
 }
 
 .brand {
   display: block;
-  padding: 0 8px 14px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-primary);
-  font-size: 18px;
+  padding: 0 var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--fs-sub-title);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.brand:hover { text-decoration: none; color: var(--text-primary); }
+.brand:hover { text-decoration: none; color: var(--ink); }
 .brand span {
   display: block;
-  margin-top: 2px;
-  color: var(--text-muted);
-  font-size: 12px;
+  margin-top: var(--sp-1);
+  color: var(--ink-55);
+  font-size: var(--fs-meta);
   font-weight: 500;
   letter-spacing: 0.08em;
 }
 
-.nav-group { margin: 0 0 14px; }
+.nav-group { margin: 0 0 var(--sp-4); }
 .nav-group h2 {
-  margin: 0 0 5px;
-  padding: 0 9px;
-  color: var(--text-muted);
+  margin: 0 0 var(--sp-2);
+  padding: 0 var(--sp-3);
+  color: var(--ink-55);
   font-size: var(--fs-label);
   font-weight: 700;
   letter-spacing: 0.14em;
 }
 .nav-group a {
   display: block;
-  padding: 7px 10px;
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-size: 14px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-chip);
+  color: var(--ink-72);
+  font-size: var(--fs-body);
   line-height: 1.4;
 }
 .nav-group a:hover {
-  background: var(--bg-card);
-  color: var(--text-primary);
+  background: var(--card);
+  color: var(--ink);
   text-decoration: none;
 }
 .nav-group a[aria-current="page"] {
-  background: var(--bg-card);
-  color: var(--text-primary);
+  background: var(--card);
+  color: var(--ink);
   font-weight: 650;
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--ochre);
 }
 
-.side-foot { margin-top: auto; padding: 0 8px; }
+.side-foot { margin-top: auto; padding: 0 var(--sp-2); }
 
 .theme-btn,
 .menu-btn {
   appearance: none;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font: 13px/1 var(--font);
-  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink-72);
+  font: var(--fs-meta)/1 var(--font-sans);
+  padding: var(--sp-3) var(--sp-4);
   cursor: pointer;
 }
 .theme-btn:hover,
-.menu-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.menu-btn:hover { border-color: var(--ochre); color: var(--ink); }
 .menu-btn { display: none; }
 
 .page {
   width: clamp(800px, 72vw, 1200px);
   max-width: 100%;
   margin: 0 auto;
-  padding: 56px clamp(24px, 4vw, 64px) 84px;
+  padding: var(--sp-12) clamp(24px, 4vw, 64px) var(--sp-16);
 }
 
 .kicker {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: 12px;
+  margin: 0 0 var(--sp-2);
+  color: var(--ochre);
+  font-size: var(--fs-meta);
   font-weight: 700;
   letter-spacing: 0.16em;
 }
 h1 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--sp-3);
   font-size: var(--fs-doc-title);
   line-height: 1.18;
   letter-spacing: -0.02em;
 }
 .lede {
   max-width: 62ch;
-  margin: 0 0 34px;
-  color: var(--text-secondary);
-  font-size: 18px;
+  margin: 0 0 var(--sp-12);
+  color: var(--ink-72);
+  font-size: var(--fs-sub-title);
 }
 h2 {
-  margin: 46px 0 12px;
+  margin: var(--sp-12) 0 var(--sp-3);
   font-size: var(--fs-doc-h2);
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
-h3 { margin: 26px 0 8px; font-size: 17px; }
-p { margin: 0 0 14px; }
-ul, ol { margin: 0 0 16px; padding-left: 22px; }
-li { margin: 6px 0; }
+h3 { margin: var(--sp-8) 0 var(--sp-2); font-size: var(--fs-sub-title); }
+p { margin: 0 0 var(--sp-4); }
+ul, ol { margin: 0 0 var(--sp-4); padding-left: var(--sp-6); }
+li { margin: var(--sp-2) 0; }
 strong { font-weight: 650; }
 
 .callout {
-  margin: 22px 0;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--bg-card);
+  margin: var(--sp-6) 0;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ochre);
+  border-radius: var(--r-input);
+  background: var(--card);
 }
 .callout p:last-child { margin-bottom: 0; }
 .callout .label {
   display: block;
-  margin-bottom: 4px;
-  color: var(--accent);
-  font-size: 12px;
+  margin-bottom: var(--sp-1);
+  color: var(--ochre);
+  font-size: var(--fs-meta);
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -645,27 +657,27 @@ strong { font-weight: 650; }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-  margin: 22px 0;
+  gap: var(--sp-4);
+  margin: var(--sp-6) 0;
 }
 .card {
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
-.card h3 { margin: 0 0 6px; font-size: 16px; }
-.card p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.card h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-read); }
+.card p { margin: 0; color: var(--ink-72); font-size: var(--fs-body); }
 
-.steps { counter-reset: step; list-style: none; padding: 0; margin: 24px 0; }
+.steps { counter-reset: step; list-style: none; padding: 0; margin: var(--sp-6) 0; }
 .steps > li {
   counter-increment: step;
   position: relative;
-  margin: 0 0 12px;
-  padding: 18px 18px 18px 60px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-16);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
 .steps > li::before {
   content: counter(step);
@@ -676,166 +688,166 @@ strong { font-weight: 650; }
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: var(--r-round);
+  background: var(--ochre);
   color: var(--paper);
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 700;
 }
-.steps > li h3 { margin: 0 0 4px; font-size: 16px; }
-.steps > li p { margin: 0; color: var(--text-secondary); font-size: 14.5px; }
+.steps > li h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-read); }
+.steps > li p { margin: 0; color: var(--ink-72); font-size: var(--fs-card-title); }
 
 .table-wrap {
-  margin: 20px 0;
+  margin: var(--sp-5) 0;
   overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); min-width: 680px; }
 th, td {
-  padding: 11px 12px;
-  border-bottom: 1px solid var(--border-light);
+  padding: var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 th {
-  background: var(--bg-secondary);
-  color: var(--text-muted);
-  font-size: 12px;
+  background: var(--soft);
+  color: var(--ink-55);
+  font-size: var(--fs-meta);
   font-weight: 700;
   letter-spacing: 0.05em;
   white-space: nowrap;
 }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: var(--bg-secondary); }
+tbody tr:hover { background: var(--soft); }
 
 .skill-group {
-  margin: 14px 0;
+  margin: var(--sp-4) 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
 .skill-group > summary {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  background: var(--bg-secondary);
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--soft);
   font-weight: 650;
   cursor: pointer;
   list-style: none;
 }
 .skill-group > summary::-webkit-details-marker { display: none; }
-.skill-group > summary::before { content: "▸"; color: var(--accent); font-size: 12px; }
+.skill-group > summary::before { content: "▸"; color: var(--ochre); font-size: var(--fs-meta); }
 .skill-group[open] > summary::before { content: "▾"; }
 .skill-group > summary .badge { margin-left: auto; }
 .skill-group .table-wrap { margin: 0; border: 0; border-radius: 0; }
 .skill-group .table-wrap table { min-width: 680px; }
 
 code, .mono {
-  padding: 1px 5px;
-  border: 1px solid var(--border-light);
-  border-radius: 5px;
-  background: var(--bg-secondary);
-  font-family: var(--mono);
-  font-size: 0.92em;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-hair);
+  background: var(--soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-card-title);
 }
 pre {
-  margin: 14px 0;
-  padding: 14px 16px;
+  margin: var(--sp-4) 0;
+  padding: var(--sp-4) var(--sp-4);
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-secondary);
-  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--soft);
+  font-size: var(--fs-meta);
   line-height: 1.65;
 }
 pre code { padding: 0; border: 0; background: none; }
 
 .fold {
-  margin: 30px 0 0;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  margin: var(--sp-8) 0 0;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
 .fold summary {
-  padding: 14px 18px;
-  color: var(--text-secondary);
+  padding: var(--sp-4) var(--sp-5);
+  color: var(--ink-72);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
 .fold summary::-webkit-details-marker { display: none; }
-.fold summary::before { content: "▸ "; color: var(--accent); }
+.fold summary::before { content: "▸ "; color: var(--ochre); }
 .fold[open] summary::before { content: "▾ "; }
-.fold .fold-body { padding: 0 18px 18px;
-  border-top: 1px solid var(--border-light);
-  color: var(--text-secondary);
-  font-size: 14.5px;
+.fold .fold-body { padding: 0 var(--sp-5) var(--sp-5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-72);
+  font-size: var(--fs-card-title);
 }
 /* 收起时彻底不参与布局，避免内容变化时压到下面的翻页条 */
 .fold:not([open]) > .fold-body { display: none; }
-.fold .fold-body > :first-child { margin-top: 14px; }
+.fold .fold-body > :first-child { margin-top: var(--sp-4); }
 
 .diagram {
   display: block;
   width: 100%;
   height: auto;
-  margin: 24px 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  margin: var(--sp-6) 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
 }
-.d-box { fill: var(--bg-secondary); stroke: var(--border); stroke-width: 1; }
-.d-box-accent { fill: var(--bg-card); stroke: var(--accent); stroke-width: 1.6; }
-.d-t { fill: var(--text-primary); font: 600 14px var(--font); }
-.d-s { fill: var(--text-secondary); font: 12px var(--font); }
-.d-l { fill: var(--text-muted); font: 11.5px var(--font); }
-.d-a { fill: none; stroke: var(--accent); stroke-width: 1.6; }
-.d-a-muted { fill: none; stroke: var(--border); stroke-width: 1.6; }
+.d-box { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+.d-box-accent { fill: var(--card); stroke: var(--ochre); stroke-width: 1.6; }
+.d-t { fill: var(--ink); font: 600 var(--fs-body) var(--font-sans); }
+.d-s { fill: var(--ink-72); font: var(--fs-meta) var(--font-sans); }
+.d-l { fill: var(--ink-55); font: var(--fs-meta) var(--font-sans); }
+.d-a { fill: none; stroke: var(--ochre); stroke-width: 1.6; }
+.d-a-muted { fill: none; stroke: var(--line); stroke-width: 1.6; }
 
 .badge {
   display: inline-block;
-  margin-left: 6px;
-  padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-secondary);
-  color: var(--text-muted);
+  margin-left: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--ink-55);
   font-size: var(--fs-label);
   font-weight: 500;
   white-space: nowrap;
 }
-.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.pill-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0; }
 
 .search {
   width: 100%;
   max-width: 440px;
-  margin: 8px 0 16px;
-  padding: 11px 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text-primary);
+  margin: var(--sp-2) 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink);
   font: inherit;
 }
-.search:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.result-count { color: var(--text-muted); font-size: 13px; }
-.empty { padding: 22px; color: var(--text-muted); text-align: center; }
+.search:focus { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.result-count { color: var(--ink-55); font-size: var(--fs-meta); }
+.empty { padding: var(--sp-6); color: var(--ink-55); text-align: center; }
 
 .page-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 56px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 13px;
+  gap: var(--sp-3);
+  margin-top: var(--sp-16);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-55);
+  font-size: var(--fs-meta);
 }
 
 
@@ -846,19 +858,19 @@ pre code { padding: 0; border: 0; background: none; }
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--sp-2);
     height: auto;
-    padding: 14px 16px;
+    padding: var(--sp-4) var(--sp-4);
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
-  .brand { grid-column: 1 / -1; padding: 0 0 4px; border-bottom: 0; }
+  .brand { grid-column: 1 / -1; padding: 0 0 var(--sp-1); border-bottom: 0; }
   .menu-btn { grid-column: 1; justify-self: start; display: inline-flex; }
   .side-foot { grid-column: 2; justify-self: end; margin: 0; padding: 0; }
   .side nav { grid-column: 1 / -1; display: none; }
   .side.open nav { display: block; }
-  .page { width: auto; max-width: none; margin: 0; padding: 32px 20px 60px; }
-  .lede { font-size: 17px; }
+  .page { width: auto; max-width: none; margin: 0; padding: var(--sp-8) var(--sp-5) var(--sp-16); }
+  .lede { font-size: var(--fs-sub-title); }
 }
 
 @media print {
@@ -883,39 +895,39 @@ pre code { padding: 0; border: 0; background: none; }
 .topbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
-  padding: 9px clamp(14px, 3vw, 26px);
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border);
+  padding: var(--sp-2) clamp(14px, 3vw, 26px);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
 }
 .topbar-home {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text-primary);
-  font-size: 15px;
+  gap: var(--sp-2);
+  color: var(--ink);
+  font-size: var(--fs-card-title);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.topbar-home:hover { color: var(--accent); text-decoration: none; }
+.topbar-home:hover { color: var(--ochre); text-decoration: none; }
 .topbar-home .dot {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: var(--r-round);
+  background: var(--ochre);
 }
 
 .role-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  font-size: 12px;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--ink-72);
+  font-size: var(--fs-meta);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -923,43 +935,43 @@ pre code { padding: 0; border: 0; background: none; }
   content: "";
   width: 6px;
   height: 6px;
-  border-radius: 50%;
-  background: var(--text-muted);
+  border-radius: var(--r-round);
+  background: var(--ink-55);
 }
-.role-badge.manual::before { background: var(--accent); }
-.role-badge.structure::before { background: var(--info); }
-.role-badge.troubleshoot::before { background: var(--negative); }
-.role-badge.console::before { background: var(--positive); }
+.role-badge.manual::before { background: var(--ochre); }
+.role-badge.structure::before { background: var(--ink-42); }
+.role-badge.troubleshoot::before { background: var(--wine); }
+.role-badge.console::before { background: var(--olive); }
 
-.crumbs { color: var(--text-muted); font-size: 12.5px; }
-.crumbs b { color: var(--text-secondary); font-weight: 600; }
-.crumbs a { color: var(--text-muted); }
+.crumbs { color: var(--ink-55); font-size: var(--fs-meta); }
+.crumbs b { color: var(--ink-72); font-weight: 600; }
+.crumbs a { color: var(--ink-55); }
 
 .topbar-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
 }
-.entry-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.entry-links { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .entry-links a {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  font-size: 12.5px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink-72);
+  font-size: var(--fs-meta);
   white-space: nowrap;
 }
 .entry-links a:hover {
-  border-color: var(--accent);
-  color: var(--text-primary);
+  border-color: var(--ochre);
+  color: var(--ink);
   text-decoration: none;
 }
 .entry-links a[aria-current="true"] {
-  border-color: var(--accent);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  border-color: var(--ochre);
+  background: var(--soft);
+  color: var(--ink);
   font-weight: 650;
 }
 
@@ -967,45 +979,45 @@ pre code { padding: 0; border: 0; background: none; }
 .start-here {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
-  gap: 12px;
-  margin: 20px 0 6px;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 var(--sp-2);
 }
 .start-here a {
   display: block;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-inner);
+  background: var(--card);
   color: inherit;
   transition: border-color .12s ease, transform .12s ease;
 }
 .start-here a:hover {
-  border-color: var(--accent);
+  border-color: var(--ochre);
   text-decoration: none;
   transform: translateY(-1px);
 }
 .start-here .ask {
   display: block;
-  margin-bottom: 4px;
-  color: var(--text-muted);
-  font-size: 11.5px;
+  margin-bottom: var(--sp-1);
+  color: var(--ink-55);
+  font-size: var(--fs-meta);
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-.start-here strong { display: block; margin-bottom: 4px; font-size: 16px; }
-.start-here .what { display: block; color: var(--text-secondary); font-size: 13.5px; }
+.start-here strong { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-read); }
+.start-here .what { display: block; color: var(--ink-72); font-size: var(--fs-body); }
 .start-here .go {
   display: inline-block;
-  margin-top: 9px;
-  color: var(--accent);
-  font-size: 13px;
+  margin-top: var(--sp-3);
+  color: var(--ochre);
+  font-size: var(--fs-meta);
   font-weight: 650;
 }
 
 /* 术语提示：鼠标悬停 / 键盘聚焦都出解释，不跳页 */
 .term {
   position: relative;
-  border-bottom: 1px dashed var(--text-muted);
+  border-bottom: 1px dashed var(--ink-55);
   cursor: help;
 }
 .term:hover::after,
@@ -1017,31 +1029,31 @@ pre code { padding: 0; border: 0; background: none; }
   z-index: 60;
   width: max-content;
   max-width: 300px;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 12.5px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  background: var(--card);
+  color: var(--ink-72);
+  font-size: var(--fs-meta);
   font-weight: 400;
   line-height: 1.55;
   white-space: normal;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .1);
+  box-shadow: 0 6px 18px var(--ink);
 }
 
 /* 翻页：底部给「下一步」，不用回头找侧栏 */
-.pager { display: flex; gap: 12px; margin: 44px 0 0; }
+.pager { display: flex; gap: var(--sp-3); margin: var(--sp-12) 0 0; }
 .pager a {
   flex: 1;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-size: 14px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--card);
+  color: var(--ink-72);
+  font-size: var(--fs-body);
 }
-.pager a:hover { border-color: var(--accent); text-decoration: none; }
-.pager .dir { display: block; color: var(--text-muted); font-size: 11.5px; letter-spacing: .1em; }
+.pager a:hover { border-color: var(--ochre); text-decoration: none; }
+.pager .dir { display: block; color: var(--ink-55); font-size: var(--fs-meta); letter-spacing: .1em; }
 .pager .next { text-align: right; }
 
 /* 回顶 */
@@ -1051,17 +1063,17 @@ pre code { padding: 0; border: 0; background: none; }
   bottom: 18px;
   z-index: 45;
   display: none;
-  padding: 10px 13px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font: 12.5px/1 var(--font);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink-72);
+  font: var(--fs-meta)/1 var(--font-sans);
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+  box-shadow: 0 6px 18px var(--ink);
 }
 .to-top.show { display: inline-flex; }
-.to-top:hover { border-color: var(--accent); color: var(--text-primary); }
+.to-top:hover { border-color: var(--ochre); color: var(--ink); }
 
 /* 页内目录：宽屏才出，随滚动高亮 */
 .page-toc { display: none; }
@@ -1074,32 +1086,32 @@ pre code { padding: 0; border: 0; background: none; }
     width: 176px;
     max-height: 66vh;
     overflow: auto;
-    font-size: 12.5px;
+    font-size: var(--fs-meta);
   }
   .page-toc .toc-title {
-    margin-bottom: 6px;
-    color: var(--text-muted);
-    font-size: 11px;
+    margin-bottom: var(--sp-2);
+    color: var(--ink-55);
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: .12em;
   }
   .page-toc a {
     display: block;
-    padding: 4px 9px;
-    border-left: 2px solid var(--border-light);
-    color: var(--text-muted);
+    padding: var(--sp-1) var(--sp-3);
+    border-left: 2px solid var(--line);
+    color: var(--ink-55);
     line-height: 1.45;
   }
-  .page-toc a:hover { color: var(--text-primary); text-decoration: none; }
+  .page-toc a:hover { color: var(--ink); text-decoration: none; }
   .page-toc a.active {
-    border-left-color: var(--accent);
-    color: var(--text-primary);
+    border-left-color: var(--ochre);
+    color: var(--ink);
     font-weight: 600;
   }
 }
 
 @media (max-width: 860px) {
-  .topbar { padding: 8px 14px; gap: 8px; }
+  .topbar { padding: var(--sp-2) var(--sp-4); gap: var(--sp-2); }
   .crumbs { display: none; }
   .topbar-actions { width: 100%; margin-left: 0; }
   .start-here { grid-template-columns: 1fr; }
@@ -1112,9 +1124,9 @@ pre code { padding: 0; border: 0; background: none; }
 
 /* 单页形态（artifact）的侧栏章节列表；颜色走变量，与手册同一套 */
 .nav-ttl {
-  margin: 14px 0 8px;
-  padding-left: 8px;
-  color: var(--text-muted);
+  margin: var(--sp-4) 0 var(--sp-2);
+  padding-left: var(--sp-2);
+  color: var(--ink-55);
   font-size: var(--fs-label);
   font-weight: 700;
   letter-spacing: .14em;
@@ -1122,24 +1134,24 @@ pre code { padding: 0; border: 0; background: none; }
 .nav-list { list-style: none; margin: 0; padding: 0; }
 .nav-list a {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: baseline;
-  padding: 6px 9px;
+  padding: var(--sp-2) var(--sp-3);
   border-left: 2px solid transparent;
-  border-radius: 7px;
-  color: var(--text-secondary);
+  border-radius: var(--r-chip);
+  color: var(--ink-72);
 }
 .nav-list a:hover {
-  border-left-color: var(--accent);
-  background: var(--bg-card);
-  color: var(--text-primary);
+  border-left-color: var(--ochre);
+  background: var(--card);
+  color: var(--ink);
   text-decoration: none;
 }
 .nav-list .no {
   flex: 0 0 16px;
-  color: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
+  color: var(--ink-55);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
   text-align: right;
 }
 .nav-list .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1151,24 +1163,24 @@ pre code { padding: 0; border: 0; background: none; }
 .kai-main-body .page {
   width: auto;
   max-width: none;
-  margin: 0;
-  padding: 0 0 48px;
+  margin:0;
+  padding: 0 0 var(--sp-12);
 }
 .kai-main-body .page > h1 { display: none; }
 .kai-main-body .page > .pager,
 .kai-main-body .page > .page-foot { display: none; }
-.kai-main-body .page > :first-child { margin-top: 0; }
+.kai-main-body .page > :first-child { margin-top:0; }
 .kai-main-body .lede { max-width: 68ch; }
 .kai-main-body .page-toc, .kai-main-body .to-top { display: none; }
 @media (max-width: 900px) {
-  .kai-main-body .page { padding-bottom: 32px; }
+  .kai-main-body .page { padding-bottom: var(--sp-8); }
 }
 
 </style>
 </head>
 <body>
 <div data-kai-shell data-kai-active="skills">
-<header><div class="kai-site-title">kai-mode</div><p>43 个技能分七组，按名字、口令或关键词筛。</p></header><div class="kai-main-body">
+<header><h1>kai-mode</h1><p>43 个技能分七组，按名字、口令或关键词筛。</p></header><div class="kai-main-body">
 <p class="kicker">参考</p>
     <h1>技能速查</h1>
     <p class="lede">43 个技能，分七组：酒馆冒险团与安装、执行内核、武器集、看板、想法池、事故与运维、DNA 飞轮。整张表在构建时静态写进页面，不开 JavaScript 也照常读；找东西时先输一个词：技能名、口令，或者“开票 / 看板 / 想法”都行。</p>
@@ -1177,7 +1189,7 @@ pre code { padding: 0; border: 0; background: none; }
     <input class="search" id="skill-filter" type="search" placeholder="输入技能名、口令或关键词，例如：开票 / 看板 / 想法" autocomplete="off">
     <p class="result-count" id="skills-count">显示 42 / 43 个技能</p>
 
-    <div id="skills-groups"><details class="skill-group" open><summary><span>酒馆冒险团与安装</span><span class="badge">21</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>酒馆冒险团与安装</td><td><strong>BOOK</strong><span class="badge">v1.0.1</span></td><td>BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理团长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互卡片呈现，可把同一条记录推送到 GitHub、飞书、Notion。</td><td>BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 GitHub/飞书/Notion</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>card-output</strong><span class="badge">v1.1.0</span></td><td>对话卡片输出：把长文字回复按 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。</td><td>比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>dream</strong><span class="badge">v0.5.0</span></td><td>记忆与框架维护者的后台记忆整理技能：把任务痕迹整理成记忆候选，批量去重、查冲突、补来源， 在用户手动派活或定期任务触发时写入统一记忆 API；</td><td>dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来（手动派活或定期任务触发）</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>druid</strong><span class="badge">v0.2.0</span></td><td>德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。</td><td>—</td><td><code>/druid</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>elite-team-intake</strong><span class="badge">v1.0.1</span></td><td>酒馆自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；</td><td>需求、要做、开工、帮我弄、自己判断、自动接单</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>gold</strong><span class="badge">v0.9.4</span></td><td>鲨鱼妹的方法正文与默认入口：接单、判断、清场、施工、发货、回报。</td><td>默认入口；/gold；说「开工」「发货」「清理脏文件」</td><td><code>/gold</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>harness-audit</strong><span class="badge">v0.2.2</span></td><td>给技能和文档做体检，找重叠、过期和该退役的东西。</td><td>说「体检」；手动安装</td><td><code>手动技能</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>how</strong><span class="badge">v0.1.0</span></td><td>只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。</td><td>/how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>hunter</strong><span class="badge">v0.2.0</span></td><td>猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。</td><td>—</td><td><code>/hunter</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-handoff</strong><span class="badge">v0.3.6</span></td><td>把当前会话压成一份交接文档，下一棒能接着跑。</td><td>/handoff；说「写交接」</td><td><code>/handoff</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-mode-sync</strong><span class="badge">v1.0.0</span></td><td>全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主拷贝同步→OpenBot 指令投影与技能拷贝同步→手册与 wiki…</td><td>全面同步、全局同步、全量同步、把 kai-mode 与 OpenBot 一起对齐</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-persona-deep</strong><span class="badge">v0.3.0</span></td><td>深度扮演时把人物的语气与来历讲圆：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时， 回到角色自己的正本里取材再接话，别只靠常驻的那一小段性格摘要现编。</td><td>「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>make-agent</strong><span class="badge">v0.1.0</span></td><td>把一件事或一套工作惯例做成可复用的 agent 载体：技能为骨、表单页为面、校验脚本为手。</td><td>「造个 agent」「做个 bot」「把这活自动化」「把我的习惯做成技能」「从历史里挖我的惯例」「给某个岗位配个 agent」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>paladin</strong><span class="badge">v0.2.0</span></td><td>圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。</td><td>—</td><td><code>/paladin</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>principles</strong><span class="badge">v1.2.0</span></td><td>七条原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件登记、仪式随规模、输出挑载体。</td><td>自动带入</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>set-kai-mode</strong><span class="badge">v7.0.0</span></td><td>安装与体检：先看缺什么，只装缺的。</td><td>/set-kai-mode；说「装一下」</td><td><code>/set-kai-mode</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>sharpen</strong><span class="badge">v0.1.1</span></td><td>开工前锐化：把模糊需求收敛成 5 行锐化卡（目标一句话/真正的验收/放开与补上的约束/外部核验点）。</td><td>/sharpen、「开工前先锐化」「这活到底要什么」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>staff</strong><span class="badge">v4.2.1</span></td><td>参谋部：把模糊需求收敛成规划表与拆票草案。</td><td>由鲨鱼妹调用；说「先规划」「想清楚再做」</td><td><code>/staff</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>upgrade-kai-mode</strong><span class="badge">v0.2.1</span></td><td>把已经装好的 kai-mode 升到新版：先出清单，再备份、回写、验收。</td><td>/upgrade-kai-mode；说「升级 kai-mode」</td><td><code>/upgrade-kai-mode</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>warrior</strong><span class="badge">v0.2.0</span></td><td>战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。</td><td>—</td><td><code>/warrior</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>why</strong><span class="badge">v0.1.0</span></td><td>只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。</td><td>/why、「为什么这样」「当时为什么选它」「这阈值哪来的」「回归/复盘根因」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>执行内核</span><span class="badge">3</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>执行内核</td><td><strong>cast-route</strong><span class="badge">v0.1.0</span></td><td>把「这件事让哪个模型来做」变成一次路由：按四域（warrior／druid／hunter／paladin）选本机已装的助手， 用 kai-mode 的场景卡把任务包成对方能独立做的一轮对话，再把结果交回主会话核实。</td><td>/cast-route、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」</td><td><span class="d-l">—</span></td></tr><tr><td>执行内核</td><td><strong>fleet</strong><span class="badge">v0.9.1</span></td><td>执行内核：一张票一个 run，宿主子代理施工，门点验收。</td><td>由鲨鱼妹调用；说「开个 run」「跑起来」</td><td><span class="d-l">—</span></td></tr><tr><td>执行内核</td><td><strong>pk</strong><span class="badge">v0.1.2</span></td><td>通用对比分析：多对象维度化对比，出图表与结论。</td><td>/pk；说「对比」「比一比」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>武器集</span><span class="badge">13</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>武器集</td><td><strong>accessibility-audit</strong><span class="badge">v1.0.0</span></td><td>武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明。</td><td>/a11y；说「无障碍审计」「WCAG 审查」</td><td><code>/accessibility-audit</code></td></tr><tr><td>武器集</td><td><strong>alt-text</strong><span class="badge">v1.0.0</span></td><td>武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则。</td><td>/alt；说「替代文本」「alt 怎么写」</td><td><code>/alt-text</code></td></tr><tr><td>武器集</td><td><strong>astryx-ui</strong><span class="badge">v0.1.1</span></td><td>只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx 设计系统；</td><td>新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册</td><td><span class="d-l">—</span></td></tr><tr><td>武器集</td><td><strong>design-critique</strong><span class="badge">v1.1.0</span></td><td>武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件。</td><td>/critique；说「评审这个界面」「先改哪里」</td><td><code>/design-critique</code></td></tr><tr><td>武器集</td><td><strong>design-handoff</strong><span class="badge">v1.0.0</span></td><td>武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值。</td><td>/handoff；说「交接规格」「开发照着建」</td><td><code>/design-handoff</code></td></tr><tr><td>武器集</td><td><strong>director</strong><span class="badge">v2.0.1</span></td><td>武器｜分镜成片：分镜、节奏、声音、成片。</td><td>/director；说「分镜」「剪辑」「成片」</td><td><code>/director</code></td></tr><tr><td>武器集</td><td><strong>final-review</strong><span class="badge">v2.3.1</span></td><td>武器｜交付终审：独立验收，只判不修，出 accept/return/defer。</td><td>/review；说「终审」「验收」</td><td><code>/final-review</code></td></tr><tr><td>武器集</td><td><strong>lead-artist</strong><span class="badge">v2.0.1</span></td><td>武器｜视觉成稿：风格板、角色、色彩、版面、成稿。</td><td>/artist；说「画」「风格板」「配色」</td><td><code>/lead-artist</code></td></tr><tr><td>武器集</td><td><strong>lead-writer</strong><span class="badge">v2.0.1</span></td><td>武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。</td><td>/writer；说「写稿」「改文案」</td><td><code>/lead-writer</code></td></tr><tr><td>武器集</td><td><strong>marketing</strong><span class="badge">v2.0.1</span></td><td>武器｜物料投放：包装成能到达受众的物料，排渠道、回收数据。</td><td>/marketing；说「宣发」「投放」</td><td><code>/marketing</code></td></tr><tr><td>武器集</td><td><strong>producer</strong><span class="badge">v2.0.1</span></td><td>武器｜立项排期：把创作委托拆成阶段、排期与验收标准。</td><td>/producer；说「立项」「排期」</td><td><code>/producer</code></td></tr><tr><td>武器集</td><td><strong>prototype-demo</strong><span class="badge">v1.0.0</span></td><td>武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛。</td><td>/proto；说「做个能点的原型」「点击演示」</td><td><code>/prototype-demo</code></td></tr><tr><td>武器集</td><td><strong>security-review-desk</strong><span class="badge">v1.0.0</span></td><td>武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法。</td><td>/security；说「安全审查」「安全审计」「威胁建模」</td><td><code>/security-review-desk</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>看板</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>看板</td><td><strong>board</strong><span class="badge">v1.8.0</span></td><td>看板展示形态（Board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。</td><td>/看板、刷新任务看板、看现在在施工什么、给这个仓装一块板</td><td><code>/refresh</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>想法池</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>想法池</td><td><strong>kai-boom-idea-log</strong><span class="badge">v0.1.4</span></td><td>记想法：全文收进想法池，不开票。</td><td>说「记个想法」；/idea</td><td><code>/idea</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>事故与运维</span><span class="badge">2</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>事故与运维</td><td><strong>incident-response</strong><span class="badge">v0.1.0</span></td><td>事故处置：先分级止损，再复盘补票。</td><td>/incident；说「出事了」</td><td><code>/incident</code></td></tr><tr><td>事故与运维</td><td><strong>runbook</strong><span class="badge">v0.1.0</span></td><td>把重复操作写成能照着跑的步骤。</td><td>/runbook；说「写个 runbook」</td><td><code>/runbook</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>DNA 飞轮</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>DNA 飞轮</td><td><strong>dna-flywheel</strong><span class="badge">v0.1.0</span></td><td>DNA 飞轮：视觉 DNA 阅卷的数据工程入口。</td><td>说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details></div>
+    <div id="skills-groups"><details class="skill-group" open><summary><span>酒馆冒险团与安装</span><span class="badge">21</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>酒馆冒险团与安装</td><td><strong>BOOK</strong><span class="badge">v1.0.1</span></td><td>BOOK（原书记官）：艾莲·乔（鲨鱼妹）的私人记录技能——整理团长明确要求保存的叙述，按固定四行回话格式 与 KCard 交互卡片呈现，可把同一条记录推送到 GitHub、飞书、Notion。</td><td>BOOK、/BOOK、书记官（兼容口令）、/书记官、记一下、写进日记、查日记、把这条推到 GitHub/飞书/Notion</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>card-output</strong><span class="badge">v1.1.0</span></td><td>对话卡片输出：把长文字回复按 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。</td><td>比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>dream</strong><span class="badge">v0.5.0</span></td><td>记忆与框架维护者的后台记忆整理技能：把任务痕迹整理成记忆候选，批量去重、查冲突、补来源， 在用户手动派活或定期任务触发时写入统一记忆 API；</td><td>dream、记忆整理、后台整理记忆、跑一轮记忆维护、把这条沉淀下来（手动派活或定期任务触发）</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>druid</strong><span class="badge">v0.2.0</span></td><td>德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。</td><td>—</td><td><code>/druid</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>elite-team-intake</strong><span class="badge">v1.0.1</span></td><td>酒馆自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；</td><td>需求、要做、开工、帮我弄、自己判断、自动接单</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>gold</strong><span class="badge">v0.9.4</span></td><td>鲨鱼妹的方法正文与默认入口：接单、判断、清场、施工、发货、回报。</td><td>默认入口；/gold；说「开工」「发货」「清理脏文件」</td><td><code>/gold</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>harness-audit</strong><span class="badge">v0.2.2</span></td><td>给技能和文档做体检，找重叠、过期和该退役的东西。</td><td>说「体检」；手动安装</td><td><code>手动技能</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>how</strong><span class="badge">v0.1.0</span></td><td>只读代码导航：解释一段代码怎么运作、该放哪层、谁拥有这块，给可点证据建心智模型。</td><td>/how、「这段怎么运作」「走一遍调用链」「这该放哪层」「谁拥有这块」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>hunter</strong><span class="badge">v0.2.0</span></td><td>猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。</td><td>—</td><td><code>/hunter</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-handoff</strong><span class="badge">v0.3.6</span></td><td>把当前会话压成一份交接文档，下一棒能接着跑。</td><td>/handoff；说「写交接」</td><td><code>/handoff</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-mode-sync</strong><span class="badge">v1.0.0</span></td><td>全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主拷贝同步→OpenBot 指令投影与技能拷贝同步→手册与 wiki…</td><td>全面同步、全局同步、全量同步、把 kai-mode 与 OpenBot 一起对齐</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>kai-persona-deep</strong><span class="badge">v0.3.0</span></td><td>深度扮演时把人物的语气与来历讲圆：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时， 回到角色自己的正本里取材再接话，别只靠常驻的那一小段性格摘要现编。</td><td>「演一段」「你个人怎么样」「你怕什么」「我们认识多久了」，或需要角色进入某段具体关系/处境</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>make-agent</strong><span class="badge">v0.1.0</span></td><td>把一件事或一套工作惯例做成可复用的 agent 载体：技能为骨、表单页为面、校验脚本为手。</td><td>「造个 agent」「做个 bot」「把这活自动化」「把我的习惯做成技能」「从历史里挖我的惯例」「给某个岗位配个 agent」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>paladin</strong><span class="badge">v0.2.0</span></td><td>圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。</td><td>—</td><td><code>/paladin</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>principles</strong><span class="badge">v1.2.0</span></td><td>七条原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件登记、仪式随规模、输出挑载体。</td><td>自动带入</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>set-kai-mode</strong><span class="badge">v7.0.0</span></td><td>安装与体检：先看缺什么，只装缺的。</td><td>/set-kai-mode；说「装一下」</td><td><code>/set-kai-mode</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>sharpen</strong><span class="badge">v0.1.1</span></td><td>开工前锐化：把模糊需求收敛成 5 行锐化卡（目标一句话/真正的验收/放开与补上的约束/外部核验点）。</td><td>/sharpen、「开工前先锐化」「这活到底要什么」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>smith</strong><span class="badge">v0.1.0</span></td><td>代码分析→结构化数据→门禁校验→可交互交付物，四阶段一条链：取仓里的事实、定候选结构、过四道闸、交原生 Viewer；不是画图。</td><td>铸件流水线；说「出架构图／结构快照／架构诊断」</td><td><span class="d-l">—</span></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>staff</strong><span class="badge">v4.2.1</span></td><td>参谋部：把模糊需求收敛成规划表与拆票草案。</td><td>由鲨鱼妹调用；说「先规划」「想清楚再做」</td><td><code>/staff</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>upgrade-kai-mode</strong><span class="badge">v0.2.1</span></td><td>把已经装好的 kai-mode 升到新版：先出清单，再备份、回写、验收。</td><td>/upgrade-kai-mode；说「升级 kai-mode」</td><td><code>/upgrade-kai-mode</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>warrior</strong><span class="badge">v0.2.0</span></td><td>战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。</td><td>—</td><td><code>/warrior</code></td></tr><tr><td>酒馆冒险团与安装</td><td><strong>why</strong><span class="badge">v0.1.0</span></td><td>只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。</td><td>/why、「为什么这样」「当时为什么选它」「这阈值哪来的」「回归/复盘根因」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>执行内核</span><span class="badge">3</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>执行内核</td><td><strong>cast-route</strong><span class="badge">v0.1.0</span></td><td>把「这件事让哪个模型来做」变成一次路由：按四域（warrior／druid／hunter／paladin）选本机已装的助手， 用 kai-mode 的场景卡把任务包成对方能独立做的一轮对话，再把结果交回主会话核实。</td><td>/cast-route、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」</td><td><span class="d-l">—</span></td></tr><tr><td>执行内核</td><td><strong>fleet</strong><span class="badge">v0.9.1</span></td><td>执行内核：一张票一个 run，宿主子代理施工，门点验收。</td><td>由鲨鱼妹调用；说「开个 run」「跑起来」</td><td><span class="d-l">—</span></td></tr><tr><td>执行内核</td><td><strong>pk</strong><span class="badge">v0.1.2</span></td><td>通用对比分析：多对象维度化对比，出图表与结论。</td><td>/pk；说「对比」「比一比」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>武器集</span><span class="badge">13</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>武器集</td><td><strong>accessibility-audit</strong><span class="badge">v1.0.0</span></td><td>武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明。</td><td>/a11y；说「无障碍审计」「WCAG 审查」</td><td><code>/accessibility-audit</code></td></tr><tr><td>武器集</td><td><strong>alt-text</strong><span class="badge">v1.0.0</span></td><td>武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则。</td><td>/alt；说「替代文本」「alt 怎么写」</td><td><code>/alt-text</code></td></tr><tr><td>武器集</td><td><strong>astryx-ui</strong><span class="badge">v0.1.1</span></td><td>只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx 设计系统；</td><td>新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册</td><td><span class="d-l">—</span></td></tr><tr><td>武器集</td><td><strong>design-critique</strong><span class="badge">v1.1.0</span></td><td>武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件。</td><td>/critique；说「评审这个界面」「先改哪里」</td><td><code>/design-critique</code></td></tr><tr><td>武器集</td><td><strong>design-handoff</strong><span class="badge">v1.0.0</span></td><td>武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值。</td><td>/handoff；说「交接规格」「开发照着建」</td><td><code>/design-handoff</code></td></tr><tr><td>武器集</td><td><strong>director</strong><span class="badge">v2.0.1</span></td><td>武器｜分镜成片：分镜、节奏、声音、成片。</td><td>/director；说「分镜」「剪辑」「成片」</td><td><code>/director</code></td></tr><tr><td>武器集</td><td><strong>final-review</strong><span class="badge">v2.3.1</span></td><td>武器｜交付终审：独立验收，只判不修，出 accept/return/defer。</td><td>/review；说「终审」「验收」</td><td><code>/final-review</code></td></tr><tr><td>武器集</td><td><strong>lead-artist</strong><span class="badge">v2.0.1</span></td><td>武器｜视觉成稿：风格板、角色、色彩、版面、成稿。</td><td>/artist；说「画」「风格板」「配色」</td><td><code>/lead-artist</code></td></tr><tr><td>武器集</td><td><strong>lead-writer</strong><span class="badge">v2.0.1</span></td><td>武器｜剧本文案：故事骨架、剧本、台词、文案、字幕。</td><td>/writer；说「写稿」「改文案」</td><td><code>/lead-writer</code></td></tr><tr><td>武器集</td><td><strong>marketing</strong><span class="badge">v2.0.1</span></td><td>武器｜物料投放：包装成能到达受众的物料，排渠道、回收数据。</td><td>/marketing；说「宣发」「投放」</td><td><code>/marketing</code></td></tr><tr><td>武器集</td><td><strong>producer</strong><span class="badge">v2.0.1</span></td><td>武器｜立项排期：把创作委托拆成阶段、排期与验收标准。</td><td>/producer；说「立项」「排期」</td><td><code>/producer</code></td></tr><tr><td>武器集</td><td><strong>prototype-demo</strong><span class="badge">v1.0.0</span></td><td>武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛。</td><td>/proto；说「做个能点的原型」「点击演示」</td><td><code>/prototype-demo</code></td></tr><tr><td>武器集</td><td><strong>security-review-desk</strong><span class="badge">v1.0.0</span></td><td>武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法。</td><td>/security；说「安全审查」「安全审计」「威胁建模」</td><td><code>/security-review-desk</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>看板</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>看板</td><td><strong>board</strong><span class="badge">v1.8.0</span></td><td>看板展示形态（Board）：一块板 = 一个 SQLite 库 ＋ 一份板配置 ＋ 两个产物。</td><td>/看板、刷新任务看板、看现在在施工什么、给这个仓装一块板</td><td><code>/refresh</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>想法池</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>想法池</td><td><strong>kai-boom-idea-log</strong><span class="badge">v0.1.4</span></td><td>记想法：全文收进想法池，不开票。</td><td>说「记个想法」；/idea</td><td><code>/idea</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>事故与运维</span><span class="badge">2</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>事故与运维</td><td><strong>incident-response</strong><span class="badge">v0.1.0</span></td><td>事故处置：先分级止损，再复盘补票。</td><td>/incident；说「出事了」</td><td><code>/incident</code></td></tr><tr><td>事故与运维</td><td><strong>runbook</strong><span class="badge">v0.1.0</span></td><td>把重复操作写成能照着跑的步骤。</td><td>/runbook；说「写个 runbook」</td><td><code>/runbook</code></td></tr></tbody></table></div></details><details class="skill-group" open><summary><span>DNA 飞轮</span><span class="badge">1</span></summary><div class="table-wrap"><table><thead><tr><th>插件</th><th>技能</th><th>一句话</th><th>触发口令</th><th>命令</th></tr></thead><tbody><tr><td>DNA 飞轮</td><td><strong>dna-flywheel</strong><span class="badge">v0.1.0</span></td><td>DNA 飞轮：视觉 DNA 阅卷的数据工程入口。</td><td>说「DNA 飞轮」「视觉 DNA 校验」「跑 validate/evaluate/reflux」</td><td><span class="d-l">—</span></td></tr></tbody></table></div></details></div>
 
     <div class="callout">
       <span class="label">怎么读这张表</span>
@@ -1186,7 +1198,7 @@ pre code { padding: 0; border: 0; background: none; }
 
     <h2>七组怎么分</h2>
     <div class="cards">
-      <div class="card"><h3>酒馆冒险团与安装 · 21</h3><p>鲨鱼妹入口、安装、升级、交接、记录、语义体检、原则合集，加 <code>druid</code> / <code>hunter</code> / <code>paladin</code> / <code>warrior</code> 四个角色入口（随会话带入，命令栏为 <code>—</code>），以及 <code>BOOK</code>、<code>dream</code>、<code>staff</code>、<code>gold</code> 等常驻能力。</p></div>
+      <div class="card"><h3>酒馆冒险团与安装 · 21</h3><p>康娜入口、安装、升级、交接、记录、语义体检、原则合集，加 <code>druid</code> / <code>hunter</code> / <code>paladin</code> / <code>warrior</code> 四个角色入口（随会话带入，命令栏为 <code>—</code>），以及 <code>BOOK</code>、<code>dream</code>、<code>staff</code>、<code>gold</code> 等常驻能力。</p></div>
       <div class="card"><h3>执行内核 · 3</h3><p><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）：一张票一个 run，主会话规划验收，子代理施工；另有 <code>pk</code> 与 <code>cast-route</code>。</p></div>
       <div class="card"><h3>武器集 · 13</h3><p>共享协议，加企划、主笔、主美、导演、终审、宣发六岗位，及设计评审、交付规格、原型、替代文本、可及性审计、安全审查。</p></div>
       <div class="card"><h3>看板 · 1</h3><p><code>board</code>：把票与进度落到看板页，手册「看进度」一页讲怎么读。</p></div>
@@ -1209,7 +1221,7 @@ pre code { padding: 0; border: 0; background: none; }
     <!-- kai-pager:end -->
 </div>
 </div>
-<script>window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统一改造唯一页面注册表","note":"所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。","artifact_host":"http://127.0.0.1:3425/a/","entries":[{"id":"manual","label":"手册","href":"manual/index.html","kind":"local"},{"id":"structure","label":"结构快照","href":"kai-mode-structure-flow.html","kind":"local","artifact":"dz7lr27xqsanj2vpmwoje7g6fi"},{"id":"troubleshoot","label":"排障","href":"manual/troubleshooting.html","kind":"local","artifact":"fzy2gg4mvdy3nft5fik7waudzm"},{"id":"console","label":"记忆控制台","href":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","kind":"artifact","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"board","label":"看板","href":"boards/kai-mode/index.html","kind":"local","artifact":"v2zdgzxzgs57bqa7z75e6pf7da"}],"nav":[{"group":"上手","items":[{"id":"what","file":"manual/index.html","label":"这是什么"},{"id":"install","file":"manual/install.html","label":"装好它"}]},{"group":"日常","items":[{"id":"tickets","file":"manual/tickets.html","label":"开票与施工"},{"id":"progress","file":"manual/progress.html","label":"看进度"},{"id":"studio","file":"manual/studio.html","label":"创作体系"},{"id":"others","file":"manual/others.html","label":"其他能力"}]},{"group":"卡住了","items":[{"id":"troubleshoot","file":"manual/troubleshooting.html","label":"遇到问题怎么办","artifact":"fzy2gg4mvdy3nft5fik7waudzm"}]},{"group":"查细节","items":[{"id":"skills","file":"manual/skills.html","label":"技能速查"},{"id":"plugins","file":"manual/plugins.html","label":"插件与装配"}]},{"group":"手册之外 · 三个独立页面","items":[{"id":"structure","file":"http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/","label":"结构快照（机器生成）","artifact":"dz7lr27xqsanj2vpmwoje7g6fi"},{"id":"console","file":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","label":"记忆控制台（启停）","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"full-map","file":"manual/assets/full-map.html","label":"旧结构图（11/09 停更）"}]}],"legacy_href_alias":{"kai-mode-manual.html":"manual/index.html"}};</script>
+<script>window.KAI_PAGES={"version":2,"generated_by":"ui/pages.json · kai-mode UI 统一改造唯一页面注册表","note":"所有导航、翻页、键盘翻页与 doctor 校验都读这一份。页面不得再手写跨页 href。顺序沿用 manual.js 既有阅读顺序，不重排。同一 id 在 entries 与 nav 里必须指向同一 href；标了 retired 的页不得再出现在 nav 里。","artifact_host":"http://127.0.0.1:3425/a/","entries":[{"id":"manual","label":"手册","href":"manual/index.html","kind":"local"},{"id":"structure","label":"结构快照","href":"ui/dist/structure-entry.html","kind":"local","artifact":"dz7lr27xqsanj2vpmwoje7g6fi","note":"壳页入库；现场快照由 scripts/build_kai_mode_map.py 生成 kai-mode-structure-flow.html 后重发"},{"id":"troubleshoot","label":"排障","href":"manual/troubleshooting.html","kind":"local","artifact":"fzy2gg4mvdy3nft5fik7waudzm"},{"id":"console","label":"记忆控制台","href":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","kind":"artifact","artifact":"rd5u47nokqchzmnfj2xgxbw7v4","note":"无静态源：由 engine/memory/hindsight/memory_console.py 运行时出页再快照，不纳入 artifact-fresh 门禁"},{"id":"board","label":"看板","href":"boards/kai-mode/index.html","kind":"local","artifact":"v2zdgzxzgs57bqa7z75e6pf7da","note":"看板快照；实时版由 board_live 服务直出 boards/kai-mode/，源由服务持续重写，故不纳入 artifact-fresh 比对"},{"id":"console-center","label":"中控台","href":"http://127.0.0.1:3425/a/gbmaawfxm2sxyp4azf353a6u6u/","kind":"artifact","artifact":"gbmaawfxm2sxyp4azf353a6u6u","note":"单文件 HTML 快照，源在 console/dist/kai-console.html；改源码须重跑 scripts/build_console.py 并重新发布"},{"id":"make-agent-input","label":"造 agent 输入卡","href":"http://127.0.0.1:3425/a/amja6fo5kwwsoukyxed3fe6qyq/","kind":"artifact","artifact":"amja6fo5kwwsoukyxed3fe6qyq","note":"make-agent 五项必答表单；源在 ui/artifacts/make-agent-input.html，改源须重发"}],"nav":[{"group":"上手","items":[{"id":"what","file":"manual/index.html","label":"这是什么"},{"id":"install","file":"manual/install.html","label":"装好它"}]},{"group":"日常","items":[{"id":"tickets","file":"manual/tickets.html","label":"开票与施工"},{"id":"progress","file":"manual/progress.html","label":"看进度"},{"id":"studio","file":"manual/studio.html","label":"创作体系"},{"id":"others","file":"manual/others.html","label":"其他能力"}]},{"group":"卡住了","items":[{"id":"troubleshoot","file":"manual/troubleshooting.html","label":"遇到问题怎么办","artifact":"fzy2gg4mvdy3nft5fik7waudzm"}]},{"group":"查细节","items":[{"id":"skills","file":"manual/skills.html","label":"技能速查"},{"id":"plugins","file":"manual/plugins.html","label":"插件与装配"},{"id":"make-agent-input","file":"http://127.0.0.1:3425/a/amja6fo5kwwsoukyxed3fe6qyq/","label":"造 agent 输入卡（表单）","artifact":"amja6fo5kwwsoukyxed3fe6qyq"}]},{"group":"手册之外","items":[{"id":"structure","file":"ui/dist/structure-entry.html","label":"结构快照","artifact":"dz7lr27xqsanj2vpmwoje7g6fi"},{"id":"console","file":"http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/","label":"记忆控制台","artifact":"rd5u47nokqchzmnfj2xgxbw7v4"},{"id":"console-center","file":"http://127.0.0.1:3425/a/gbmaawfxm2sxyp4azf353a6u6u/","label":"中控台","artifact":"gbmaawfxm2sxyp4azf353a6u6u"}]}],"legacy_href_alias":{"kai-mode-manual.html":"manual/index.html"}};</script>
 <script>
 /* kai-ui (generated) */
 /* kai-mode 统一 UI 组件（原生实现，零依赖，可 file:// 直开）
@@ -1287,6 +1299,7 @@ pre code { padding: 0; border: 0; background: none; }
 
   /* ---------- 顶栏 + 侧栏 + 翻页 ---------- */
   function renderTopbar(active) {
+    var entryCount = (PAGES.entries || []).length;
     var entries = (PAGES.entries || []).map(function (e) {
       var cur = e.id === active ? ' aria-current="page"' : '';
       var ext = isExternal(e.href) ? ' target="_blank" rel="noreferrer"' : '';
@@ -1294,7 +1307,7 @@ pre code { padding: 0; border: 0; background: none; }
     }).join('');
     return '<div class="kai-topbar">' +
       '<a class="kai-brand" href="' + esc(rel((PAGES.entries[0] || {}).href || 'index.html')) + '">kai-mode<small>结构 · 手册 · 看板</small></a>' +
-      '<nav class="kai-entries" aria-label="四入口">' + entries +
+      '<nav class="kai-entries" aria-label="页面入口 ' + entryCount + ' 条">' + entries +
       '<button class="kai-theme-toggle" type="button" data-kai-theme-toggle aria-label="切换主题">' + THEME_SVG.light + '</button>' +
       '</nav></div>';
   }

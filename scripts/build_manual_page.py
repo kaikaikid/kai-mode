@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -36,12 +37,15 @@ PEER_LABEL = {
     "structure": "遇到问题 · 排障手册",
 }
 
-SCOPE_CSS = """
-.scope{margin:0 0 26px;padding:13px 16px;border-left:3px solid var(--accent);background:var(--bg-secondary);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.75;color:var(--text-secondary)}
-.scope b{color:var(--text-primary)}
-.scope a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor}
-.page-foot .meta{display:block;margin-top:6px;font-family:var(--mono);font-size:11.5px;opacity:.72;word-break:break-all}
-"""
+# 页面样式只认仓内 .css 文件：生成器不写样式字符串，只读取拼接。
+_STYLE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "styles"))
+
+
+def _style(name):
+    with open(os.path.join(_STYLE_DIR, name), encoding="utf-8") as fh:
+        return fh.read()
+
+SCOPE_CSS = _style("manual.scope.css")
 
 
 

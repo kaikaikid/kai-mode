@@ -581,7 +581,7 @@ def chk_memory_quality(root: str, ms):
         if "先候选" not in body7:
             bad.append("§七 没有「先候选」类，推断项会绕过候选直写")
 
-    # §十 写权门禁（ADR-0053 D2 红线）：先于工服复用上线。
+    # §十 写权门禁（ADR-0053 D2 红线）：先于能力包复用上线。
     # 判的都是能机械判的——判不了的语义留给人和 §二 判据。
     sec10 = pol_txt.split("## 十、", 1)
     if len(sec10) < 2:
@@ -602,7 +602,7 @@ def chk_memory_quality(root: str, ms):
         if "不建替代库" not in body9:
             bad.append("§九 缺占位期规则「不建替代库」（会出现一人两库）")
 
-    # 写权门禁的机械面：绑定表里每人只有一个可写人物库，工服模板恒 null。
+    # 写权门禁的机械面：绑定表里每人只有一个可写人物库，能力包模板恒 null。
     # 「一人两库」是串库的起点，这条能机械判——判得了就必须判。
     agents_map = mb.get("agents") if isinstance(mb.get("agents"), dict) else {}
     person_bank_count = {}

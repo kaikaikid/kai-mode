@@ -172,7 +172,7 @@ export KAI_PYTHON="C:/Users/<user>/AppData/Local/Programs/Python/Python312/pytho
 python scripts/doctor.py [--with-tests]          # 项数以 stdout 汇总行为准；--with-tests 含 scripts/tests
 python scripts/check-instance.py --repo <项目仓>   # 校验项目仓那份配置实例（键集/占位/机器路径/落点/退役键）
 python scripts/new-skill.py <n> --summary "..."  # skill scaffold
-python scripts/source-check.py                   # external source drift / 30-day reconcile reminder (forked methods included)
+python scripts/source-check.py                   # external source drift check (no 30-day reconcile; ADR-0050)
 python scripts/handoff-board.py list             # cross-agent board
 powershell -File scripts/setup-agent-data.ps1 -Root "<本机数据根>"   # agent 全局数据根（dry-run；加 -Apply）
 ```

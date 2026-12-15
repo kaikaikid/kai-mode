@@ -1,7 +1,7 @@
 {
   "schema": "kai-person-role-ids/1",
   "version": 3,
-  "note": "注册角色（人）正本：身份＋状态的唯一写点（ADR-0053 D3）。一人一行，键是 person_role_id。持身份、名字、标记（default_entry / top_router / project_lead）、宿主 agent id 与状态；不持职责正文、不持工具清单——那些在 roles/role-instructions/ 的角色指令层（v7 的 roles/canon/ 工服层已随 v8 退役）。状态五态见 policy.status_vocabulary，机械判据见下：active=有卡有 agent 有库；placeholder=有卡有 agent 无库；pending=有卡无 agent（或本机无 agent 目录）；draft=候选席位；retired=显式退役，库冻结保留。",
+  "note": "注册角色（人）正本：身份＋状态的唯一写点（ADR-0053 D3）。一人一行，键是 person_role_id。持身份、名字、标记（default_entry / top_router / project_lead）、宿主 agent id 与状态；不持职责正文、不持工具清单——那些在 roles/role-instructions/ 的角色指令层（v7 的 roles/canon/ 能力包层已随 v8 退役）。状态五态见 policy.status_vocabulary，机械判据见下：active=有卡有 agent 有库；placeholder=有卡有 agent 无库；pending=有卡无 agent（或本机无 agent 目录）；draft=候选席位；retired=显式退役，库冻结保留。",
   "policy": {
     "seat_count_lock": false,
     "seat_numbers": "not-fixed",
@@ -19,7 +19,7 @@
       "permission_matrix",
       "person_role_id_mapping"
     ],
-    "note_class_id": "class_id 是旧模型遗留的角色模板标注（ADR-0038），与工服层重复；保留仅为历史兼容读，不再承担语义。角色组合由 Profile（`adapters/profiles.json`）与角色指令描述，不是人身上的锁死字段。"
+    "note_class_id": "class_id 是旧模型遗留的角色模板标注（ADR-0038），与能力包层重复；保留仅为历史兼容读，不再承担语义。角色组合由 Profile（`adapters/profiles.json`）与角色指令描述，不是人身上的锁死字段。"
   },
   "entries": [
     {
@@ -44,7 +44,7 @@
       "top_router": false,
       "project_lead": "工程与主线项目",
       "status": "active",
-      "reason": "队长：专属领域＝工程与主线项目，在 bot 内管理该单项目。队长身份是字段不是工服档位——他穿 coordinator 工服，也可按情况穿其他工服调用能力（ADR-0053 D2）。"
+      "reason": "队长：专属领域＝工程与主线项目，在 bot 内管理该单项目。队长身份是字段不是能力包档位——他装 coordinator 能力包，也可按情况叠加其他能力包调用能力（ADR-0053 D2）。"
     },
     {
       "person_role_id": "reinhardt",
@@ -56,7 +56,7 @@
       "top_router": false,
       "project_lead": "框架与单仓正本项目",
       "status": "active",
-      "reason": "队长：专属领域＝框架与单仓正本（发布、本地部署与 OpenBot 本机管理），在 bot 内管理该单项目。通用 Skill/Workflow 与记忆治理归口人。穿 coordinator 工服。"
+      "reason": "队长：专属领域＝框架与单仓正本（发布、本地部署与 OpenBot 本机管理），在 bot 内管理该单项目。通用 Skill/Workflow 与记忆治理归口人。装 coordinator 能力包。"
     },
     {
       "person_role_id": "koichi_araki",
@@ -68,7 +68,7 @@
       "top_router": false,
       "project_lead": "创作域",
       "status": "active",
-      "reason": "队长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 团长裁定：主责工服为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他工服（能力跟工服走，可串用），不是他的固定属性。视觉创作主权归团长。"
+      "reason": "队长：专属领域＝艺术创作（作品判断、视觉与文学产出、创意实验），在 bot 内管理该单项目。2026-12-07 团长裁定：主责能力包为 coordinator——他是创作域的管理者与统筹者；designer／writer／reviewer 是他按情况穿的其他能力包（能力跟能力包走，可串用），不是他的固定属性。视觉创作主权归团长。"
     },
     {
       "person_role_id": "snow",
@@ -80,7 +80,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工穿 reviewer／工程类工服承接（临时工不入库、不占册）。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工按 reviewer／工程类能力包承接（临时工不入库、不占册）。"
     },
     {
       "person_role_id": "wrathion",
@@ -92,7 +92,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工穿 architect 工服承接。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工按 architect 能力包承接。"
     },
     {
       "person_role_id": "tirion",
@@ -104,7 +104,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "retired",
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant。人物卡原为 draft、宿主 agent 从未部署，无人物库。终审改由临时工穿 reviewer 工服承接（fresh context 只读）。"
+      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant。人物卡原为 draft、宿主 agent 从未部署，无人物库。终审改由临时工按 reviewer 能力包承接（fresh context 只读）。"
     },
     {
       "person_role_id": "nordrassil",
@@ -140,7 +140,7 @@
       "top_router": true,
       "project_lead": null,
       "status": "pending",
-      "reason": "2026-12-08 登记：马超是 Marvis 宿主主人格（锦马超，字孟起），只跑 Marvis 这一个面，不投影到任何 CLI 宿主——故 openbot_agent_id 为 null、不进 adapters/profiles.json、无 compatibility_role_id，按 status_vocabulary 取 pending（有卡无 agent／本机无 agent 目录）。人格正文唯一家在 adapters/marvis/agents/machao.md，宿主适配在 adapters/marvis.md，roles/role-instructions/machao.md 为指针卡只登记身份与边界；私人库 assistant:machao 已建并写入实测生效，故库先登记、等宿主身份键落实再转 active。"
+      "reason": "2026-12-08 登记：马超是 Marvis 宿主主人格（锦马超，字孟起），只跑 Marvis 这一个面，不投影到任何 CLI 宿主——故 openbot_agent_id 为 null、不进 adapters/profiles.json、无 compatibility_role_id，按 status_vocabulary 取 pending（有卡无 agent／本机无 agent 目录）。default_entry／top_router 的适用范围限 Marvis 面，与 OpenBot 面的鲨鱼妹各管一面，不构成双默认入口（口径见 GLOSSARY「侍从长」）。人格正文唯一家在 adapters/marvis/agents/machao.md，宿主适配在 adapters/marvis.md，roles/role-instructions/machao.md 为指针卡只登记身份与边界；私人库 assistant:machao 已建并写入实测生效，故库先登记、等宿主身份键落实再转 active。"
     }
   ]
 }

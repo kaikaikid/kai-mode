@@ -84,118 +84,138 @@ def chk_ui_single_source(root: str, ms=None):
     )
 
 
-# 内嵌原生文档：结构快照 Viewer、记忆控制台这类页没有可拆的静态源，整份塞进
-# <template> 再赋给 iframe.srcdoc。它们活在自己的 document 里，样式在自己的
-# 作用域生效，既不吃本站 --fs-* 令牌，也不该受本站退役色值约束——拿本站尺子量
-# 外部文档只会量出一堆假红。所以量之前先把这部分剔掉，只量本站自己写的部分。
-TEMPLATE_BLOCK_RE = re.compile(r"<template\b[^>]*>.*?</template>", re.S | re.I)
+# —— 全产物扫描：与 build_ui.py 共用同一套判据，不另立尺子 ——
+#
+# 口径（2026-12-14 收口后）：
+#   1. 字面色值零容忍：页面样式面出现 #hex / rgb() 即红；ui/tokens.css 本身是唯一
+#      允许写色值的地方（那是令牌定义），且只允许出现在 `--x: ...` 声明里。
+#   2. 悬空令牌零容忍：产物里出现的每一个 var(--y) 都必须有来源——要么
+#      ui/tokens.css 定义，要么该产物内自带定义（自建令牌单独计数，不判红）。
+#   3. 字号 / 圆角 / 间距只认令牌：--fs-* / --r-* / --sp-*。
+#   4. 内嵌载体（svg 图形、template 承载的第三方 viewer 文档）与运行时产物不再整块
+#      静默剔除：按 build_ui.EMBED_EXEMPT / RUNTIME_EXEMPT / EXEMPT_ARTIFACTS 显式
+#      分账，数量打进 detail，看得见才算豁免。
 
 
-def _strip_embedded_docs(text: str) -> str:
-    return TEMPLATE_BLOCK_RE.sub("", text)
+def _ui_scan(build_ui, root: str):
+    """按 build_ui.SCAN 逐个产物扫，返回 (rows, exempt_rows, embed_counts)。
+
+    rows: [(rel, result)] 需判红的产物；exempt_rows: [(rel, result, reason)] 显式豁免
+    的留档/载体文件与运行时产物（仍参与统计，不进红账）。
+    """
+    rows, exempt_rows = [], []
+    for rel in build_ui.SCAN:
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        text = _read(path)
+        page_css, exempt_css = build_ui.split_surfaces(text)
+        local_defs = build_ui.local_token_defs(text) if hasattr(build_ui, "local_token_defs") else ()
+        result = build_ui.scan_css(page_css, local_defs=local_defs)
+        result["embed"] = {}
+        for kind, css in exempt_css.items():
+            sub = build_ui.scan_css(css, local_defs=local_defs)
+            result["embed"][kind] = {
+                "color": len(sub["color"]),
+                "dangling": len(sub["dangling"]),
+                "scale": len(sub["scale"]),
+            }
+        result["local_tokens"] = list(local_defs)
+        reason = None
+        if rel in getattr(build_ui, "RUNTIME_EXEMPT", {}):
+            reason = build_ui.RUNTIME_EXEMPT[rel]
+        elif rel in getattr(build_ui, "EXEMPT_ARTIFACTS", {}):
+            reason = build_ui.EXEMPT_ARTIFACTS[rel]
+        if reason:
+            exempt_rows.append((rel, result, reason))
+        else:
+            rows.append((rel, result))
+    return rows, exempt_rows
+
+
+def _load_build_ui_or_skip(root: str):
+    try:
+        return _load_build_ui(root), None
+    except Exception as exc:  # noqa: BLE001
+        return None, ("skip", "仓库里没有可用的 scripts/build_ui.py（%s），统一 UI 地基不在，跳过" % exc)
+
+
+def _embed_note(rows, exempt_rows) -> str:
+    """豁免必须显式写出来：哪几类、各多少处、为什么。"""
+    counts = {"svg": 0, "template": 0}
+    for _rel, r in rows + [(r0, r1) for r0, r1, _x in exempt_rows]:
+        for kind, sub in (r.get("embed") or {}).items():
+            counts[kind] = counts.get(kind, 0) + sub["color"] + sub["dangling"] + sub["scale"]
+    return "显式豁免：svg 内嵌图形 %d 处／template 载体 %d 处／留档·运行时产物 %d 个" % (
+        counts.get("svg", 0), counts.get("template", 0), len(exempt_rows))
 
 
 def chk_ui_legacy_palette(root: str, ms=None):
-    """退役色值棘轮：总量不增；已接统一外壳的页面必须为零。"""
-    try:
-        build_ui = _load_build_ui(root)
-    except Exception:  # noqa: BLE001
-        # 旧仓／空仓没有统一 UI 地基，本项无从判断——跳过，别把“没东西可查”算成红
-        return "skip", "仓库里没有 scripts/build_ui.py，统一 UI 地基不在，跳过字号尺度检查"
+    """退役色值零容忍：全产物扫，任何字面色值都算红（令牌文件与注释除外）。"""
+    build_ui, skip = _load_build_ui_or_skip(root)
+    if skip:
+        return skip
 
-    offenders = {}
-    migrated_dirty = []
-    for rel in build_ui.SCAN:
-        path = os.path.join(root, rel)
-        if not os.path.exists(path):
-            continue
-        text = _strip_embedded_docs(_read(path))
-        hits = build_ui.scan_text(text)
-        if not hits:
-            continue
-        total = sum(hits.values())
-        offenders[rel] = (total, hits)
-        if "data-kai-shell" in text or "kai-ui.js" in text:
-            migrated_dirty.append((rel, total))
-
-    grand = sum(v[0] for v in offenders.values())
-
-    if migrated_dirty:
-        return "fail", "已接统一外壳却仍用退役色值：" + "、".join("%s(%d处)" % x for x in migrated_dirty)
-
-    if grand > LEGACY_BASELINE:
-        top = sorted(offenders.items(), key=lambda kv: -kv[1][0])[:3]
-        return "fail", "退役色值 %d 处 > 基线 %d（新增 %d）。最重：%s" % (
-            grand,
-            LEGACY_BASELINE,
-            grand - LEGACY_BASELINE,
-            "、".join("%s %d 处" % (k, v[0]) for k, v in top),
+    rows, exempt_rows = _ui_scan(build_ui, root)
+    offenders = [(rel, r["color"]) for rel, r in rows if r["color"]]
+    if offenders:
+        top = sorted(offenders, key=lambda kv: -len(kv[1]))[:3]
+        return "fail", "字面色值 %d 处（应为 0）：%s" % (
+            sum(len(v) for _k, v in offenders),
+            "；".join("%s[%s]" % (rel, v[0]) for rel, v in top),
         )
 
-    if grand < LEGACY_BASELINE:
-        return "ok", "退役色值 %d 处，低于基线 %d，可把 LEGACY_BASELINE 下调至 %d" % (
-            grand,
-            LEGACY_BASELINE,
-            grand,
+    exempt_color = sum(len(r["color"]) for _rel, r, _why in exempt_rows)
+    return "ok", "全产物 %d 个样式面零字面色值（令牌文件与注释除外）；%s；豁免件内色值 %d 处另账" % (
+        len(rows), _embed_note(rows, exempt_rows), exempt_color)
+
+
+def chk_ui_dangling_tokens(root: str, ms=None):
+    """悬空令牌零容忍：var(--y) 必须有来源（tokens.css 或产物内自建定义）。"""
+    build_ui, skip = _load_build_ui_or_skip(root)
+    if skip:
+        return skip
+
+    rows, exempt_rows = _ui_scan(build_ui, root)
+    bad = [(rel, r["dangling"]) for rel, r in rows if r["dangling"]]
+    if bad:
+        top = sorted(bad, key=lambda kv: -len(kv[1]))[:3]
+        return "fail", "悬空令牌 %d 处（tokens.css 未定义且产物内无自建定义）：%s" % (
+            sum(len(v) for _k, v in bad),
+            "；".join("%s[%s]" % (rel, v[0]) for rel, v in top),
         )
 
-    return "ok", "退役色值 %d 处（基线 %d，%d 个页面待迁移，只减不增）" % (
-        grand,
-        LEGACY_BASELINE,
-        len(offenders),
-    )
+    local = sum(len(r.get("local_tokens") or ()) for rel, r in rows)
+    return "ok", "全产物零悬空令牌；产物内自建令牌 %d 个（自带定义，单独计数不判红）；豁免件内悬空 %d 处另账" % (
+        local, sum(len(r["dangling"]) for _rel, r, _why in exempt_rows))
 
 
 def chk_ui_scale(root: str, ms=None):
-    """字号尺度：body/h1/h2 的字号只能来自令牌，手写正本必须零写死。"""
-    try:
-        build_ui = _load_build_ui(root)
-    except Exception:  # noqa: BLE001
-        # 旧仓／空仓没有统一 UI 地基，本项无从判断——跳过，别把“没东西可查”算成红
-        return "skip", "仓库里没有 scripts/build_ui.py，统一 UI 地基不在，跳过字号尺度检查"
+    """字号尺度：全部 font-size / 圆角 / 间距只认令牌，零字面量（流体 clamp 除外）。"""
+    build_ui, skip = _load_build_ui_or_skip(root)
+    if skip:
+        return skip
 
-    # 手写正本：任何时候都必须为 0
+    # 手写正本：任何时候都必须为 0，且不参与基线
     manual = os.path.join(root, "manual", "assets", "manual.css")
-    manual_bad = []
     if os.path.exists(manual):
         body = re.sub(r"/\*.*?\*/", "", _read(manual), flags=re.S)
         manual_bad = build_ui.ui_scale_violations(body)
-    if manual_bad:
-        sample = "、".join("%s {%s}" % (sel, d) for sel, d, _why in manual_bad[:3])
-        return "fail", "manual.css 仍写死字号 %d 处：%s" % (len(manual_bad), sample)
+        if manual_bad:
+            sample = "、".join("%s {%s}" % (sel, d) for sel, d, _why in manual_bad[:3])
+            return "fail", "manual.css 仍写死尺度 %d 处：%s" % (len(manual_bad), sample)
 
-    # 页面产物：棘轮，只降不升（T12 页面重建后归零）
-    offenders = {}
-    grand = 0
-    for rel in build_ui.SCAN:
-        path = os.path.join(root, rel)
-        if not os.path.exists(path):
-            continue
-        text = _strip_embedded_docs(_read(path))
-        bad = []
-        for block in re.findall(r"<style[^>]*>(.*?)</style>", text, re.S | re.I):
-            bad.extend(build_ui.ui_scale_violations(block))
-        if bad:
-            offenders[rel] = bad
-            grand += len(bad)
-
-    if grand > UI_SCALE_BASELINE:
-        top = sorted(offenders.items(), key=lambda kv: -len(kv[1]))[:3]
-        return "fail", "页面写死字号 %d 处 > 基线 %d（新增 %d）。最重：%s" % (
-            grand,
-            UI_SCALE_BASELINE,
-            grand - UI_SCALE_BASELINE,
-            "、".join("%s %d 处" % (k, len(v)) for k, v in top),
+    rows, exempt_rows = _ui_scan(build_ui, root)
+    bad = [(rel, r["scale"]) for rel, r in rows if r["scale"]]
+    if bad:
+        top = sorted(bad, key=lambda kv: -len(kv[1]))[:3]
+        return "fail", "字面尺度 %d 处（字号/圆角/间距应引 --fs-* / --r-* / --sp-*）：%s" % (
+            sum(len(v) for _k, v in bad),
+            "；".join("%s[%s]" % (rel, v[0]) for rel, v in top),
         )
 
-    if grand < UI_SCALE_BASELINE:
-        return "ok", "页面写死字号 %d 处，低于基线 %d，可把 UI_SCALE_BASELINE 下调至 %d" % (
-            grand,
-            UI_SCALE_BASELINE,
-            grand,
-        )
-
-    return "ok", "页面写死字号 %d 处（body/h1/h2 全令牌，manual.css 零写死）" % grand
+    return "ok", "全产物零字面尺度（font-size 全覆盖，非只 body/h1/h2）；manual.css 零写死；豁免件内 %d 处另账" % (
+        sum(len(r["scale"]) for _rel, r, _why in exempt_rows))
 
 
 def chk_ui_registry(root: str, ms=None):

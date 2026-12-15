@@ -1,0 +1,5 @@
+
+.scope{margin: 0 0 var(--sp-8);padding: var(--sp-4) var(--sp-4);border-left:3px solid var(--ochre);background:var(--soft);border-radius:0 var(--r-chip) var(--r-chip) 0;font-size:var(--fs-body);line-height:1.75;color:var(--ink-72)}
+.scope b{color:var(--ink)}
+.scope a{color:var(--ochre);text-decoration:none;border-bottom:1px solid currentColor}
+.page-foot .meta{display:block;margin-top: var(--sp-2);font-family:var(--font-mono);font-size:var(--fs-meta);opacity:.72;word-break:break-all}

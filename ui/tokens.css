@@ -22,7 +22,9 @@
   --lilac: #C9B8FF;   /* AI / 模型产物 */
 
   /* 结构分层（替代旧 --l0..--l4 与自建五色） */
-  --layer-1: var(--ink);
+  /* 元素级强调钩子：结构页 details 用 style="--layer-accent: var(--olive)" 覆盖 */
+--layer-accent: var(--ochre);
+--layer-1: var(--ink);
   --layer-2: var(--olive);
   --layer-3: var(--ochre);
   --layer-4: var(--lilac);
@@ -31,6 +33,7 @@
   /* 字 */
   --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 10px;   /* 角标 / 腿注：全站最小档，低于此不再分档 */
   --fs-label: 11px;
   --fs-meta: 12px;
   --fs-body: 14px;
@@ -52,9 +55,19 @@
   --halo-2: rgba(190, 147, 68, .25);
 
   /* 形状与深度 */
+  /* 圆角档位：卡/内层/输入三档 + 芯片/发丝小档 + 胶囊/正圆两种形状。
+     页面的 border-radius 只许引这七档，不许写 px，也不许按需自造。 */
   --r-card: 28px;
   --r-inner: 20px;
   --r-input: 14px;
+  --r-chip: 8px;
+  --r-hair: 4px;
+  --r-pill: 999px;
+  --r-round: 50%;
+  /* 阴影三档：发丝（卡内分隔）/ 浮起（下拉与浮层）/ 悬浮（模态与抽屉）。
+     页面不得再写 0 1px 2px rgba(...) 这类一次性阴影。 */
+  --shadow-hair: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, .10);
   --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
 
   /* 空间 */
@@ -67,6 +80,10 @@
   --sp-8: 32px;
   --sp-12: 48px;
   --sp-16: 64px;
+  /* 流式留白：页边与栏间距随视口伸缩，取值写死在这里，页面只许引用。 */
+  --gutter-page: clamp(24px, 4vw, 64px);
+  --gutter-inline: clamp(14px, 3vw, 26px);
+  --gutter-wide: clamp(16px, 3vw, 44px);
   --container: 75rem;
 
   /* 动效 */
@@ -164,8 +181,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-entry {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--spring-soft);
@@ -185,11 +202,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--fs-body);
   transition: transform .2s var(--spring-pop);
 }
 
@@ -226,7 +243,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item {
   display: block;
-  padding: 7px var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-input);
   font-size: var(--fs-meta);
   color: var(--ink-72);
@@ -237,13 +254,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; }
 
-.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: var(--fs-micro); margin-left: var(--sp-1); }
 
 .kai-main { min-width: 0; }
 
 .kai-main > header { margin-bottom: var(--sp-6); }
 
-.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: 6px 0 0; }
+.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: var(--sp-1) 0 0; }
 
 /* ---------- 卡片与栅格 ---------- */
 .kai-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -269,7 +286,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-section { margin-top: var(--sp-12); }
 
 /* ---------- 统计卡 ---------- */
-.kai-stat { display: flex; flex-direction: column; gap: 4px; }
+.kai-stat { display: flex; flex-direction: column; gap: var(--sp-1); }
 
 .kai-stat .kai-label {
   font-size: var(--fs-label);
@@ -294,11 +311,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-1);
   height: 40px;
   padding: 0 var(--sp-4);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
@@ -316,9 +333,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
   background: var(--soft);
   font-size: var(--fs-label);
   color: var(--ink-72);
@@ -345,7 +362,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-table td {
-  padding: 10px var(--sp-3) 10px 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink-72);
   vertical-align: top;
@@ -367,7 +384,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-state .kai-bot { flex: 0 0 auto; }
 
 .kai-state .kai-state-title { font-weight: 600; font-size: var(--fs-card-title); }
-.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: 2px; }
+.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: var(--sp-1); }
 
 .kai-bot { display: block; }
 .kai-bot circle, .kai-bot rect { fill: var(--ink); }
@@ -377,7 +394,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--ink-28);
   vertical-align: middle;
 }
@@ -389,9 +406,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 /* ---------- 标签页 ---------- */
 .kai-tabs {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
   background: var(--soft);
 }
 
@@ -401,13 +418,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   color: var(--ink-55);
   font: inherit;
   font-size: var(--fs-meta);
-  padding: 7px var(--sp-4);
-  border-radius: 999px;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill);
   cursor: pointer;
   transition: background .2s var(--spring-soft), color .2s var(--ease);
 }
 
-.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-hair); }
 
 /* ---------- 翻页 ---------- */
 .kai-pager {
@@ -422,7 +439,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-pager a {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   max-width: 45%;
@@ -441,11 +458,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--ink-55); }
-.kai-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.kai-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-28); }
+.kai-legend span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.kai-legend i { width: 10px; height: 10px; border-radius: var(--r-hair); background: var(--ink-28); }
 
 /* ---------- 无障碍与降级 ---------- */
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-chip); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -459,5 +476,5 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   .kai-frame { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) var(--sp-4) var(--sp-12); }
   .kai-sidebar { position: static; max-height: none; display: flex; gap: var(--sp-4); overflow-x: auto; margin-bottom: var(--sp-3); }
   .kai-nav-group { margin: 0; flex: 0 0 auto; }
-  .kai-entry { padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+  .kai-entry { padding: var(--sp-2) var(--sp-3); min-height: 44px; display: inline-flex; align-items: center; }
 }

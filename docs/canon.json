@@ -57,7 +57,10 @@
     "职业模板",
     "职业域壳",
     "职业正本",
-    "装备"
+    "装备",
+    "工服",
+    "职能子代理",
+    "职能角色"
   ],
   "scan_roots": [
     "core",
@@ -96,7 +99,6 @@
     "handoff/60-board/done",
     "handoff/60-board/open",
     "manual/assets/full-map.html",
-    "adapters/openbot/agents",
     "core/skills/.retired",
     "scripts/naming-audit.py",
     "scripts/tests/test_naming_audit.py",
@@ -184,6 +186,7 @@
   ],
   "runtime_roots": [
     "state",
-    "logs"
+    "logs",
+    "Shared/kai-team"
   ]
 }

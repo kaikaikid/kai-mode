@@ -106,67 +106,15 @@ ROUTE_ALIAS = {
     "make-agent-input.html": "make-agent-input",
 }
 
-SHELL_CSS = """
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);
-     font-size:var(--fs-body);line-height:1.55;-webkit-font-smoothing:antialiased}
-.wb-app{display:grid;grid-template-rows:56px minmax(0,1fr);height:100vh;height:100dvh}
-.wb-top{display:flex;align-items:center;gap:var(--sp-4);padding:0 var(--sp-4);
-  border-bottom:1px solid var(--line);background:var(--paper)}
-.wb-brand{display:flex;align-items:baseline;gap:var(--sp-2);white-space:nowrap;
-  font-size:var(--fs-card-title);font-weight:600;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
-.wb-brand small{font-size:var(--fs-meta);font-weight:400;color:var(--ink-42)}
-.wb-tabs{display:flex;flex:1;gap:2px;overflow-x:auto;scrollbar-width:none}
-.wb-tabs::-webkit-scrollbar{display:none}
-.wb-tab{border:0;background:transparent;color:var(--ink-55);font:inherit;
-  font-size:var(--fs-meta);padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.wb-tab:hover{background:var(--soft);color:var(--ink)}
-.wb-tab[aria-selected="true"]{background:var(--soft);color:var(--ink);font-weight:600}
-.wb-actions{display:flex;align-items:center;gap:var(--sp-2)}
-.wb-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;
-  border-radius:999px;background:var(--soft);color:var(--ink-42);
-  font-family:var(--font-mono);font-size:var(--fs-label);white-space:nowrap}
-.wb-dot{width:6px;height:6px;border-radius:50%;background:var(--olive)}
-.wb-theme{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);
-  border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
-.wb-theme:hover{background:var(--soft)}
-.wb-body{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:0}
-.wb-side{overflow-y:auto;padding:var(--sp-3) var(--sp-2);border-right:1px solid var(--line);
-  background:var(--paper);scrollbar-width:thin}
-.wb-group{margin:var(--sp-3) 0 var(--sp-1);padding:0 10px;color:var(--ink-42);
-  font-size:var(--fs-label);letter-spacing:.08em}
-.wb-group:first-child{margin-top:0}
-.wb-side nav{display:flex;flex-direction:column;gap:1px}
-.wb-side a{display:block;padding:6px 10px;border-radius:var(--r-input);color:var(--ink-72);
-  text-decoration:none;font-size:var(--fs-meta);line-height:1.4}
-.wb-side a:hover{background:var(--soft);color:var(--ink)}
-.wb-side a[aria-current="page"]{background:var(--soft);color:var(--ink);font-weight:600}
-.wb-side a .wb-ext{color:var(--ink-28);font-size:var(--fs-label)}
-.wb-main{overflow-y:auto;position:relative;background:var(--paper);scrollbar-width:thin}
-#wb-main{display:block;grid-template-columns:none;width:100%;max-width:none}
-.wb-page[hidden]{display:none}
-.wb-page > .kai-main-body{max-width:none;margin:0 auto;padding:var(--sp-4) clamp(16px,3vw,44px) 64px}
-.wb-page > .kai-main-body > .kicker:first-child{margin-top:0}
-.wb-page iframe{max-width:100%;border:0}
-.wb-page svg{max-width:100%}
+# 页面样式只认仓内 .css 文件：生成器不写样式字符串，只读取拼接。
+_STYLE_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "styles"))
 
-/* 原生 Viewer 页：宿主只给位置，交互全在框内完成 */
-.wb-page[data-page="structure"]{padding:0}
-.wb-viewer-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:10px clamp(16px,3vw,44px);border-bottom:1px solid var(--line);
-  font-size:var(--fs-meta);color:var(--ink-60)}
-.wb-viewer-bar strong{color:var(--ink);font-size:var(--fs-card-title)}
-.wb-viewer-host{height:calc(100vh - 148px);min-height:620px}
-.wb-viewer{width:100%;height:100%;border:0;display:block;background:var(--paper)}
-@media (max-width:900px){
-  .wb-app{grid-template-rows:auto minmax(0,1fr)}
-  .wb-top{flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);height:auto}
-  .wb-body{grid-template-columns:1fr}
-  .wb-side{border-right:0;border-bottom:1px solid var(--line);max-height:30vh}
-  .wb-page > .kai-main-body{padding:var(--sp-3) var(--sp-2) 48px}
-}
-"""
+
+def _style(name):
+    with open(os.path.join(_STYLE_DIR, name), encoding="utf-8") as fh:
+        return fh.read()
+
+SHELL_CSS = _style("workbench.shell.css")
 
 SHELL_JS = """
 (function () {

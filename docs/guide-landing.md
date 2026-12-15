@@ -1,71 +1,76 @@
-# 地图、地区与攻略：落点与投射规则
+# 项目索引、地区与攻略：落点与投射规则
 
-一句话：**地图住数据根、地区住项目仓、攻略只链接不复述**；schema、模板、校验器住框架仓。
-裁决来源：plan §7.6、ADR-0037 D3（`project:<region-id>`）。术语见 [GLOSSARY](../GLOSSARY.md)。
+一句话：**索引住框架仓、地区住项目仓、攻略只链接不复述**；模板、章节契约与渲染器住框架仓。
+裁决来源：ADR-0038（`map.json` ＋ `map-check`／`map-write` 退役，项目索引成为唯一正本）、ADR-0037 D3（`project:<region-id>`）。术语见 [GLOSSARY](../GLOSSARY.md)。
 
-## 0. 三类东西，三个家
+## 0. 各类东西，各自的唯一家
 
 | 东西 | 落点 | 性质 | 谁写 |
 |---|---|---|---|
-| 冒险者地图 | `<KAI_AGENT_DATA_ROOT>/kai-mode/map.json` | untracked 机器事实 | 登记地区时写 |
-| 地图 schema | `schemas/map.schema.json` | tracked | 框架维护 |
+| 项目索引（人读正本） | `docs/projects-index.md` | tracked；本机项目清单唯一正本 | 增删项目时改这一页 |
+| 索引机器读 | `python scripts/list-projects.py` | tracked 脚本；只解析该页两张主表 | 框架维护 |
 | 地区 | 一个项目仓（region-id 是它的身份） | — | — |
 | 地区机器契约 | `<repo>/.ai/kai-mode.project.json` | tracked；机器字段唯一家 | `scripts/init-project.py` |
 | 攻略 | `<repo>/.ai/README.md` | tracked；人读 | 项目开工时按模板填 |
 | 攻略章节契约 | `schemas/guide.schema.json` | tracked | 框架维护 |
 | 地区技能 | `<repo>/.ai/skills/project-skills/` | tracked；项目专属技能正本 | 项目自己 |
-| 地图校验 | `python scripts/map-check.py` | tracked | 框架维护 |
 
-数据根口径见 [agent-data-layout.md](agent-data-layout.md)。地图是**机器路径的唯一合法住处**；
-tracked 仓里不许出现盘符路径。
+数据根口径见 [agent-data-layout.md](agent-data-layout.md)。tracked 仓里不许出现盘符绝对路径；
+机器的真实项目路径只写进项目索引的相对路径列（相对 kaikaikid 根，不带盘符）。
 
-## 1. map.json 的形状
+> 已按 ADR-0038 退役，不得再作为现行机制引用：`<KAI_AGENT_DATA_ROOT>/kai-mode/map.json`、
+> `scripts/map-check.py`、`map-write`，以及 `schemas/map.schema.json`（文件留档，不再有消费者）。 <!-- canon:allow-retired -->
+> 任何文档都不许再要求跑 `map-check`，也不许另存第二份项目地图——索引只有 `docs/projects-index.md` 一份。
 
-顶层是信封，地区放在 `regions` 数组里；`id` 在整张地图内唯一。
+## 1. 项目索引的形状
 
-```json
-{
-  "schema": "kai-map/1",
-  "regions": [
-    {
-      "id": "<仓库名 slug>",
-      "name": "<人读名称>",
-      "path": "<项目仓机器绝对路径>",
-      "remote": "<git origin 或 null>",
-      "default_branch": "main",
-      "instance": ".ai/kai-mode.project.json",
-      "guide": ".ai/README.md",
-      "runtime": { "backend_python": null, "node": null, "deps": null },
-      "channels": ["claude"],
-      "trust": "trusted"
-    }
-  ]
-}
+正本 `docs/projects-index.md`，两张主表：`## tools/` 与 `## workspaces/`，列固定。
+
+| 列 | 含义 |
+|---|---|
+| 名称 | 项目名（人读短名） |
+| 相对路径 | 相对 kaikaikid 根、正斜杠、不带盘符；刻意不加代码标记，免得被当成仓内文件指针 |
+| 是否 git 仓 | 该目录下 `.git` 存在即为是（worktree 与手工拷贝槽位同判） |
+| 用途（一句话） | 只导览，不写取值 |
+| 票源 | 只记「已装并登记」／「未装」，不复述票平台与票号 |
+| 状态 | 在用／参考镜像／空壳／工具目录／工作区／数据目录／派生拷贝 |
+
+- 覆盖范围：本机 kaikaikid 根下 `tools/` 与 `workspaces/` 的一级目录。
+- 排除表在文末逐条给原因：虚拟环境、包缓存、归档、临时目录、会话产物、空目录、根下散落脚本与日志。
+- **只导览与给指针**：票源、平台仓标识、汇总票号等是项目事实，唯一家是该项目的
+  `.ai/kai-mode.project.json` 的 `issue` 段。
+- 新增一个项目＝改这一页（对应区的表，必要时补排除表），不新增清单文件、不写第二份地图。
+
+## 2. 机器读：list-projects.py
+
+```bash
+python scripts/list-projects.py                 # 全量
+python scripts/list-projects.py --area tools    # 只看某一区：tools / workspaces
+python scripts/list-projects.py --status 在用    # 只看某一状态
+python scripts/list-projects.py --md            # Markdown 表格
+python scripts/list-projects.py --tsv           # 制表符分隔
 ```
 
-- `path` 是机器绝对路径；`instance`、`guide` 是相对仓根，且不得越出仓根。
-- `trust` 只取 `trusted | review-required`；后者表示每次施工前要人复核。
-- `runtime` 只记发现到的入口，不替代机器契约里的 `runtime` 解析规则。
-- 字段形状以 `schemas/map.schema.json` 为准；本文件的示例只示意，不是第二把尺。
+- 只解析 `docs/projects-index.md` 的两张主表，不另存清单、不缓存；新增项目只改那一页。
+- 解析不出东西就是那一页格式坏了：修页面，不引第三份数据源，也不回退到找 map.json。
+- `--root` 只用于在别的仓根跑（默认＝脚本上溯一级），不是第二正本。
 
-## 2. region-id 规则
+## 3. region-id 规则
 
 - 形如仓库名 slug：`^[a-z][a-z0-9-]*$`。
-- 在 map 内**唯一、不可变**；改名或原仓库名不是 slug 时，旧名进 `aliases[]`。
-- 记忆命名空间 `project:<region-id>` 直接取这个值（ADR-0037 D3）；region-id 变了等于换了命名空间，
-  所以只增别名、不改 id。
-- 唯一性由 `map-check` 判红（含 id 与 aliases 的跨列冲突）。
+- 本机内**唯一、不可变**；改名或原仓库名不是 slug 时，只在索引备注里写旧名，不改 id。
+- 记忆命名空间 `project:<region-id>` 直接取这个值（ADR-0037 D3）；region-id 变了等于换了命名空间。
 
-## 3. 攻略（README.md）
+## 4. 攻略（README.md）
 
 - 落点 `<repo>/.ai/README.md`，tracked、人读；模板 `templates/README-template.md`。
+  （2026-12-08 起该文件名为 `README.md`，语义仍是「攻略」；更早的旧文件名已退役。） <!-- canon:allow-retired -->
 - 章节：目标与边界、目录地图、命令、角色与技能、红线、交付、坑、链接。
 - **只链接，不复制**：命令、路径、票平台、发布形态等机器字段仍只住 `.ai/kai-mode.project.json`；
   攻略重复一条机器事实即视为漂移。
-- 章节契约住 `schemas/guide.schema.json` 的 `x-guide-sections`；`map-check` 按 `## <标题>` 找章节，
-  缺节只提示（模板迁移是渐进的），不判红。
+- 章节契约住 `schemas/guide.schema.json` 的 `x-guide-sections`；缺节只提示（模板迁移是渐进的），不判红。
 
-## 4. 投射规则（Q19）
+## 5. 投射规则（Q19）
 
 | 东西 | 怎么投 | 关键约束 |
 |---|---|---|
@@ -78,24 +83,12 @@ tracked 仓里不许出现盘符路径。
 `copy` 兜底只在 junction 不可用（权限、跨盘、宿主限制）时用，所以必须留下 `generated cache`
 标记，升级时才敢覆盖。
 
-## 5. map-check 怎么跑
-
-```bash
-python scripts/map-check.py                          # 读 $KAI_AGENT_DATA_ROOT/kai-mode/map.json
-python scripts/map-check.py --map <map.json>         # 指定地图
-python scripts/map-check.py --map <map.json> --json  # 机器读
-```
-
-校验：schema 形状、region-id/别名唯一、`path` 存在且是目录、`instance`/`guide` 存在且不越出仓根、
-攻略章节齐全（缺节只提示）、remote/default_branch 与 git 对账（只提示）。
-
-退出码：`0` 全绿（可含提示）／`1` 有红／`2` 缺件或坏 JSON（地图、schema、jsonschema 包）。
-
 ## 6. 一个事实只有一个家
 
 | 事实 | 唯一家 | 别处 |
 |---|---|---|
-| 机器路径、命令、票平台、发布形态 | 项目 `.ai/kai-mode.project.json` | 攻略只链接；地图只存定位所需 |
-| 地区身份 | map.json 的 `id` | 记忆命名空间引用它，不复述规则 |
+| 本机有哪些真实项目、各自住哪 | `docs/projects-index.md` | `list-projects.py` 只解析它；别的文档只链接 |
+| 机器路径、命令、票平台、发布形态 | 项目 `.ai/kai-mode.project.json` | 攻略只链接；索引只存相对路径与「是否 git 仓」 |
+| 地区身份 | region-id（仓库名 slug） | 记忆命名空间引用它，不复述规则 |
 | 人读说明 | 项目 `<repo>/.ai/README.md` | 框架只留模板与章节契约 |
 | 数据根布局 | `docs/agent-data-layout.md` | 本文件只指向 |

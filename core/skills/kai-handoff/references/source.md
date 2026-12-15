@@ -28,7 +28,7 @@
 ## 对账
 
 ```bash
-python scripts/source-check.py        # 看源件指纹变没变、到没到对账日（默认 30 天）
+python scripts/source-check.py        # 只看源件指纹有没有变（漂移检查，不做定时对账）
 ```
 
 变了就按 `docs/skill-sources/handoff-mattpocock.md` §4 的五步并入本技能，升 `version` 并重新入库。

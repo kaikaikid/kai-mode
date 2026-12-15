@@ -86,7 +86,7 @@ def build_registries(root: Path) -> dict[str, dict]:
 
 
 def build_profile_registry(root: Path, memory: dict) -> dict:
-    """v8 Profile registry：一条 Profile 一行（人 × 运行空间），取代 16 条工服×皮肤。
+    """v8 Profile registry：一条 Profile 一行（人 × 运行空间），取代 16 条能力包×皮肤。
 
     指纹改记「核心协议哈希 ＋ 角色指令哈希」——v8 没有 canon_sha256 / skin_sha256。
     """

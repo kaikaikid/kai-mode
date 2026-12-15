@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kai-mode.local/dna/skills/dna-flywheel/references/round-exchange.schema.json",
+  "title": "round-exchange v1.0",
+  "description": "工作台 → dna-flywheel 的素材标注轮次交换格式。正本文档见同目录 round-exchange-contract.md。产出方 kai-studio asset_category_tag_service.export_exchange，消费方 dna_flywheel.py cmd_evaluate --round-file。",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "description": "一条素材标注记录，按 (asset_id, subfield_key) 聚合后唯一。",
+      "required": [
+        "asset_id",
+        "subfield_key",
+        "human_allele_id",
+        "ai_allele_id",
+        "verdict"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "素材 UUID。飞轮据此构造 gold/pred 样本键，禁止空值或字面量 \"None\"。"
+        },
+        "subfield_key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "子字段键，飞轮 evaluate 的 by_subfield 分账依据。空值会被归入 \"-\" 桶，属产出方缺陷。"
+        },
+        "human_allele_id": {
+          "type": ["string", "null"],
+          "description": "人工标注等位。null 表示人工显式留空，飞轮派生 gold.alleles=[] 且该样本仍计入 samples。"
+        },
+        "ai_allele_id": {
+          "type": ["string", "null"],
+          "description": "AI 标注等位。null 表示无候选，飞轮派生 pred.alleles=[] 且该样本仍计入 samples。"
+        },
+        "verdict": {
+          "type": ["string", "null"],
+          "enum": ["confirmed", "rejected", "pending", null],
+          "description": "复核结论。仅 confirmed / rejected 进 by_subfield 计数，pending 与 null 只计入 samples。"
+        },
+        "replaced_by_allele_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "仅 verdict=rejected 时携带的替代等位；有值即计入 rejected_with_replacement。该键出现即须满足 verdict=rejected。"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["replaced_by_allele_id"]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "const": "rejected"
+              }
+            },
+            "required": ["verdict"]
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "round_id",
+    "locus_key",
+    "records",
+    "flywheel_connected"
+  ],
+  "properties": {
+    "round_id": {
+      "type": "string",
+      "pattern": "^round-[0-9]{3,}$",
+      "description": "轮次标识，round- 加至少三位数字。飞轮在未显式传 --round-id 时回填该值。"
+    },
+    "locus_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "基因座键。仅产出方校验合法性与退役状态，飞轮不重校验，实际分账以 records[].subfield_key 为准。"
+    },
+    "records": {
+      "type": "array",
+      "description": "逐条标注记录。长度恒等于飞轮 metrics.samples，不存在丢弃路径。",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "flywheel_connected": {
+      "type": "boolean",
+      "description": "本轮是否接入飞轮，用于溯源。飞轮当前不参与判定。"
+    }
+  },
+  "additionalProperties": true
+}

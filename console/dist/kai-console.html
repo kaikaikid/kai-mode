@@ -6,7 +6,7 @@
 <title>kai-mode 中控台</title>
 <meta name="kai-api" content="http://127.0.0.1:8892">
 <meta name="kai-sections" content="home, manual, board, memory, doctor">
-<meta name="kai-build-digest" content="6db1206424498b02">
+<meta name="kai-build-digest" content="b3eae3dfbd33e62f">
 <meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
 <style>
 /* kai-mode 统一设计系统 · 唯一令牌来源
@@ -33,7 +33,9 @@
   --lilac: #C9B8FF;   /* AI / 模型产物 */
 
   /* 结构分层（替代旧 --l0..--l4 与自建五色） */
-  --layer-1: var(--ink);
+  /* 元素级强调钩子：结构页 details 用 style="--layer-accent: var(--olive)" 覆盖 */
+--layer-accent: var(--ochre);
+--layer-1: var(--ink);
   --layer-2: var(--olive);
   --layer-3: var(--ochre);
   --layer-4: var(--lilac);
@@ -42,6 +44,7 @@
   /* 字 */
   --font-sans: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-micro: 10px;   /* 角标 / 腿注：全站最小档，低于此不再分档 */
   --fs-label: 11px;
   --fs-meta: 12px;
   --fs-body: 14px;
@@ -63,9 +66,19 @@
   --halo-2: rgba(190, 147, 68, .25);
 
   /* 形状与深度 */
+  /* 圆角档位：卡/内层/输入三档 + 芯片/发丝小档 + 胶囊/正圆两种形状。
+     页面的 border-radius 只许引这七档，不许写 px，也不许按需自造。 */
   --r-card: 28px;
   --r-inner: 20px;
   --r-input: 14px;
+  --r-chip: 8px;
+  --r-hair: 4px;
+  --r-pill: 999px;
+  --r-round: 50%;
+  /* 阴影三档：发丝（卡内分隔）/ 浮起（下拉与浮层）/ 悬浮（模态与抽屉）。
+     页面不得再写 0 1px 2px rgba(...) 这类一次性阴影。 */
+  --shadow-hair: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, .10);
   --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, .18);
 
   /* 空间 */
@@ -78,6 +91,10 @@
   --sp-8: 32px;
   --sp-12: 48px;
   --sp-16: 64px;
+  /* 流式留白：页边与栏间距随视口伸缩，取值写死在这里，页面只许引用。 */
+  --gutter-page: clamp(24px, 4vw, 64px);
+  --gutter-inline: clamp(14px, 3vw, 26px);
+  --gutter-wide: clamp(16px, 3vw, 44px);
   --container: 75rem;
 
   /* 动效 */
@@ -175,8 +192,8 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-entry {
   flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--spring-soft);
@@ -196,11 +213,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--fs-body);
   transition: transform .2s var(--spring-pop);
 }
 
@@ -237,7 +254,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item {
   display: block;
-  padding: 7px var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-input);
   font-size: var(--fs-meta);
   color: var(--ink-72);
@@ -248,13 +265,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 
 .kai-nav-item[aria-current="page"] { background: var(--card); color: var(--ink); font-weight: 600; }
 
-.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+.kai-nav-item .kai-ext { color: var(--ink-42); font-family: var(--font-mono); font-size: var(--fs-micro); margin-left: var(--sp-1); }
 
 .kai-main { min-width: 0; }
 
 .kai-main > header { margin-bottom: var(--sp-6); }
 
-.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: 6px 0 0; }
+.kai-main > header p { color: var(--ink-55); font-size: var(--fs-meta); margin: var(--sp-1) 0 0; }
 
 /* ---------- 卡片与栅格 ---------- */
 .kai-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -280,7 +297,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-section { margin-top: var(--sp-12); }
 
 /* ---------- 统计卡 ---------- */
-.kai-stat { display: flex; flex-direction: column; gap: 4px; }
+.kai-stat { display: flex; flex-direction: column; gap: var(--sp-1); }
 
 .kai-stat .kai-label {
   font-size: var(--fs-label);
@@ -305,11 +322,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-1);
   height: 40px;
   padding: 0 var(--sp-4);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
@@ -327,9 +344,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
   background: var(--soft);
   font-size: var(--fs-label);
   color: var(--ink-72);
@@ -356,7 +373,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-table td {
-  padding: 10px var(--sp-3) 10px 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink-72);
   vertical-align: top;
@@ -378,7 +395,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-state .kai-bot { flex: 0 0 auto; }
 
 .kai-state .kai-state-title { font-weight: 600; font-size: var(--fs-card-title); }
-.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: 2px; }
+.kai-state .kai-state-desc { color: var(--ink-55); font-size: var(--fs-meta); margin-top: var(--sp-1); }
 
 .kai-bot { display: block; }
 .kai-bot circle, .kai-bot rect { fill: var(--ink); }
@@ -388,7 +405,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   display: inline-block;
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--ink-28);
   vertical-align: middle;
 }
@@ -400,9 +417,9 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 /* ---------- 标签页 ---------- */
 .kai-tabs {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-pill);
   background: var(--soft);
 }
 
@@ -412,13 +429,13 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   color: var(--ink-55);
   font: inherit;
   font-size: var(--fs-meta);
-  padding: 7px var(--sp-4);
-  border-radius: 999px;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill);
   cursor: pointer;
   transition: background .2s var(--spring-soft), color .2s var(--ease);
 }
 
-.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-hair); }
 
 /* ---------- 翻页 ---------- */
 .kai-pager {
@@ -433,7 +450,7 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 .kai-pager a {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
   font-size: var(--fs-meta);
   color: var(--ink-72);
   max-width: 45%;
@@ -452,11 +469,11 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
 }
 
 .kai-legend { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--ink-55); }
-.kai-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.kai-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ink-28); }
+.kai-legend span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.kai-legend i { width: 10px; height: 10px; border-radius: var(--r-hair); background: var(--ink-28); }
 
 /* ---------- 无障碍与降级 ---------- */
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-chip); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -470,94 +487,94 @@ code, kbd, .kai-num, .kai-mono { font-family: var(--font-mono); }
   .kai-frame { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) var(--sp-4) var(--sp-12); }
   .kai-sidebar { position: static; max-height: none; display: flex; gap: var(--sp-4); overflow-x: auto; margin-bottom: var(--sp-3); }
   .kai-nav-group { margin: 0; flex: 0 0 auto; }
-  .kai-entry { padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; }
+  .kai-entry { padding: var(--sp-2) var(--sp-3); min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 </style>
 <style>
 
 .kc-bar { justify-content: flex-start; flex-wrap: wrap; margin: 0 0 var(--sp-3); }
-.kai-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-float); }
+.kai-tab[aria-selected="true"] { background:var(--paper); color:var(--ink); box-shadow:var(--shadow-float); }
 .kc-pane { display: none; }
 .kc-pane.is-on { display: block; }
 .kc-home { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto;
   gap: var(--sp-3); height: calc(100vh - 200px); min-height: 420px; overflow: hidden; }
-.kc-panorama { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.kc-panorama { margin:0; display: flex; align-items: center; justify-content: center; min-height: 0; }
 .kc-panorama svg { width: 100%; height: 100%; max-height: 100%; }
 .kc-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
-.kc-advice { display: flex; align-items: center; gap: var(--sp-2); margin: 0; }
-.kc-stamp { margin: 0; }
+.kc-advice { display: flex; align-items: center; gap: var(--sp-2); margin:0; }
+.kc-stamp { margin:0; }
 .kc-foot { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .kc-degrade { margin-top: var(--sp-3); }
 
 /* 三色状态点：红＝失败、黄＝跳过、绿＝通过；颜色一律吃 tokens，不写死。 */
-.kc-dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%;
-  margin-right: .45em; vertical-align: middle; background: var(--ink-28); }
-.kc-dot--red { background: var(--wine); }
-.kc-dot--yellow { background: var(--ochre); }
-.kc-dot--green { background: var(--olive); }
+.kc-dot { display: inline-block; width: .62em; height: .62em; border-radius:var(--r-round);
+  margin-right: var(--sp-2); vertical-align: middle; background:var(--ink-28); }
+.kc-dot--red { background:var(--wine); }
+.kc-dot--yellow { background:var(--ochre); }
+.kc-dot--green { background:var(--olive); }
 
 /* 取不到数据的统一样子：说清楚，不冒充零值。 */
-.kc-miss { color: var(--ink-55); font-style: italic; margin: var(--sp-1) 0; }
-.kc-chip--miss { border-style: dashed; color: var(--ink-55); }
+.kc-miss { color:var(--ink-55); font-style: italic; margin: var(--sp-1) 0; }
+.kc-chip--miss { border-style:dashed; color:var(--ink-55); }
 .kc-src { display: inline; }
-.kc-src > summary { cursor: pointer; color: var(--ink-72); }
-.kc-src > summary:hover { color: var(--ink); }
+.kc-src > summary { cursor: pointer; color:var(--ink-72); }
+.kc-src > summary:hover { color:var(--ink); }
 
 /* 服务台：每个服务一行，状态由本页探活填，命令可复制。 */
-.kc-svc-list { list-style: none; margin: var(--sp-2) 0; padding: 0; display: grid; gap: var(--sp-2); }
+.kc-svc-list { list-style: none; margin: var(--sp-2) 0; padding:0; display: grid; gap: var(--sp-2); }
 .kc-svc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2);
-  padding: var(--sp-1) 0; border-bottom: 1px dashed var(--line); }
-.kc-svc-row:last-child { border-bottom: 0; }
+  padding: var(--sp-1) 0; border-bottom:1px dashed var(--line); }
+.kc-svc-row:last-child { border-bottom:0; }
 .kc-svc-name { font-weight: 600; }
-.kc-svc-state[data-state="ok"] { color: var(--olive); }
-.kc-svc-state[data-state="miss"] { color: var(--wine); }
-.kc-svc-state[data-state="wait"] { color: var(--ink-55); }
+.kc-svc-state[data-state="ok"] { color:var(--olive); }
+.kc-svc-state[data-state="miss"] { color:var(--wine); }
+.kc-svc-state[data-state="wait"] { color:var(--ink-55); }
 .kc-svc-row code { font-family: var(--font-mono); font-size: var(--fs-meta);
-  background: var(--soft); padding: 2px 6px; border-radius: var(--r-input); }
+  background:var(--soft); padding: var(--sp-1) var(--sp-2); border-radius:var(--r-input); }
 
 /* 任务看板泳道：五步链一格一列，卡流各自滚动，票卡点开看判据与来源。
    色值一律吃 tokens，字号一律用 --fs-*（ui 门禁按这条口径扫产物）。 */
 .kc-kb-board { display: flex; gap: var(--sp-3); align-items: flex-start; overflow-x: auto;
   padding: var(--sp-1) var(--sp-1) var(--sp-3); scroll-snap-type: x proximity; scrollbar-gutter: stable; }
 .kc-kb-col { flex: 0 0 17rem; min-width: 15rem; max-width: 20rem; display: flex; flex-direction: column;
-  max-height: clamp(20rem, 58vh, 44rem); background: var(--soft); border-radius: var(--r-card);
+  max-height: clamp(20rem, 58vh, 44rem); background:var(--soft); border-radius:var(--r-card);
   scroll-snap-align: start; }
-.kc-kb-col--off { background: var(--paper); border: 1px dashed var(--line); }
+.kc-kb-col--off { background:var(--paper); border:1px dashed var(--line); }
 .kc-kb-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); }
-.kc-kb-name { font-size: var(--fs-label); font-weight: 600; letter-spacing: .04em; color: var(--ink-72); }
-.kc-kb-cnt { font-size: var(--fs-meta); font-variant-numeric: tabular-nums; color: var(--ink-55);
-  background: var(--paper); border-radius: var(--r-input); padding: 1px var(--sp-2); }
+  padding: var(--sp-2) var(--sp-3); border-bottom:1px solid var(--line); }
+.kc-kb-name { font-size: var(--fs-label); font-weight: 600; letter-spacing: .04em; color:var(--ink-72); }
+.kc-kb-cnt { font-size: var(--fs-meta); font-variant-numeric: tabular-nums; color:var(--ink-55);
+  background:var(--paper); border-radius:var(--r-input); padding: var(--sp-1) var(--sp-2); }
 .kc-kb-cards { flex: 1; min-height: 4rem; overflow-y: auto; overscroll-behavior: contain;
   padding: var(--sp-2) var(--sp-2) var(--sp-3); }
-.kc-kb-card { margin: 0 0 var(--sp-1); padding: var(--sp-2) var(--sp-3); background: var(--paper);
-  border: 1px solid var(--line); border-radius: var(--r-inner); box-shadow: var(--shadow-float); }
-.kc-kb-card:hover { border-color: var(--ink-28); }
+.kc-kb-card { margin: 0 0 var(--sp-1); padding: var(--sp-2) var(--sp-3); background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--r-inner); box-shadow:var(--shadow-float); }
+.kc-kb-card:hover { border-color:var(--ink-28); }
 .kc-kb-card > summary { display: block; list-style: none; cursor: pointer; }
 .kc-kb-card > summary::-webkit-details-marker { display: none; }
-.kc-kb-ttl { display: block; font-size: var(--fs-body); line-height: 1.45; color: var(--ink); }
+.kc-kb-ttl { display: block; font-size: var(--fs-body); line-height: 1.45; color:var(--ink); }
 .kc-kb-no { margin-right: var(--sp-1); font-family: var(--font-mono); font-size: var(--fs-meta);
-  font-weight: 600; color: var(--wine); }
-.kc-kb-no--miss { color: var(--ink-42); font-style: italic; }
+  font-weight: 600; color:var(--wine); }
+.kc-kb-no--miss { color:var(--ink-42); font-style: italic; }
 .kc-kb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1);
-  margin-top: var(--sp-1); font-size: var(--fs-meta); color: var(--ink-55); }
-.kc-kb-own { font-weight: 600; color: var(--ink); }
-.kc-kb-msl, .kc-kb-tag { padding: 0 6px; border: 1px solid var(--line); border-radius: var(--r-input); }
+  margin-top: var(--sp-1); font-size: var(--fs-meta); color:var(--ink-55); }
+.kc-kb-own { font-weight: 600; color:var(--ink); }
+.kc-kb-msl, .kc-kb-tag { padding: 0 var(--sp-2); border:1px solid var(--line); border-radius:var(--r-input); }
 .kc-kb-age { margin-left: auto; font-variant-numeric: tabular-nums; }
-.kc-kb-kv { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 2px var(--sp-2);
-  margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dashed var(--line);
+.kc-kb-kv { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--sp-1) var(--sp-2);
+  margin-top: var(--sp-2); padding-top: var(--sp-2); border-top:1px dashed var(--line);
   font-size: var(--fs-meta); }
-.kc-kb-k { color: var(--ink-55); }
-.kc-kb-v { color: var(--ink-72); overflow-wrap: anywhere; }
-.kc-kb-why { margin: var(--sp-1) 0 0; font-size: var(--fs-meta); color: var(--ink-55); line-height: 1.45; }
-.kc-kb-link { font-size: var(--fs-meta); color: var(--wine); }
-.kc-kb-empty { margin: 0; padding: var(--sp-2); font-size: var(--fs-meta); color: var(--ink-42); font-style: italic; }
+.kc-kb-k { color:var(--ink-55); }
+.kc-kb-v { color:var(--ink-72); overflow-wrap: anywhere; }
+.kc-kb-why { margin: var(--sp-1) 0 0; font-size: var(--fs-meta); color:var(--ink-55); line-height: 1.45; }
+.kc-kb-link { font-size: var(--fs-meta); color:var(--wine); }
+.kc-kb-empty { margin:0; padding: var(--sp-2); font-size: var(--fs-meta); color:var(--ink-42); font-style: italic; }
 
 /* 键盘可达：所有可聚焦元素都要看得见描边。 */
 a:focus-visible, button:focus-visible, summary:focus-visible,
 [tabindex]:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid var(--wine); outline-offset: 2px; border-radius: var(--r-input);
+  outline:2px solid var(--wine); outline-offset: 2px; border-radius:var(--r-input);
 }
 .kai-tab:focus-visible { outline-offset: 3px; }
 
@@ -630,7 +647,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </svg></figure>
     <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">43</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">60</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">12</b><span class="kai-label">张 · 源 boards/kai-mode/board.db</span></div></div>
     <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 12 张都不在「可领」，推进审查与发货环节。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-14T20:58:46+08:00（源 board.json）</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-15T00:24:25+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -697,7 +714,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>kai-mode 任务看板</h2>
-    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-14T20:58:46+08:00｜数据年龄：49 分钟前</p>
+    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-15T00:24:25+08:00｜数据年龄：42 分钟前</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
     <p class="kai-label">正本 <code>boards\kai-mode\board.db</code>（票全量 32 张）｜阶段配置 <code>boards\kai-mode\board.config.json</code>｜分布：排队 11、施工中 0、审查 0、待发货 0、已收尾 20</p>
     <div class="kc-toolbar">
@@ -707,7 +724,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh（60 秒限流）；实时页按仓内现状现构建，静态产物里的数据定格在构建时刻。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>32</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>12</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>20</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>11</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：49 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>32</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>12</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>20</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>11</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：42 分钟前</span></div></div>
   <div class="kai-card kai-card--plain">
     <h2>任务看板 <span class="kai-chip kc-chip--miss">31 张在链上</span></h2>
     <p class="kai-label">五步链一格一列，票卡点开看判据与来源；列头数字是这一格现算的张数，不是抄来的摘要。</p>
@@ -780,7 +797,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">4 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">5 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:10</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -788,7 +805,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">4 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">5 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:10</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -928,7 +945,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>ADR-0036/0037/0040 三份 proposed 待逐份拍板</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">8 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">9 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 16:09</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -936,7 +953,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>W0 preset 改名：待 Hindsight 库迁移解阻后执行（旧名暂不归零）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">8 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">9 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 15:35</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -985,7 +1002,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">4 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">5 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已派未动</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">已指派 agent（无施工中证据）</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:26</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">已指派 agent（无施工中证据）</p>
@@ -1102,7 +1119,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kai-card kai-card--plain">
     <h2>记忆变更 <span class="kai-chip">可用</span></h2>
     <table class="kai-table"><thead><tr><th>项</th><th>读数</th><th>数据年龄</th></tr></thead>
-    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：3 天前</td></tr><tr><td>类型分布</td><td>world 85、observation 81、experience 4</td><td></td></tr></tbody></table>
+    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：4 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：4 天前</td></tr><tr><td>类型分布</td><td>world 85、observation 81、experience 4</td><td></td></tr></tbody></table>
     <p class="kai-label">审计日志 0 条（该库未开启审计，变更看上面的写入与整合时间）。</p>
   </div>
   <div class="kai-card kai-card--plain">
@@ -1115,10 +1132,54 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 
 <section class="kc-pane" id="pane-doctor" role="tabpanel" aria-labelledby="tab-doctor" tabindex="0">
   <div class="kai-card kai-card--plain">
-    <h2>体检 <span class="kai-chip kc-chip--miss">不提供</span></h2>
-    <p class="kc-miss">体检读数取不到（http://127.0.0.1:8892 不在线）：&lt;urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。&gt;</p>
-    <p class="kai-label">读数取不到就是取不到，不画成全绿。终端里自己跑：<code>python scripts/doctor.py</code>
-    （要机器读数就加 <code>--json</code>）；聚合服务在 8892，起法见 <code>engine/console/kai-console-8892.vbs</code>。</p>
+    <h2><span class="kc-dot--red" aria-hidden="true"></span>体检 红（7 项要修）</h2>
+    <p class="kai-label">60 项｜红 7｜黄 2｜绿 51｜结论 红（7 项要修）</p>
+    <p class="kai-label">体检时间 2026-12-15 01:07:04｜读数刚跑过，耗时 24.32 秒｜缓存 60 秒</p>
+    <p class="kai-label">红＝该跑没过；黄＝按条件跳过（附跳过原因，不算通过）；绿＝过了。
+    页面只读聚合服务的缓存读数，不在这里真跑体检——要重跑在终端敲 <code>python scripts/doctor.py</code>。</p>
+  </div>
+
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--red" aria-hidden="true"></span>内核与契约</h2>
+    <p class="kai-label">共 39 项｜红 1｜黄 0｜绿 38</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-file</code></td><td><details class="kc-src"><summary>registry.json schema=kai-mode-registry/1，versi…</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-fields</code></td><td><details class="kc-src"><summary>43 条字段齐全、kind/scope/install 合法、summary 非空</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-frontmatter</code></td><td><details class="kc-src"><summary>43 条 frontmatter 八字段齐全、顺序一致、name 三处一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>frontmatter-yaml</code></td><td><details class="kc-src"><summary>43 份 frontmatter YAML 形状合规（无未加引号的 ': ' / 保留字符开…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-bindings</code></td><td><details class="kc-src"><summary>3 个方法技能的 owner/allowed 角色都在 v8 在册角色内</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>unregistered-skill</code></td><td><details class="kc-src"><summary>插件源中 43 个技能都登记了；插件 7 个</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>missing-skill-path</code></td><td><details class="kc-src"><summary>43 条路径与 SKILL.md 都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>machine-path</code></td><td><details class="kc-src"><summary>没有机器绝对路径（量了 150 个文件，豁免 7 处）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>broken-link</code></td><td><details class="kc-src"><summary>43 份 SKILL.md 的相对链接都在；sources 随装件路径 23 条都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>pointer-targets</code></td><td><details class="kc-src"><summary>208 份正文的仓内路径指针都可解析（runtime 1 处按根与形状核验）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>tracked-cache</code></td><td><details class="kc-src"><summary>git 跟踪的文件里没有缓存/运行数据/开发流水</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>gitattributes-bat</code></td><td><details class="kc-src"><summary>.gitattributes 有 `*.bat text eol=crlf`</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>version-in-readme</code></td><td><details class="kc-src"><summary>VERSION=0.58.0 出现在 README.md</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-refs</code></td><td><details class="kc-src"><summary>127 份安装面文本：框架仓 URL／ADR 编号与文件名／维护者门禁命令 0 处（manu…</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>decoupling-gate</code></td><td><details class="kc-src"><summary>core/board/intake/ops/templates/roles 扫了 187 份…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>project-aliases</code></td><td><details class="kc-src"><summary>manifests/project-aliases.json：canonical=kai-s…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-person-candidates</code></td><td><details class="kc-src"><summary>adapters/role-person-candidates.json：临时工 3 条（o…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>profiles</code></td><td><details class="kc-src"><summary>5 个 Profile（在岗 4）：state_dir 互不共用、写权不越界、角色指令文件在…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>core-protocol</code></td><td><details class="kc-src"><summary>核心协议在位（5375 字符）：输入/信封/输出/总结/真实性/权限/失败处理/无 Skil…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-instructions</code></td><td><details class="kc-src"><summary>6 份角色指令：身份/职责/范围/权限/禁止/转交/升级/交付八段齐，待岗模板自报状态</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>workflows</code></td><td><details class="kc-src"><summary>4 条工作流：步骤/门点/异常分支/适用/交付物五项齐</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-neutral</code></td><td><details class="kc-src"><summary>插件目录（commands/ 是宿主面，豁免）扫了 122 份文本文件，宿主专有 token…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>dispatch-preset</code></td><td><details class="kc-src"><summary>3 个框架 preset 合法：content-small、deep-build、revie…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-boundary</code></td><td><details class="kc-src"><summary>对话面（ellen_joe、machao）只调度、gold 无热修例外、ADR-0020 D…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-registry</code></td><td><details class="kc-src"><summary>1 份 profile registry 与各 Profile 的核心协议＋角色指令指纹一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-projection</code></td><td><details class="kc-src"><summary>4 份 OpenBot AGENTS 投影与正本一致；候选席位 1 席未落点（machao，…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>spec-shared</code></td><td><details class="kc-src"><summary>角色指令 6 份零抄写共享块；四块共享底座各一份；5 个 Profile 拼装顺序为指纹→核…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>output-contract</code></td><td><details class="kc-src"><summary>output-contract 全过（repo＋library＋install＋agent＋…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>summary-derived</code></td><td><details class="kc-src"><summary>summary-convention／summary-slots 派生一致；gold 仅短指…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>slot-binding</code></td><td><details class="kc-src"><summary>槽位绑定有效：6 个人的 15 个字段名都能在各自角色指令里找到</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>emoji-derived</code></td><td><details class="kc-src"><summary>6 份角色指令各自给表情（frontmatter 唯一家，人各留各的主题，正文零字面量）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-spec</code></td><td><details class="kc-src"><summary>43 份 SKILL.md 对齐规范 1.2（version/description/行数/…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>command-surface</code></td><td><details class="kc-src"><summary>command-surface 扫了 43 份 SKILL.md 的 ```bash 块，2…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>canon-dup</code></td><td><details class="kc-src"><summary>516 个文件：退役词 58 个零命中，判据键 3 条单点住家</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>naming-vocabulary</code></td><td><details class="kc-src" open><summary>generated-drift scripts/gen-host-manifests.py:…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-zero-copy</code></td><td><details class="kc-src"><summary>零拷贝通过：276 份库技能全是 junction；本地独有未登记 5 项</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-budget</code></td><td><details class="kc-src"><summary>AGENTS.md ≤12KB：最大 AGENTS.md 12.0KB（99%）；适配说明 …</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>method-pointers</code></td><td><details class="kc-src"><summary>上游 39 项：28 项逐条给约束、11 项只登记名字、1 项登记不引入；无死指针；本仓 4…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>adr-index</code></td><td><details class="kc-src"><summary>索引与目录一致：61 份 ADR</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--red" aria-hidden="true"></span>安装与插件</h2>
+    <p class="kai-label">共 7 项｜红 1｜黄 1｜绿 5</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>plugin-manifest</code></td><td><details class="kc-src" open><summary>plugin-check rc=1：plugin-check —— 根 D:\kaikaik…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-set-match</code></td><td><details class="kc-src"><summary>一致：39 条（accessibility-audit、alt-text、astryx-ui…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--yellow" aria-hidden="true"></span>黄</td><td><code>install-sync</code></td><td><details class="kc-src" open><summary>库来源按团长拍板指向正本仓（D:\kaikaikid\tools\kai-mode），工作区…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-profiles</code></td><td><details class="kc-src"><summary>2 个档位；core 16 条 ⊆ full 39 条</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-receipt</code></td><td><details class="kc-src"><summary>回执 39 条技能、档位=full；哈希与库一致</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>package-layout</code></td><td><details class="kc-src"><summary>三层边界通过：安装面 39 条无开发件；骨架 8 槽／20 件与清单逐件一致</summary><p class="kai-label">一句话修：<code>在 manifests/package-layout.json 的 repo_only 里补登记该项</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>config-instance</code></td><td><details class="kc-src"><summary>实跑生成实例通过：32 个叶子键与模板一致，零占位、零机器路径；gates 1 键里只有问答…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--yellow" aria-hidden="true"></span>技能测试</h2>
+    <p class="kai-label">共 1 项｜红 0｜黄 1｜绿 0</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--yellow" aria-hidden="true"></span>黄</td><td><code>skill-tests</code></td><td><details class="kc-src" open><summary>未加 --with-tests/--tests，跳过</summary><p class="kai-label">一句话修：<code>python -m pytest scripts -q（要跑全量技能测试时加 --with-tests）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--red" aria-hidden="true"></span>手册</h2>
+    <p class="kai-label">共 2 项｜红 1｜黄 0｜绿 1</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>landing-compare</code></td><td><details class="kc-src"><summary>0 份落点带 v8 指纹且与现拼一致；7 份宿主自维护文件无指纹（v8 提示词现拼不落盘，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>fact-sync</code></td><td><details class="kc-src" open><summary>manual/index.html 写技能数 42，正本 43；manual/skills.…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--green" aria-hidden="true"></span>记忆</h2>
+    <p class="kai-label">共 1 项｜红 0｜黄 0｜绿 1</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>memory-quality</code></td><td><details class="kc-src"><summary>12 个库 / 4 层双射，canon bank_id 恒 null，四节口径齐，§七 枚举…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--green" aria-hidden="true"></span>交接件与台账</h2>
+    <p class="kai-label">共 2 项｜红 0｜黄 0｜绿 2</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>handoff-slots</code></td><td><details class="kc-src"><summary>handoff/ 八槽齐全，59 份文档两级路径·命名·frontmatter 均合规；提示…</summary><p class="kai-label">一句话修：<code>补 handoff frontmatter 六字段（date／from／to／scope／status／next）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>trails-integrity</code></td><td><details class="kc-src"><summary>trails.log 未启用（两份落点都无文件）；写入后本项校验列数/日期/符号/`x` 签…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+  </div>
+  <div class="kai-card kai-card--plain">
+    <h2><span class="kc-dot--red" aria-hidden="true"></span>统一 UI 面</h2>
+    <p class="kai-label">共 8 项｜红 4｜黄 0｜绿 4</p>
+    <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>keep-fit-ratchet</code></td><td><details class="kc-src"><summary>安装面 78 件／规则 433 条／重复指纹 4 条（基线内 4，基线外 0）；结构行 16…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>structure-page</code></td><td><details class="kc-src"><summary>kai-mode-structure-flow.html（四层链路首屏）：svg=1 节点=…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-root-links</code></td><td><details class="kc-src"><summary>宿主根 147 项＝软链 147／实体 0／断链 0（C:\Users\Administra…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-single-source</code></td><td><details class="kc-src"><summary>令牌 13985 字节／组件 9552 字节／别名层零字面色值</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>ui-legacy-palette</code></td><td><details class="kc-src" open><summary>退役色值 19 处 &gt; 基线 0（新增 19）。最重：ui/dist/structure-v…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>ui-scale</code></td><td><details class="kc-src" open><summary>页面写死字号 685 处 &gt; 基线 0（新增 685）。最重：manual/assets/f…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>ui-registry</code></td><td><details class="kc-src" open><summary>退役页仍在导航：manual/index.html；退役页仍在导航：manual/insta…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>artifact-fresh</code></td><td><details class="kc-src" open><summary>amja6fo5kwwsoukyxed3fe6qyq：源 ui/artifacts/make…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
 </section>
 <div class="kai-card kai-card--plain kc-svc" id="kc-svc">
@@ -1133,7 +1194,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <p class="kc-miss" id="kc-err" hidden></p>
 </div>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-14T20:58:46+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-15T00:24:25+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>

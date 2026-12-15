@@ -28,21 +28,21 @@
 | `specialized_as` | 本仓特化版路径（没有就写 `-`） |
 | `note` | 摘要文件路径 |
 | `sha256` `source_lines` | 源件指纹与规模，用于判断是否变了 |
-| `first_seen` `last_diff` `next_diff_due` | 时间线（默认 30 天对一次） |
+| `first_seen` `last_diff` `next_diff_due` | 时间线（仅记录漂移，不做 30 天定时对账——ADR-0050） |
 | `status` | `adopted`（已特化或 fork 后本仓拥有正文）/ `watching`（只观察）/ `dropped`（弃用） |
 | `reason` | 非 `adopted` 必填：为什么不用（改判 `adopted` 后可删） |
 | `deltas` | 本仓相对源件**改了什么**（差异表） |
 | `inherited` | 从源件**继承了什么** |
 
-## 4. 对账（脚本化）
+## 4. 漂移检查（脚本化）
 
 ```bash
-python scripts/source-check.py          # 列出全部素材 + 是否有更新 + 是否到对账日
+python scripts/source-check.py          # 列出全部素材 + 是否有更新（漂移检查，非定时对账）
 python scripts/source-check.py --json   # 机器读
 ```
 
 逻辑：比对 `sha256` 与本地拷贝当前指纹 → 变了就提示「源件已更新，需对账」；
-`next_diff_due` 过期也提示。对账完手改 `last_diff` / `next_diff_due` / `sha256`。
+`next_diff_due` 仅留痕、不再作为到期提醒。发现漂移后手改 `last_diff` / `next_diff_due` / `sha256`。
 
 ## 5. 加一个素材（三步）
 

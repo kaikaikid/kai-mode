@@ -5,29 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>make-agent 输入卡</title>
 <style>
-  :root{--ink:#1b1b1a;--sub:#6b6a66;--line:#dcd9d2;--bg:#faf8f4;--panel:#fff;--warn:#b23a2b;--ok:#2f6b3f}
+  :root{--ink:#1b1b1a;--line:#dcd9d2;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-  header{padding:22px 28px 14px;border-bottom:1px solid var(--line)}
+  body{margin:0;background:var(--card);color:var(--ink);font:var(--fs-card-title)/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{padding:var(--sp-6) var(--sp-8) var(--sp-4);border-bottom:1px solid var(--line)}
   h1{margin:0;font-size:var(--fs-page-title);letter-spacing:.5px}
-  header p{margin:6px 0 0;color:var(--sub);font-size:13px}
+  header p{margin:var(--sp-2) 0 0;color:var(--ink-55);font-size:var(--fs-meta)}
   main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);gap:0;align-items:start}
-  section{padding:20px 28px 40px}
+  section{padding:var(--sp-5) var(--sp-8) var(--sp-12)}
   #left{border-right:1px solid var(--line)}
-  label{display:block;margin:14px 0 6px;font-size:13px;color:var(--sub)}
-  input[type=text],textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font:inherit;color:inherit}
+  label{display:block;margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-meta);color:var(--ink-55)}
+  input[type=text],textarea{width:100%;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-hair);background:var(--paper);font:inherit;color:inherit}
   textarea{min-height:56px;resize:vertical}
-  .hint{font-size:12px;color:var(--sub);margin:4px 0 0}
-  .checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
-  .checks label{margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)}
-  .warn{margin-top:14px;font-size:13px;color:var(--warn)}
-  .warn div{margin:2px 0}
-  pre{margin:0;padding:14px 16px;background:#1e1e1c;color:#ecebe6;border-radius:6px;font:12.5px/1.6 "Consolas","Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;min-height:220px}
-  .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-  button{padding:7px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
+  .hint{font-size:var(--fs-meta);color:var(--ink-55);margin:var(--sp-1) 0 0}
+  .checks{display:flex;gap:var(--sp-4);flex-wrap:wrap;margin-top:var(--sp-2);font-size:var(--fs-meta)}
+  .checks label{margin:0;display:flex;gap:var(--sp-2);align-items:center;color:var(--ink)}
+  .warn{margin-top:var(--sp-4);font-size:var(--fs-meta);color:var(--wine)}
+  .warn div{margin:var(--sp-1) 0}
+  pre{margin:0;padding:var(--sp-4) var(--sp-4);background:var(--ink);color:var(--line);border-radius:var(--r-chip);font:var(--fs-meta)/1.6 "Consolas","Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;min-height:220px}
+  .bar{display:flex;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-3)}
+  button{padding:var(--sp-2) var(--sp-4);border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:var(--r-hair);font:inherit;font-size:var(--fs-meta);cursor:pointer}
   button.ghost{background:transparent;color:var(--ink)}
-  #status{margin-left:auto;font-size:12px;color:var(--ok)}
-  h2{font-size:var(--fs-meta);letter-spacing:1px;color:var(--sub);font-weight:600;margin:0 0 8px;text-transform:uppercase}
+  #status{margin-left:auto;font-size:var(--fs-meta);color:var(--olive)}
+  h2{font-size:var(--fs-meta);letter-spacing:1px;color:var(--ink-55);font-weight:600;margin:0 0 var(--sp-2);text-transform:uppercase}
   @media (max-width:860px){main{grid-template-columns:1fr}#left{border-right:0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
@@ -50,7 +50,7 @@
     <label for="acc">验收：怎么算成（要能被机器或人一眼判）</label>
     <input id="acc" type="text" placeholder="例：校验脚本 rc=0；抽一行路由能独立干完">
 
-    <h2 style="margin-top:22px">载体</h2>
+    <h2 style="margin-top:var(--sp-6)">载体</h2>
     <div class="checks">
       <label><input type="checkbox" checked disabled>骨（永远做）</label>
       <label><input type="checkbox" checked disabled>手（永远做）</label>

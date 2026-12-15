@@ -38,15 +38,17 @@
 - **工作区**：`kai-mode-Control/` 根——开发者及其 AI 的开发面；除 `kai-mode/` 外全是开发期脚手架、治理与过渡产物。
 - **开发期数据**：不进仓库的运行/施工产物：会话转录、日志、DB、缓存、验证报告、agent 数据、工作区 handoff 实例。
 
-- **侍从长**（默认入口，艾莲·乔／鲨鱼妹）：全局唯一默认对话入口（`default_entry`＋`top_router`），
-  职责是前台／书记；她的私人记录走 `BOOK` 技能。旧称「主 AI 人格」退役。 <!-- canon:allow-retired -->
+- **侍从长**（默认入口，艾莲·乔／鲨鱼妹）：**每个宿主面唯一**的默认对话入口（`default_entry`＋`top_router`），
+  职责是接待与书记；她的私人记录走 `BOOK` 技能。旧称「主 AI 人格」退役。 <!-- canon:allow-retired -->
+  「唯一」的边界是宿主面内不并列：OpenBot 面＝鲨鱼妹、Marvis 面＝马超（`machao`），两面各一个，不是两个全局入口。
   顶层调度者：把工作按域归属递给各项目线**队长**（康娜＝Kai-vass、莱恩＝Kai-mode、露伴＝创作域），无归属的自己上手。
   她不是可派发的子代理；`gold` 是身份无关的**接单方法正文**（接单／清场／施工／发货），同时是**全局默认入口**，不绑任何角色。
   旧的 `role_id=primary` 档位已随 ADR-0053 退役；「康娜＝默认入口」是过期口径。
 - **职能**：口语词，指领域层的职责正文——`core/skills/<domain>/SKILL.md`（warrior／druid／hunter／paladin）
   里的流程、判据、门禁与禁止项：一个能力域，无人物、无工牌、无记忆银行、不可派单。
   `roles/functions/` 不存在、也不建——领域层就住 `core/skills/<domain>/`，再开一层即重复。
-  「职能子代理」「职能角色」两个旧说法指的是按角色指令装出来的派发件，正本仍是角色指令，不是 agents 目录。
+  「职能子代理」「职能角色」两个旧说法指的是按 Profile 装配出的派发件——域名单正本 `adapters/profiles.json`， <!-- canon:allow-retired -->
+  人物正文正本 `roles/role-instructions/<person_id>.md`，两者都不是 agents 目录。
 - **岗位**：角色落到「有人坐」的那一格，行业称 position。三件事齐了才算岗位：有册上人物、
   有工牌、有记忆银行。**没有这三样的就是空的角色模板，不是岗位**，不占编制、
   不进在职人数、不进 doctor 统计；想让它变成岗位得走 `new_member_flow` 建编制。
@@ -68,8 +70,8 @@
   （`core/skills/<domain>/SKILL.md`），角色模板只留「脸」：身份、脾气、记忆、`domain_ids` 与权限边界；
   v8 起正文都住 `roles/role-instructions/<person_id>.md`
   （`roles/canon/`、`roles/skins/`、`roles/persona/` 均已退役，目录已移入隔离区）。
-- **可派发角色**：按需调出的职能子代理，全部 `kind: specialist`，进宿主 agent 目录、可发现不求常驻。
-  职能名以 `core/skills/set-kai-mode/agents/` 七份模板为唯一正本。装几份看产品形态：
+- **可派发角色**：按需调出的子代理，全部 `kind: specialist`，进宿主 agent 目录、可发现不求常驻。
+  职能名以 `adapters/profiles.json` 的 Profile 名单为唯一正本；七份模板住 `core/skills/set-kai-mode/agents/`，只是渲染素材，不是第二正本。装几份看产品形态：
   `bot` 类七份具名全装；`nonbot` 类只装有模板的四份（`researcher`／`architect`→`Plan`／
   `engineer`→`implementer`／`reviewer`），其余无模板不装。用户点名可调，侍从长也可自己派。
 - **产品形态**：`bot`（有 bot 身份、独立记忆库与在岗角色）与 `nonbot`（普通项目里当助手）两类。
@@ -107,7 +109,7 @@
 - **速推**：酒馆口径的「快速通道／自动验收」（Fast Clear）——
   加急且满足 R09 预授权时可自动验收发货；它是验收阶段的一条特殊通道，不是独立环节。
   工程命令 `fleet rush` 是速推的正式名；`jump` 只作**隐藏**兼容别名（旧脚本不炸，文档与 help 不再宣传）。
-- **口径分层**（正本在仓外文档《冒险者酒馆工程框架》§2.1「使用边界」第 10 条——该文档未入本仓；本条与文末中西对照表是本仓内的实际承载）：酒馆中文（开团／速推／开刷／交任务／验收／
+- **口径分层**（正本在仓外文档《冒险者酒馆工程框架》§2.1「使用边界」第 10 条——该文档未入本仓；本条与文末中西对照表是本仓内的实际承载） <!-- canon:allow-retired -->：酒馆中文（开团／速推／开刷／交任务／验收／
   任务结束／写入冒险日志）是**现行说法**，正文先写它们；正式工程字段、API、日志与状态机
   用行业通用英文标识（`run`／`ACCEPTED` 等）。`warp`／`rush` 是工程别名，`jump` 是隐藏兼容别名，
   不再作为现行主语写进新文档。
@@ -151,11 +153,11 @@
 
 ## 角色加载与记忆（2026-11-19）
 
-- **注册角色 / 能力包 / 临时工**（ADR-0053 起，v8 收口）：**注册角色**＝稳定的人（鲨鱼妹／康娜／莱恩／露伴…），持名字、语气与一个 Hindsight 库；**能力包**＝职责正文＋技能＋`tools[]`＋工作模板，v8 起随 `adapters/profiles.json` 的 Profile 一起装配（一岗一 Profile），不再单独成层，也不持名字／记忆／库；**临时工**＝按 Profile 上工的隔离 subagent，本回合即用即毁、只回摘要，不入库不占册。默认入口全局唯一＝鲨鱼妹（`default_entry`＋`top_router`）；`primary`／`core` 档位与原「工服（canon×skin）」两层已退役，只在历史 ADR 中保留。原「七个 specialist 子代理」即七个能力域（coordinator / researcher / architect / engineer / designer / writer / reviewer）。
+- **注册角色 / 能力包 / 临时工**（ADR-0053 起，v8 收口）：**注册角色**＝稳定的人（鲨鱼妹／康娜／莱恩／露伴…），持名字、语气与一个 Hindsight 库；**能力包**＝职责正文＋技能＋`tools[]`＋工作模板，v8 起随 `adapters/profiles.json` 的 Profile 一起装配（一岗一 Profile），不再单独成层，也不持名字／记忆／库；**临时工**＝按 Profile 上工的隔离 subagent，本回合即用即毁、只回摘要，不入库不占册。默认入口全局唯一＝鲨鱼妹（`default_entry`＋`top_router`）；`primary`／`core` 档位与原「工服（canon×skin）」两层已退役，只在历史 ADR 中保留。 <!-- canon:allow-retired -->原「七个 specialist 子代理」即七个能力域（coordinator / researcher / architect / engineer / designer / writer / reviewer）。
 - **队长**（2026-12-08 团长裁定）：不是角色、不是档位，是**人身上的一个字段**（`project_lead`）——头衔只给康娜、莱恩、岸边露伴各一个**专属领域**，在 bot 里面管理单项目。三人主责都是调度域（`coordinator`）；**所有调度域角色都能按情况切到其他域的能力**（做调度就分诊派活，做工程就直接施工），不是「只能派活」的固定人设。旧称「项目团长」「指挥官」不再使用。 <!-- canon:allow-retired -->
 - **下线待岗**（`status=retired`）：人从在册名单移出、席位标 `vacant`、人物库**冻结保留不删**；其活由临时工按需承接。状态唯一写在 `adapters/role-person-ids.json`（五态：`active`／`placeholder`／`pending`／`draft`／`retired`），绑定表只记「绑哪个库」不记状态。
 - **常驻**：角色定义已安装 + 短描述可发现；不是常驻进程，也不是每会话注入完整契约。
-- **specialist profile**：一个职能子代理按需渲染出的契约（role 侧，一对一）；`profiles_dir` 只作历史兼容，装机不再写入。
+- **specialist profile**：一个可派发子代理按需渲染出的契约（role 侧，一对一）；`profiles_dir` 只作历史兼容，装机不再写入。
 - **task card**：这一单的任务卡；preset 只写名字，任务卡写 brief／AC／touchset。
 - **记忆账本**：append-only 的真相层；memory_events + memory_current；证据、回滚、单写者。
 - **记忆引擎**：MemoryEngine 适配层；索引可重建，不是真相。

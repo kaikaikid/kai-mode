@@ -1,10 +1,10 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.58.0（2026-12-10 嵌入链路纳入本仓治理——ADR-0056 钉住计算面外置（仓外 llama.cpp `b13043-6606b17dd` 承担 8899，按 tools/ 区登记进 `docs/projects-index.md`）、8890 为全库唯一嵌入入口（MRL 截 512 维＋L2 归一化，对外 `eg2-512`，维度不足 400）、多模态入参按 content 块收口（文本／图像／音频已验证，视频只承诺抽帧）、媒体入库走 hindsight 原生 `items[].content` 不写 pg0 窄路；`hindsight` README 补四节口径；keep-fit S3–S7 基线冻结与 doctor 第 52 项 `keep-fit-ratchet` 同前；8 插件 37 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.58.0（2026-12-10 嵌入链路纳入本仓治理——ADR-0056 钉住计算面外置（仓外 llama.cpp `b13043-6606b17dd` 承担 8899，按 tools/ 区登记进 `docs/projects-index.md`）、8890 为全库唯一嵌入入口（MRL 截 512 维＋L2 归一化，对外 `eg2-512`，维度不足 400）、多模态入参按 content 块收口（文本／图像／音频已验证，视频只承诺抽帧）、媒体入库走 hindsight 原生 `items[].content` 不写 pg0 窄路；`hindsight` README 补四节口径；keep-fit S3–S7 基线冻结与 `keep-fit-ratchet` 项同前；7 插件 43 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
-> 本仓是宿主装机正本（`magpie-sync apply --root <本仓>`，按市场清单的插件目录装齐，当前 37 个技能），
+> 本仓是宿主装机正本（`magpie-sync apply --root <本仓>`，按市场清单的插件目录装齐，当前 43 个技能），
 > 项目仓那份技能拷贝只作镜像。旧五角色、租约、班次、按铃那套早已退役；2026-10-31 机场体系（地勤/塔台/机长/副机长/二副/王牌）整体下线，git 历史可捞。<!-- canon:allow-retired -->
 >
 > 现行口径只有一套：酒馆冒险团（团队与角色）＋ 一套通用规范；词义正本见 [`GLOSSARY.md`](GLOSSARY.md)。
@@ -167,6 +167,9 @@ python scripts/plugin-check.py
 ## 沿革
 
 V1 岗位体系（2026-10-21 至 2026-10-31）已整体下线：六岗位、按天的任务排布与独立工作树名额那套旧口径、
-60 分钟定时唤醒、`ready-for-agent` 与四条队列标签都不再存在；现行替代是任务表、工作树槽位与 `fleet` 命令。
+60 分钟定时唤醒与四条队列标签（`main-queue`／`deputy-queue`／`second-queue`／`ace-queue`）都不再存在，
+不再驱动任何派活队列；现行替代是任务表、工作树槽位与 `fleet` 命令。
+`ready-for-agent` 仍作 canonical triage label 保留（见 [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md)），
+只是不再当派活开关用。
 历史裁决留在 `docs/adr/0003`、`0020`、`0023`、`0025`、`0027`，
 新裁决见 [ADR-0028](docs/adr/0028-bridge-entry-and-airport-retirement.md)。

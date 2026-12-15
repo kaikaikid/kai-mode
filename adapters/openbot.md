@@ -59,7 +59,7 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 - `role_id` 以角色卡元数据为准：`kona`、`reinhardt`、`ellen_joe`、`snow`、`nordrassil`、`koichi_araki`、`wrathion`。旧 `coordinator`/`researcher`/`architect`/`engineer`/`designer`/`writer`/`reviewer` 属历史模板 ID，不作为新人物命名规则。
 - 人物卡机器可读映射层：`adapters/role-person-ids.json`；只登记 `person_role_id ↔ class_id ↔ OpenBot agent id ↔ 状态`，不锁席位数。
 - 渲染口已支持 `person_role_id` 别名；`kona → coordinator` 显式兼容可用，其余新 `role_id` 仍待 `compatibility_role_id` 或主键迁移。
-- 前台岗由艾莲·乔（鲨鱼妹，`ellen_joe`）接替原艾莲·乔（鲨鱼妹）；BOOK 与飞书进线随岗，不锁职能。
+- 接待与书记岗由艾莲·乔（鲨鱼妹，`ellen_joe`）承接；BOOK 与飞书进线随岗，不锁职能。
 - 自动接单与派活只走 OpenBot 本机权限矩阵与 `TEAM.md`（不属本仓路径）；本文件只描述 OpenBot 宿主机制，不授权。
 
 ## 7. 输出渲染器（生成模式）

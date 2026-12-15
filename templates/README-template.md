@@ -3,7 +3,7 @@
 > 人读文档：项目在哪、怎么跑、谁负责、哪里会踩坑。
 > 机器字段只住 `.ai/kai-mode.project.json`；本文件重复一条机器事实即视为漂移。
 > 模板正本住框架仓 `templates/README-template.md`；落点 `<项目仓>/.ai/README.md`（tracked）。
-> 章节契约见 `schemas/guide.schema.json` 的 `x-guide-sections`；`scripts/map-check.py` 按它核对。
+> 章节契约见 `schemas/guide.schema.json` 的 `x-guide-sections`。项目地图（哪个仓住哪）唯一正本是框架仓 `docs/projects-index.md`，机器读用 `python scripts/list-projects.py`；`map.json`／`map-check` 已按 ADR-0038 退役。
 
 ## 目标与边界
 
