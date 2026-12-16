@@ -33,9 +33,9 @@ AIGC:
 | `name` | 与文件名同 stem | `ask` / `plan` / `work` / `design` / `ops` / `govern` / `review` |
 | `display` | 二字中文 | 询问／规划／施工／设计／运维／治理／审查 |
 | `default` | 布尔 | 全仓只有 `ask` 为 `true` |
-| `call` | 域壳名 | 只能是 `warrior` / `druid` / `hunter` / `paladin` |
+| `call` | 接手者 | 域壳（`warrior` / `druid` / `hunter` / `paladin`）之一；不分域的入口场景填入口/能力名，现例：`ask`→`gold`、`plan`→`staff` |
 | `when` | 一句触发条件 | 写「什么情况下走这条」，不写「怎么干」 |
-| `prefer` | 数组 | 每项都能在注册表查到；顺序即优先级 |
+| `prefer` | 数组 | 每项都能在登记册查到：本仓技能查 `registry.json`，按名调用的上游件查 `manifests/method-upstream.json`（两处并集）；顺序即优先级 |
 | `task` | 一句 | 产出什么 ＋ 不产出什么，同句写全 |
 | `after` | 一句 | 东西交回谁、下一步归谁 |
 | `absorbs` | 一个旧模板名（职责） | 一个职责只被一张卡吃掉 |
@@ -55,9 +55,11 @@ python scripts/check-registry.py
 
 期望：七份键集都等于上表十键、`seq` 为 int 且取 1–7、无布尔键；`check-registry.py` rc=0。
 
+`check-registry.py` 六项不校验 `prefer`（它只管能力登记册自身）；`prefer` 的合法名按上表并集核对：`registry.json` 的本仓技能 ∪ `manifests/method-upstream.json` 的按名调用上游件，已接的专用 MCP 名（如 `open-code-review`）直接写。
+
 ## 三条常见填错
 
 - **首键写 `no`**：YAML 1.1 解析成 `False: 1`，字符串键读不到，等于整卡失效。
-- **`call` 填能力名**：`call` 只能是域壳；具体技能放 `prefer`。
+- **`call` 写成偏好能力**：`call` 是这趟交给谁接手（域壳或入口能力，现例 `ask`→`gold`、`plan`→`staff`）；具体偏好放 `prefer`。
 - **多个 `default: true` 或 `absorbs` 重叠**：默认场景只能一个，一个职责只能被一张卡吃掉。
 *（内容由AI生成，仅供参考）*

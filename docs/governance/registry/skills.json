@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "f6f0cd64a65c"
+    "sha": "ace9a127bbff"
   },
   {
     "id": "warrior",
@@ -53,7 +53,7 @@
     "path": "skills/elite-team-intake",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "c78450ec46a2"
+    "sha": "f6837f8c0ca8"
   },
   {
     "id": "kai-mode-sync",

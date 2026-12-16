@@ -5,7 +5,7 @@ display: 规划
 default: false
 call: staff
 when: 方向未定、改动跨 3 文件以上、或要先出拆票草案时
-prefer: [staff, why]
+prefer: [staff, why, to-spec, to-tickets, writing-plans]
 task: 拷问定稿 → 拆票草案 → 规划表；定判据与验收口径，不写实现
 after: 规划表交侍从长，由侍从长开票并决定是否开 run
 absorbs: 大法师（深度分析、根因推演、技术比较、架构权衡与实施路线）

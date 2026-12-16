@@ -5,7 +5,7 @@ display: 施工
 default: false
 call: warrior
 when: 有票要落地、要出可跑代码或 diff 时
-prefer: [warrior, principles, how]
+prefer: [warrior, principles, how, tdd]
 task: 看懂再改 → 小步施工 → 自检贴输出 → 交独立终审
 after: 判词 accept｜return｜defer 由 final-review 出，施工者不自己判
 absorbs: artisan（实现、修复、工具接入、测试、重构与性能优化）

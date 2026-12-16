@@ -95,7 +95,7 @@ def scene_meta(scene: str) -> dict[str, str]:
 
 def _library_via_magpie_sync() -> Path | None:
     """沿用本仓既有的一条发现链（magpie-sync.find_library），不另立硬路径。"""
-    script = SKILL_DIR.parents[2] / "core" / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py"
+    script = SKILL_DIR.parents[1] / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py"
     if not script.is_file():
         return None
     try:
