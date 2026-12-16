@@ -32,6 +32,7 @@ DOMAIN_OF = {
     # 内核与契约：注册表、技能规格、协议、角色、输出契约
     "registry-file": "core",
     "registry-fields": "core",
+    "capability-registry": "core",
     "skill-frontmatter": "core",
     "frontmatter-yaml": "core",
     "skill-bindings": "core",
