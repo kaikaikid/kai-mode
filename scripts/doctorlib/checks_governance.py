@@ -216,6 +216,9 @@ def chk_governance_assets(root: str, ms=None):
     """G1/G5 实物：kind=agent 资产、委派链、例外到期、金样例集。"""
     problems, notes = [], []
     reg_path = os.path.join(root, *REG_REL.replace(os.sep, "/").split("/"), "rules.json")
+    if not os.path.isfile(reg_path):
+        # 未接入 G1/G6 的仓不适用（同 governance-registry 的口径），不拦旧仓与假仓。
+        return "skip", "无 docs/governance/registry/rules.json（未接入 G1/G6，门禁不适用）"
     try:
         with open(reg_path, encoding="utf-8") as f:
             rules = json.load(f)
