@@ -1,0 +1,105 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "state",
+  "cn": "状态机",
+  "support": "external",
+  "needs": [
+    "状态枚举与迁移条件（代码里的枚举不足以证明迁移）"
+  ],
+  "note": "状态机：状态枚举 + 迁移事件/守卫/动作；代码里的枚举不足以证明迁移路径。",
+  "fields": [
+    {
+      "name": "initial",
+      "type": "string",
+      "meaning": "初始状态 id",
+      "required": true
+    },
+    {
+      "name": "states",
+      "type": "array<object>",
+      "meaning": "状态：id、label、kind=initial|normal|final、owner 归属聚合",
+      "required": true
+    },
+    {
+      "name": "transitions",
+      "type": "array<object>",
+      "meaning": "迁移：from、to、event 触发事件、guard 守卫条件、action 副作用",
+      "required": true
+    },
+    {
+      "name": "invariants",
+      "type": "array<string>",
+      "meaning": "不变式（禁止的迁移或必须保持的约束）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "initial": "created",
+    "states": [
+      {
+        "id": "created",
+        "label": "已创建",
+        "kind": "initial",
+        "owner": "Order"
+      },
+      {
+        "id": "paid",
+        "label": "已支付",
+        "kind": "normal",
+        "owner": "Order"
+      },
+      {
+        "id": "shipped",
+        "label": "已发货",
+        "kind": "normal",
+        "owner": "Order"
+      },
+      {
+        "id": "cancelled",
+        "label": "已取消",
+        "kind": "final",
+        "owner": "Order"
+      },
+      {
+        "id": "refunded",
+        "label": "已退款",
+        "kind": "final",
+        "owner": "Order"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "created",
+        "to": "paid",
+        "event": "pay.succeeded",
+        "guard": "金额>0 且 30 分钟内",
+        "action": "发放优惠券"
+      },
+      {
+        "from": "created",
+        "to": "cancelled",
+        "event": "cancel.requested",
+        "guard": "未支付",
+        "action": "释放库存"
+      },
+      {
+        "from": "paid",
+        "to": "shipped",
+        "event": "ship.confirmed",
+        "guard": "库存已拣货",
+        "action": null
+      },
+      {
+        "from": "shipped",
+        "to": "refunded",
+        "event": "refund.approved",
+        "guard": "签收 7 天内",
+        "action": "原路退款"
+      }
+    ],
+    "invariants": [
+      "paid 不可直接回到 created",
+      "cancelled 为终态，不可再迁移"
+    ]
+  }
+}

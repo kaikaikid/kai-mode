@@ -1,0 +1,109 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "sbgn",
+  "cn": "生物过程图",
+  "support": "external",
+  "needs": [
+    "实体/过程/隔室定义"
+  ],
+  "note": "生物过程（SBGN-PD）：隔室 + 实体 + 过程 + 弧；实体与过程都必须挂在隔室里。",
+  "fields": [
+    {
+      "name": "data-diagram",
+      "type": "string",
+      "meaning": "固定为 sbgn-pd",
+      "required": true
+    },
+    {
+      "name": "compartments",
+      "type": "array<object>",
+      "meaning": "隔室：data-compartment 隔室 id、label 名称、parent 父隔室",
+      "required": true
+    },
+    {
+      "name": "entities",
+      "type": "array<object>",
+      "meaning": "实体：data-entity-id、data-kind=macromolecule|simple-molecule|complex|gene、data-role=entity、label、data-compartment 所属隔室",
+      "required": true
+    },
+    {
+      "name": "processes",
+      "type": "array<object>",
+      "meaning": "过程：data-process-id、data-kind=process|association|dissociation、data-role=process、label、data-compartment",
+      "required": true
+    },
+    {
+      "name": "arcs",
+      "type": "array<object>",
+      "meaning": "弧：data-from、data-to、data-kind=consumption|production|catalysis|stimulation|inhibition、data-role=arc",
+      "required": true
+    }
+  ],
+  "sample": {
+    "data-diagram": "sbgn-pd",
+    "compartments": [
+      {
+        "data-compartment": "extracellular",
+        "label": "胞外",
+        "parent": null
+      },
+      {
+        "data-compartment": "cytosol",
+        "label": "细胞质",
+        "parent": null
+      }
+    ],
+    "entities": [
+      {
+        "data-entity-id": "egfr",
+        "data-kind": "macromolecule",
+        "data-role": "entity",
+        "label": "EGFR",
+        "data-compartment": "cytosol"
+      },
+      {
+        "data-entity-id": "atp",
+        "data-kind": "simple-molecule",
+        "data-role": "entity",
+        "label": "ATP",
+        "data-compartment": "cytosol"
+      },
+      {
+        "data-entity-id": "egfr-p",
+        "data-kind": "macromolecule",
+        "data-role": "entity",
+        "label": "EGFR-P",
+        "data-compartment": "cytosol"
+      }
+    ],
+    "processes": [
+      {
+        "data-process-id": "phos",
+        "data-kind": "process",
+        "data-role": "process",
+        "label": "磷酸化",
+        "data-compartment": "cytosol"
+      }
+    ],
+    "arcs": [
+      {
+        "data-from": "egfr",
+        "data-to": "phos",
+        "data-kind": "consumption",
+        "data-role": "arc"
+      },
+      {
+        "data-from": "atp",
+        "data-to": "phos",
+        "data-kind": "consumption",
+        "data-role": "arc"
+      },
+      {
+        "data-from": "phos",
+        "data-to": "egfr-p",
+        "data-kind": "production",
+        "data-role": "arc"
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "dp-integration",
+  "cn": "数据平台集成图",
+  "support": "external",
+  "needs": [
+    "平台组件与集成链路清单"
+  ],
+  "note": "数据平台组件清单与集成链路；链路要写清协议、批/流、SLA 与责任人。",
+  "fields": [
+    {
+      "name": "components",
+      "type": "array<object>",
+      "meaning": "组件：id、name、kind=source|ingest|storage|compute|bi|governance、vendor、layer 所属分层",
+      "required": true
+    },
+    {
+      "name": "links",
+      "type": "array<object>",
+      "meaning": "集成链路：from 组件 id、to 组件 id、protocol、mode=batch|stream|cdc、sla、owner",
+      "required": true
+    },
+    {
+      "name": "schedules",
+      "type": "array<object>",
+      "meaning": "调度：job 作业名、cron 表达式、depends_on[] 上游作业、owner",
+      "required": false
+    },
+    {
+      "name": "contracts",
+      "type": "array<object>",
+      "meaning": "数据契约：subject 主题、schema_version、breaking 是否破坏性变更",
+      "required": false
+    }
+  ],
+  "sample": {
+    "components": [
+      {
+        "id": "olap-orders",
+        "name": "orders.mysql binlog",
+        "kind": "source",
+        "vendor": "mysql",
+        "layer": "ingest"
+      },
+      {
+        "id": "kafka-orders",
+        "name": "topic: orders.cdc",
+        "kind": "ingest",
+        "vendor": "kafka",
+        "layer": "ingest"
+      },
+      {
+        "id": "lake-bronze",
+        "name": "bronze.orders",
+        "kind": "storage",
+        "vendor": "iceberg",
+        "layer": "bronze"
+      },
+      {
+        "id": "dws-orders",
+        "name": "dws_orders_daily",
+        "kind": "compute",
+        "vendor": "spark",
+        "layer": "gold"
+      },
+      {
+        "id": "bi-orders",
+        "name": "订单经营看板",
+        "kind": "bi",
+        "vendor": "superset",
+        "layer": "gold"
+      }
+    ],
+    "links": [
+      {
+        "from": "olap-orders",
+        "to": "kafka-orders",
+        "protocol": "binlog",
+        "mode": "cdc",
+        "sla": "延迟 < 60s",
+        "owner": "数据平台组"
+      },
+      {
+        "from": "kafka-orders",
+        "to": "lake-bronze",
+        "protocol": "kafka-connect",
+        "mode": "stream",
+        "sla": "T+0",
+        "owner": "数据平台组"
+      },
+      {
+        "from": "lake-bronze",
+        "to": "dws-orders",
+        "protocol": "spark-sql",
+        "mode": "batch",
+        "sla": "T+1 08:00 前",
+        "owner": "数仓组"
+      },
+      {
+        "from": "dws-orders",
+        "to": "bi-orders",
+        "protocol": "jdbc",
+        "mode": "batch",
+        "sla": "T+1 09:00 前",
+        "owner": "分析组"
+      }
+    ],
+    "schedules": [
+      {
+        "job": "dws_orders_daily",
+        "cron": "0 2 * * *",
+        "depends_on": [
+          "bronze_orders_merge"
+        ],
+        "owner": "数仓组"
+      }
+    ],
+    "contracts": [
+      {
+        "subject": "orders.cdc",
+        "schema_version": "v3",
+        "breaking": false
+      }
+    ]
+  }
+}

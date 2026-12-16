@@ -107,7 +107,7 @@ def tool_nodes(D: dict, top: int):
             "icon": "briefcase",
             "pos": [70 + i * 176, top],
             "size": [150, 58],
-            "sources": [{"path": "core/skills", "label": "skills"}],
+            "sources": [{"path": "skills", "label": "skills"}],
         })
         ids.append(nid)
     return out, ids

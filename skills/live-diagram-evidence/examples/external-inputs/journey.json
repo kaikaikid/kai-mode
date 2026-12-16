@@ -1,0 +1,122 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "journey",
+  "cn": "用户旅程图",
+  "support": "external",
+  "needs": [
+    "用户阶段、行为、情绪与触点"
+  ],
+  "note": "用户旅程：阶段 × 行为 × 触点 × 情绪分；data-flow 用于标注阶段间的流转方向。",
+  "fields": [
+    {
+      "name": "persona",
+      "type": "object",
+      "meaning": "用户画像：id、name、segment 人群、goal 目标",
+      "required": true
+    },
+    {
+      "name": "stages",
+      "type": "array<object>",
+      "meaning": "阶段：id、name、data-flow=entry|forward|loopback、score 情绪 1-5、actions[] 行为、touchpoints[] 触点、emotion、pains[] 痛点",
+      "required": true
+    },
+    {
+      "name": "moment_of_truth",
+      "type": "array<string>",
+      "meaning": "关键决策时刻（阶段 id 列表）",
+      "required": false
+    },
+    {
+      "name": "channels",
+      "type": "array<object>",
+      "meaning": "渠道：name、stage 覆盖阶段、device",
+      "required": false
+    }
+  ],
+  "sample": {
+    "persona": {
+      "id": "P1",
+      "name": "首次采购的企业行政",
+      "segment": "SMB 50-200 人",
+      "goal": "一周内完成采购"
+    },
+    "stages": [
+      {
+        "id": "S1",
+        "name": "注册开户",
+        "data-flow": "entry",
+        "score": 3,
+        "emotion": "neutral",
+        "actions": [
+          "填写企业信息",
+          "上传营业执照"
+        ],
+        "touchpoints": [
+          "官网注册页"
+        ],
+        "pains": [
+          "资质上传失败无提示"
+        ]
+      },
+      {
+        "id": "S2",
+        "name": "选型比价",
+        "data-flow": "forward",
+        "score": 4,
+        "emotion": "positive",
+        "actions": [
+          "对比套餐",
+          "咨询客服"
+        ],
+        "touchpoints": [
+          "商品页",
+          "在线客服",
+          "报价单"
+        ],
+        "pains": [
+          "报价单需人工重发"
+        ]
+      },
+      {
+        "id": "S3",
+        "name": "支付开票",
+        "data-flow": "forward",
+        "score": 2,
+        "emotion": "negative",
+        "actions": [
+          "对公转账",
+          "申请发票"
+        ],
+        "touchpoints": [
+          "收银台",
+          "开票中心"
+        ],
+        "pains": [
+          "开票信息需重复填写"
+        ]
+      }
+    ],
+    "moment_of_truth": [
+      "S2",
+      "S3"
+    ],
+    "channels": [
+      {
+        "name": "PC 官网",
+        "stage": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "device": "desktop"
+      },
+      {
+        "name": "企微客服",
+        "stage": [
+          "S2"
+        ],
+        "device": "mobile"
+      }
+    ]
+  }
+}

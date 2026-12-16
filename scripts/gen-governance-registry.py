@@ -160,6 +160,19 @@ def main() -> int:
             "owner": "kai-mode",
             "scope": "global",
             "verification": "doctor governance-registry + plugin-check 锁比对",
+        },
+        {
+            "id": "documentation-adr-gates-001",
+            "kind": "rule",
+            "title": "ADR 三门槛（难逆转／无上下文会困惑／真权衡，三条同时满足才写）",
+            "level": "L2",
+            "domain": "documentation",
+            "class": "default",
+            "status": "active",
+            "version": "1.0.0",
+            "owner": "kai-mode",
+            "scope": "global",
+            "verification": "人审三问；ADR 正文须有 ## Status 小节，机检 scripts/gen-adr-index.py --check",
         }
     ]
     for rid, title in [

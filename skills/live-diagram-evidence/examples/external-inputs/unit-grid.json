@@ -1,0 +1,77 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "unit-grid",
+  "cn": "单元格子图",
+  "support": "external",
+  "needs": [
+    "每格对应实体的完成/占用状态"
+  ],
+  "note": "单元格子图：一格一个实体（模块/用例/接口），格子状态即完成度或占用状态。",
+  "fields": [
+    {
+      "name": "data-unit-grid",
+      "type": "object",
+      "meaning": "网格元信息：name、data-unit-columns 列数、data-unit-rows 行数、data-unit-total 总格数、data-unit-filled 已填格数、data-unit-percent 完成百分比、data-unit-count 实体数",
+      "required": true
+    },
+    {
+      "name": "cells",
+      "type": "array<object>",
+      "meaning": "格子：data-unit-cell 格 id、data-unit-index 序号（1 起）、state 状态、label、owner",
+      "required": true
+    },
+    {
+      "name": "legend",
+      "type": "object",
+      "meaning": "状态图例：状态名 -> 文字说明",
+      "required": true
+    }
+  ],
+  "sample": {
+    "data-unit-grid": {
+      "name": "订单域用例覆盖",
+      "data-unit-columns": 6,
+      "data-unit-rows": 4,
+      "data-unit-total": 24,
+      "data-unit-filled": 4,
+      "data-unit-percent": 16.7,
+      "data-unit-count": 4
+    },
+    "cells": [
+      {
+        "data-unit-cell": "U1",
+        "data-unit-index": 1,
+        "state": "completed",
+        "label": "创建订单",
+        "owner": "张工"
+      },
+      {
+        "data-unit-cell": "U2",
+        "data-unit-index": 2,
+        "state": "completed",
+        "label": "取消订单",
+        "owner": "李工"
+      },
+      {
+        "data-unit-cell": "U3",
+        "data-unit-index": 3,
+        "state": "in-progress",
+        "label": "修改地址",
+        "owner": "王工"
+      },
+      {
+        "data-unit-cell": "U4",
+        "data-unit-index": 8,
+        "state": "blocked",
+        "label": "拆单合并",
+        "owner": "赵工"
+      }
+    ],
+    "legend": {
+      "completed": "已完成",
+      "in-progress": "进行中",
+      "blocked": "阻塞",
+      "empty": "未开始"
+    }
+  }
+}

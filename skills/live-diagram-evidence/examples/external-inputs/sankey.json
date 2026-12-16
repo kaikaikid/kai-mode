@@ -1,0 +1,109 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "sankey",
+  "cn": "桑基图",
+  "support": "external",
+  "needs": [
+    "流量与流向数值"
+  ],
+  "note": "流量数据：每个节点一个 id，每条 link 一个数值；单位统一，否则宽度不可比。",
+  "fields": [
+    {
+      "name": "unit",
+      "type": "string",
+      "meaning": "数值单位：万元 / 人 / 次 / GB",
+      "required": true
+    },
+    {
+      "name": "nodes",
+      "type": "array<object>",
+      "meaning": "节点：id、label、level 所在层级（可选）、kind=source|middle|sink",
+      "required": true
+    },
+    {
+      "name": "links",
+      "type": "array<object>",
+      "meaning": "流量：source 上游 id、target 下游 id、value 数值、note",
+      "required": true
+    },
+    {
+      "name": "totals",
+      "type": "object",
+      "meaning": "总量核对：inflow 总入、outflow 总出（用于自检守恒）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "unit": "万元",
+    "nodes": [
+      {
+        "id": "leads",
+        "label": "市场线索",
+        "level": 0,
+        "kind": "source"
+      },
+      {
+        "id": "inbound",
+        "label": "自然进线",
+        "level": 1,
+        "kind": "middle"
+      },
+      {
+        "id": "outbound",
+        "label": "主动外呼",
+        "level": 1,
+        "kind": "middle"
+      },
+      {
+        "id": "won",
+        "label": "成交",
+        "level": 2,
+        "kind": "sink"
+      },
+      {
+        "id": "lost",
+        "label": "流失",
+        "level": 2,
+        "kind": "sink"
+      }
+    ],
+    "links": [
+      {
+        "source": "leads",
+        "target": "inbound",
+        "value": 980
+      },
+      {
+        "source": "leads",
+        "target": "outbound",
+        "value": 620
+      },
+      {
+        "source": "inbound",
+        "target": "won",
+        "value": 420,
+        "note": "转化率 42.9%"
+      },
+      {
+        "source": "inbound",
+        "target": "lost",
+        "value": 560
+      },
+      {
+        "source": "outbound",
+        "target": "won",
+        "value": 180,
+        "note": "转化率 29.0%"
+      },
+      {
+        "source": "outbound",
+        "target": "lost",
+        "value": 440
+      }
+    ],
+    "totals": {
+      "inflow": 1600,
+      "outflow": 1600
+    }
+  }
+}

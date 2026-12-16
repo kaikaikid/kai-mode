@@ -72,6 +72,8 @@ EXPECTED_IDS = [
     "memory-quality",
     "handoff-slots",
     "trails-integrity",
+    "git-hooks",
+    "governance-registry",
     "skill-spec",
     "command-surface",
     "canon-dup",
@@ -89,7 +91,6 @@ EXPECTED_IDS = [
     "ui-scale",
     "ui-registry",
     "board-tokens-sync",
-    "artifact-fresh",
     "fact-sync",
 ]
 

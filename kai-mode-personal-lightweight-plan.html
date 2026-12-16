@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0A09">
+<title>kai-mode · 个人仓轻量重构路线图</title>
+<style>
+/* kai-mode tokens（与 kai-mode-structure-flow.html 同一套，仅取深色档；无外链、无字体请求） */
+:root{
+  --paper:#0B0A09;
+  --card:#141310;
+  --soft:#1B1A17;
+  --inset:#22211E;
+  --ink:#F2F0EC;
+  --ink-72:rgba(242,240,236,.72);
+  --ink-55:rgba(242,240,236,.55);
+  --ink-42:rgba(242,240,236,.42);
+  --ink-28:rgba(242,240,236,.28);
+  --line:rgba(242,240,236,.10);
+  --line-strong:rgba(242,240,236,.20);
+  --olive:#8FA95F;
+  --wine:#C25A5A;
+  --ochre:#D2A85C;
+  --lilac:#C9B8FF;
+  --font-sans:-apple-system,"SF Pro Display","Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --fs-body:14px;
+  --fs-meta:12px;
+  --fs-label:11px;
+  --fs-title:26px;
+  --fs-h2:19px;
+  --fs-card:15px;
+  --fs-num:34px;
+  --r-card:16px;
+  --r-inner:10px;
+  --r-chip:6px;
+  --r-pill:999px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-12:48px;
+  --gutter:clamp(18px,4vw,56px);
+  --container:78rem;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 460px at 12% -8%, rgba(210,168,92,.10), transparent 60%),
+    radial-gradient(760px 420px at 92% 4%, rgba(201,184,255,.06), transparent 62%),
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:var(--fs-body);
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--container);margin:0 auto;padding:var(--sp-8) var(--gutter) var(--sp-12)}
+.num{font-family:var(--font-mono);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+code,.mono{font-family:var(--font-mono);font-size:13px}
+code{background:var(--inset);border:1px solid var(--line);border-radius:var(--r-chip);padding:1px 5px;color:var(--ink-72);white-space:nowrap}
+
+/* ---------- header ---------- */
+header.page{border-bottom:1px solid var(--line);padding-bottom:var(--sp-5);margin-bottom:var(--sp-6)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:var(--sp-2);
+  font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-55);margin-bottom:var(--sp-3);
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ochre)}
+h1{
+  font-size:var(--fs-title);line-height:1.25;margin:0 0 var(--sp-2);
+  font-weight:650;letter-spacing:-.01em;
+}
+.page-sub{margin:0;color:var(--ink-55);font-size:14px}
+.page-sub .sep{color:var(--ink-28);margin:0 8px}
+
+/* ---------- 1. summary bar ---------- */
+.summary{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);
+  margin-bottom:var(--sp-8);
+}
+.metric{
+  background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0)) , var(--card);
+  border:1px solid var(--line);border-radius:var(--r-card);
+  padding:var(--sp-4) var(--sp-4) var(--sp-3);
+  position:relative;overflow:hidden;
+}
+.metric::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent,var(--ochre));opacity:.85}
+.metric .k{font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-42);display:block;margin-bottom:var(--sp-2)}
+.metric .v{font-family:var(--font-mono);font-weight:700;font-size:var(--fs-num);line-height:1.05;letter-spacing:-.03em;display:block}
+.metric .v small{font-family:var(--font-sans);font-weight:600;font-size:14px;letter-spacing:0;margin-left:4px;color:var(--ink-72)}
+.metric .t{margin-top:var(--sp-2);font-size:13px;color:var(--ink-55);display:block}
+.metric .t b{font-family:var(--font-mono);font-weight:700;color:var(--ink)}
+.m1{--accent:var(--ochre)}
+.m2{--accent:var(--olive)}
+.m3{--accent:var(--lilac)}
+.m4{--accent:var(--wine)}
+
+/* ---------- section shell ---------- */
+section{margin-bottom:var(--sp-8)}
+.sec-head{display:flex;align-items:baseline;gap:var(--sp-3);margin-bottom:var(--sp-4);padding-bottom:var(--sp-2);border-bottom:1px solid var(--line)}
+.sec-no{font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--ochre);letter-spacing:.08em}
+h2{font-size:var(--fs-h2);font-weight:650;margin:0;letter-spacing:-.005em}
+.sec-note{margin-left:auto;font-size:12px;color:var(--ink-42)}
+
+/* ---------- 2. batches ---------- */
+.batches{display:flex;align-items:stretch;gap:0}
+.batch{
+  flex:1 1 0;min-width:0;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.batch-head{padding:var(--sp-4);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.batch-tag{
+  display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-label);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-42);margin-bottom:var(--sp-2);
+}
+.batch-tag .pill{border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:1px 7px;font-family:var(--font-mono);font-weight:700;color:var(--ink-72);letter-spacing:0}
+.batch-name{font-size:var(--fs-card);font-weight:650;margin:0 0 6px}
+.batch-meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.5;
+  border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:2px 9px;color:var(--ink-72);
+  background:rgba(255,255,255,.02);
+}
+.chip.hours{color:var(--ochre);border-color:rgba(210,168,92,.42)}
+.chip.break{color:var(--olive);border-color:rgba(143,169,95,.38)}
+.chip .n{font-family:var(--font-mono);font-weight:700;color:inherit}
+.batch-body{padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-4);flex:1}
+.group-label{font-size:var(--fs-label);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-42);margin-bottom:var(--sp-2)}
+ul.actions,ul.accept{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.actions li,ul.accept li{position:relative;padding-left:16px;font-size:14px;color:var(--ink-72);line-height:1.55}
+ul.actions li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--ink-28)}
+ul.accept li::before{
+  content:"";position:absolute;left:1px;top:7px;width:7px;height:7px;border-radius:2px;
+  border:1px solid var(--olive);background:rgba(143,169,95,.18);
+}
+ul.actions li b,ul.accept li b{font-family:var(--font-mono);font-weight:700;color:var(--ink)}
+.accept-box{border-top:1px dashed var(--line);padding-top:var(--sp-3);margin-top:auto}
+.arrow{
+  flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:var(--ink-28);
+}
+.arrow svg{width:20px;height:20px;display:block}
+
+/* ---------- 3. steps ---------- */
+.steps-wrap{margin-top:var(--sp-4);border-top:1px solid var(--line);padding-top:var(--sp-3)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+ol.steps li{position:relative;padding:0 0 var(--sp-3) 30px;font-size:14px;color:var(--ink-72)}
+ol.steps li::before{
+  counter-increment:s;content:counter(s);
+  position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-weight:700;font-size:11px;
+  color:var(--ink);background:var(--inset);border:1px solid var(--line-strong);
+}
+ol.steps li::after{content:"";position:absolute;left:9.5px;top:22px;bottom:2px;width:1px;background:var(--line-strong)}
+ol.steps li:last-child::after{display:none}
+ol.steps li.gate::before{border-color:var(--wine);color:var(--wine)}
+ol.steps li .t{display:block;font-weight:600;color:var(--ink);font-size:14px;margin-bottom:2px}
+.warn{
+  display:flex;gap:var(--sp-2);align-items:flex-start;
+  border:1px solid rgba(194,90,90,.42);background:rgba(194,90,90,.10);
+  border-radius:var(--r-inner);padding:8px 10px;font-size:13px;color:#E8BDBD;margin:0 0 var(--sp-3);
+}
+.warn svg{width:14px;height:14px;flex:0 0 14px;margin-top:3px;color:var(--wine)}
+.extra{border-top:1px dashed var(--line);padding-top:var(--sp-3);margin-top:var(--sp-2)}
+.extra .group-label{margin-bottom:6px}
+
+/* ---------- 3b. matrix ---------- */
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.tier{border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.tier-head{padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.tier-head .bar{width:3px;height:18px;border-radius:2px;background:var(--accent)}
+.tier-head h3{font-size:14px;margin:0;font-weight:650}
+.tier-head .c{margin-left:auto;font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--ink-42)}
+.tier-body{padding:var(--sp-3) var(--sp-4) var(--sp-4);font-size:14px;color:var(--ink-72)}
+.tier-body .def{font-size:12px;color:var(--ink-42);margin:0 0 var(--sp-3);line-height:1.5}
+.tier-body ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tier-body li{display:flex;gap:8px;align-items:baseline}
+.tier-body li .name{font-family:var(--font-mono);font-weight:700;color:var(--ink);font-size:13px}
+.tier-body li .why{color:var(--ink-55);font-size:13px}
+.t-olive{--accent:var(--olive)}
+.t-ochre{--accent:var(--ochre)}
+.t-ink{--accent:var(--ink-42)}
+.note-line{
+  margin-top:var(--sp-3);font-size:13px;color:var(--ink-55);
+  border-left:2px solid var(--line-strong);padding-left:var(--sp-3);
+}
+.note-line b{font-family:var(--font-mono);font-weight:700;color:var(--ink-72)}
+
+/* ---------- 4. cut / keep ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.panel{border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);padding:var(--sp-4)}
+.panel h3{margin:0 0 var(--sp-3);font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px}
+.panel h3 .dotc{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.cut{--accent:var(--wine)}
+.keep{--accent:var(--olive)}
+.cut ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.cut li{
+  font-size:13px;color:var(--ink-55);border:1px dashed var(--line-strong);
+  border-radius:var(--r-pill);padding:3px 11px;text-decoration:line-through;text-decoration-color:rgba(194,90,90,.55);
+}
+.keep ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.keep li{display:flex;gap:var(--sp-3);align-items:flex-start;font-size:14px;color:var(--ink-72);border-bottom:1px solid var(--line);padding-bottom:var(--sp-2)}
+.keep li:last-child{border-bottom:0;padding-bottom:0}
+.keep li .idx{font-family:var(--font-mono);font-weight:700;font-size:11px;color:var(--olive);flex:0 0 16px;margin-top:2px}
+.keep li .what{display:block;font-weight:600;color:var(--ink);font-size:14px}
+.keep li .freq{display:block;font-size:13px;color:var(--ink-55)}
+
+/* ---------- footer ---------- */
+footer.page{border-top:1px solid var(--line);margin-top:var(--sp-8);padding-top:var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);font-size:12px;color:var(--ink-42)}
+footer.page .k{color:var(--ink-55)}
+footer.page code{background:transparent;border:0;padding:0;color:var(--ink-72)}
+
+/* ---------- 5. decision table ---------- */
+.decide-wrap{border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);overflow:auto}
+table.decide{width:100%;border-collapse:collapse;font-size:13.5px}
+table.decide th,table.decide td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.decide th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-42);font-weight:600;white-space:nowrap}
+table.decide td{color:var(--ink-72);line-height:1.55}
+table.decide td.pid{font-family:var(--font-mono);font-weight:700;color:var(--ink);white-space:nowrap}
+table.decide td b{color:var(--ink);font-weight:600}
+table.decide tr:last-child td{border-bottom:0}
+table.decide .alt{color:var(--ink-55);font-size:12.5px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .batches{flex-direction:column;gap:var(--sp-3)}
+  .arrow{flex:0 0 auto;height:24px;transform:rotate(90deg)}
+  .matrix{grid-template-columns:1fr}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .summary{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  h1{font-size:22px}
+  :root{--fs-num:28px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .metric,.batch,.tier,.panel{border-color:#bbb;background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page">
+  <span class="eyebrow"><span class="dot"></span>kai-mode · 个人向中央仓库 · 轻量重构</span>
+  <h1>kai-mode 个人仓落地版 · 四批施工路线</h1>
+  <p class="page-sub">单人维护<span class="sep">/</span>不对内对外分发<span class="sep">/</span>当前只服务 <b class="num">1</b> 个项目实例<span class="sep">/</span>四批合计 <b class="num">8</b> 小时</p>
+</header>
+
+<!-- 第一块：摘要条 -->
+<div class="summary">
+  <div class="metric m1">
+    <span class="k">工期总量</span>
+    <span class="v">8<small>小时</small></span>
+    <span class="t">19 人日 → 8 小时</span>
+  </div>
+  <div class="metric m2">
+    <span class="k">域数</span>
+    <span class="v">9<small>域</small></span>
+    <span class="t">11 域 → 9 域（不扩张）</span>
+  </div>
+  <div class="metric m3">
+    <span class="k">许可载体</span>
+    <span class="v">1<small>件</small></span>
+    <span class="t">LICENSE → 只建 THIRD-PARTY-NOTICES.md</span>
+  </div>
+  <div class="metric m4">
+    <span class="k">施工形态</span>
+    <span class="v">4<small>批</small></span>
+    <span class="t">四批可中断</span>
+  </div>
+</div>
+
+<!-- 第二块：四批路线 -->
+<section>
+  <div class="sec-head">
+    <span class="sec-no">01</span>
+    <h2>四批路线主体</h2>
+    <span class="sec-note">每批可独立提交，中断后从上一提交点继续</span>
+  </div>
+
+  <div class="batches">
+
+    <!-- 批一 -->
+    <article class="batch">
+      <div class="batch-head">
+        <span class="batch-tag"><span class="pill">批一</span>收口</span>
+        <h3 class="batch-name">批一 收口批</h3>
+        <div class="batch-meta">
+          <span class="chip hours"><span class="n">2</span> 小时</span>
+          <span class="chip break">可中断点：每份正本改完即一提交</span>
+        </div>
+      </div>
+      <div class="batch-body">
+        <div>
+          <div class="group-label">动作</div>
+          <ul class="actions">
+            <li>六份正本按八字段补元数据块（<code>name</code>、<code>status</code>、<code>approved_by</code>、<code>approved</code>、<code>sources</code>、<code>description</code>、<code>version</code>、<code>updated</code>）</li>
+            <li>多 H1 收敛为单 H1（现 H1 合计 <b>26</b>，分布 README <b>1</b>、charter <b>8</b>、manual <b>5</b>、index-tooling <b>3</b>、route <b>8</b>、goals <b>1</b>）</li>
+            <li>版本口径归一（<b>VERSION:1</b> = 0.58.0、正本头部 v1.1、完整版 v1.1-draft 与计划态 v1.2 三档不一）</li>
+            <li>registry 与规则正文对齐（registry <b>14</b> 条对正文 <b>11</b> 份，其中五条有登记无正文、两条有正文无登记、登记 <code>documentation-adr-gates-001</code> 与正本 <code>documentation-adr-001</code> ID 错名，该串全仓 <b>3</b> 处命中：<code>registry/rules.json:120</code>、<code>manifests/method-upstream.json:69</code>、<code>scripts/gen-governance-registry.py:165</code>；处置为改登记后重跑 gen 脚本再生前两处，gen 脚本内硬编码串须同批改为新 ID；旁支 <code>design-ui-tokens-001</code> 仅 1 处命中于 <code>tokens-derivation.md:38</code>，只标注不处理）</li>
+            <li><b>强制后置链路</b>：第 4 条一旦动 registry，必须同批跑 <code>python scripts/build_console.py</code> 重建 <code>console/dist/kai-console.html</code>，再重发本机 magpie artifact（id <code>gbmaawfxm2sxyp4azf353a6u6u</code>）——漏重建则红 <code>test_committed_artifact_is_fresh</code>，漏重发则红 <code>artifact-fresh</code>，两处各红一次；本步不可挪到批四</li>
+          </ul>
+        </div>
+        <div class="accept-box">
+          <div class="group-label">验收</div>
+          <ul class="accept">
+            <li>六份正本各自只剩 <b>1</b> 个 H1</li>
+            <li>两条有正文无登记（<code>design-ui-workbench-layout-006</code>、<code>documentation-adr-001</code>）补登记；五条有登记无正文逐条有处置结论</li>
+            <li>doctor 为 <b>64</b> 项 ｜ 绿 <b>60</b> ｜ 红 <b>1</b> ｜ 跳过 <b>3</b> ｜ rc=1，红项仍仅 <code>artifact-fresh</code> 一项不新增；若动过 registry，则 <code>build_console.py</code> 重建与 magpie 重发已走完</li>
+            <li>错名串 <code>git grep</code> 仅剩 <code>scripts/gen-governance-registry.py:165</code> 内 <b>1</b> 处硬编码，或全部归零</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg>
+    </div>
+
+    <!-- 批二 -->
+    <article class="batch">
+      <div class="batch-head">
+        <span class="batch-tag"><span class="pill">批二</span>载体</span>
+        <h3 class="batch-name">批二 载体批</h3>
+        <div class="batch-meta">
+          <span class="chip hours"><span class="n">1.5</span> 小时</span>
+          <span class="chip break">可中断点：两件各自一提交</span>
+        </div>
+      </div>
+      <div class="batch-body">
+        <div>
+          <div class="group-label">动作</div>
+          <ul class="actions">
+            <li>前置处置同名件：<code>src/workbench-astryx/DESIGN.md</code>（<b>33</b> 行、<b>1669</b> 字节、<b>15</b> 行令牌表（<b>14</b> 个色值 + <b>1</b> 个 <code>--wb-shadow</code> 投影））现逐条复制令牌取值，须收敛为指向根件的局部说明、去掉取值复制，不删该文件</li>
+            <li><code>DESIGN.md</code> 按 <b>9</b> 章写但每章只放决策与指针、不复制取值</li>
+            <li><code>THIRD-PARTY-NOTICES.md</code> 承接六包声明（判定取自 dist-info <code>METADATA</code>）：<code>psycopg2-binary</code> LGPL with exceptions、<code>fastmcp</code> 与 <code>sentence-transformers</code> Apache-2.0、<code>torch</code> 与 <code>uvicorn</code> BSD-3-Clause、<code>numpy</code> BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0（<b>17</b> 个 License-File）</li>
+            <li>不建 LICENSE</li>
+          </ul>
+        </div>
+        <div class="accept-box">
+          <div class="group-label">验收</div>
+          <ul class="accept">
+            <li>两件落盘</li>
+            <li>DESIGN.md 无任何数值型取值复制</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M14 7l5 5-5 5"/></svg>
+    </div>
+
+    <!-- 批三 -->
+    <article class="batch">
+      <div class="batch-head">
+        <span class="batch-tag"><span class="pill">批三</span>清障</span>
+        <h3 class="batch-name">批三 清障批</h3>
+        <div class="batch-meta">
+          <span class="chip hours"><span class="n">1.5</span> 小时</span>
+          <span class="chip break">可中断点：判据落点与删壳必须同批，其余各自一提交</span>
+        </div>
+      </div>
+      <div class="batch-body">
+        <div class="steps-wrap" style="border-top:0;padding-top:0;margin-top:0">
+          <div class="group-label">动作 · 必须按序</div>
+          <div class="warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4"/><path d="M12 16h.01"/></svg>
+            <span>前两步不完成不得执行第三步</span>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="t">① 补判据落点</span>
+              从 grilling 正本抽「选项控件形态」（<code>grilling/SKILL.md:14</code>「走选项控件，不在正文列问题」）与「自由输入口」（同文件 <b>16</b>）两条写入 <code>skills/principles/SKILL.md</code>（该文件现两词均 0 命中）
+            </li>
+            <li>
+              <span class="t">② 补串联指令</span>
+              并修两处无源指认：<code>sources.json:285</code> 指向不存在的 <code>skills/principle-ask-one-question-at-a-time/</code>、<code>method-pointers.md:25</code> 指向 grilling「一次一问」而 grilling 正本 0 命中
+            </li>
+            <li class="gate">
+              <span class="t">③ 删壳</span>
+              删宿主面 <code>grill-with-docs</code> 整目录（含已断链的 agents 符号链接）
+            </li>
+            <li>
+              <span class="t">④ 清引用</span>
+              同批清 <b>5</b> 行入库活引用（<code>method-pointers.md:25</code> 与 <b>142</b>、<code>method-upstream.json:25</code> 与 <b>69</b>、<code>docs/agents/domain.md:12</code>）
+            </li>
+          </ol>
+        </div>
+
+        <div class="extra">
+          <div class="group-label">另附两项</div>
+          <ul class="actions">
+            <li>校验 handoff-slots 不回退：<code>handoff/10-session/2026-12/2026-12-16-goals-delegation-closeout-handoff.md</code> 的 frontmatter 六字段（<code>slot</code>、<code>type</code>、<code>date</code>、<code>owner_role</code>、<code>persona</code>、<code>target_model_tier</code>）已补齐并已转绿，本批只校验不再重复补齐（实测另有非必需键 <code>ticket</code>；检查实现 <code>REQUIRED_FM</code> 不做别名映射，<code>doer_role</code>／<code>doer_persona</code> 不被接受）</li>
+            <li>清 <code>docs/design</code> 引用：不预设名单，先对该目录 <b>17</b> 个 md 逐个 <code>git grep</code> 文件名，命中 0 者为可清候选</li>
+          </ul>
+        </div>
+
+        <div class="accept-box">
+          <div class="group-label">验收</div>
+          <ul class="accept">
+            <li><code>git grep 'grill-with-docs'</code> 返回 <b>0</b> 行</li>
+            <li>doctor 为 <b>64</b> 项 ｜ 绿 <b>60</b> ｜ 红 <b>1</b> ｜ 跳过 <b>3</b> ｜ rc=1，红项仍仅 <code>artifact-fresh</code> 一项（归批四）；handoff-slots 已转绿，口径唯一，不再有分支</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="note-line" style="margin-top:var(--sp-4);margin-bottom:var(--sp-4)">批四独立成行：它改的是测试网与产物链，与前三批的文档、载体、清障不同链。可与前三批任一提交点并行准备，但两次整跑必须独跑，且不得与批一同时进行——批一改 registry 会触发同一条产物链，并行时无法判红项来源。</p>
+
+  <div class="batches">
+    <!-- 批四 -->
+    <article class="batch">
+      <div class="batch-head">
+        <span class="batch-tag"><span class="pill">批四</span>测试网收口</span>
+        <h3 class="batch-name">批四 测试网收口批</h3>
+        <div class="batch-meta">
+          <span class="chip hours"><span class="n">3</span> 小时</span>
+          <span class="chip break">可中断点：四组各自一提交</span>
+          <span class="chip"><span class="n">890</span> 收集 / <span class="n">39</span> 失败 / <span class="n">19</span> 错误</span>
+          <span class="chip break">委托榜 G-10 · 票 16–19 · next</span>
+        </div>
+      </div>
+      <div class="batch-body">
+        <div>
+          <div class="group-label">动作 · 四组，按序</div>
+          <div class="warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4"/><path d="M12 16h.01"/></svg>
+            <span><code>--collect-only</code> 未清零不得改字面量；前三组未完成不得整跑</span>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="t">① 路径段对齐</span>
+              先 <code>pytest scripts/tests -q --collect-only</code> 定收集期错误（收集期 error 会中断整批）；再把 <code>scripts/tests/</code> 内 <code>core/skills</code> 路径段改为 <code>skills</code>，涉及 <code>test_keep_fit_e2e.py:29</code>、<code>test_keep_fit_ledger.py:20</code>、<code>test_keep_fit_ratchet.py:29</code>、<code>test_roles.py</code> 十处、<code>test_install_equivalence.py:149/171</code>，并同批清 <code>test_decoupling_gate.py:36/37</code> 与 <code>test_text_debt.py:71</code> 三处字面量。实测 <code>core/skills/.retired</code>／<code>gold</code>／<code>set-kai-mode</code> 均不存在，<code>skills/</code> 下三处均存在
+            </li>
+            <li>
+              <span class="t">② 夹具指纹</span>
+              <code>test_artifact_checks.py</code> 的临时夹具仓被判「非本仓」而 skip，按判据实际读的标记给夹具仓造指纹（<code>ui/pages.json</code>／<code>manual</code>／<code>plugin-check</code> 三选一），让该项转实跑；不改判据本身、不放宽判定
+            </li>
+            <li>
+              <span class="t">③ 锁清单自检</span>
+              <code>test_console_service.py</code> 的 domain map 与 <code>test_doctorlib.py</code> 的 <code>EXPECTED_IDS</code> 两处手抄，本批只加自检、不动生成机制：手抄值与 <code>docs/governance/registry/</code> 派生结果不一致即报红并打印差异，先让漂移显形（生成机制是否改见 P-04）
+            </li>
+            <li>
+              <span class="t">④ 产物重发</span>
+              前三组完成才整跑 <code>python -m pytest scripts/tests engine/tests -q</code>，再跑 doctor 与 plugin-check，三项全绿后重发 console 页面到本机 magpie artifacts（id <code>gbmaawfxm2sxyp4azf353a6u6u</code>），使 <code>artifact-fresh</code> 归零（重发还是摘项见 P-02）
+            </li>
+          </ol>
+        </div>
+        <div class="accept-box">
+          <div class="group-label">验收</div>
+          <ul class="accept">
+            <li><code>--collect-only</code> 零 error</li>
+            <li>整跑失败与错误合计归零（原 <b>39</b> 失败 + <b>19</b> 错误）</li>
+            <li><code>git grep -n "core/skills"</code> 返回 <b>0</b> 行，或仅剩夹具内临时路径构造并逐条注明</li>
+            <li>doctor <b>64</b> 项 ｜ 绿 <b>64</b> ｜ 红 <b>0</b> ｜ 跳过不新增 ｜ rc=0；<code>artifact-fresh</code> 转绿。此为本批完成态，批一至批三仍按 <b>64</b>／绿 <b>60</b>／红 <b>1</b>／跳过 <b>3</b>／rc=1 判读，两口径不得混用</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 第三块：裁域分档矩阵 -->
+<section>
+  <div class="sec-head">
+    <span class="sec-no">02</span>
+    <h2>裁域分档矩阵</h2>
+    <span class="sec-note">域数服从判据数，不扩到 11 域</span>
+  </div>
+
+  <div class="matrix">
+    <div class="tier t-olive">
+      <div class="tier-head"><span class="bar"></span><h3>立域档</h3><span class="c">有判据支撑</span></div>
+      <div class="tier-body">
+        <p class="def">registry 有登记且 rules 正文件大于 0，判据随正本走。</p>
+        <ul>
+          <li><span class="name">code-quality</span><span class="why">4 条</span></li>
+          <li><span class="name">design-ui</span><span class="why">5 条（正本 6 份含 ui-tokens-001）</span></li>
+          <li><span class="name">documentation</span><span class="why">1 条</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tier t-ochre">
+      <div class="tier-head"><span class="bar"></span><h3>观察档</h3><span class="c">条目在但正本为 0</span></div>
+      <div class="tier-body">
+        <p class="def">有登记、无正文，先不下手，等正文补齐或明确判定不做。</p>
+        <ul>
+          <li><span class="name">security</span><span class="why">4 条全部 status=draft、正本 0 份，补判据后可升立域</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tier t-ink">
+      <div class="tier-head"><span class="bar"></span><h3>reserved 档</h3><span class="c">一条自有判据都没有</span></div>
+      <div class="tier-body">
+        <p class="def">仅留 README 占位、不建 rules/examples/verify 空目录。</p>
+        <ul>
+          <li><span class="name">architecture</span><span class="why">占位</span></li>
+          <li><span class="name">common</span><span class="why">占位</span></li>
+          <li><span class="name">data-api</span><span class="why">占位</span></li>
+          <li><span class="name">frontend</span><span class="why">占位</span></li>
+          <li><span class="name">testing</span><span class="why">占位</span></li>
+        </ul>
+        <p class="def" style="margin-top:12px;margin-bottom:0">另明确不新增 <b class="mono">01</b> 产品、<b class="mono">05</b> API 与集成、<b class="mono">09</b> 运行与可靠性、<b class="mono">11</b> Agent 四域（<b class="mono">06</b> 数据工程是对齐既有 data-api，非新增），如需以 <b class="mono">03</b> 与 <b class="mono">08</b> 的子节承载。</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="note-line">判定依据是 <code>registry/rules.json</code> 条目数与该域 rules 正文件数是否都大于 <b class="num">0</b>；例子与验收空目录现 <b class="num">18</b> 个，不补。</p>
+</section>
+
+<!-- 第四块：砍掉与保留 -->
+<section>
+  <div class="sec-head">
+    <span class="sec-no">03</span>
+    <h2>砍掉清单与保留清单</h2>
+    <span class="sec-note">不讨论，不再补</span>
+  </div>
+
+  <div class="split">
+    <div class="panel cut">
+      <h3><span class="dotc"></span>个人仓不需要</h3>
+      <ul>
+        <li>阶段交接会</li>
+        <li>评审签字</li>
+        <li>域负责人</li>
+        <li>成熟度评级</li>
+        <li>多档安装 profile</li>
+        <li>空目录 examples 与 verify</li>
+        <li>LICENSE 文件</li>
+        <li>registry 生成机制变更（本批不动机制、只加自检，动与不动见 P-04）</li>
+      </ul>
+    </div>
+
+    <div class="panel keep">
+      <h3><span class="dotc"></span>最小运行闭环只留四件</h3>
+      <ul>
+        <li><span class="idx">01</span><span><span class="what">委托榜</span><span class="freq">每周看一次，now 不超 <b class="num">2</b> 条</span></span></li>
+        <li><span class="idx">02</span><span><span class="what">handoff 槽位</span><span class="freq">每次中断前一条，六字段齐</span></span></li>
+        <li><span class="idx">03</span><span><span class="what">判据集</span><span class="freq">能修就修，不能修进 allowlist 并写原因</span></span></li>
+        <li><span class="idx">04</span><span><span class="what">章号对照与版本映射</span><span class="freq">改版本时同步一处</span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 第五块：待拍板清单 -->
+<section>
+  <div class="sec-head">
+    <span class="sec-no">04</span>
+    <h2>待拍板清单</h2>
+    <span class="sec-note">六项，逐项给建议与依据</span>
+  </div>
+
+  <p class="note-line" style="margin-top:0;margin-bottom:var(--sp-3)">下列六项无法由数据单方面判定，需仓库主人拍板。未拍板前按「建议」一列执行，不影响批一至批三开工。</p>
+
+  <div class="decide-wrap">
+    <table class="decide">
+      <thead>
+        <tr><th>编号</th><th>待拍板项</th><th>建议</th><th>备选</th><th>依据</th><th>拍板后落点</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="pid">P-01</td>
+          <td>keep-fit 插件 2026-12-11 已退役，其 40 项测试改路径继续跑还是连测试归档</td>
+          <td><b>连测试一并归档</b>：插件本体移入 <code>archive/</code>，三件 keep-fit 测试随之归档，<code>test_roles.py</code> 与 <code>test_install_equivalence.py</code> 仅改路径保留</td>
+          <td class="alt">改路径继续跑，保留 40 项回归能力</td>
+          <td class="alt">正本已落在 <code>skills/.retired/</code>，无运行入口；doctor 的 keep-fit-ratchet 项在无插件时本就跳过，继续跑只能证明死代码可跑，却要长期付维护成本。日后复启，重写测试比留常年飘红的死测试便宜</td>
+          <td class="alt">批四第 1 组执行口径；归档动作另开一票</td>
+        </tr>
+        <tr>
+          <td class="pid">P-02</td>
+          <td>console 页面要不要重发，还是摘掉 <code>artifact-fresh</code> 检查</td>
+          <td><b>重发</b></td>
+          <td class="alt">摘掉该项检查</td>
+          <td class="alt"><code>artifact-fresh</code> 是目前唯一能捕捉「改了源不重发」的门禁；摘掉等于放弃唯一防线。重发成本是一次命令，且批一改 registry 后本就必须重发</td>
+          <td class="alt">批四第 4 组；口径写入 G-10 验收</td>
+        </tr>
+        <tr>
+          <td class="pid">P-03</td>
+          <td>仓级测试网收口路径：一把跑完还是拆批跑</td>
+          <td><b>拆批跑</b>，先 <code>--collect-only</code> 定错</td>
+          <td class="alt">一把 <code>doctor.py --with-tests</code> 跑完</td>
+          <td class="alt">实测一把跑 600 秒超时且无输出，拆开 <code>--tests repo</code>／<code>--tests skills</code> 才有可判读结果；收集期 error 会中断整批，先定错再整跑是唯一可判读顺序</td>
+          <td class="alt">批四顺序约束已按此写定，本项仅需确认</td>
+        </tr>
+        <tr>
+          <td class="pid">P-04</td>
+          <td><code>EXPECTED_IDS</code> 与 domain map 两处手抄，改脚本生成还是只加自检</td>
+          <td><b>先只加自检</b>，生成机制本批不动</td>
+          <td class="alt">直接改为由正本 frontmatter 与 registry 派生生成</td>
+          <td class="alt">生成机制变更属机制变更，与「不动 registry 生成机制」一致；自检先消灭静默漂移，等派生规则稳定后再改生成方式，风险最小</td>
+          <td class="alt">批四第 3 组先加自检；生成改造另立 ADR</td>
+        </tr>
+        <tr>
+          <td class="pid">P-05</td>
+          <td>布局迁移收口口径（<code>core/skills</code> → <code>skills</code>）是否沉淀到 <code>docs/skill-layout.md</code></td>
+          <td><b>建一份</b>，批四完成后落</td>
+          <td class="alt">并入既有 ADR 或 <code>AGENTS.md</code></td>
+          <td class="alt">交接件明示 docs 侧未新增文档、口径待拍板；口径只活在交接件里，下一轮又要靠人翻 handoff 还原，同类路径漂移会再发生</td>
+          <td class="alt">批四收口后新增文档，或按拍板并入既有件</td>
+        </tr>
+        <tr>
+          <td class="pid">P-06</td>
+          <td>批四是否进 now 名额（在册 G-01、G-02 已占两席）</td>
+          <td><b>挂 next</b>，不挤 now</td>
+          <td class="alt">提为 now，与前两席并列</td>
+          <td class="alt">now 上限 2 条是个人仓唯一防过载机制；批四 3 小时、四组动作带两次整跑，塞进 now 会让三条同时半开</td>
+          <td class="alt">委托榜状态列；改 now 需同时挪出一条</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note-line">以上六项确认后，批内动作按「建议」一列执行即可，不必回头再改方案正文。</p>
+</section>
+
+<footer class="page">
+  <span><span class="k">生成日期</span> <b class="num">2026-12-16</b></span>
+  <span><span class="k">文档来源</span> <code>docs/design/2026-12-16-个人仓落地版-轻量重构方案.md</code></span>
+  <span><span class="k">规格</span> 单文件 · 零外链 · 零依赖</span>
+</footer>
+
+</div>
+</body>
+</html>

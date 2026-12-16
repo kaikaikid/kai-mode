@@ -1,0 +1,21 @@
+# .gitlab-ci.yml 片段——把下面这段并进已有 .gitlab-ci.yml。
+# 语义与 GitHub Actions 版一致：先 capture，再 check，stale 直接挂构建。
+diagram-evidence:
+  stage: test
+  image: python:3.11-slim
+  variables:
+    GIT_DEPTH: "0"                       # check 需要完整历史才能解析 rev
+    EVIDENCE: docs/diagrams/evidence.json
+    # 把 <skill-root> 换成本 skill 在仓库中的实际位置（指向含 scripts/ 的那一层），
+    # 例如 vendor/live-diagram-evidence；也可由外部 CI 变量注入。
+    SKILL: <skill-root>/scripts
+  script:
+    - python "$SKILL/live_evidence.py" capture . --out "$EVIDENCE"
+    - python "$SKILL/live_evidence.py" check . --evidence "$EVIDENCE" --out docs/diagrams/drift.json --fail-on stale
+    - python "$SKILL/diagram_map.py" --evidence "$EVIDENCE" --out docs/diagrams/types --diagram all --repo .
+  artifacts:
+    when: always
+    paths:
+      - docs/diagrams/drift.json
+      - docs/diagrams/types/_matrix.json
+    expire_in: 30 days

@@ -1,0 +1,109 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "it-state",
+  "cn": "IT 状态图",
+  "support": "external",
+  "needs": [
+    "主机/服务的运行指标与健康状态"
+  ],
+  "note": "运行时健康快照：主机/服务指标 + 依赖边；必须带采集时刻，它不是代码证据。",
+  "fields": [
+    {
+      "name": "data-platform",
+      "type": "string",
+      "meaning": "平台：kubernetes / vm / serverless / mainframe",
+      "required": true
+    },
+    {
+      "name": "captured_at",
+      "type": "string",
+      "meaning": "采集时刻（ISO 8601，含时区）",
+      "required": true
+    },
+    {
+      "name": "services",
+      "type": "array<object>",
+      "meaning": "服务实例：id、name、data-platform、host 所在主机、instances 副本数、health=healthy|degraded|down、metrics{cpu,latency_p95_ms,error_rate}、dependencies[] 依赖服务 id",
+      "required": true
+    },
+    {
+      "name": "incidents",
+      "type": "array<object>",
+      "meaning": "事件：service、level=info|warn|critical、since、summary",
+      "required": false
+    },
+    {
+      "name": "slo",
+      "type": "array<object>",
+      "meaning": "SLO 目标：service、target、window、current",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-platform": "kubernetes",
+    "captured_at": "2026-01-12T10:00:00+08:00",
+    "services": [
+      {
+        "id": "api",
+        "name": "api-gateway",
+        "data-platform": "kubernetes",
+        "host": "prod-node-3",
+        "instances": 3,
+        "health": "degraded",
+        "metrics": {
+          "cpu": 0.72,
+          "latency_p95_ms": 860,
+          "error_rate": 0.031
+        },
+        "dependencies": [
+          "redis",
+          "pg"
+        ]
+      },
+      {
+        "id": "redis",
+        "name": "cache-redis",
+        "data-platform": "kubernetes",
+        "host": "prod-node-5",
+        "instances": 1,
+        "health": "healthy",
+        "metrics": {
+          "cpu": 0.31,
+          "latency_p95_ms": 12,
+          "error_rate": 0.0
+        },
+        "dependencies": []
+      },
+      {
+        "id": "pg",
+        "name": "orders-postgres",
+        "data-platform": "vm",
+        "host": "db-01",
+        "instances": 1,
+        "health": "down",
+        "metrics": {
+          "cpu": 0.95,
+          "latency_p95_ms": 2400,
+          "error_rate": 0.12
+        },
+        "dependencies": []
+      }
+    ],
+    "incidents": [
+      {
+        "service": "pg",
+        "level": "critical",
+        "since": "2026-01-12T09:41:00+08:00",
+        "summary": "连接数打满，只读副本延迟 8s"
+      }
+    ],
+    "slo": [
+      {
+        "service": "api",
+        "target": 0.999,
+        "window": "30d",
+        "current": 0.996
+      }
+    ]
+  }
+}

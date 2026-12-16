@@ -9,7 +9,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 Some skills in this family (notably `/setup-matt-pocock-skills` and `/improve-codebase-architecture`) name the same object `CONTEXT.md` / `CONTEXT-MAP.md`. **Read `GLOSSARY.md` in their place** — this repo keeps no `CONTEXT.md`. The writer skill (`/domain-modeling`) is what creates the file, and it only ever writes `GLOSSARY.md`, so the reader docs follow it. If the repo ever splits into multiple contexts, the map file is `GLOSSARY-MAP.md` and it points at per-context `GLOSSARY.md` files.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grilling` and `/improve-codebase-architecture`; the `/grill-with-docs` forwarder is not adopted in this repo) creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
 

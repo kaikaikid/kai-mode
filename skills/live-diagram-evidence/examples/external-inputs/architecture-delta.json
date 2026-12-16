@@ -1,0 +1,118 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "architecture-delta",
+  "cn": "架构变更图",
+  "support": "external",
+  "needs": [
+    "两份 evidence（旧版/新版）",
+    "变更语义（added/removed/changed）审批口径"
+  ],
+  "note": "两份快照的差异 + 变更审批口径；对象与连线的 before/after 由人给定，脚本不做 diff。",
+  "fields": [
+    {
+      "name": "data-grid",
+      "type": "object",
+      "meaning": "画布网格：columns 列数、row-height 行高、caption 图注",
+      "required": true
+    },
+    {
+      "name": "data-diagram",
+      "type": "string",
+      "meaning": "固定为 architecture-delta（渲染器识别用）",
+      "required": true
+    },
+    {
+      "name": "baseline",
+      "type": "object",
+      "meaning": "旧快照标识：label 版本名、rev 冻结 revision（无 git 可 null）",
+      "required": true
+    },
+    {
+      "name": "current",
+      "type": "object",
+      "meaning": "新快照标识，字段同 baseline",
+      "required": true
+    },
+    {
+      "name": "objects",
+      "type": "array<object>",
+      "meaning": "变更对象：data-object-id 唯一键、label 显示名、data-kind 类型、data-role=node、data-change=added|removed|changed、data-status=approved|pending|rejected（审批口径）、data-signature 差异摘要（如 loc:1204->1310）、data-snapshot=before|after",
+      "required": true
+    },
+    {
+      "name": "links",
+      "type": "array<object>",
+      "meaning": "变更连线：data-from/data-to 指向对象 id、data-target 连线落点、data-kind 关系类型、data-role=edge、data-change 同对象枚举",
+      "required": true
+    },
+    {
+      "name": "approval",
+      "type": "object",
+      "meaning": "审批口径：owner 审批人、channel 记录位置、rule 判定规则",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-grid": {
+      "columns": 3,
+      "row-height": 64,
+      "caption": "订单域 · v1.4.0 -> v1.5.0"
+    },
+    "data-diagram": "architecture-delta",
+    "baseline": {
+      "label": "v1.4.0",
+      "rev": "3f2c1ab"
+    },
+    "current": {
+      "label": "v1.5.0",
+      "rev": "8d41c07"
+    },
+    "objects": [
+      {
+        "data-object-id": "svc-order",
+        "label": "order-service",
+        "data-kind": "service",
+        "data-role": "node",
+        "data-change": "changed",
+        "data-status": "approved",
+        "data-signature": "loc:1204->1310;api:+2",
+        "data-snapshot": "after"
+      },
+      {
+        "data-object-id": "svc-inventory",
+        "label": "inventory-service",
+        "data-kind": "service",
+        "data-role": "node",
+        "data-change": "added",
+        "data-status": "approved",
+        "data-signature": "loc:0->420",
+        "data-snapshot": "after"
+      },
+      {
+        "data-object-id": "adapter-legacy",
+        "label": "legacy-adapter",
+        "data-kind": "adapter",
+        "data-role": "node",
+        "data-change": "removed",
+        "data-status": "pending",
+        "data-signature": "loc:268->0",
+        "data-snapshot": "before"
+      }
+    ],
+    "links": [
+      {
+        "data-from": "svc-order",
+        "data-to": "svc-inventory",
+        "data-target": "svc-inventory",
+        "data-kind": "rpc",
+        "data-role": "edge",
+        "data-change": "added"
+      }
+    ],
+    "approval": {
+      "owner": "架构评审组",
+      "channel": "ADR-2026-014",
+      "rule": "removed 必须双人审批"
+    }
+  }
+}

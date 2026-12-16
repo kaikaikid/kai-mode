@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "8524289c686e"
+    "sha": "f6f0cd64a65c"
   },
   {
     "id": "warrior",
@@ -33,6 +33,20 @@
     "version": "0.2.0",
     "plugin": "core",
     "sha": "e29b8d6ce238"
+  },
+  {
+    "id": "priest",
+    "path": "skills/priest",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "075c4e4c5dcb"
+  },
+  {
+    "id": "goals",
+    "path": "skills/goals",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "31853c0f8715"
   },
   {
     "id": "elite-team-intake",
@@ -271,6 +285,13 @@
     "version": "0.6.0",
     "plugin": "engine",
     "sha": "4f841c18f5a5"
+  },
+  {
+    "id": "live-diagram-evidence",
+    "path": "skills/live-diagram-evidence",
+    "version": "1.2.0",
+    "plugin": "engine",
+    "sha": "776323ea5b5e"
   },
   {
     "id": "dna-flywheel",

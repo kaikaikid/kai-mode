@@ -315,7 +315,7 @@ def chk_role_boundary(root: str, ms):
             if phrase in text:
                 bad.append(f"ellen_joe 角色指令仍写「{phrase}」：旧口径把「不干」焊在调度上"
                            f"（v8 口径：干不干看角色指令给的职责，对话面只调度）")
-    gold = os.path.join(root, "core", "skills", "gold", "SKILL.md")
+    gold = os.path.join(root, "skills", "gold", "SKILL.md")
     if os.path.isfile(gold):
         text = open(gold, encoding="utf-8").read()
         for phrase in ("免票热修", "默认 0 个子代理"):

@@ -1,0 +1,157 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 775e849..3e6daba 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,7 +2,7 @@
+ 
+ 本仓变更记录；按版本倒序，每条一行。版本号正本＝仓根 [`VERSION`](VERSION)。
+ 
+-> 历史版本节（0.40.0 及更早）已移至 [`docs/archive/CHANGELOG-archive.md`](docs/archive/CHANGELOG-archive.md)，本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
++> 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
+ 
+ ## 0.58.0 — 2026-12-10
+ 
+diff --git a/docs/adr/0036-role-core-specialist-and-preset.md b/docs/adr/0036-role-core-specialist-and-preset.md
+index 8c46d0a..067a7de 100644
+--- a/docs/adr/0036-role-core-specialist-and-preset.md
++++ b/docs/adr/0036-role-core-specialist-and-preset.md
+@@ -4,7 +4,7 @@
+ 
+ ## Status
+ 
+-**accepted（2026-12-05 转正）** —— 2026-11-19 设计会话收敛，2026-12-05 依 [登记件：ADR-0036 落地现状对账](0036-role-layer-reconcile.md) 复核后接受。
++**accepted（2026-12-05 转正）** —— 2026-11-19 设计会话收敛，2026-12-05 复核后接受（当时的落地对账登记件已于 2026-12-15 归档，可从 git 历史查阅）。
+ 生效范围：D2（15k 度量面与「估算」口径）、D4（preset 形状校验）、D5–D8 继续按本文执行；
+ D1 的 `core` 档与 D3 的三层投影按下方演变注由 ADR-0042 D1／D2 取代，D4 正文的 schema `/1` 由 ADR-0049 D4 升 `/2`，这三处不再按原文验收；
+ `roles/classes/` 迁移属 ADR-0038 D10，不在本文收口范围。Verification 的「四周数据」仍属待观察项，不影响本状态。
+diff --git a/docs/adr/0040-local-first-release-gate.md b/docs/adr/0040-local-first-release-gate.md
+index 0947cee..030af70 100644
+--- a/docs/adr/0040-local-first-release-gate.md
++++ b/docs/adr/0040-local-first-release-gate.md
+@@ -2,7 +2,7 @@
+ 
+ ## Status
+ 
+-**accepted —— 2026-11-26 提出，2026-12-05 按实现对账结论回写正文后接受。** 逐条差异见 `docs/adr-reconcile-0040-local-release-gate.md`。
++**accepted —— 2026-11-26 提出，2026-12-05 按实现对账结论回写正文后接受。** 当时的逐条对账登记件已于 2026-12-15 归档，可从 git 历史查阅。
+ 
+ ## Context
+ 
+@@ -46,4 +46,4 @@ kai-mode 现有 `gold` → `fleet` 流程覆盖「需求 → 票 → run → 施
+ - 新文件只落在 `scripts/` 与 `docs/adr/`，不进安装面，避免 `install-sync` 因技能副本漂移判红。
+ - 验证脚本是确定性工具，不消耗 LLM token；没有可用的确定性工具时如实登记缺口，不用 AI 审查冒充门禁。
+ - 数据库迁移、密钥轮换、公网部署仍需按项目单独审批，不由本 ADR 自动放行。
+-- 2026-12-05 按 `docs/adr-reconcile-0040-local-release-gate.md` 的对账结论回写：D2 卡点由「G2 批准前」订正为「发货 preflight」，D3 补记 CLI（`rc=2` 硬拒）与接入层（`not_applicable` 降级）两层口径，Deploy Gate 零实例登记为本意而非遗漏。回写不改实现、不改 G2 语义。
++- 2026-12-05 按当时的对账结论（登记件已归档，可从 git 历史查阅）回写：D2 卡点由「G2 批准前」订正为「发货 preflight」，D3 补记 CLI（`rc=2` 硬拒）与接入层（`not_applicable` 降级）两层口径，Deploy Gate 零实例登记为本意而非遗漏。回写不改实现、不改 G2 语义。
+diff --git a/docs/adr/README.md b/docs/adr/README.md
+index 2118f7d..ded69e3 100644
+--- a/docs/adr/README.md
++++ b/docs/adr/README.md
+@@ -3,7 +3,7 @@
+ > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
+ > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
+ 
+-共 61 份 ｜ accepted 58 ｜ proposed 2 ｜ retired 1
++共 60 份 ｜ accepted 57 ｜ proposed 2 ｜ retired 1
+ 
+ | 编号 | 标题 | 状态 | 文件 |
+ | --- | --- | --- | --- |
+@@ -43,7 +43,6 @@
+ | 0034 | 0034 职业/角色/团队三层分家 + 派生电话簿 + 四门验收口径 | accepted | [0034-role-layer-three-homes-and-four-gates.md](0034-role-layer-three-homes-and-four-gates.md) |
+ | 0035 | 0035 普适角色投影：一份内核，两种角色驻留形态 | accepted | [0035-universal-role-projection.md](0035-universal-role-projection.md) |
+ | 0036 | 0036 角色层 4+4：primary / core / specialist 与 dispatch preset | accepted | [0036-role-core-specialist-and-preset.md](0036-role-core-specialist-and-preset.md) |
+-| 0036 | 登记件：ADR-0036 落地现状对账 | accepted | [0036-role-layer-reconcile.md](0036-role-layer-reconcile.md) |
+ | 0037 | 0037 记忆地基：账本、引擎适配与 daemon | retired | [0037-memory-ledger-and-engine.md](0037-memory-ledger-and-engine.md) |
+ | 0038 | 0038 团长模板、职业/角色分层与项目冒险团 | accepted | [0038-leader-class-and-guild-team-model.md](0038-leader-class-and-guild-team-model.md) |
+ | 0039 | 0039 经批准的具名施工引擎：Hermes 调 CC CLI | accepted | [0039-approved-cross-host-build-engine.md](0039-approved-cross-host-build-engine.md) |
+diff --git a/docs/governance/registry/skills.json b/docs/governance/registry/skills.json
+index 8803e8c..b4eacd0 100644
+--- a/docs/governance/registry/skills.json
++++ b/docs/governance/registry/skills.json
+@@ -179,7 +179,7 @@
+     "path": "skills/astryx-ui",
+     "version": "1.1.0",
+     "plugin": "studio",
+-    "sha": "065ef91d6353"
++    "sha": "8b7e88ec041f"
+   },
+   {
+     "id": "design-critique",
+@@ -263,7 +263,7 @@
+     "path": "skills/cast-route",
+     "version": "0.1.0",
+     "plugin": "engine",
+-    "sha": "3f1af49871c0"
++    "sha": "f48d93e17725"
+   },
+   {
+     "id": "pk",
+diff --git "a/docs/\344\275\277\347\224\250\346\211\213\345\206\214.md" "b/docs/\344\275\277\347\224\250\346\211\213\345\206\214.md"
+index 4927031..7a2f812 100644
+--- "a/docs/\344\275\277\347\224\250\346\211\213\345\206\214.md"
++++ "b/docs/\344\275\277\347\224\250\346\211\213\345\206\214.md"
+@@ -65,7 +65,7 @@ kai-mode 由三块组成，缺一块都不转：
+ | `schemas/` | `map.schema.json`、`guide.schema.json` | 地图与攻略校验 |
+ | `templates/` | 项目骨架：`kai-mode.project.json`、`GLOSSARY.md`、`push-policy.md`、`README-template.md`、`dual-repo.md`、`skill/` | `init-project.py` 用 |
+ | `manual/` | 生成的 HTML 手册：`index.html`、`plugins.html`、`skills.html`、`tickets.html`、`troubleshooting.html` 等 + `skills-plain.json` | 生成物，不手改 |
+-| `jobs/` | 定时任务定义：`dream-nightly.json`、`keep-fit-weekly.json`、`memory-audit-weekly.json`、`skill-drift.json`、`text-debt-monthly.json` | 调度器读 |
++| `jobs/` | 定时任务定义：`dream-nightly.json`、`memory-audit-weekly.json`、`skill-drift.json`、`text-debt-monthly.json`（`keep-fit-weekly` 已于 2026-12-15 归档） | 调度器读 |
+ | `state/` | 本地运行态：`dream/`、`jobs/`、`keep-fit/` | 脚本写，别手改 |
+ | `.coding/` | 执行内核工作区：`config.json`、`runs/`、`worktrees/`、`parked/`、`regions.json`、`dispatch.py`、`host-programs.json` | **只由 fleet 写** |
+ | 顶层文件 | `VERSION`、`README.md`、`CHANGELOG.md`、`GLOSSARY.md`（词义正本，先查它再争词）、`registry.json`（插件/技能清单唯一事实源）、`AGENTS.md`、`conftest.py`、`pyproject.toml`、`doctor.allowlist.json` | 手写 |
+diff --git a/roles/README.md b/roles/README.md
+index 546c895..0b740d6 100644
+--- a/roles/README.md
++++ b/roles/README.md
+@@ -5,9 +5,8 @@ Profile 声明「人 × 运行空间」。层与层之间没有拷贝、没有
+ 
+ 本文只写**目录契约与渲染口径**。宿主字段与落点的唯一家是 [`adapters/`](../adapters/README.md)；
+ 派活规则的唯一家是 `skills/fleet/SKILL.md`，本目录一句都不复述。
+-v8 之前的分层（canon × 皮肤 × persona depth）与其对账登记见
+-[`docs/adr/0036-role-layer-reconcile.md`](../docs/adr/0036-role-layer-reconcile.md)，
+-那一套的实体文件已于 2026-12-07 移出工作区（归档 `C:/tmp/kai-mode-v7-archive/2026-12-07/`）。
++v8 之前的分层（canon × 皮肤 × persona depth）的对账登记件已于 2026-12-15 归档，
++可从 git 历史查阅；那一套的实体文件已于 2026-12-07 移出工作区（归档 `C:/tmp/kai-mode-v7-archive/2026-12-07/`）。
+ 
+ ## 一、三层
+ 
+diff --git a/skills/astryx-ui/SKILL.md b/skills/astryx-ui/SKILL.md
+index 405668e..2be4951 100644
+--- a/skills/astryx-ui/SKILL.md
++++ b/skills/astryx-ui/SKILL.md
+@@ -18,7 +18,7 @@ metadata:
+ 
+ # astryx-ui —— 新 React 界面才进场的组件库
+ 
+-> 本机在 `D:\kaikaikid\tools\astryx` 部署了 Meta 开源设计系统 Astryx（v0.7.16，React 19+ ＋ StyleX）。
++> 依赖 Meta 开源设计系统 Astryx（v0.7.16，React 19+ ＋ StyleX）的 CLI；本机安装位置按 tools/ 区登记在框架仓 `docs/projects-index.md`，正文不写死路径。
+ > 这份技能只管「什么时候进场、怎么走 CLI」；组件文档、主题、模板一律由 CLI 现场回答，不在此复制。
+ 
+ ## 角色定位
+@@ -43,11 +43,11 @@ Kai-vass 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有
+ 3. **从模板起页** —— `pnpm exec astryx build "<需求>"` 选模板，`pnpm exec astryx template <name> <path>` 落骨架，缺的块用 `template <Block>` 补；用组件前先 `component <Name>` 读 props。**终点**：页面框架来自模板，不是裸 `<div>` 拼装。
+ 4. **查文档／省 token** —— 全量命令看 `astryx manifest --json`；查组件／文档用 `--json`、`--dense`，需要中文试 `--zh`（无翻译会回落英文）。`--json/--dense/--zh` 是全局旗标（各读命令通用，`component --help` 不列出但可用）。**终点**：引用的是当前版本 CLI 的答案，不是记忆中的 API。
+ 5. **交付前自检** —— `pnpm exec astryx doctor --built <dir>`；复查裸 `div`／`className`／硬编码 hex/px 并换成组件或 token；再跑项目构建。**终点**：doctor 0 fail、构建通过、交付的是可跑产物。
+-6. **看实物** —— 本机已构建好的 Storybook：`pnpm -C D:\kaikaikid\tools\astryx dev` → http://localhost:6006（首次预览慢，Vite 预 bundling，等或重载预览 iframe）。**终点**：组件外观有真渲染证据。
++6. **看实物** —— 在 Astryx 安装目录起 Storybook：从框架仓 `docs/projects-index.md` 的 tools/ 区取本机路径后 `pnpm -C <astryx 安装目录> dev` → http://localhost:6006（首次预览慢，Vite 预 bundling，等或重载预览 iframe）。**终点**：组件外观有真渲染证据。
+ 
+ ## 硬规则
+ 
+-- 不全局安装 CLI、不改 kai-mode 正本、不装 Claude/Codex 插件；项目内版本优先。
++- 不全局安装 CLI、不改 kai-mode 正本、不装各宿主插件（Claude/Codex 等，详见 `adapters/`）；项目内版本优先。 <!-- canon:allow-host -->
+ - 不替用户做观感取舍；主题定制走主题包／主题编辑器，不写 `:root` 覆盖。
+ - 目标项目缺 React 19＋或包管理器异常 ⇒ 按三格登记（缺什么／卡在哪步／要谁拍），不降级硬上。
+ - 只引本机已部署的 v0.7.16 事实；组件数量、props、模板名一律以 CLI 现场输出为准。
+diff --git a/skills/cast-route/SKILL.md b/skills/cast-route/SKILL.md
+index 65cae73..5dfed1e 100644
+--- a/skills/cast-route/SKILL.md
++++ b/skills/cast-route/SKILL.md
+@@ -18,7 +18,7 @@ description: >
+   把「这件事让哪个模型来做」变成一次路由：按四域（warrior／druid／hunter／paladin）选本机已装的助手，
+   用 kai-mode 的场景卡把任务包成对方能独立做的一轮对话，再把结果交回主会话核实。
+   不做：不替流程执行者拍板，不代替 fleet 的拆票与门点，不把上游正文抄进仓——本体是中央库的 `agent-cast`，本技能只放形状。
+-  触发：`/cast-route`、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」
++  触发：`/cast-route`、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」 <!-- canon:allow-host -->
+   「多模型协作」「换个模型看看」「让某某看看方案」。
+ version: 0.1.0
+ updated: 2026-12-11

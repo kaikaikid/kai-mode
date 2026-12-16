@@ -1,0 +1,84 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "org-chart",
+  "cn": "组织架构图",
+  "support": "external",
+  "needs": [
+    "人员与汇报关系"
+  ],
+  "note": "人员与汇报关系：manager 指向直属上级 id，null 即根节点；空缺岗位用 vacancies 表达。",
+  "fields": [
+    {
+      "name": "org",
+      "type": "string",
+      "meaning": "组织名",
+      "required": true
+    },
+    {
+      "name": "people",
+      "type": "array<object>",
+      "meaning": "人员：id、name、title 职务、department 部门路径、manager 上级 id、location",
+      "required": true
+    },
+    {
+      "name": "vacancies",
+      "type": "array<object>",
+      "meaning": "空缺：reports_to 上级 id、title 岗位、headcount 人数",
+      "required": false
+    },
+    {
+      "name": "headcount",
+      "type": "object",
+      "meaning": "编制统计：budgeted 编制、filled 在职",
+      "required": false
+    }
+  ],
+  "sample": {
+    "org": "示例科技 · 数据平台部",
+    "people": [
+      {
+        "id": "E1",
+        "name": "李平台",
+        "title": "部门负责人",
+        "department": "数据平台部",
+        "manager": null,
+        "location": "上海"
+      },
+      {
+        "id": "E2",
+        "name": "王采集",
+        "title": "采集组组长",
+        "department": "数据平台部/采集组",
+        "manager": "E1",
+        "location": "上海"
+      },
+      {
+        "id": "E3",
+        "name": "陈数仓",
+        "title": "数仓组组长",
+        "department": "数据平台部/数仓组",
+        "manager": "E1",
+        "location": "杭州"
+      },
+      {
+        "id": "E4",
+        "name": "赵开发",
+        "title": "数据开发",
+        "department": "数据平台部/数仓组",
+        "manager": "E3",
+        "location": "杭州"
+      }
+    ],
+    "vacancies": [
+      {
+        "reports_to": "E3",
+        "title": "数据开发（待招）",
+        "headcount": 1
+      }
+    ],
+    "headcount": {
+      "budgeted": 8,
+      "filled": 5
+    }
+  }
+}

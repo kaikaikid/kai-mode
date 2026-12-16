@@ -1,0 +1,368 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+/* 设计令牌（2026-12-16 锁定）：对齐团长最满意的结构页 token 体系。
+   白纸、浅灰卡片、近黑墨色、赭色唯一强调；圆角三档、阴影三档、间距八档。 */
+:root {
+  /* 纸张与墨水 */
+  --wb-paper: #ffffff;
+  --wb-card: #f2f2f0;
+  --wb-soft: #f3f2f0;
+  --wb-surface: #ffffff;
+  --wb-ink: #141310;
+  --wb-ink-2: rgba(20, 19, 16, 0.72);
+  --wb-ink-3: rgba(20, 19, 16, 0.55);
+  --wb-ink-4: rgba(20, 19, 16, 0.42);
+  --wb-rule: rgba(20, 19, 16, 0.1);
+
+  /* 语义色：一屏最多一个强调 */
+  --wb-accent: #96702a;
+  --wb-accent-soft: rgba(150, 112, 42, 0.14);
+  --wb-olive: #6c8544;
+  --wb-wine: #901919;
+  --wb-lilac: #c9b8ff;
+
+  /* 字 */
+  --wb-font-sans: -apple-system, 'SF Pro Display', 'Helvetica Neue', Helvetica, 'PingFang SC',
+    'Microsoft YaHei', Arial, sans-serif;
+  --wb-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --wb-fs-micro: 10px;
+  --wb-fs-label: 11px;
+  --wb-fs-meta: 12px;
+  --wb-fs-body: 14px;
+  --wb-fs-card-title: 15px;
+  --wb-fs-screen-title: 26px;
+  --wb-fs-number: 28px;
+  --wb-fs-read: 16px;
+  --wb-lh-read: 1.75;
+  --wb-fs-doc-h2: 24px;
+  --wb-fs-page-title: 22px;
+  --wb-fs-sub-title: 18px;
+
+  /* 形状与深度 */
+  --wb-r-card: 28px;
+  --wb-r-inner: 20px;
+  --wb-r-input: 14px;
+  --wb-r-chip: 8px;
+  --wb-r-hair: 4px;
+  --wb-r-pill: 999px;
+  --wb-shadow-hair: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --wb-shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --wb-shadow-float: 0 18px 40px -24px rgba(0, 0, 0, 0.18);
+
+  /* 空间 */
+  --wb-sp-1: 4px;
+  --wb-sp-2: 8px;
+  --wb-sp-3: 12px;
+  --wb-sp-4: 16px;
+  --wb-sp-5: 20px;
+  --wb-sp-6: 24px;
+  --wb-sp-8: 32px;
+  --wb-sp-12: 48px;
+  --wb-sp-16: 64px;
+  --wb-gutter-page: clamp(24px, 4vw, 64px);
+  --wb-container: 75rem;
+
+  /* 兼容旧引用 */
+  --wb-mint: var(--wb-card);
+  --wb-mint-line: var(--wb-accent);
+  --wb-mint-deep: var(--wb-ink);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--wb-paper);
+  color: var(--wb-ink);
+  font-family: var(--wb-font-sans);
+  font-size: var(--wb-fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.astryx-app-shell {
+  background: var(--wb-paper);
+}
+
+.astryx-top-nav {
+  background: var(--wb-paper);
+  border-block-end: 1px solid var(--wb-rule);
+}
+
+.astryx-side-nav {
+  background: var(--wb-paper);
+  border-inline-end: 1px solid var(--wb-rule);
+}
+
+.astryx-side-nav-heading {
+  color: var(--wb-ink-4);
+  font-size: var(--wb-fs-label);
+  letter-spacing: 0.05em;
+}
+
+.astryx-side-nav-item {
+  border-radius: var(--wb-r-input);
+  color: var(--wb-ink-2);
+}
+
+.astryx-side-nav-item[data-selected='true'] {
+  background: var(--wb-soft);
+  color: var(--wb-ink);
+  box-shadow: inset 3px 0 0 var(--wb-accent);
+}
+
+/* 右信息栏：只放正文没有的可操作信息，无内容即折叠。 */
+.wb-monitor {
+  min-width: 280px;
+  height: 100%;
+  background: var(--wb-paper);
+  border-inline-start: 1px solid var(--wb-rule);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 页面骨架：所有页共用，页面自己不再写间距。 */
+.wb-page-header {
+  position: relative;
+  padding-block: var(--wb-sp-1) var(--wb-sp-4);
+  border-block-end: 1px solid var(--wb-rule);
+}
+
+.wb-page-header::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-block-end: var(--wb-sp-3);
+  background: var(--wb-accent);
+}
+
+.wb-page-header .astryx-heading {
+  font-size: var(--wb-fs-screen-title);
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.wb-section {
+  scroll-margin-top: var(--wb-sp-6);
+  padding-block-start: var(--wb-sp-6);
+  border-block-start: 1px solid var(--wb-rule);
+}
+
+.wb-section:first-of-type {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.wb-section .astryx-heading {
+  position: relative;
+  padding-inline-start: var(--wb-sp-3);
+  font-size: var(--wb-fs-sub-title);
+}
+
+.wb-section .astryx-heading::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.45em;
+  width: 6px;
+  height: 6px;
+  background: var(--wb-accent);
+}
+
+.wb-bullets {
+  margin: 0;
+  padding-inline-start: var(--wb-sp-5);
+}
+
+.astryx-card {
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-inner);
+  box-shadow: var(--wb-shadow-hair);
+  background: var(--wb-card);
+}
+
+.wb-note {
+  border: 1px solid var(--wb-rule);
+  border-inline-start: 3px solid var(--wb-accent);
+  border-radius: var(--wb-r-input);
+  background: var(--wb-soft);
+  padding: var(--wb-sp-3) var(--wb-sp-4);
+}
+
+.wb-note--warning {
+  border-inline-start-color: var(--wb-accent);
+  background: rgba(150, 112, 42, 0.08);
+}
+
+.wb-note--error {
+  border-inline-start-color: var(--wb-wine);
+  background: rgba(144, 25, 25, 0.06);
+}
+
+.wb-note--success {
+  border-inline-start-color: var(--wb-olive);
+  background: rgba(108, 133, 68, 0.08);
+}
+
+.wb-figure {
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-inner);
+  background: var(--wb-paper);
+  padding: var(--wb-sp-5);
+  overflow-x: auto;
+  box-shadow: var(--wb-shadow-hair);
+}
+
+.wb-figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.wb-fig-svg text {
+  font-family: var(--wb-font-sans);
+}
+
+.wb-fig-node {
+  fill: var(--wb-paper);
+  stroke: var(--wb-rule);
+  stroke-width: 1;
+}
+
+.wb-fig-node--accent {
+  stroke: var(--wb-accent);
+  stroke-width: 1.2;
+}
+
+.wb-fig-stage {
+  font-size: var(--wb-fs-card-title);
+  font-weight: 600;
+  fill: var(--wb-ink);
+}
+
+.wb-fig-sub {
+  font-size: var(--wb-fs-meta);
+  fill: var(--wb-ink-3);
+}
+
+.wb-fig-num {
+  font-size: var(--wb-fs-micro);
+  letter-spacing: 0.08em;
+  fill: var(--wb-accent);
+}
+
+.wb-fig-arrow {
+  stroke: var(--wb-ink-4);
+  stroke-width: 1;
+  fill: none;
+}
+
+.wb-fig-record {
+  fill: var(--wb-soft);
+  stroke: var(--wb-rule);
+  stroke-width: 1;
+}
+
+.wb-fig-record-title {
+  font-size: var(--wb-fs-body);
+  font-weight: 600;
+  fill: var(--wb-ink);
+}
+
+.wb-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--wb-sp-3);
+}
+
+.wb-meter {
+  height: 6px;
+  border-radius: var(--wb-r-pill);
+  background: var(--wb-card);
+  overflow: hidden;
+}
+
+.wb-meter__fill {
+  height: 100%;
+  background: var(--wb-accent);
+}
+
+/* 数据表：与结构页同一套（12px 正文、11px 表头、发丝线）。 */
+.wb-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-inner);
+  background: var(--wb-paper);
+}
+
+/* 现场页按需展开的完整应用：默认不显示，展开时占满中区。 */
+.wb-live-frame {
+  width: 100%;
+  height: 78vh;
+  min-height: 640px;
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-inner);
+  background: var(--wb-surface);
+}
+
+.wb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--wb-fs-meta);
+}
+
+.wb-table th {
+  text-align: start;
+  font-weight: 500;
+  font-size: var(--wb-fs-label);
+  letter-spacing: 0.05em;
+  color: var(--wb-ink-3);
+  padding: 0 var(--wb-sp-3) var(--wb-sp-2) 0;
+  border-block-end: 1px solid var(--wb-rule);
+  white-space: nowrap;
+}
+
+.wb-table td {
+  padding: var(--wb-sp-2) var(--wb-sp-3) var(--wb-sp-2) 0;
+  border-block-end: 1px solid var(--wb-rule);
+  color: var(--wb-ink-2);
+  vertical-align: top;
+}
+
+.wb-table th:first-child,
+.wb-table td:first-child {
+  padding-inline-start: var(--wb-sp-3);
+}
+
+.wb-table tr:last-child td {
+  border-block-end: 0;
+}
+
+.wb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.wb-dot--up {
+  background: var(--wb-olive);
+}
+
+.wb-dot--down {
+  background: var(--wb-wine);
+}
+
+.wb-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--wb-sp-3);
+  align-items: start;
+}

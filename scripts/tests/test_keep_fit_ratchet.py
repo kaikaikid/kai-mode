@@ -26,7 +26,7 @@ from doctorlib.checks_skills import _keep_fit_module, chk_keep_fit_ratchet  # no
 # keep-fit 插件 2026-12-11 退役，判据脚本归档进 .retired；测例继续拷归档里的真实实现。
 _PLUGIN_ROOT = REPO / "keepfit"
 if not _PLUGIN_ROOT.is_dir():
-    _PLUGIN_ROOT = (REPO / "core" / "skills" / ".retired"
+    _PLUGIN_ROOT = (REPO / "skills" / ".retired"
                     / "keepfit-20261211-插件退役")
 AUDIT = _PLUGIN_ROOT / "skills" / "keep-fit" / "scripts" / "keep_fit_audit.py"
 DUP_LINE = "- 必须先跑门禁再提交。"

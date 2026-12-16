@@ -1,21 +1,21 @@
 {
   "schema": "kai-mode-keep-fit-baseline/1",
-  "frozen_at": "2026-12-13T14:18:19",
+  "frozen_at": "2026-12-16T20:30:00",
   "scope": "install",
   "rulebook_version": "sha:f27095058d02",
-  "tool_fingerprint": "f051530c291af4cc66d1c47e2723748f",
+  "tool_fingerprint": "0ce936780e4bd83f443f9ba55cf1a9cd",
   "totals": {
-    "files": 74,
-    "rules": 404,
-    "unique_fingerprints": 400,
+    "files": 88,
+    "rules": 490,
+    "unique_fingerprints": 486,
     "dup_fingerprints": 4,
     "dup_occurrences": 8,
-    "note": "rules/totals 已按 W6 口径剔除 frontmatter 结构行（159 行不进棘轮）"
+    "note": "rules/totals 按 W6 口径剔除 frontmatter 结构行（176 行不进棘轮）；allow 与 doctor 判据同口径"
   },
   "allow": {
     "13b668d00dbd1773": {
-      "path": "skills/gold/references/commands.md",
-      "line": 25,
+      "path": "skills/fleet/references/concurrency.md",
+      "line": 21,
       "count": 2
     },
     "9bb2f8d16ea08c79": {

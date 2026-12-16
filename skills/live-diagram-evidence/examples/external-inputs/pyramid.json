@@ -1,0 +1,59 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "pyramid",
+  "cn": "金字塔图",
+  "support": "external",
+  "needs": [
+    "层级含义与各层条目"
+  ],
+  "note": "金字塔层级：自顶向下逐层收敛，每层必须写清含义，否则只是三个三角形。",
+  "fields": [
+    {
+      "name": "levels",
+      "type": "array<object>",
+      "meaning": "层级（顶→底）：name 层名、meaning 层含义、items[] 该层条目",
+      "required": true
+    },
+    {
+      "name": "orientation",
+      "type": "string",
+      "meaning": "朝向：top-down|bottom-up",
+      "required": false
+    },
+    {
+      "name": "focus",
+      "type": "string",
+      "meaning": "高亮层级 name",
+      "required": false
+    }
+  ],
+  "sample": {
+    "levels": [
+      {
+        "name": "战略目标",
+        "meaning": "3 年方向，回答「做不做」",
+        "items": [
+          "全渠道数字化"
+        ]
+      },
+      {
+        "name": "战术举措",
+        "meaning": "年度项目，回答「先做哪块」",
+        "items": [
+          "订单中台",
+          "数据资产化"
+        ]
+      },
+      {
+        "name": "执行任务",
+        "meaning": "季度交付，回答「谁在哪周做完」",
+        "items": [
+          "接入 3 个渠道",
+          "打通对账"
+        ]
+      }
+    ],
+    "orientation": "top-down",
+    "focus": "战术举措"
+  }
+}

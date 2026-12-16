@@ -1,0 +1,45 @@
+# .github/workflows/diagram-evidence.yml
+# 证据保鲜门禁：代码一改，图上引用的行区间一旦漂移就红灯。
+# 复制到目标仓库的 .github/workflows/ 下即可用，无需安装依赖（纯 stdlib）。
+name: diagram-evidence
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      EVIDENCE: docs/diagrams/evidence.json
+      # 把 <skill-root> 换成本 skill 在仓库中的实际位置（指向含 scripts/ 的那一层），
+      # 例如 vendor/live-diagram-evidence；也可由外部 CI 变量注入。
+      SKILL: <skill-root>/scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # 需要完整历史，repository_identity 才能拿到 rev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Capture fresh evidence
+        run: python "$SKILL/live_evidence.py" capture . --out "$EVIDENCE"
+
+      - name: Check diagram drift (fail on stale)
+        run: python "$SKILL/live_evidence.py" check . --evidence "$EVIDENCE" --out docs/diagrams/drift.json --fail-on stale
+
+      - name: Map evidence onto diagram-design types
+        if: always()
+        run: python "$SKILL/diagram_map.py" --evidence "$EVIDENCE" --out docs/diagrams/types --diagram all --repo .
+
+      - name: Upload drift report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagram-drift
+          path: |
+            docs/diagrams/drift.json
+            docs/diagrams/types/_matrix.json

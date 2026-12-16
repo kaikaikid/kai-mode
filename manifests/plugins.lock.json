@@ -34,6 +34,7 @@
         "dream": "0.5.0",
         "druid": "0.2.0",
         "elite-team-intake": "1.0.1",
+        "goals": "0.1.0",
         "gold": "0.9.4",
         "harness-audit": "0.2.2",
         "how": "0.1.0",
@@ -43,6 +44,7 @@
         "kai-persona-deep": "0.3.0",
         "make-agent": "0.1.0",
         "paladin": "0.2.0",
+        "priest": "0.1.0",
         "principles": "1.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
@@ -70,11 +72,12 @@
       "audited_on": null
     },
     "engine": {
-      "version": "0.7.0",
-      "digest": "1a5169c99261f49f6c20f357c61c5b979f86fe98e2ee27445e22c46f4be9a275",
+      "version": "0.8.0",
+      "digest": "e4cc485ecb4212f2c663be8ec8639da9f3700a75b4da005022b01bbacee54b18",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",
+        "live-diagram-evidence": "1.2.0",
         "pk": "0.1.2"
       },
       "source_url": null,

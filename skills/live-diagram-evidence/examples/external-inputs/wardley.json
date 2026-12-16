@@ -1,0 +1,87 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "wardley",
+  "cn": "Wardley 地图",
+  "support": "external",
+  "needs": [
+    "组件价值链位置与演化阶段"
+  ],
+  "note": "Wardley 地图：价值链（visible 纵向）+ 演化阶段（evolution 横向 0-1），depends_on 表达依赖。",
+  "fields": [
+    {
+      "name": "value_chain",
+      "type": "object",
+      "meaning": "价值链：anchor 用户锚点、needs[] 锚点需求",
+      "required": true
+    },
+    {
+      "name": "components",
+      "type": "array<object>",
+      "meaning": "组件：id、name、visibility 0-1 可见度、evolution 0-1 演化度、stage=genesis|custom-built|product|commodity、depends_on[] 上游组件 id",
+      "required": true
+    },
+    {
+      "name": "movements",
+      "type": "array<object>",
+      "meaning": "演化预测：component 组件 id、evolution 目标区间、horizon 时间",
+      "required": false
+    }
+  ],
+  "sample": {
+    "value_chain": {
+      "anchor": "企业采购负责人",
+      "needs": [
+        "快速比价",
+        "合规审批"
+      ]
+    },
+    "components": [
+      {
+        "id": "W1",
+        "name": "采购审批体验",
+        "visibility": 0.92,
+        "evolution": 0.35,
+        "stage": "custom-built",
+        "depends_on": [
+          "W2",
+          "W3"
+        ]
+      },
+      {
+        "id": "W2",
+        "name": "订单服务",
+        "visibility": 0.6,
+        "evolution": 0.72,
+        "stage": "product",
+        "depends_on": [
+          "W4"
+        ]
+      },
+      {
+        "id": "W3",
+        "name": "审批流引擎",
+        "visibility": 0.45,
+        "evolution": 0.28,
+        "stage": "custom-built",
+        "depends_on": [
+          "W4"
+        ]
+      },
+      {
+        "id": "W4",
+        "name": "云主机",
+        "visibility": 0.1,
+        "evolution": 0.95,
+        "stage": "commodity",
+        "depends_on": []
+      }
+    ],
+    "movements": [
+      {
+        "component": "W1",
+        "evolution": "0.35 -> 0.50",
+        "horizon": "12 个月"
+      }
+    ]
+  }
+}

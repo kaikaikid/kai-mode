@@ -38,7 +38,7 @@ BASELINE_REL = "manifests/keep-fit-baseline.json"
 REFERENCES_REL = "keepfit/skills/keep-fit/references"
 # keep-fit 插件 2026-12-11 退役，判据正本归档进 .retired；check 仍要按归档件读，
 # 否则族名一个也读不到，B 箱会全数被判「未兜住」。与 doctor _keep_fit_module 同口径双路径。
-RETIRED_REFERENCES_REL = ("core/skills/.retired/keepfit-20261211-插件退役"
+RETIRED_REFERENCES_REL = ("skills/.retired/keepfit-20261211-插件退役"
                           "/skills/keep-fit/references")
 RULEBOOK_REL = REFERENCES_REL + "/rulebook.md"
 WHITELIST_REL = REFERENCES_REL + "/whitelist.md"

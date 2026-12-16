@@ -106,15 +106,20 @@ def _count_lines(text: str) -> int:
 
 
 def _scope_paths(root: Path, scope: str):
-    """install 面 = 每个技能的 md（*/skills/*/SKILL.md 与 */skills/*/references/**/*.md，
-    与 payload-budget 第 3、4 层同一集合）；all 面再加仓根说明与文档。"""
+    """install 面 = 每个技能的 md；all 面再加仓根说明与文档。
+
+    两种布局都收：个人仓扁平 skills/<name>/ 与插件层 <plugin>/skills/<name>/。
+    基线 allow 里的路径（skills/gold/…、skills/set-kai-mode/…）是扁平布局，
+    只认 */skills/*/ 会把个人仓扫成空集、让棘轮空跑。set 去重避免同一文件重复计。
+    """
     found = set()
-    for path in root.glob("*/skills/*/SKILL.md"):
-        if path.is_file():
-            found.add(path.relative_to(root).as_posix())
-    for path in root.glob("*/skills/*/references/**/*.md"):
-        if path.is_file():
-            found.add(path.relative_to(root).as_posix())
+    for pattern in (
+        "skills/*/SKILL.md", "*/skills/*/SKILL.md",
+        "skills/*/references/**/*.md", "*/skills/*/references/**/*.md",
+    ):
+        for path in root.glob(pattern):
+            if path.is_file():
+                found.add(path.relative_to(root).as_posix())
     if scope == "all":
         for pattern in ("AGENTS.md", "docs/*.md", "docs/adr/*.md"):
             for path in root.glob(pattern):

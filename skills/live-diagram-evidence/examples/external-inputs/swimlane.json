@@ -1,0 +1,108 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "swimlane",
+  "cn": "泳道图",
+  "support": "external",
+  "needs": [
+    "角色划分与各角色步骤"
+  ],
+  "note": "泳道：一条泳道一个角色，步骤挂在泳道里，跨角色流转由 flows 表达。",
+  "fields": [
+    {
+      "name": "lanes",
+      "type": "array<object>",
+      "meaning": "泳道：id、role 角色名、steps[]（id/label/kind/owner）",
+      "required": true
+    },
+    {
+      "name": "flows",
+      "type": "array<object>",
+      "meaning": "流转：from 步骤 id、to 步骤 id、condition 条件、label",
+      "required": true
+    },
+    {
+      "name": "subprocesses",
+      "type": "array<object>",
+      "meaning": "子流程展开：id 步骤 id、detail 说明",
+      "required": false
+    }
+  ],
+  "sample": {
+    "lanes": [
+      {
+        "id": "L-customer",
+        "role": "客户",
+        "steps": [
+          {
+            "id": "S1",
+            "label": "提交申请",
+            "kind": "start",
+            "owner": "客户"
+          }
+        ]
+      },
+      {
+        "id": "L-ops",
+        "role": "运营",
+        "steps": [
+          {
+            "id": "S2",
+            "label": "审核资料",
+            "kind": "process",
+            "owner": "运营专员"
+          },
+          {
+            "id": "S3",
+            "label": "驳回补件",
+            "kind": "process",
+            "owner": "运营专员"
+          }
+        ]
+      },
+      {
+        "id": "L-finance",
+        "role": "财务",
+        "steps": [
+          {
+            "id": "S4",
+            "label": "放款",
+            "kind": "end",
+            "owner": "财务专员"
+          }
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "from": "S1",
+        "to": "S2",
+        "condition": null,
+        "label": "提交"
+      },
+      {
+        "from": "S2",
+        "to": "S3",
+        "condition": "资料不全",
+        "label": "退回"
+      },
+      {
+        "from": "S3",
+        "to": "S1",
+        "condition": "补件完成",
+        "label": "重新提交"
+      },
+      {
+        "from": "S2",
+        "to": "S4",
+        "condition": "审核通过",
+        "label": "放款"
+      }
+    ],
+    "subprocesses": [
+      {
+        "id": "S2",
+        "detail": "双人复核：初审 + 复核人签批"
+      }
+    ]
+  }
+}

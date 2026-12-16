@@ -1,0 +1,105 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "packet-structure",
+  "cn": "报文结构图",
+  "support": "external",
+  "needs": [
+    "报文/协议字段与其位宽定义"
+  ],
+  "note": "报文/协议字段与位宽：按 word 分行，每个字段给 bit 偏移与宽度；总和必须等于报文长度。",
+  "fields": [
+    {
+      "name": "data-diagram-type",
+      "type": "string",
+      "meaning": "固定为 packet-structure",
+      "required": true
+    },
+    {
+      "name": "data-packet-axis",
+      "type": "object",
+      "meaning": "坐标轴：unit=bit、word 每行位数、rows 行数",
+      "required": true
+    },
+    {
+      "name": "rows",
+      "type": "array<object>",
+      "meaning": "行：data-packet-row 行号、data-packet-row-label 行标签、fields[]（data-packet-field 字段键、data-field-name 字段名、data-bit-offset 起始位、data-bit-width 位宽、data-packet-label 显示名）",
+      "required": true
+    },
+    {
+      "name": "boundaries",
+      "type": "array<object>",
+      "meaning": "位边界：data-bit-boundary 边界位、data-packet-baseline 基准行",
+      "required": false
+    },
+    {
+      "name": "sources",
+      "type": "array<object>",
+      "meaning": "出处：data-packet-source 规范编号、data-packet-source-label 说明",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-diagram-type": "packet-structure",
+    "data-packet-axis": {
+      "unit": "bit",
+      "word": 32,
+      "rows": 2
+    },
+    "rows": [
+      {
+        "data-packet-row": 0,
+        "data-packet-row-label": "Word 0",
+        "fields": [
+          {
+            "data-packet-field": "src-port",
+            "data-field-name": "src_port",
+            "data-bit-offset": 0,
+            "data-bit-width": 16,
+            "data-packet-label": "源端口"
+          },
+          {
+            "data-packet-field": "dst-port",
+            "data-field-name": "dst_port",
+            "data-bit-offset": 16,
+            "data-bit-width": 16,
+            "data-packet-label": "目的端口"
+          }
+        ]
+      },
+      {
+        "data-packet-row": 1,
+        "data-packet-row-label": "Word 1",
+        "fields": [
+          {
+            "data-packet-field": "seq",
+            "data-field-name": "seq",
+            "data-bit-offset": 32,
+            "data-bit-width": 32,
+            "data-packet-label": "序号"
+          }
+        ]
+      }
+    ],
+    "boundaries": [
+      {
+        "data-bit-boundary": 32,
+        "data-packet-baseline": "Word 0"
+      },
+      {
+        "data-bit-boundary": 64,
+        "data-packet-baseline": "Word 1"
+      }
+    ],
+    "sources": [
+      {
+        "data-packet-source": "RFC 9293 §3.1",
+        "data-packet-source-label": "TCP 首部前 8 字节"
+      },
+      {
+        "data-packet-source": "internal:proto/tcp.md#L12-L30",
+        "data-packet-source-label": "本仓库字段口径"
+      }
+    ]
+  }
+}

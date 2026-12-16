@@ -178,3 +178,39 @@ python scripts/doctor.py --with-tests   # 一条命令验全仓
 
 派活规则与裁决形状仍住 [`skills/fleet/SKILL.md`](../skills/fleet/SKILL.md)。
 审查独立性由「另一段新上下文」保证；宿主上怎么起新上下文见 [`adapters/`](../adapters/README.md)。
+
+## 11. 布局迁移收口（`core/skills` → `skills`）
+
+决策正本：[`ADR-0066`](adr/0066-layout-migration-core-skills-to-skills.md) D1–D3。本节只记操作口径；与 §2 目录契约、§3 frontmatter 契约无冲突，冲突时以该 ADR 为准。
+
+### 11.1 正本住 `skills/`，`core/` 只留协议与命令
+
+技能正本一律住 `skills/<插件>/<技能>/SKILL.md`（§2 既有目录契约）；`core/` 只保留 `core/protocol/`、`core/commands/`、`core/CONNECTORS.md`、`core/PLAYBOOK.md`。**不得在 `core/` 下新建 `skills/` 目录**，也不得把脚本、判据、发布入口指回 `core/skills/`。这条与 §1「仓定位」、§2「目录契约」一致，只是把历史 `core/skills` 迁移后的现状写明。
+
+### 11.2 退役件命名：插件 slug 不可省
+
+退役的技能/插件移入 `skills/.retired/<插件slug>-<YYYYMMDD>-<原因>/`，插件内的 `skills/<名>/` 层级保持原样。现存实例：
+
+```text
+skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/
+  SKILL.md
+  scripts/keep_fit_audit.py
+  references/
+  tests/
+```
+
+判定要点：`<插件slug>` 那一段不可省——只把 `core/skills` 改成 `skills` 会得到不存在的 `skills/.retired/skills/keep-fit`。日期用退役日 `YYYYMMDD`，原因用简短中文说明。
+
+### 11.3 测试内路径常量写法
+
+- **正向断言**（指向本仓真实文件）：必须走路径段拼接 `REPO / "skills" / ...`，禁止写 `core/skills` 字面量做正向断言。
+- **反向断言／扫描面覆盖测试**：允许保留旧布局字面量，但必须注明它是临时仓夹具路径、不是本仓真实目录（`core/skills` 字面量本身不是迁移欠账，在这些测试里是必要的扫描面夹具）。
+
+取自 `scripts/tests/test_decoupling_gate.py:31-32` 的夹具注释范例：
+
+```python
+# 断言里的 core/skills/alpha/notes.md 是上面在 tmp_path 临时仓里铺的夹具路径，
+# 不是本仓真实目录（本仓正本只住 skills/），这里验的是「点名格式」不是「目录存在」。
+```
+
+写法理由：解耦门的扫描面 `DECOUPLE_DIRS`（`scripts/doctorlib/common.py`）只含 `core` 不含 `skills`，必须在 `core/` 下铺夹具才能测到点名格式；text-debt 同时收录 `skills/**/SKILL.md` 与 `*/skills/**/SKILL.md`，旧布局夹具是「两种布局都在盘点面」的必要条件。

@@ -1,0 +1,86 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "requirement-traceability",
+  "cn": "需求可追溯图",
+  "support": "external",
+  "needs": [
+    "需求/设计/测试条目",
+    "条目到源码的行区间"
+  ],
+  "note": "需求→设计→测试→源码的行区间链路；data-trace-source 用 path#Lx-Ly 定位，缺链必须显式标记。",
+  "fields": [
+    {
+      "name": "rows",
+      "type": "array<object>",
+      "meaning": "条目：data-trace-id 唯一 id、data-trace-kind=requirement|design|test|code、data-trace-row 纵向行号（0 起）、label 条目文字、data-trace-source 出处 path#Lx-Ly、data-trace-missing 是否缺证据",
+      "required": true
+    },
+    {
+      "name": "relations",
+      "type": "array<object>",
+      "meaning": "链路：data-trace-from、data-trace-to、data-trace-rel=refined-by|verified-by|implemented-by|derived-from",
+      "required": true
+    },
+    {
+      "name": "missing",
+      "type": "array<object>",
+      "meaning": "缺口清单：requirement 需求 id、reason 缺口原因、owner",
+      "required": false
+    }
+  ],
+  "sample": {
+    "rows": [
+      {
+        "data-trace-id": "REQ-101",
+        "data-trace-kind": "requirement",
+        "data-trace-row": 0,
+        "label": "下单后 30 分钟内可自助取消",
+        "data-trace-source": "docs/req.md#L12-L16",
+        "data-trace-missing": false
+      },
+      {
+        "data-trace-id": "DES-21",
+        "data-trace-kind": "design",
+        "data-trace-row": 1,
+        "label": "取消状态机与资金回滚",
+        "data-trace-source": "docs/design.md#L40-L58",
+        "data-trace-missing": false
+      },
+      {
+        "data-trace-id": "TEST-7",
+        "data-trace-kind": "test",
+        "data-trace-row": 2,
+        "label": "test_cancel_within_30min",
+        "data-trace-source": "tests/test_cancel.py#L88-L104",
+        "data-trace-missing": false
+      },
+      {
+        "data-trace-id": "REQ-102",
+        "data-trace-kind": "requirement",
+        "data-trace-row": 3,
+        "label": "取消后 24 小时内原路退款",
+        "data-trace-source": "docs/req.md#L20-L22",
+        "data-trace-missing": true
+      }
+    ],
+    "relations": [
+      {
+        "data-trace-from": "REQ-101",
+        "data-trace-to": "DES-21",
+        "data-trace-rel": "refined-by"
+      },
+      {
+        "data-trace-from": "DES-21",
+        "data-trace-to": "TEST-7",
+        "data-trace-rel": "verified-by"
+      }
+    ],
+    "missing": [
+      {
+        "requirement": "REQ-102",
+        "reason": "无对应设计与用例",
+        "owner": "退款组"
+      }
+    ]
+  }
+}

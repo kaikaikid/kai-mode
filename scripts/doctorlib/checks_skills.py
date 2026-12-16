@@ -659,7 +659,7 @@ def _keep_fit_module(root):
     # （docs/jobs.md「keep-fit-weekly 做的事」），判据只有一份实现，继续按归档路径加载，不复制正文。
     candidates = [
         os.path.join(root, "keepfit", "skills", "keep-fit", "scripts", "keep_fit_audit.py"),
-        os.path.join(root, "core", "skills", ".retired", "keepfit-20261211-插件退役",
+        os.path.join(root, "skills", ".retired", "keepfit-20261211-插件退役",
                      "skills", "keep-fit", "scripts", "keep_fit_audit.py"),
     ]
     script = next((p for p in candidates if os.path.isfile(p)), None)

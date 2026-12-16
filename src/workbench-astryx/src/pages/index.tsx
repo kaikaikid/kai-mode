@@ -1,0 +1,158 @@
+// 页面注册：id -> 组件。框架阶段先给占位页，批1 逐页替换为真正文。
+import type {ReactElement} from 'react';
+import {Card} from '@astryxdesign/core/Card';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {VStack} from '@astryxdesign/core/VStack';
+import {TextInput} from '@astryxdesign/core/TextInput';
+import {useState} from 'react';
+import {DATA} from '../data/generated';
+import {ALL_PAGES, isLive} from '../nav';
+import {TroubleshootPage} from './troubleshoot';
+import {MakeAgentPage} from './make-agent';
+import {EntryCard, Note, PageHeader} from '../ui/blocks';
+import {StructurePage} from './structure';
+import {DashboardPage} from './dashboard';
+import {InstallPage} from './install';
+import {TicketsPage} from './tickets';
+import {ProgressPage} from './progress';
+import {StudioPage} from './studio';
+import {OthersPage} from './others';
+import {MemoryConsolePage} from './memory';
+import {BoardPage} from './board';
+import {ControlCenterPage} from './control';
+
+function Placeholder({title, note}: {title: string; note: string}) {
+  return (
+    <VStack gap={3}>
+      <Heading level={1}>{title}</Heading>
+      <Card>
+        <Text>{note}</Text>
+      </Card>
+    </VStack>
+  );
+}
+
+function Overview() {
+  return (
+    <VStack gap={4}>
+      <PageHeader
+        title="kai-mode 工作台"
+        lede="一个入口读手册、看现状、开工具。"
+        meta={`技能 ${DATA.skills} 条 · 插件 ${DATA.plugins} 个 · 导航 ${DATA.pages} 项（数字来自真源）`}
+      />
+      <Card>
+        <VStack gap={1}>
+          <Text weight="semibold">先从这里开始</Text>
+          <Text color="secondary">左栏按「上手 → 日常 → 能力 → 现场」分组；遇到问题点右上角「遇到问题」。</Text>
+        </VStack>
+      </Card>
+    </VStack>
+  );
+}
+
+function SkillsPage() {
+  const [query, setQuery] = useState('');
+  const names = DATA.skillNames.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <VStack gap={4}>
+      <PageHeader title="技能速查" lede="按名字筛选，共 44 条。" meta="真源：registry.json" />
+      <TextInput label="筛选技能" value={query} onChange={setQuery} placeholder="名字或关键词" />
+      <Text>
+        共 {DATA.skills} 条，显示 {names.length} 条。
+      </Text>
+      <Card>
+        <VStack gap={1}>
+          {names.map((name) => (
+            <Text key={name}>{name}</Text>
+          ))}
+        </VStack>
+      </Card>
+    </VStack>
+  );
+}
+
+function PluginPage() {
+  return (
+    <VStack gap={4}>
+      <PageHeader
+        title="插件与装配"
+        lede={`插件 ${DATA.plugins} 个，技能 ${DATA.skills} 条按插件分组。`}
+        meta="真源：registry.json"
+      />
+      <Card>
+        <VStack gap={1}>
+          {Object.entries(DATA.tierCounts).map(([plugin, count]) => (
+            <Text key={plugin}>
+              {plugin}：{count} 条
+            </Text>
+          ))}
+        </VStack>
+      </Card>
+    </VStack>
+  );
+}
+
+// 现场页不再整页内嵌：先给入口卡，新标签打开原页；后续按 plan 逐页接成原生内容。
+function LivePage({
+  title,
+  artifact,
+  note,
+  status,
+}: {
+  title: string;
+  artifact: string;
+  note: string;
+  status?: string | null;
+}) {
+  return (
+    <VStack gap={4}>
+      <PageHeader title={title} lede={note} meta="现场应用，数据实时变化" />
+      {status === 'retired' && (
+        <Note status="warning" title="旧入口，待退役">
+          这一页的内容已经并入工作台。确认不再需要后可以删掉这个 artifact；删之前先在这里核对替代入口。
+        </Note>
+      )}
+      <EntryCard
+        title="在新标签打开"
+        description="原应用保留全部交互；工作台只给它一个入口，不把它整页套进来。"
+        href={`/a/${artifact}/`}
+      />
+    </VStack>
+  );
+}
+
+const placeholders: Record<string, () => ReactElement> = {};
+for (const page of ALL_PAGES) {
+  placeholders[page.id] = () =>
+    isLive(page) ? (
+      <LivePage
+        title={page.label}
+        artifact={page.artifact!}
+        note="现场页：需要本机进程在跑；没有数据时先看「遇到问题」。"
+        status={page.status}
+      />
+    ) : (
+      <Placeholder title={page.label} note={`「${page.label}」的正文在批1 迁入；本页先占位。`} />
+    );
+}
+
+export const PAGES: Record<string, () => ReactElement> = {
+  ...placeholders,
+  what: DashboardPage,
+  install: InstallPage,
+  tickets: TicketsPage,
+  progress: ProgressPage,
+  studio: StudioPage,
+  others: OthersPage,
+  console: MemoryConsolePage,
+  board: BoardPage,
+  'console-center': ControlCenterPage,
+  skills: SkillsPage,
+  plugins: PluginPage,
+  structure: StructurePage,
+  troubleshoot: TroubleshootPage,
+  'make-agent': MakeAgentPage,
+  'make-agent-input': MakeAgentPage,
+  missing: () => <Placeholder title="找不到这一页" note="页面 id 不在 pages.json 里。" />,
+};

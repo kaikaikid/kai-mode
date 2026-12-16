@@ -68,7 +68,9 @@ def _age_text(payload):
         parts.append("体检时间 %s" % str(payload["checked_at"]).replace("T", " "))
     cached = payload.get("cached")
     if cached is True:
-        parts.append("读数来自缓存，%s 秒前跑的" % payload.get("cache_age_seconds"))
+        # 只写「来自缓存」，不写「N 秒前」：相对秒数每次渲染都在变，同一份读数
+        # 两次构建就会产出不同字节，产物幂等（对比提交版）当场误报。
+        parts.append("读数来自服务缓存")
     elif cached is False:
         parts.append("读数刚跑过，耗时 %s 秒" % payload.get("run_seconds"))
     if payload.get("ttl_seconds") is not None:

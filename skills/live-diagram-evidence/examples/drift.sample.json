@@ -1,0 +1,2050 @@
+{
+  "schema_version": "live-evidence-1",
+  "checked_at": "2026-12-16T10:46:10+08:00",
+  "captured_revision": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+  "current_revision": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+  "revision_changed": false,
+  "working_tree_dirty_lines": 0,
+  "nodes": {
+    "scripts.axonometry": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 20,
+        "summary": {
+          "valid": 20,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-axonometric-plan-examples": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 24,
+        "summary": {
+          "valid": 24,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-claude-skill-zip": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 14,
+        "summary": {
+          "valid": 14,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-exploded-examples": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 29,
+        "summary": {
+          "valid": 29,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-icons": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 16,
+        "summary": {
+          "valid": 16,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-openai-plugin-zip": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 10,
+        "summary": {
+          "valid": 10,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-procedure-chart-examples": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 16,
+        "summary": {
+          "valid": 16,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build-readme-thumbs": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 10,
+        "summary": {
+          "valid": 10,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.build_icons_module": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.builder_test_support": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.bump-plugin-version": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 7,
+        "summary": {
+          "valid": 7,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.check-diagrams": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 7,
+        "summary": {
+          "valid": 7,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.css_amount": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.css_property_scan": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 22,
+        "summary": {
+          "valid": 22,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.css_quoted_values": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 2,
+        "summary": {
+          "valid": 2,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.fix-mojibake": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.git_index": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 3,
+        "summary": {
+          "valid": 3,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.html_comments": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 2,
+        "summary": {
+          "valid": 2,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.lint-render": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 35,
+        "summary": {
+          "valid": 35,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.lint-skin": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 31,
+        "summary": {
+          "valid": 31,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.mobile_example": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.plugin_version_history": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 9,
+        "summary": {
+          "valid": 9,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.render-canonical-screenshots": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.screenshot_catalog": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 6,
+        "summary": {
+          "valid": 6,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-arc-diagram": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 36,
+        "summary": {
+          "valid": 36,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-architecture-containment": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-architecture-delta": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 29,
+        "summary": {
+          "valid": 29,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-axonometric-plan": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 8,
+        "summary": {
+          "valid": 8,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-beeswarm": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 30,
+        "summary": {
+          "valid": 30,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-block-registry": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 13,
+        "summary": {
+          "valid": 13,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-box-plot": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-bubble": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-bump": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 29,
+        "summary": {
+          "valid": 29,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-contrast": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 15,
+        "summary": {
+          "valid": 15,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-docs-sync": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-doctor": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 35,
+        "summary": {
+          "valid": 35,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-drawio-import": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 32,
+        "summary": {
+          "valid": 32,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-dumbbell": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 13,
+        "summary": {
+          "valid": 13,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-event-modeling": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 11,
+        "summary": {
+          "valid": 11,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-excalidraw-import": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 26,
+        "summary": {
+          "valid": 26,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-exploded": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 29,
+        "summary": {
+          "valid": 29,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-geometry": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 0,
+        "summary": {
+          "valid": 0,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-git-graph": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-heatmap": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 14,
+        "summary": {
+          "valid": 14,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-marimekko": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-mermaid-import": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-motion": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 19,
+        "summary": {
+          "valid": 19,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-packet-structure": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 16,
+        "summary": {
+          "valid": 16,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-plantuml-import": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-plugin-package": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 17,
+        "summary": {
+          "valid": 17,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-polar": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 34,
+        "summary": {
+          "valid": 34,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-problem-investigation": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 0,
+        "summary": {
+          "valid": 0,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-procedure-chart": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 33,
+        "summary": {
+          "valid": 33,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-requirement-traceability": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 4,
+        "summary": {
+          "valid": 4,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-ridgeline": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-sankey": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 34,
+        "summary": {
+          "valid": 34,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-sbgn": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-schedule-network": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 13,
+        "summary": {
+          "valid": 13,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-screenshot-freshness": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 1,
+        "summary": {
+          "valid": 1,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-semantic-motion": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 12,
+        "summary": {
+          "valid": 12,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-sequence-oauth": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 27,
+        "summary": {
+          "valid": 27,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-service-blueprint": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-skin-polarity": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 28,
+        "summary": {
+          "valid": 28,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-slopegraph": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-steps": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 25,
+        "summary": {
+          "valid": 25,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-streamgraph": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-treemap": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 16,
+        "summary": {
+          "valid": 16,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-unit-grid": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 27,
+        "summary": {
+          "valid": 27,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify-waterfall": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 26,
+        "summary": {
+          "valid": 26,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 23,
+        "summary": {
+          "valid": 23,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.drawio_extract": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 35,
+        "summary": {
+          "valid": 35,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.excalidraw_extract": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 27,
+        "summary": {
+          "valid": 27,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.export_pdf": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 3,
+        "summary": {
+          "valid": 3,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.export_png": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 3,
+        "summary": {
+          "valid": 3,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.export_svg": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.mcp_server": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 12,
+        "summary": {
+          "valid": 12,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.mermaid_extract": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.plantuml_extract": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.report_issue": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 21,
+        "summary": {
+          "valid": 21,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.self_check": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.verify_geometry": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 40,
+        "summary": {
+          "valid": 40,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    },
+    "skills.diagram-design.scripts.verify_problem_investigation": {
+      "status": "valid",
+      "file_level": [
+        {
+          "status": "valid"
+        }
+      ],
+      "symbol_level": {
+        "checked": 35,
+        "summary": {
+          "valid": 35,
+          "moved": 0,
+          "changed": 0,
+          "missing": 0,
+          "unverifiable": 0
+        },
+        "changed_symbols": []
+      }
+    }
+  },
+  "relationships": {
+    "scripts.build-axonometric-plan-examples->scripts.axonometry": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.build-claude-skill-zip->scripts.git_index": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.build-exploded-examples->scripts.axonometry": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.build-openai-plugin-zip->scripts.git_index": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.css_property_scan->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.render-canonical-screenshots->scripts.screenshot_catalog": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-arc-diagram->scripts.css_amount": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-arc-diagram->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-architecture-containment->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-architecture-containment->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-architecture-delta->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-architecture-delta->scripts.css_quoted_values": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-architecture-delta->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-beeswarm->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-block-registry->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-box-plot->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-box-plot->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-bubble->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-bubble->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-bump->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-event-modeling->scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-excalidraw-import->scripts.mobile_example": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-exploded->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-exploded->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-git-graph->scripts.css_amount": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-git-graph->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-heatmap->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-marimekko->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-marimekko->scripts.css_quoted_values": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-marimekko->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-motion->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-packet-structure->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-packet-structure->scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-plantuml-import->scripts.mobile_example": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-polar->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-polar->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-procedure-chart->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-procedure-chart->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-procedure-chart->scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-requirement-traceability->scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-ridgeline->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-ridgeline->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-sbgn->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-sbgn->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-schedule-network->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-schedule-network->scripts.verify_static_svg_visibility": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-screenshot-freshness->scripts.screenshot_catalog": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-semantic-motion->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-sequence-oauth->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-service-blueprint->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-slopegraph->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-slopegraph->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-steps->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-steps->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-streamgraph->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-streamgraph->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-unit-grid->scripts.html_comments": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    },
+    "scripts.verify-waterfall->scripts.css_property_scan": {
+      "status": "valid",
+      "locations": [
+        {
+          "status": "valid"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "nodes": {
+      "valid": 82,
+      "changed": 0,
+      "missing": 0,
+      "unverifiable": 0
+    },
+    "relationships": {
+      "valid": 58,
+      "changed": 0,
+      "missing": 0,
+      "unverifiable": 0
+    },
+    "worst": "valid",
+    "verdict": "fresh"
+  }
+}

@@ -251,6 +251,61 @@
       ]
     },
     {
+      "id": "skill.goals",
+      "kind": "skill",
+      "path": "skills/goals/SKILL.md",
+      "job": "收委托行、判六列格式、落一行目标、查 ADR 牵连；做法只给指针不铺正文",
+      "domain": "paladin",
+      "scene": [
+        "govern"
+      ],
+      "load": "resident",
+      "owns": [
+        "委托行格式校验",
+        "目标行落盘与状态变更",
+        "目标与 ADR 牵连复核"
+      ],
+      "not_owns": [
+        "不替团长排序",
+        "不写方案正文",
+        "不改 ADR 正文"
+      ]
+    },
+    {
+      "id": "ref.goals.format",
+      "kind": "playbook",
+      "path": "skills/goals/references/format.md",
+      "job": "委托方书写格式细则：六列字段、禁项、改目标三条硬线与判红示例",
+      "domain": "paladin",
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "委托行书写细则",
+        "判红口径"
+      ],
+      "not_owns": [
+        "不定优先级",
+        "不写方案正文"
+      ]
+    },
+    {
+      "id": "ref.goals.arm-roadmap",
+      "kind": "playbook",
+      "path": "skills/goals/references/arm-roadmap.md",
+      "job": "治理臂能力台账：先上什么、缓什么、缓办项的重启条件",
+      "domain": "paladin",
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "能力上线排期口径",
+        "缓办项与重启条件"
+      ],
+      "not_owns": [
+        "不写实现细节",
+        "不复制各臂判据"
+      ]
+    },
+    {
       "id": "skill.paladin",
       "kind": "skill",
       "path": "skills/paladin/SKILL.md",

@@ -68,6 +68,8 @@ def test_scope_covers_both_skill_layouts(tmp_path):
     root = _make_repo(tmp_path)
     paths = {e["path"] for e in td.collect(root)}
     assert "skills/paladin/SKILL.md" in paths
+    # 下面的 core/skills 是 _make_repo(tmp_path) 在临时仓里铺的旧布局夹具路径，
+    # 用来证明「迁移前的老布局也进盘点面」，不是本仓真实目录（本仓正本只住 skills/）。
     assert "core/skills/board/SKILL.md" in paths
     assert "jobs/text-debt-monthly.json" in paths
 

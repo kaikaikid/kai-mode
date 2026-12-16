@@ -45,8 +45,8 @@
       "name": "engine",
       "displayName": "执行内核",
       "source": "./engine",
-      "version": "0.7.0",
-      "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk；通用方法按名用宿主中央库原版。"
+      "version": "0.8.0",
+      "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk、活证据图表；通用方法按名用宿主中央库原版。"
     },
     {
       "name": "dna",
@@ -111,6 +111,28 @@
       "plugin": "core",
       "version": "0.2.0",
       "since": "1.6.0"
+    },
+    {
+      "name": "priest",
+      "path": "skills/priest",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "牧师：治理执行臂；照签字处方净化，一留样二上手三病历四复查；不产诊断、不签自己的字。",
+      "plugin": "core",
+      "version": "0.1.0",
+      "since": "0.58.0"
+    },
+    {
+      "name": "goals",
+      "path": "skills/goals",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "委托榜：长期目标唯一正本的收口入口；判委托行格式、落一行目标、查 ADR 牵连，做法只给指针不铺正文。",
+      "plugin": "core",
+      "version": "0.1.0",
+      "since": "0.58.0"
     },
     {
       "name": "elite-team-intake",
@@ -485,6 +507,17 @@
       "plugin": "engine",
       "version": "0.6.0",
       "since": "0.6.0"
+    },
+    {
+      "name": "live-diagram-evidence",
+      "path": "skills/live-diagram-evidence",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "证据层先行：从仓库采集活证据（冻结 revision、符号行区间、行区间 sha256），映射到 diagram-design 54 种图型的三档支持度，按 data-trace 契约挂回源行，写盘前做漂移校验；不做渲染与几何校验。",
+      "plugin": "engine",
+      "version": "1.2.0",
+      "since": "0.8.0"
     },
     {
       "name": "dna-flywheel",

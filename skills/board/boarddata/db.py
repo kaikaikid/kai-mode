@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import sqlite3
-import tempfile
+import uuid
 from datetime import datetime, timezone
 
 SCHEMA_VERSION = "1"
@@ -426,7 +427,13 @@ def _publish_files(board_dir: str, files: dict[str, bytes],
     """
     os.makedirs(board_dir, exist_ok=True)
     names = list(files)
-    with tempfile.TemporaryDirectory(prefix=".publish-", dir=board_dir) as backup_dir:
+    # 暂存目录用 os.mkdir（默认 0o777，继承 board_dir 的 ACL），不用 tempfile.mkdtemp：
+    # Python 3.12 在 Windows 上把 0o700 的目录写成显式限制性 ACL（OWNER RIGHTS/SYSTEM/
+    # Administrators）。看板定时任务以提权令牌运行时，os.replace 后的产物属主是
+    # Administrators，非提权的本机用户会被挡在读之外（2026-12-16 boards/kai-mode 锁死事故）。
+    backup_dir = os.path.join(board_dir, ".publish-" + uuid.uuid4().hex[:12])
+    os.mkdir(backup_dir)
+    try:
         backups = {}
         for name in names:
             target = os.path.join(board_dir, name)
@@ -469,6 +476,8 @@ def _publish_files(board_dir: str, files: dict[str, bytes],
                 else:
                     _replace_file(backup, target)
             raise
+    finally:
+        shutil.rmtree(backup_dir, ignore_errors=True)
 
     return {name: {"path": os.path.join(board_dir, name),
                    "sha256": hashlib.sha256(data).hexdigest(),

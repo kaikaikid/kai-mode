@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""artifact 域门禁：发布新鲜度与手册事实同步（T18）。
+"""artifact 域门禁：手册事实同步（T18）。
 
 约定同 doctorlib 其它域：函数签名 (root, ms) -> (status, detail)，
 status ∈ {"ok", "fail", "skip"}。判据只读，不改仓库。
 
-两项各管一件事：
-- artifact-fresh：artifact 是快照。源码改了没重新发布，页面就是旧的那一版，
-  这里拿 artifact 的 meta.updated 与源文件 mtime 比，源更新就判红。
+只留下一件事：
 - fact-sync：手册上写的技能数／插件数／ADR 数／默认入口，必须与正本一致；
   正本口径不复制第二份，插件与技能数直接 import scripts/plugin-check.py 的 discover。
+
+2026-12-16 移除 artifact-fresh（原来比对「仓内源 mtime ↔ 本机 magpie 台账 meta.updated」）。
+为什么移除，不是放宽：该门禁的比对对象是「本机 magpie 里那一版页面」，中控台页面在
+ui/pages.json 里已标 status=retired（标题【已退役】），仓内又没有发布通道——magpie.exe
+只给 artifacts open/delete，重发只能靠人工在宿主侧做。结果就是源一改必红、红了也修不了，
+红灯变成噪声，久而久之所有人习惯无视它，比没有门禁更坏。要重新拿这条门禁，得先把
+「发布」做成仓内可执行的一步（脚本或 CI 令牌），再连同重发一起加回来。
+fact-sync 不受影响：它只核对手册文案与正本计数，外加「默认入口指向的 artifact 本机得有」。
 """
 
 from __future__ import annotations
@@ -19,20 +25,9 @@ import importlib.util
 import json
 import os
 import re
-from datetime import datetime, timedelta, timezone
-
-# artifact 的源文件登记：artifact id -> 仓内相对路径。
-# 没登记的 artifact 不审：历史页面各有各的发布账，本项只管"自己发、自己改"的那几张。
-# 看板（v2zdgzxzgs57bqa7z75e6pf7da）不登记：boards/kai-mode/index.html 由 board_live
-# 实时重写，任一时刻都比快照新，比对必然伪造红项；实时口径看 live 服务，不看快照。
-ARTIFACT_SOURCES = {
-    "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",
-    "dz7lr27xqsanj2vpmwoje7g6fi": "kai-mode-structure-flow.html",
-    "fzy2gg4mvdy3nft5fik7waudzm": "manual/troubleshooting.html",
-    "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",
-}
 
 # magpie artifacts 落盘根：默认本机 magpie data 目录，测试用环境变量换掉。
+# 只为 fact-sync 判「默认入口指向的那一版本机有没有」，不再做发布新鲜度比对。
 ARTIFACT_HOME_ENV = "KAI_ARTIFACT_HOME"
 DEFAULT_ARTIFACT_HOME = os.path.join("D:\\kaikaikid\\tools\\magpie", "data", "artifacts")
 
@@ -45,9 +40,6 @@ FACT_PATTERNS = (
     ("manual/index.html", r"(\d+)\s*份技能", "技能数"),
     ("manual/skills.html", r"(\d+)\s*个技能", "技能数"),
 )
-
-# 源文件比发布时刻晚多少秒算"改了没重发"。1 秒容忍同一次构建里的时钟粒度。
-STALE_TOLERANCE_SECONDS = 1
 
 
 def _read(path: str) -> str:
@@ -63,32 +55,8 @@ def _artifacts_ready() -> bool:
     return os.path.isdir(_artifact_home())
 
 
-def _meta_updated(home: str, aid: str) -> str:
-    """artifact 的最近发布时刻（ISO8601 UTC），没有就空串。"""
-    path = os.path.join(home, aid, "meta.json")
-    if not os.path.exists(path):
-        return ""
-    try:
-        return (_read_json(path).get("updated") or "").strip()
-    except (json.JSONDecodeError, OSError):
-        return ""
-
-
 def _read_json(path: str) -> dict:
     return json.loads(_read(path))
-
-
-def _parse_iso(value: str) -> datetime | None:
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
-def _mtime_utc(path: str) -> datetime:
-    return datetime.fromtimestamp(os.path.getmtime(path), timezone.utc)
 
 
 def _load_plugin_check(root: str):
@@ -145,57 +113,14 @@ def _pages(root: str):
 def _is_kai_mode_repo(root: str) -> bool:
     """判断这是不是"本仓"（有 UI 发布面的 kai-mode 仓），而不是别的什么目录。
 
-    为什么需要：artifact-fresh 与 fact-sync 的比对对象是「仓内源文件 ↔ 本机 magpie 台账」
-    「手册页 ↔ 正本计数」。本机台账是全局的（~/.magpie/artifacts 里躺着本仓那 4 个 artifact），
+    为什么需要：fact-sync 的比对对象是「手册页 ↔ 正本计数」，外加「默认入口指向的那一版
+    artifact 在本机存不存在」。台账是全局的（magpie data/artifacts 里躺着本机所有页面），
     跑到别的仓、或测试用的最小假仓里跑 doctor 时，源文件天然不存在——那是「这里不是本仓」，
     不是「本仓把源删了」。留着判红只会让人以为门禁坏了，久了就学会无视红灯。
     所以：没有 UI 发布面（ui/pages.json）也没有手册页，就明说跳过。
     """
     markers = ("ui/pages.json", "manual/index.html")
     return any(os.path.exists(os.path.join(root, m.replace("/", os.sep))) for m in markers)
-
-
-def chk_artifact_fresh(root: str, ms=None):
-    """artifact 是快照：源文件比发布时刻新，就是"改了没重发"，判红。"""
-    if not _artifacts_ready():
-        return "skip", "本机没有 magpie artifacts 目录（%s），发布新鲜度无从比对" % _artifact_home()
-    if not ARTIFACT_SOURCES:
-        return "skip", "没有登记 artifact 源文件，本项无对象"
-    if not _is_kai_mode_repo(root):
-        return "skip", "这不是 kai-mode 仓（无 ui/pages.json／manual／plugin-check），发布表对不上号"
-
-    stale, broken, checked = [], [], 0
-    for aid, rel in sorted(ARTIFACT_SOURCES.items()):
-        src = os.path.join(root, rel.replace("/", os.sep))
-        updated = _meta_updated(_artifact_home(), aid)
-        if not updated:
-            broken.append("%s：本机 artifacts 里没有这一版（%s 没发布过）" % (aid, rel))
-            continue
-        if not os.path.exists(src):
-            broken.append("%s：源文件不在（%s）" % (aid, rel))
-            continue
-        published_at = _parse_iso(updated)
-        if published_at is None:
-            broken.append("%s：meta.updated 读不懂（%r）" % (aid, updated))
-            continue
-        checked += 1
-        changed_at = _mtime_utc(src)
-        if changed_at > published_at + timedelta(seconds=STALE_TOLERANCE_SECONDS):
-            stale.append(
-                "%s：源 %s 改于 %s，晚于发布 %s —— 改了源码没重发，页面还是旧版"
-                % (
-                    aid,
-                    rel,
-                    changed_at.strftime("%Y-%m-%d %H:%M:%SZ"),
-                    published_at.strftime("%Y-%m-%d %H:%M:%SZ"),
-                )
-            )
-
-    if broken:
-        return "fail", "；".join(broken[:5])
-    if stale:
-        return "fail", "；".join(stale[:5])
-    return "ok", "%d 个 artifact 与源同代（源不新于发布）" % checked
 
 
 def chk_fact_sync(root: str, ms=None):

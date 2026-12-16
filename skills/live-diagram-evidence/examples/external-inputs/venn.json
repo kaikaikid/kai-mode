@@ -1,0 +1,86 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "venn",
+  "cn": "韦恩图",
+  "support": "external",
+  "needs": [
+    "集合定义与交集成员"
+  ],
+  "note": "集合成员关系：成员名单直接写在集合里，交集成员单列，便于核对非空交集。",
+  "fields": [
+    {
+      "name": "universe",
+      "type": "string",
+      "meaning": "全集定义（时间窗/人群/资源池）",
+      "required": true
+    },
+    {
+      "name": "sets",
+      "type": "array<object>",
+      "meaning": "集合：id、label、members[] 成员名（唯一）",
+      "required": true
+    },
+    {
+      "name": "intersections",
+      "type": "array<object>",
+      "meaning": "交集：sets[] 参与的集合 id、label、members[] 交集中的成员",
+      "required": true
+    },
+    {
+      "name": "exclusive",
+      "type": "array<object>",
+      "meaning": "差集说明：set、members[] 仅属于该集合的成员",
+      "required": false
+    }
+  ],
+  "sample": {
+    "universe": "2026 Q1 付费租户（示例数据）",
+    "sets": [
+      {
+        "id": "A",
+        "label": "已开通支付",
+        "members": [
+          "租户甲",
+          "租户乙",
+          "租户丙"
+        ]
+      },
+      {
+        "id": "B",
+        "label": "已接入数据看板",
+        "members": [
+          "租户乙",
+          "租户丙",
+          "租户丁"
+        ]
+      }
+    ],
+    "intersections": [
+      {
+        "sets": [
+          "A",
+          "B"
+        ],
+        "label": "两者都具备",
+        "members": [
+          "租户乙",
+          "租户丙"
+        ]
+      }
+    ],
+    "exclusive": [
+      {
+        "set": "A",
+        "members": [
+          "租户甲"
+        ]
+      },
+      {
+        "set": "B",
+        "members": [
+          "租户丁"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "gantt",
+  "cn": "甘特图",
+  "support": "external",
+  "needs": [
+    "任务清单、起止日期、里程碑"
+  ],
+  "note": "任务排期：起止日期 + 依赖 + 里程碑；日期统一 ISO 8601，time_unit 决定刻度。",
+  "fields": [
+    {
+      "name": "time_unit",
+      "type": "string",
+      "meaning": "刻度单位：day|week|month",
+      "required": true
+    },
+    {
+      "name": "tasks",
+      "type": "array<object>",
+      "meaning": "任务：id、name、start、end、owner、progress 0-100、milestone 布尔、type=task|group",
+      "required": true
+    },
+    {
+      "name": "dependencies",
+      "type": "array<object>",
+      "meaning": "依赖：from、to、type=finish-to-start|start-to-start|finish-to-finish、lag",
+      "required": true
+    },
+    {
+      "name": "baseline",
+      "type": "array<object>",
+      "meaning": "计划基线：task id、start、end（用于对比延期）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "time_unit": "day",
+    "tasks": [
+      {
+        "id": "T1",
+        "name": "需求评审",
+        "start": "2026-01-05",
+        "end": "2026-01-09",
+        "owner": "产品",
+        "progress": 100,
+        "milestone": false,
+        "type": "task"
+      },
+      {
+        "id": "T2",
+        "name": "接口开发",
+        "start": "2026-01-12",
+        "end": "2026-01-23",
+        "owner": "研发",
+        "progress": 60,
+        "milestone": false,
+        "type": "task"
+      },
+      {
+        "id": "M1",
+        "name": "一期发布",
+        "start": "2026-02-02",
+        "end": "2026-02-02",
+        "owner": "发布经理",
+        "progress": 0,
+        "milestone": true,
+        "type": "task"
+      }
+    ],
+    "dependencies": [
+      {
+        "from": "T1",
+        "to": "T2",
+        "type": "finish-to-start",
+        "lag": 0
+      },
+      {
+        "from": "T2",
+        "to": "M1",
+        "type": "finish-to-start",
+        "lag": 3
+      }
+    ],
+    "baseline": [
+      {
+        "task": "T2",
+        "start": "2026-01-12",
+        "end": "2026-01-21"
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "exploded",
+  "cn": "爆炸视图",
+  "support": "external",
+  "needs": [
+    "零件层级与装配关系",
+    "爆炸距离与方向"
+  ],
+  "note": "零件层级 + 装配位姿 + 爆炸方向与距离；坐标单位由 data-exploded.unit 声明。",
+  "fields": [
+    {
+      "name": "data-exploded",
+      "type": "object",
+      "meaning": "爆炸参数：axis=x|y|z、gap 基准间距、unit 单位、view 视角",
+      "required": true
+    },
+    {
+      "name": "parts",
+      "type": "array<object>",
+      "meaning": "零件：data-part 编号、data-level 层级、data-name、data-kind=assembly|part、data-role=part、data-origin 基准点[x,y]、data-rect [x,y,w,h]、data-z 爆炸后 z、data-closed-z 闭合位 z、data-gap 本件间距、data-focal 高亮",
+      "required": true
+    },
+    {
+      "name": "motion",
+      "type": "object",
+      "meaning": "装配动画：data-motion-item 零件编号、steps[]（data-step/data-t/data-z）",
+      "required": false
+    },
+    {
+      "name": "assembly_links",
+      "type": "array<object>",
+      "meaning": "装配关系：parent 父件、child 子件、fastener 紧固方式",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-exploded": {
+      "axis": "z",
+      "gap": 28,
+      "unit": "mm",
+      "view": "isometric"
+    },
+    "parts": [
+      {
+        "data-part": "P1",
+        "data-level": 0,
+        "data-name": "外壳总成",
+        "data-kind": "assembly",
+        "data-role": "part",
+        "data-origin": [
+          0,
+          0
+        ],
+        "data-rect": [
+          0,
+          0,
+          120,
+          80
+        ],
+        "data-z": 0,
+        "data-closed-z": 0,
+        "data-gap": 0,
+        "data-focal": false
+      },
+      {
+        "data-part": "P2",
+        "data-level": 1,
+        "data-name": "上盖",
+        "data-kind": "part",
+        "data-role": "part",
+        "data-origin": [
+          0,
+          0
+        ],
+        "data-rect": [
+          0,
+          0,
+          120,
+          80
+        ],
+        "data-z": 56,
+        "data-closed-z": 28,
+        "data-gap": 28,
+        "data-focal": true
+      },
+      {
+        "data-part": "P3",
+        "data-level": 1,
+        "data-name": "主板",
+        "data-kind": "part",
+        "data-role": "part",
+        "data-origin": [
+          8,
+          8
+        ],
+        "data-rect": [
+          8,
+          8,
+          104,
+          64
+        ],
+        "data-z": 28,
+        "data-closed-z": 12,
+        "data-gap": 16,
+        "data-focal": false
+      }
+    ],
+    "motion": {
+      "data-motion-item": "P2",
+      "steps": [
+        {
+          "data-step": 1,
+          "data-t": 0.0,
+          "data-z": 28
+        },
+        {
+          "data-step": 2,
+          "data-t": 1.2,
+          "data-z": 56
+        }
+      ]
+    },
+    "assembly_links": [
+      {
+        "parent": "P1",
+        "child": "P2",
+        "fastener": "卡扣 x4"
+      },
+      {
+        "parent": "P1",
+        "child": "P3",
+        "fastener": "M2 螺钉 x6"
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "loop",
+  "cn": "闭环图",
+  "support": "external",
+  "needs": [
+    "回路环节与反馈条件"
+  ],
+  "note": "反馈回路：环节序列 + 回边条件 + 退出条件；强化/调节回路用 type 区分。",
+  "fields": [
+    {
+      "name": "loop",
+      "type": "object",
+      "meaning": "回路：name、type=reinforcing|balancing、owner",
+      "required": true
+    },
+    {
+      "name": "steps",
+      "type": "array<object>",
+      "meaning": "环节：id、label、actor 执行者、action 动作、signal 产出信号",
+      "required": true
+    },
+    {
+      "name": "back_edges",
+      "type": "array<object>",
+      "meaning": "回边：from、to、condition 触发条件、lag 延迟",
+      "required": true
+    },
+    {
+      "name": "exit_conditions",
+      "type": "array<string>",
+      "meaning": "退出/收敛条件",
+      "required": false
+    }
+  ],
+  "sample": {
+    "loop": {
+      "name": "告警闭环",
+      "type": "balancing",
+      "owner": "SRE"
+    },
+    "steps": [
+      {
+        "id": "L1",
+        "label": "监控触发告警",
+        "actor": "监控平台",
+        "action": "emit",
+        "signal": "alert"
+      },
+      {
+        "id": "L2",
+        "label": "值班确认",
+        "actor": "值班工程师",
+        "action": "ack",
+        "signal": "ack"
+      },
+      {
+        "id": "L3",
+        "label": "定位根因",
+        "actor": "值班工程师",
+        "action": "diagnose",
+        "signal": "rca"
+      },
+      {
+        "id": "L4",
+        "label": "修复并复测",
+        "actor": "研发",
+        "action": "fix",
+        "signal": "fix-deployed"
+      },
+      {
+        "id": "L5",
+        "label": "复盘归档",
+        "actor": "SRE",
+        "action": "review",
+        "signal": "postmortem"
+      }
+    ],
+    "back_edges": [
+      {
+        "from": "L5",
+        "to": "L1",
+        "condition": "同类告警 7 天内复发≥3 次",
+        "lag": "7d"
+      },
+      {
+        "from": "L2",
+        "to": "L1",
+        "condition": "5 分钟未确认则升级",
+        "lag": "5m"
+      }
+    ],
+    "exit_conditions": [
+      "根因修复且 14 天无复发"
+    ]
+  }
+}

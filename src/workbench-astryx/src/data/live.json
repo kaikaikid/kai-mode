@@ -1,0 +1,292 @@
+{
+  "ok": true,
+  "source": "boards\\kai-mode\\board.db",
+  "configSource": "boards\\kai-mode\\board.config.json",
+  "degraded": "board.json 解析失败：[Errno 13] Permission denied: 'D:\\\\kaikaikid\\\\tools\\\\kai-mode\\\\boards\\\\kai-mode\\\\board.json'",
+  "total": 32,
+  "openTotal": 12,
+  "closedTotal": 20,
+  "lanes": [
+    {
+      "key": "queued",
+      "label": "排队",
+      "count": 11,
+      "cards": [
+        {
+          "no": "（无票号）",
+          "title": "T0 对账登记：3 个已落提交补记来源与结论",
+          "owner": "archivist",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T1 任务看板发布为 magpie artifact",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T2 术语表清退：98 行退役标记三分类",
+          "owner": "archivist",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T3 四域补 AI 行业通用触发词",
+          "owner": "architect",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T4 七场景落地 roles/scenes",
+          "owner": "architect",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T5 审查接入 open-code-review MCP",
+          "owner": "reviewer",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T6 四域命令入口注册",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "T7 ADR 索引收口与推送",
+          "owner": "coordinator",
+          "stage": "排队",
+          "updated": "2026-12-12 01:39",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚",
+          "owner": "architect",
+          "stage": "排队",
+          "updated": "2026-12-09 15:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针",
+          "owner": "architect",
+          "stage": "排队",
+          "updated": "2026-12-09 15:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-08 09:43",
+          "url": "",
+          "why": "",
+          "open": true
+        }
+      ]
+    },
+    {
+      "key": "flying",
+      "label": "施工中",
+      "count": 0,
+      "cards": []
+    },
+    {
+      "key": "review",
+      "label": "审查",
+      "count": 0,
+      "cards": []
+    },
+    {
+      "key": "to_ship",
+      "label": "待发货",
+      "count": 0,
+      "cards": []
+    },
+    {
+      "key": "closed",
+      "label": "已收尾",
+      "count": 20,
+      "cards": [
+        {
+          "no": "（无票号）",
+          "title": "0055 共享层旧称呼统一清理（范围与验收见 2026-12-08-shared-terminology-cleanup.md；本轮不施工）",
+          "owner": "architect",
+          "stage": "已收尾",
+          "updated": "2026-12-08 09:30",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-A 基线冻结与词汇表正本（T0-T1，AC 见 migration 计划）",
+          "owner": "architect",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-B 称呼翻转：AI 侧团长改队长、用户侧会长改团长（T2-T3，依赖 A）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-C 团队记忆层与副本翻面（T4-T5，依赖 B）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-D 装备层旧口径与输出契约泛用化（T6-T7，依赖 B）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-E 宿主私有化与脚本门禁（T8-T9，依赖 C-D）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "0054-F 投影重装与发布验收（T10，依赖 A-E）",
+          "owner": "reviewer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 02:48",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "T04 工服技能映射落表：补三缺口 + tool 白名单门禁",
+          "owner": "architect",
+          "stage": "已收尾",
+          "updated": "2026-12-08 01:53",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "T06 组装收层：11 层改三层 + 指纹生成化 + 编制撤销",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 01:53",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "T07 集成验收：六步同批落地 + 门禁收敛三类 + 全仓验证",
+          "owner": "reviewer",
+          "stage": "已收尾",
+          "updated": "2026-12-08 01:53",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "T02 默认入口口径统一：AGENTS/GLOSSARY 改鲨鱼妹唯一、删 primary",
+          "owner": "coordinator",
+          "stage": "已收尾",
+          "updated": "2026-12-07 09:55",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "T01 旧 ADR 补演变注：0042/0036/0034 指向 0053",
+          "owner": "writer",
+          "stage": "已收尾",
+          "updated": "2026-12-07 09:34",
+          "url": "",
+          "why": "",
+          "open": false
+        }
+      ]
+    }
+  ],
+  "offLanes": [
+    {
+      "key": "assigned",
+      "label": "已派未动",
+      "count": 1,
+      "cards": [
+        {
+          "no": "（无票号）",
+          "title": "B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）",
+          "owner": "architect",
+          "stage": "已派未动",
+          "updated": "2026-12-09 15:26",
+          "url": "",
+          "why": "已指派 agent（无施工中证据）",
+          "open": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "kanban",
+  "cn": "看板",
+  "support": "external",
+  "needs": [
+    "任务卡片与其状态列"
+  ],
+  "note": "看板：列定义 + 卡片 + WIP 限制；卡片状态用所属列表达，不额外造状态机。",
+  "fields": [
+    {
+      "name": "board",
+      "type": "string",
+      "meaning": "看板名（团队/迭代）",
+      "required": true
+    },
+    {
+      "name": "columns",
+      "type": "array<object>",
+      "meaning": "列：id、title、wip_limit、cards[]（id/title/owner/points/blocked/labels）",
+      "required": true
+    },
+    {
+      "name": "swimlane_by",
+      "type": "string",
+      "meaning": "泳道切分维度：team|priority|none",
+      "required": false
+    },
+    {
+      "name": "flow_metrics",
+      "type": "object",
+      "meaning": "流动指标：cycle_time_days、throughput_per_week、wip_current",
+      "required": false
+    }
+  ],
+  "sample": {
+    "board": "订单域 2026-Q1 迭代看板",
+    "columns": [
+      {
+        "id": "todo",
+        "title": "待办",
+        "wip_limit": 5,
+        "cards": [
+          {
+            "id": "CARD-11",
+            "title": "补订单超时告警",
+            "owner": "张工",
+            "points": 3,
+            "blocked": false,
+            "labels": [
+              "observability"
+            ]
+          },
+          {
+            "id": "CARD-12",
+            "title": "拆支付回调重试",
+            "owner": "李工",
+            "points": 5,
+            "blocked": false,
+            "labels": [
+              "pay"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doing",
+        "title": "进行中",
+        "wip_limit": 3,
+        "cards": [
+          {
+            "id": "CARD-08",
+            "title": "订单查询分页下推",
+            "owner": "王工",
+            "points": 8,
+            "blocked": true,
+            "labels": [
+              "perf"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "review",
+        "title": "待评审",
+        "wip_limit": 2,
+        "cards": []
+      },
+      {
+        "id": "done",
+        "title": "已完成",
+        "wip_limit": null,
+        "cards": [
+          {
+            "id": "CARD-03",
+            "title": "取消原因枚举",
+            "owner": "赵工",
+            "points": 2,
+            "blocked": false,
+            "labels": [
+              "api"
+            ]
+          }
+        ]
+      }
+    ],
+    "swimlane_by": "team",
+    "flow_metrics": {
+      "cycle_time_days": 4.2,
+      "throughput_per_week": 6,
+      "wip_current": 2
+    }
+  }
+}

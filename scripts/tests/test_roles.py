@@ -57,10 +57,10 @@ def repo_copy(tmp_path):
     # 派生体例门要看的两个落点也得在，否则假仓里门只会报「文件不在」
     (tmp_path / "docs").mkdir()
     shutil.copy2(REPO / "docs" / "eval-cases.md", tmp_path / "docs" / "eval-cases.md")
-    gold_dir = tmp_path / "core" / "skills" / "gold"
+    gold_dir = tmp_path / "skills" / "gold"
     (gold_dir / "references").mkdir(parents=True)
-    shutil.copy2(REPO / "core" / "skills" / "gold" / "SKILL.md", gold_dir / "SKILL.md")
-    shutil.copy2(REPO / "core" / "skills" / "gold" / "references" / "commands.md",
+    shutil.copy2(REPO / "skills" / "gold" / "SKILL.md", gold_dir / "SKILL.md")
+    shutil.copy2(REPO / "skills" / "gold" / "references" / "commands.md",
                  gold_dir / "references" / "commands.md")
     return tmp_path
 
@@ -160,7 +160,7 @@ def _slots_write(root, mutate):
 
 
 def _write_gold(root, text):
-    p = Path(root) / "core" / "skills" / "gold" / "SKILL.md"
+    p = Path(root) / "skills" / "gold" / "SKILL.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text, encoding="utf-8")
 
@@ -240,8 +240,8 @@ def test_role_boundary_gate_allows_engineer_diff_artifact(repo_copy):
 
 def test_role_entry_skill_is_archived():
     """ADR-0054 T8：role-entry 退役并移入隔离区，不再占安装面。"""
-    assert not (REPO / "core" / "skills" / "role-entry").exists()
-    archived = REPO / "core" / "skills" / ".retired" / "role-entry" / "SKILL.md"
+    assert not (REPO / "skills" / "role-entry").exists()
+    archived = REPO / "skills" / ".retired" / "role-entry" / "SKILL.md"
     assert archived.is_file()
     text = archived.read_text(encoding="utf-8")
     assert text.startswith("---\nname: role-entry\n")
@@ -285,7 +285,7 @@ def test_summary_derived_gate_catches_none_drift(repo_copy):
 
 def test_summary_derived_gate_catches_retired_family_variant(repo_copy):
     """退役标签的同族变体（「待拍板：」而非精确串「待拍板：无」）也要判红。"""
-    p = repo_copy / "core" / "skills" / "gold" / "SKILL.md"
+    p = repo_copy / "skills" / "gold" / "SKILL.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text("```markdown\n## 💰 一句话交差\n搞定~搞定~：x\n还欠着：y\n"
                  "等你拍板：z\n```\n\n待拍板：<事项>\n", encoding="utf-8")
@@ -294,7 +294,7 @@ def test_summary_derived_gate_catches_retired_family_variant(repo_copy):
 
 def test_summary_derived_gate_catches_markers_in_an_unsanctioned_file(repo_copy):
     """白名单外的文件里出现标记词要判红——否则会悄悄长出第二个家。"""
-    p = repo_copy / "core" / "skills" / "gold" / "references" / "drift.md"
+    p = repo_copy / "skills" / "gold" / "references" / "drift.md"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text("搞定~搞定~：随手写的\n", encoding="utf-8")
     assert _summary_derived_status(repo_copy) == "fail"

@@ -22,7 +22,7 @@
 | 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
-| 有文档在手要盘问计划 | `grill-with-docs` | 盘问的事实依据必须来自被引用的仓内文档，不许凭记忆 |
+| 有文档在手要盘问计划 | `grill-with-docs` | 本仓不引入（见第六节缺件登记）；改用 `grilling` 一次一问 ＋ `domain-modeling` 落 ADR 与术语两件 |
 | 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
@@ -44,7 +44,7 @@
 | 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
 |---|---|---|
 | 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
-| 想压力测试自己的思路 | `grilling` | 与 `grill-me` 择一，不连用两轮 |
+| 想压力测试自己的思路 | `grilling` | **一次只问一个问题**，该题必须带 2–4 个候选选项并以宿主原生单选表单弹出（Marvis 走 `ask_user`，Claude Code 走 `AskUserQuestion`），且表单**保留自由文字输入口**（末项「以上都不对，我自己说」或原生 Other，供用户自己补充想法，不许做成纯选项三选一）；禁一轮列整个 frontier、禁只发纯文字问题不给选项；与 `grill-me` 择一，不连用两轮 |
 | 会话要交给下一个 agent | `handoff` | 交接件落 `handoff/10-session`，槽位与命名走 `skills/kai-handoff` |
 | 讲个新技能 / 新概念 | `teach` | 本仓不引入（见第五节缺件登记）；要学写技能的用 `writing-for-agents` |
 | 有个决定自己答不了 | `to-questionnaire` | 问卷落 `handoff/50-comms`；问卷不代替裁决 |
@@ -139,6 +139,7 @@
 |---|---|---|
 | `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，改回按名调用并把本条降级为备注 |
 | `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；若日后确需面向用户逐段教学，再评估引入 |
+| `grill-with-docs`（上游有、本仓决定不引入） | 纯转发壳：正文只有「调 `grilling` 与 `domain-modeling` 两次」，无自有规范；两件按名调用即覆盖同一功能，ADR 判定口径见 `docs/governance/domains/documentation/rules/001-adr-three-gates.md` | 不再补；上游若把转发壳升级成带自有规范的正本，再评估引入 |
 
 ## 七、入口双轨（2026-12-05 已收口）
 

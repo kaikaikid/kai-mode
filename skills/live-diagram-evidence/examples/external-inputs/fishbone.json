@@ -1,0 +1,99 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "fishbone",
+  "cn": "鱼骨图",
+  "support": "external",
+  "needs": [
+    "问题与原因分类（人工归因）"
+  ],
+  "note": "因果归因是人工判断，必须写清「谁基于什么证据」把原因归到哪一类。",
+  "fields": [
+    {
+      "name": "effect",
+      "type": "object",
+      "meaning": "待分析的偏差/问题：id、label、baseline 对比基线、period 时间窗",
+      "required": true
+    },
+    {
+      "name": "categories",
+      "type": "array<object>",
+      "meaning": "原因大类：id、name（常用 人/机/料/法/环/测）、causes[]（id/label/weight）",
+      "required": true
+    },
+    {
+      "name": "evidence",
+      "type": "array<object>",
+      "meaning": "归因证据：cause 原因 id、support 证据位置、confidence=high|medium|low",
+      "required": true
+    },
+    {
+      "name": "actions",
+      "type": "array<object>",
+      "meaning": "对策：cause、action、owner、due",
+      "required": false
+    }
+  ],
+  "sample": {
+    "effect": {
+      "id": "E",
+      "label": "发布后 30 分钟内 5xx 峰值 3.1%",
+      "baseline": "近 30 天 5xx < 0.2%",
+      "period": "2026-01-12 10:00-10:30"
+    },
+    "categories": [
+      {
+        "id": "C1",
+        "name": "人（People）",
+        "causes": [
+          {
+            "id": "C1-1",
+            "label": "值班交接遗漏灰度观察项",
+            "weight": 0.4
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "name": "法（Method）",
+        "causes": [
+          {
+            "id": "C2-1",
+            "label": "灰度检查清单缺连接池水位",
+            "weight": 0.5
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "name": "机（Machine）",
+        "causes": [
+          {
+            "id": "C3-1",
+            "label": "db-01 连接数上限 100 未随实例扩容",
+            "weight": 0.6
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "cause": "C3-1",
+        "support": "监控快照 db-01 connections=100/100 于 10:04",
+        "confidence": "high"
+      },
+      {
+        "cause": "C2-1",
+        "support": "checklist v2.3 无连接池条目",
+        "confidence": "medium"
+      }
+    ],
+    "actions": [
+      {
+        "cause": "C3-1",
+        "action": "连接池上限随副本数线性扩容",
+        "owner": "SRE",
+        "due": "2026-01-20"
+      }
+    ]
+  }
+}

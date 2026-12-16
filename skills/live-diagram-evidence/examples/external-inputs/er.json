@@ -1,0 +1,117 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "er",
+  "cn": "ER 图",
+  "support": "external",
+  "needs": [
+    "实体、主键、外键定义（DDL 或 ORM）"
+  ],
+  "note": "实体-联系模型：实体、属性（主键/外键）、联系基数与是否标识联系。",
+  "fields": [
+    {
+      "name": "entities",
+      "type": "array<object>",
+      "meaning": "实体：name、attributes[]（name/type/pk/fk）、weak 弱实体标记",
+      "required": true
+    },
+    {
+      "name": "relations",
+      "type": "array<object>",
+      "meaning": "联系：from 实体、to 实体、cardinality=one-to-one|one-to-many|many-to-one|many-to-many、identifying 是否标识联系、label 动宾短语",
+      "required": true
+    },
+    {
+      "name": "inheritance",
+      "type": "array<object>",
+      "meaning": "继承：parent 父实体、child 子实体、strategy",
+      "required": false
+    },
+    {
+      "name": "cardinality_notes",
+      "type": "array<object>",
+      "meaning": "基数说明：relation 联系 id、rule 业务规则原文",
+      "required": false
+    }
+  ],
+  "sample": {
+    "entities": [
+      {
+        "name": "Customer",
+        "weak": false,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "pk": true
+          },
+          {
+            "name": "phone",
+            "type": "varchar(20)",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "name": "Order",
+        "weak": false,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "pk": true
+          },
+          {
+            "name": "customerId",
+            "type": "uuid",
+            "fk": "Customer.id"
+          },
+          {
+            "name": "placedAt",
+            "type": "timestamp",
+            "pk": false
+          }
+        ]
+      },
+      {
+        "name": "OrderLine",
+        "weak": true,
+        "attributes": [
+          {
+            "name": "orderId",
+            "type": "uuid",
+            "pk": true,
+            "fk": "Order.id"
+          },
+          {
+            "name": "lineNo",
+            "type": "int",
+            "pk": true
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "Order",
+        "to": "Customer",
+        "cardinality": "many-to-one",
+        "identifying": false,
+        "label": "下单人"
+      },
+      {
+        "from": "OrderLine",
+        "to": "Order",
+        "cardinality": "many-to-one",
+        "identifying": true,
+        "label": "所属订单"
+      }
+    ],
+    "inheritance": [],
+    "cardinality_notes": [
+      {
+        "relation": "Order-Customer",
+        "rule": "一个客户可下多单，一单只属一个客户"
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@ import runpy
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TARGET = os.path.join(HERE, "..", "core", "skills", "kai-handoff", "scripts", "handoff-board.py")
+TARGET = os.path.join(HERE, "..", "skills", "kai-handoff", "scripts", "handoff-board.py")
 if not os.path.isfile(TARGET):
     raise SystemExit(f"缺实现：{TARGET}")
 sys.argv[0] = TARGET

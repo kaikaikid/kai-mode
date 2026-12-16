@@ -1,0 +1,106 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "story-map",
+  "cn": "故事地图",
+  "support": "external",
+  "needs": [
+    "用户活动/任务/故事条目"
+  ],
+  "note": "故事地图：横向用户活动（骨架），纵向按发布切片排列用户故事。",
+  "fields": [
+    {
+      "name": "backbone",
+      "type": "array<object>",
+      "meaning": "活动骨架：id、name、order 顺序",
+      "required": true
+    },
+    {
+      "name": "tasks",
+      "type": "array<object>",
+      "meaning": "任务：id、activity 所属活动、name",
+      "required": true
+    },
+    {
+      "name": "stories",
+      "type": "array<object>",
+      "meaning": "故事：id、activity、task、title、release=R1|R2、priority、estimate",
+      "required": true
+    },
+    {
+      "name": "personas",
+      "type": "array<object>",
+      "meaning": "角色：id、name、activity 覆盖",
+      "required": false
+    }
+  ],
+  "sample": {
+    "backbone": [
+      {
+        "id": "A1",
+        "name": "浏览商品",
+        "order": 1
+      },
+      {
+        "id": "A2",
+        "name": "下单支付",
+        "order": 2
+      },
+      {
+        "id": "A3",
+        "name": "售后处理",
+        "order": 3
+      }
+    ],
+    "tasks": [
+      {
+        "id": "T1",
+        "activity": "A1",
+        "name": "筛选"
+      },
+      {
+        "id": "T2",
+        "activity": "A2",
+        "name": "支付"
+      }
+    ],
+    "stories": [
+      {
+        "id": "US-1",
+        "activity": "A1",
+        "task": "T1",
+        "title": "按价格区间筛选",
+        "release": "R1",
+        "priority": 1,
+        "estimate": 3
+      },
+      {
+        "id": "US-2",
+        "activity": "A2",
+        "task": "T2",
+        "title": "对公转账支付",
+        "release": "R1",
+        "priority": 1,
+        "estimate": 8
+      },
+      {
+        "id": "US-3",
+        "activity": "A3",
+        "task": null,
+        "title": "自助申请退款",
+        "release": "R2",
+        "priority": 2,
+        "estimate": 5
+      }
+    ],
+    "personas": [
+      {
+        "id": "P1",
+        "name": "企业行政",
+        "activity": [
+          "A1",
+          "A2"
+        ]
+      }
+    ]
+  }
+}

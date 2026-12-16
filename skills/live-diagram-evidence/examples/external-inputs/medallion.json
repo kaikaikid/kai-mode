@@ -1,0 +1,100 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "medallion",
+  "cn": "数据湖分层图",
+  "support": "external",
+  "needs": [
+    "bronze/silver/gold 等分层与存储位置"
+  ],
+  "note": "数据湖分层（bronze/silver/gold）：每层写存储位置与保留期，层间流动写 data-flow。",
+  "fields": [
+    {
+      "name": "layers",
+      "type": "array<object>",
+      "meaning": "分层：name=bronze|silver|gold、data-storage 存储路径/格式、retention 保留期、objects[]（name/format/partition_by）",
+      "required": true
+    },
+    {
+      "name": "flows",
+      "type": "array<object>",
+      "meaning": "层间流动：from、to、data-flow 作业名或频率、data-storage 落地格式、transform 转换要点",
+      "required": true
+    },
+    {
+      "name": "quality_rules",
+      "type": "array<object>",
+      "meaning": "质量规则：layer、rule、severity",
+      "required": false
+    }
+  ],
+  "sample": {
+    "layers": [
+      {
+        "name": "bronze",
+        "data-storage": "s3://lake/bronze/orders",
+        "retention": "400d",
+        "objects": [
+          {
+            "name": "orders_raw",
+            "format": "parquet",
+            "partition_by": [
+              "dt",
+              "hour"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "silver",
+        "data-storage": "s3://lake/silver/orders",
+        "retention": "2y",
+        "objects": [
+          {
+            "name": "orders_clean",
+            "format": "iceberg",
+            "partition_by": [
+              "dt"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "gold",
+        "data-storage": "s3://lake/gold/dws",
+        "retention": "5y",
+        "objects": [
+          {
+            "name": "dws_orders_daily",
+            "format": "iceberg",
+            "partition_by": [
+              "dt"
+            ]
+          }
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "from": "bronze.orders_raw",
+        "to": "silver.orders_clean",
+        "data-flow": "etl-hourly",
+        "data-storage": "iceberg",
+        "transform": "去重 + 类型收敛 + 脏数据入死信"
+      },
+      {
+        "from": "silver.orders_clean",
+        "to": "gold.dws_orders_daily",
+        "data-flow": "etl-daily",
+        "data-storage": "iceberg",
+        "transform": "按客户/渠道聚合"
+      }
+    ],
+    "quality_rules": [
+      {
+        "layer": "silver",
+        "rule": "order_id 非空且唯一",
+        "severity": "block"
+      }
+    ]
+  }
+}

@@ -28,6 +28,8 @@ def test_residue_file_turns_gate_red_and_lists_position(tmp_path):
     (root / "core" / "skills" / "alpha" / "notes.md").write_text(
         "第一行干净。\n读取 .ai/router.md 的登记面，主树在 kai-vass。\n", encoding="utf-8")
     # legacy 名来自别名表（ADR-0049 D9），且没在 data_face 登记 ⇒ 红点要逐处点名到行。
+    # 断言里的 core/skills/alpha/notes.md 是上面在 tmp_path 临时仓里铺的夹具路径，
+    # 不是本仓真实目录（本仓正本只住 skills/），这里验的是「点名格式」不是「目录存在」。
     write_aliases(root)
     rc, data = run_doctor(root)
     assert rc == 1

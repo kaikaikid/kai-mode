@@ -54,6 +54,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "goals",
+    "oneLine": "委托榜：长期目标的唯一正本入口。",
+    "trigger": "—",
+    "command": "",
+    "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "gold",
     "oneLine": "鲨鱼妹的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
     "trigger": "默认入口；/gold；说「开工」「发货」「清理脏文件」",
@@ -139,6 +149,16 @@ window.KAI_SKILLS = [
     "trigger": "—",
     "command": "/paladin",
     "version": "0.2.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "priest",
+    "oneLine": "牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。",
+    "trigger": "—",
+    "command": "",
+    "version": "0.1.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -406,7 +426,7 @@ window.KAI_SKILLS = [
     "pluginId": "engine",
     "skill": "cast-route",
     "oneLine": "把「这件事让哪个模型来做」变成一次路由：按四域（warrior／druid／hunter／paladin）选本机已装的助手， 用 kai-mode 的场景卡把任务包成对方能独立做的一轮对话，再把结果交回主会话核实。",
-    "trigger": "/cast-route、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」",
+    "trigger": "/cast-route、「让 GPT 审一下」「也让另一个模型出一份方案」「这块交给 Codex 做」「问问另一个模型」 <!-- canon:allow-host -->",
     "command": "",
     "version": "0.1.0"
   },
@@ -419,6 +439,16 @@ window.KAI_SKILLS = [
     "trigger": "由鲨鱼妹调用；说「开个 run」「跑起来」",
     "command": "",
     "version": "0.9.1"
+  },
+  {
+    "group": "执行内核",
+    "plugin": "执行内核",
+    "pluginId": "engine",
+    "skill": "live-diagram-evidence",
+    "oneLine": "画涉及真实代码结构的图之前，先在证据层落地：冻结 revision、记相对路径与符号行区间、算行区间 sha256（Python、TS/JS、Java、Go、Rust），再把证据映射到 diagram-design 的…",
+    "trigger": "按真实代码画图、图上每个框要能指回源码、架构图要可追溯、代码改了图怎么保鲜、证据驱动的图表、requirement traceability、54 种图型映射、外部输入模板、图漂移…",
+    "command": "",
+    "version": "1.2.0"
   },
   {
     "group": "执行内核",

@@ -1,0 +1,147 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "service-blueprint",
+  "cn": "服务蓝图",
+  "support": "external",
+  "needs": [
+    "用户行为、前台触点、后台流程、支撑系统四层内容"
+  ],
+  "note": "服务蓝图四层：用户行为 / 前台触点 / 后台流程 / 支撑系统，按阶段列对齐。",
+  "fields": [
+    {
+      "name": "data-diagram-type",
+      "type": "string",
+      "meaning": "固定为 service-blueprint",
+      "required": true
+    },
+    {
+      "name": "stages",
+      "type": "array<object>",
+      "meaning": "阶段列：id、name、data-stage 阶段键",
+      "required": true
+    },
+    {
+      "name": "lanes",
+      "type": "array<object>",
+      "meaning": "层：data-layer=user-action|frontstage|backstage|support、data-role=lane、label、items[]（data-name/data-stage/data-focal/data-role）",
+      "required": true
+    },
+    {
+      "name": "pain_points",
+      "type": "array<object>",
+      "meaning": "断点：stage 阶段、layer 层、note",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-diagram-type": "service-blueprint",
+    "stages": [
+      {
+        "id": "S1",
+        "name": "下单",
+        "data-stage": "S1"
+      },
+      {
+        "id": "S2",
+        "name": "支付",
+        "data-stage": "S2"
+      },
+      {
+        "id": "S3",
+        "name": "履约",
+        "data-stage": "S3"
+      }
+    ],
+    "lanes": [
+      {
+        "data-layer": "user-action",
+        "data-role": "lane",
+        "label": "用户行为",
+        "items": [
+          {
+            "data-name": "挑选商品",
+            "data-stage": "S1",
+            "data-focal": true,
+            "data-role": "item"
+          },
+          {
+            "data-name": "扫码付款",
+            "data-stage": "S2",
+            "data-focal": false,
+            "data-role": "item"
+          }
+        ]
+      },
+      {
+        "data-layer": "frontstage",
+        "data-role": "lane",
+        "label": "前台触点",
+        "items": [
+          {
+            "data-name": "商品详情页",
+            "data-stage": "S1",
+            "data-focal": false,
+            "data-role": "item"
+          },
+          {
+            "data-name": "收银台",
+            "data-stage": "S2",
+            "data-focal": true,
+            "data-role": "item"
+          }
+        ]
+      },
+      {
+        "data-layer": "backstage",
+        "data-role": "lane",
+        "label": "后台流程",
+        "items": [
+          {
+            "data-name": "库存预占",
+            "data-stage": "S1",
+            "data-focal": false,
+            "data-role": "item"
+          },
+          {
+            "data-name": "支付回调对账",
+            "data-stage": "S2",
+            "data-focal": false,
+            "data-role": "item"
+          },
+          {
+            "data-name": "仓储拣货",
+            "data-stage": "S3",
+            "data-focal": false,
+            "data-role": "item"
+          }
+        ]
+      },
+      {
+        "data-layer": "support",
+        "data-role": "lane",
+        "label": "支撑系统",
+        "items": [
+          {
+            "data-name": "库存中心",
+            "data-stage": "S1",
+            "data-focal": false,
+            "data-role": "item"
+          },
+          {
+            "data-name": "支付网关",
+            "data-stage": "S2",
+            "data-focal": false,
+            "data-role": "item"
+          }
+        ]
+      }
+    ],
+    "pain_points": [
+      {
+        "stage": "S2",
+        "layer": "frontstage",
+        "note": "付款失败无重试引导"
+      }
+    ]
+  }
+}

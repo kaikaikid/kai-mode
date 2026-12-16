@@ -1,0 +1,176 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "schedule-network",
+  "cn": "进度网络图",
+  "support": "external",
+  "needs": [
+    "任务工期（ES/EF/LS/LF 需要工期数据）"
+  ],
+  "note": "AON 进度网络：任务工期 + 依赖 + 关键路径；ES/EF/LS/LF 由工期与依赖推出后填入。",
+  "fields": [
+    {
+      "name": "data-diagram-type",
+      "type": "string",
+      "meaning": "固定为 schedule-network",
+      "required": true
+    },
+    {
+      "name": "data-time-unit",
+      "type": "string",
+      "meaning": "时间单位：day|week|hour",
+      "required": true
+    },
+    {
+      "name": "data-project-duration",
+      "type": "number",
+      "meaning": "项目总工期（与 time-unit 一致）",
+      "required": true
+    },
+    {
+      "name": "data-schedule-origin",
+      "type": "object",
+      "meaning": "起点：task 起始任务 id、at 起点日期",
+      "required": true
+    },
+    {
+      "name": "tasks",
+      "type": "array<object>",
+      "meaning": "任务：data-task-id、data-task-name、data-duration 工期、data-rank 层级、data-critical 是否关键路径、data-diagram-role=node、data-schedule-field{ES,EF,LS,LF}",
+      "required": true
+    },
+    {
+      "name": "links",
+      "type": "array<object>",
+      "meaning": "依赖：data-from、data-to、data-schedule-link=finish-to-start|start-to-start、data-diagram-role=edge",
+      "required": true
+    },
+    {
+      "name": "data-schedule-summary",
+      "type": "object",
+      "meaning": "汇总：critical_path[] 关键路径任务序列、float_total 总浮动",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-diagram-type": "schedule-network",
+    "data-time-unit": "day",
+    "data-project-duration": 18,
+    "data-schedule-origin": {
+      "task": "T1",
+      "at": "2026-01-05"
+    },
+    "tasks": [
+      {
+        "data-task-id": "T1",
+        "data-task-name": "需求冻结",
+        "data-duration": 2,
+        "data-rank": 0,
+        "data-critical": true,
+        "data-diagram-role": "node",
+        "data-schedule-field": {
+          "ES": 0,
+          "EF": 2,
+          "LS": 0,
+          "LF": 2
+        }
+      },
+      {
+        "data-task-id": "T2",
+        "data-task-name": "接口开发",
+        "data-duration": 8,
+        "data-rank": 1,
+        "data-critical": true,
+        "data-diagram-role": "node",
+        "data-schedule-field": {
+          "ES": 2,
+          "EF": 10,
+          "LS": 2,
+          "LF": 10
+        }
+      },
+      {
+        "data-task-id": "T3",
+        "data-task-name": "前端联调",
+        "data-duration": 5,
+        "data-rank": 1,
+        "data-critical": false,
+        "data-diagram-role": "node",
+        "data-schedule-field": {
+          "ES": 2,
+          "EF": 7,
+          "LS": 5,
+          "LF": 10
+        }
+      },
+      {
+        "data-task-id": "T4",
+        "data-task-name": "回归测试",
+        "data-duration": 6,
+        "data-rank": 2,
+        "data-critical": true,
+        "data-diagram-role": "node",
+        "data-schedule-field": {
+          "ES": 10,
+          "EF": 16,
+          "LS": 10,
+          "LF": 16
+        }
+      },
+      {
+        "data-task-id": "T5",
+        "data-task-name": "上线",
+        "data-duration": 2,
+        "data-rank": 3,
+        "data-critical": true,
+        "data-diagram-role": "node",
+        "data-schedule-field": {
+          "ES": 16,
+          "EF": 18,
+          "LS": 16,
+          "LF": 18
+        }
+      }
+    ],
+    "links": [
+      {
+        "data-from": "T1",
+        "data-to": "T2",
+        "data-schedule-link": "finish-to-start",
+        "data-diagram-role": "edge"
+      },
+      {
+        "data-from": "T1",
+        "data-to": "T3",
+        "data-schedule-link": "finish-to-start",
+        "data-diagram-role": "edge"
+      },
+      {
+        "data-from": "T2",
+        "data-to": "T4",
+        "data-schedule-link": "finish-to-start",
+        "data-diagram-role": "edge"
+      },
+      {
+        "data-from": "T3",
+        "data-to": "T4",
+        "data-schedule-link": "finish-to-start",
+        "data-diagram-role": "edge"
+      },
+      {
+        "data-from": "T4",
+        "data-to": "T5",
+        "data-schedule-link": "finish-to-start",
+        "data-diagram-role": "edge"
+      }
+    ],
+    "data-schedule-summary": {
+      "critical_path": [
+        "T1",
+        "T2",
+        "T4",
+        "T5"
+      ],
+      "float_total": 3
+    }
+  }
+}

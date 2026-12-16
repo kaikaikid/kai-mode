@@ -1,0 +1,106 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "flowchart",
+  "cn": "流程图",
+  "support": "external",
+  "needs": [
+    "决策点与分支条件（代码里只有 import 图，没有业务流程）"
+  ],
+  "note": "业务流程的决策骨架：节点只需 kind + label，分支条件必须写在边上。",
+  "fields": [
+    {
+      "name": "nodes",
+      "type": "array<object>",
+      "meaning": "节点：id、kind=start|end|process|decision|subprocess、label、owner 承办人",
+      "required": true
+    },
+    {
+      "name": "edges",
+      "type": "array<object>",
+      "meaning": "连线：from、to、condition=是|否|其它判定文本、label 边上的文字",
+      "required": true
+    },
+    {
+      "name": "notes",
+      "type": "array<object>",
+      "meaning": "备注：for 节点 id、text",
+      "required": false
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "meaning": "流程依据：制度文件/需求单编号（可选）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "start",
+        "label": "收到工单",
+        "owner": "客服"
+      },
+      {
+        "id": "check",
+        "kind": "decision",
+        "label": "是否影响线上？",
+        "owner": "值班"
+      },
+      {
+        "id": "hotfix",
+        "kind": "process",
+        "label": "走紧急变更",
+        "owner": "研发"
+      },
+      {
+        "id": "backlog",
+        "kind": "process",
+        "label": "进入常规排期",
+        "owner": "产品"
+      },
+      {
+        "id": "end",
+        "kind": "end",
+        "label": "工单关闭",
+        "owner": "客服"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "check",
+        "condition": null
+      },
+      {
+        "from": "check",
+        "to": "hotfix",
+        "condition": "是",
+        "label": "是"
+      },
+      {
+        "from": "check",
+        "to": "backlog",
+        "condition": "否",
+        "label": "否"
+      },
+      {
+        "from": "hotfix",
+        "to": "end",
+        "condition": null
+      },
+      {
+        "from": "backlog",
+        "to": "end",
+        "condition": null
+      }
+    ],
+    "notes": [
+      {
+        "for": "hotfix",
+        "text": "紧急变更需双人审批"
+      }
+    ],
+    "source": "SOP-OPS-007 v3"
+  }
+}

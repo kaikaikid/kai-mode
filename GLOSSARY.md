@@ -93,6 +93,10 @@
 
 ## 任务与交付
 
+- **委托榜（goals）**：长期目标的唯一正本，住 `docs/governance/goals.md`。一条目标占一行六列
+  （ID／目标／状态／验收／下一步／ADR），只写「要什么」，做法与证据一律给指针；收口由技能 `goals` 管。
+- **委托板**：`gold` 的入口接委托段（收委托、定域、发首票）。它是流程入口，不是目标清单；
+  目标清单叫委托榜，两者不混用。
 - **票**：GitHub Issue；AC、边界、验证命令与状态评论的唯一事实源。
 - **执行内核**：把一张票推到交付的那层机制（技能 `fleet`，代码 `engine/coding/`）。
   它没有比喻名；旧文档里的「舰队／星际穿越剧本／V2 监工」都指它，按历史件读。 <!-- canon:allow-retired -->
@@ -208,3 +212,9 @@
 - **astryx 工作台**：新工作台页默认走 astryx React（独立项目目录、模板起架、单文件打包、官方通道发布），流程正本是 `skills/ui-workbench-astryx/SKILL.md`。
 - **强调色**：accent = ochre（`#96702A`，白底 4.52:1）；lilac 只标记 AI 产出，不并行第二套强调色。
 - **令牌派生**：astryx 主题从 `ui/tokens.css` 派生（映射见 `docs/governance/domains/design-ui/tokens-derivation.md`），不两套并行。
+- **统一框架**：单一外壳（`src/workbench-astryx/src/shell.tsx`）＋共享区块（`src/ui/blocks.tsx`）；页面不自带导航、顶栏或主题切换。决策见 ADR-0061。
+- **区块**：内容的最小单元（页头、区块、提示条、键值表、步骤、代码、折叠、入口卡）；页面只由区块组成。
+- **真源取数**：页面数字只来自 `registry.json` 与 `ui/pages.json` 的构建期注入（`scripts/gen-data.mjs` → `src/data/generated.ts`），不手写。
+- **现场页**：依赖本机进程、数据实时变化的页面（结构快照、记忆控制台、中控台、看板）；工作台给入口卡或原生摘要，不整页内嵌。
+- **信息栏**：三栏最右一栏；只放正文没有的可操作信息，无内容即折叠。
+- **刷新守护**：30 分钟低频重建，哈希不变则跳过；`refresh-watch.pause` 暂停；由启动项 VBS 拉起。

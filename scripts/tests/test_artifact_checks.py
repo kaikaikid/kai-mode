@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""artifact 域两项门禁的判据测试：artifact-fresh 与 fact-sync（T18）。"""
+"""artifact 域门禁的判据测试：fact-sync（T18）。
+
+artifact-fresh 已于 2026-12-16 移除（页面退役、仓内无发布通道），判据与测例一并删掉。
+"""
 
 from __future__ import annotations
 
 import json
 import os
-import time
-
-import pytest
 
 from doctorlib import checks_artifact as ca
 
@@ -60,12 +60,6 @@ def _fake_repo(
     return root
 
 
-def _publish(home, aid, updated):
-    os.makedirs(os.path.join(home, aid), exist_ok=True)
-    _write(os.path.join(home, aid, "meta.json"), json.dumps({"id": aid, "updated": updated}))
-    _write(os.path.join(home, aid, "index.html"), "<html>ok</html>")
-
-
 def test_fact_sync_green_on_this_repo():
     """本仓手册与正本同源：技能数、插件数、ADR、默认入口都该对上。"""
     repo = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -99,51 +93,3 @@ def test_fact_sync_red_when_adr_index_behind(tmp_path, monkeypatch):
     status, detail = ca.chk_fact_sync(repo)
     assert status == "fail"
     assert "ADR" in detail
-
-
-def test_artifact_fresh_skip_without_local_artifacts(tmp_path, monkeypatch):
-    """本机没装 magpie artifacts：不硬判红，跳过。"""
-    monkeypatch.setenv(ca.ARTIFACT_HOME_ENV, str(tmp_path / "nope"))
-    status, detail = ca.chk_artifact_fresh(str(tmp_path))
-    assert status == "skip"
-    assert "artifacts" in detail
-
-
-def test_artifact_fresh_red_when_source_newer(tmp_path, monkeypatch):
-    """源文件比发布时刻新：改了没重发，判红。"""
-    home = tmp_path / "artifacts"
-    monkeypatch.setenv(ca.ARTIFACT_HOME_ENV, str(home))
-    monkeypatch.setattr(ca, "ARTIFACT_SOURCES", {"abc": "console/dist/kai-console.html"})
-    repo = tmp_path / "repo"
-    _write(str(repo / "console" / "dist" / "kai-console.html"), "<html>new</html>")
-    _publish(str(home), "abc", "2020-01-01T00:00:00.000Z")
-    status, detail = ca.chk_artifact_fresh(str(repo))
-    assert status == "fail"
-    assert "没重发" in detail
-
-
-def test_artifact_fresh_green_when_published_after_source(tmp_path, monkeypatch):
-    """发布晚于源改动：同代，绿。"""
-    home = tmp_path / "artifacts"
-    monkeypatch.setenv(ca.ARTIFACT_HOME_ENV, str(home))
-    monkeypatch.setattr(ca, "ARTIFACT_SOURCES", {"abc": "console/dist/kai-console.html"})
-    repo = tmp_path / "repo"
-    src = repo / "console" / "dist" / "kai-console.html"
-    _write(str(src), "<html>snapshot</html>")
-    later = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(os.path.getmtime(str(src)) + 60))
-    _publish(str(home), "abc", later)
-    status, detail = ca.chk_artifact_fresh(str(repo))
-    assert status == "ok", detail
-
-
-def test_artifact_fresh_red_when_artifact_never_published(tmp_path, monkeypatch):
-    """登记的 artifact 本机没有这一版：判红，不许当绿。"""
-    home = tmp_path / "artifacts"
-    os.makedirs(home, exist_ok=True)
-    monkeypatch.setenv(ca.ARTIFACT_HOME_ENV, str(home))
-    monkeypatch.setattr(ca, "ARTIFACT_SOURCES", {"ghost": "console/dist/kai-console.html"})
-    repo = tmp_path / "repo"
-    _write(str(repo / "console" / "dist" / "kai-console.html"), "<html>x</html>")
-    status, detail = ca.chk_artifact_fresh(str(repo))
-    assert status == "fail"
-    assert "ghost" in detail

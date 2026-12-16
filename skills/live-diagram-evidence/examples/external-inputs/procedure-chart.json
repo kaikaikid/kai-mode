@@ -1,0 +1,226 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "procedure-chart",
+  "cn": "流程规程图",
+  "support": "external",
+  "needs": [
+    "流程步骤、承办角色、表单文书、时限与距离"
+  ],
+  "note": "行政/作业规程：步骤 × 承办角色 × 表单文书 × 时限与距离；符号与图例按规程原文映射。",
+  "fields": [
+    {
+      "name": "data-diagram",
+      "type": "string",
+      "meaning": "固定为 procedure-chart",
+      "required": true
+    },
+    {
+      "name": "columns",
+      "type": "array<object>",
+      "meaning": "阶段列：data-proc-column 序号、data-proc-column-id 列 id、data-proc-column-label 列名、data-proc-role 承办角色",
+      "required": true
+    },
+    {
+      "name": "steps",
+      "type": "array<object>",
+      "meaning": "步骤：data-proc-step 步骤 id、data-proc-kind=start|process|decision|end、data-proc-role 承办角色、data-proc-artifact 表单/文书、data-proc-track 轨道、data-proc-column 所属列、data-proc-at [x,y] 手工定位（可省略）、data-proc-illustrative 是否示意、data-block-id 所属块",
+      "required": true
+    },
+    {
+      "name": "connectors",
+      "type": "array<object>",
+      "meaning": "连接：data-proc-connector id、data-proc-connector-id 契约 id、data-from、data-to、data-role=flow|reject",
+      "required": true
+    },
+    {
+      "name": "labels",
+      "type": "array<object>",
+      "meaning": "连接标注：data-proc-label 文本、data-proc-label-for 目标连接 id",
+      "required": false
+    },
+    {
+      "name": "symbols",
+      "type": "array<object>",
+      "meaning": "符号：data-proc-symbol 符号名、data-proc-legend 图例文本",
+      "required": false
+    },
+    {
+      "name": "blocks",
+      "type": "array<object>",
+      "meaning": "块/泳道：data-block-id、data-block-name、data-block-parent",
+      "required": false
+    },
+    {
+      "name": "trace",
+      "type": "array<object>",
+      "meaning": "文书流转：data-proc-trace-id、data-proc-trace-of 步骤、data-proc-source 来源文书、data-proc-target-artifact 目标文书",
+      "required": false
+    },
+    {
+      "name": "metrics",
+      "type": "array<object>",
+      "meaning": "时限与距离：data-proc-step、data-proc-elapsed-min 耗时分钟、data-proc-distance-m 物理距离米、data-proc-copies 份数、data-proc-disposition 处置（归档/留存）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-diagram": "procedure-chart",
+    "columns": [
+      {
+        "data-proc-column": 1,
+        "data-proc-column-id": "submit",
+        "data-proc-column-label": "受理",
+        "data-proc-role": "窗口"
+      },
+      {
+        "data-proc-column": 2,
+        "data-proc-column-id": "review",
+        "data-proc-column-label": "审核",
+        "data-proc-role": "业务科室"
+      },
+      {
+        "data-proc-column": 3,
+        "data-proc-column-id": "issue",
+        "data-proc-column-label": "出证",
+        "data-proc-role": "制证室"
+      }
+    ],
+    "steps": [
+      {
+        "data-proc-step": "S1",
+        "data-proc-kind": "start",
+        "data-proc-role": "申请人",
+        "data-proc-artifact": "申请表",
+        "data-proc-track": "main",
+        "data-proc-column": 1,
+        "data-proc-at": [
+          80,
+          120
+        ],
+        "data-block-id": "B1",
+        "data-proc-illustrative": false
+      },
+      {
+        "data-proc-step": "S2",
+        "data-proc-kind": "process",
+        "data-proc-role": "窗口",
+        "data-proc-artifact": "受理回执",
+        "data-proc-track": "main",
+        "data-proc-column": 1,
+        "data-proc-at": [
+          80,
+          220
+        ],
+        "data-block-id": "B1",
+        "data-proc-illustrative": false
+      },
+      {
+        "data-proc-step": "S3",
+        "data-proc-kind": "decision",
+        "data-proc-role": "业务科室",
+        "data-proc-artifact": "审核意见",
+        "data-proc-track": "main",
+        "data-proc-column": 2,
+        "data-block-id": "B1",
+        "data-proc-illustrative": false
+      },
+      {
+        "data-proc-step": "S4",
+        "data-proc-kind": "end",
+        "data-proc-role": "制证室",
+        "data-proc-artifact": "证照",
+        "data-proc-track": "main",
+        "data-proc-column": 3,
+        "data-block-id": "B1",
+        "data-proc-illustrative": false
+      }
+    ],
+    "connectors": [
+      {
+        "data-proc-connector": "C1",
+        "data-proc-connector-id": "C1",
+        "data-from": "S1",
+        "data-to": "S2",
+        "data-role": "flow"
+      },
+      {
+        "data-proc-connector": "C2",
+        "data-proc-connector-id": "C2",
+        "data-from": "S2",
+        "data-to": "S3",
+        "data-role": "flow"
+      },
+      {
+        "data-proc-connector": "C3",
+        "data-proc-connector-id": "C3",
+        "data-from": "S3",
+        "data-to": "S4",
+        "data-role": "flow"
+      },
+      {
+        "data-proc-connector": "C4",
+        "data-proc-connector-id": "C4",
+        "data-from": "S3",
+        "data-to": "S2",
+        "data-role": "reject"
+      }
+    ],
+    "labels": [
+      {
+        "data-proc-label": "3 个工作日",
+        "data-proc-label-for": "C2"
+      },
+      {
+        "data-proc-label": "材料不齐退回",
+        "data-proc-label-for": "C4"
+      }
+    ],
+    "symbols": [
+      {
+        "data-proc-symbol": "document",
+        "data-proc-legend": "表单文书"
+      },
+      {
+        "data-proc-symbol": "decision",
+        "data-proc-legend": "审核判定"
+      }
+    ],
+    "blocks": [
+      {
+        "data-block-id": "B1",
+        "data-block-name": "主流程",
+        "data-block-parent": null
+      }
+    ],
+    "trace": [
+      {
+        "data-proc-trace-id": "T1",
+        "data-proc-trace-of": "S2",
+        "data-proc-source": "申请表",
+        "data-proc-target-artifact": "受理回执"
+      },
+      {
+        "data-proc-trace-id": "T2",
+        "data-proc-trace-of": "S4",
+        "data-proc-source": "审核意见",
+        "data-proc-target-artifact": "证照"
+      }
+    ],
+    "metrics": [
+      {
+        "data-proc-step": "S2",
+        "data-proc-elapsed-min": 15,
+        "data-proc-distance-m": 20,
+        "data-proc-copies": 2,
+        "data-proc-disposition": "回执交申请人"
+      },
+      {
+        "data-proc-step": "S3",
+        "data-proc-elapsed-min": 2880,
+        "data-proc-distance-m": 120,
+        "data-proc-copies": 1,
+        "data-proc-disposition": "归档 10 年"
+      }
+    ]
+  }
+}

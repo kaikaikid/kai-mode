@@ -1,0 +1,96 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "dp-security-matrix",
+  "cn": "数据平台安全矩阵",
+  "support": "external",
+  "needs": [
+    "角色 × 资源权限矩阵"
+  ],
+  "note": "角色 × 资源权限矩阵；每格用 data-flow 表达允许的数据流动方向与粒度。",
+  "fields": [
+    {
+      "name": "roles",
+      "type": "array<object>",
+      "meaning": "角色：id、name、source=ldap|manual、owner",
+      "required": true
+    },
+    {
+      "name": "resources",
+      "type": "array<object>",
+      "meaning": "资源：id、name、kind=table|topic|dataset|api、classification=public|internal|PII|secret",
+      "required": true
+    },
+    {
+      "name": "cells",
+      "type": "array<object>",
+      "meaning": "权限格：role 角色 id、resource 资源 id、data-flow=deny|read|read-masked|read-aggregate|write|admin、scope 行/列级范围",
+      "required": true
+    },
+    {
+      "name": "policies",
+      "type": "array<object>",
+      "meaning": "控制项：control 控制名、applies_to[] 生效对象、evidence 审计证据位置",
+      "required": false
+    }
+  ],
+  "sample": {
+    "roles": [
+      {
+        "id": "analyst",
+        "name": "数据分析师",
+        "source": "ldap",
+        "owner": "数据治理组"
+      },
+      {
+        "id": "dba",
+        "name": "数据库管理员",
+        "source": "ldap",
+        "owner": "基础架构组"
+      }
+    ],
+    "resources": [
+      {
+        "id": "pii_customer",
+        "name": "dw.pii_customer",
+        "kind": "table",
+        "classification": "PII"
+      },
+      {
+        "id": "topic_pay",
+        "name": "topic: pay.events",
+        "kind": "topic",
+        "classification": "internal"
+      }
+    ],
+    "cells": [
+      {
+        "role": "analyst",
+        "resource": "pii_customer",
+        "data-flow": "read-masked",
+        "scope": "column:phone->mask"
+      },
+      {
+        "role": "analyst",
+        "resource": "topic_pay",
+        "data-flow": "read-aggregate",
+        "scope": "window:1h"
+      },
+      {
+        "role": "dba",
+        "resource": "pii_customer",
+        "data-flow": "admin",
+        "scope": "all"
+      }
+    ],
+    "policies": [
+      {
+        "control": "列级脱敏",
+        "applies_to": [
+          "pii_customer.phone",
+          "pii_customer.id_card"
+        ],
+        "evidence": "audit/2026-01-dsar.md"
+      }
+    ]
+  }
+}

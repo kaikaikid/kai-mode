@@ -11,6 +11,7 @@
 import json
 import os
 import sqlite3
+import time
 
 BOARD_DIR_REL = os.path.join("boards", "kai-mode")
 DB_REL = os.path.join(BOARD_DIR_REL, "board.db")
@@ -62,27 +63,47 @@ def _stages(cfg):
     return (stages or list(DEFAULT_STAGES)), (off or list(DEFAULT_OFF_CHAIN))
 
 
+# 采集进程（写 boards/*/board.db）与本通道（只读）并发时，只读打开会短时撞锁：
+# 一次写事务可能超过 connect 的 busy 等待，直接放弃就会把 47 张票数成 0，页面写
+# 「看板数据取不到」。这里重试的只是「瞬时锁」，重试用尽仍读不到就照实报原因，
+# 不拿旧快照、也不拿 0 冒充。
+LOCK_RETRY = 3
+LOCK_WAIT = 0.4
+
+
+def _transient(exc):
+    """是不是瞬时锁／句柄问题（只读打开与采集写入撞车时会抛这几类）。"""
+    text = str(exc).lower()
+    return ("locked" in text or "busy" in text or "unable to open" in text
+            or "disk i/o" in text)
+
+
 def _flights(root):
     """只读打开 board.db 取全量票。返回 (rows, why)。"""
     path = os.path.join(root, DB_REL)
     if not os.path.exists(path):
         return None, "看板库不在（%s），先跑一次采集" % DB_REL
     uri = "file:%s?mode=ro" % path.replace("\\", "/").replace("?", "%3f").replace("#", "%23")
-    try:
-        conn = sqlite3.connect(uri, uri=True, timeout=4.0)
-    except Exception as exc:
-        return None, "看板库打不开：%s" % exc
-    try:
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA query_only = 1")
-        # 排序三键钉死（stage、更新时间、uid）：同一时刻的票也有固定次序，页面不抖
-        rows = [dict(r) for r in conn.execute(
-            "SELECT * FROM v_flight ORDER BY stage, updated_at DESC, uid")]
-        return rows, ""
-    except Exception as exc:
-        return None, "看板库读不动：%s" % exc
-    finally:
-        conn.close()
+    why = ""
+    for attempt in range(LOCK_RETRY):
+        conn = None
+        try:
+            conn = sqlite3.connect(uri, uri=True, timeout=4.0)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA query_only = 1")
+            # 排序三键钉死（stage、更新时间、uid）：同一时刻的票也有固定次序，页面不抖
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM v_flight ORDER BY stage, updated_at DESC, uid")]
+            return rows, ""
+        except Exception as exc:
+            why = "看板库读不动：%s" % exc
+            if not _transient(exc):
+                return None, why
+        finally:
+            if conn is not None:
+                conn.close()
+        time.sleep(LOCK_WAIT * (attempt + 1))
+    return None, why
 
 
 def _card(row):

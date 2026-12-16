@@ -1,0 +1,143 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "db-schema",
+  "cn": "数据库模式图",
+  "support": "external",
+  "needs": [
+    "建表/迁移 SQL 或 ORM 模型定义"
+  ],
+  "note": "DDL / 迁移脚本 / ORM 模型三者择一整理成结构化输入；列级约束与索引都要带上。",
+  "fields": [
+    {
+      "name": "engine",
+      "type": "string",
+      "meaning": "数据库方言：postgresql / mysql / sqlite / oracle",
+      "required": true
+    },
+    {
+      "name": "tables",
+      "type": "array<object>",
+      "meaning": "表：name 表名、schema 模式、columns[] 列（name/type/pk/fk/nullable/default）、indexes[] 索引（name/columns/unique）、data-source=ddl|migration|orm",
+      "required": true
+    },
+    {
+      "name": "relations",
+      "type": "array<object>",
+      "meaning": "外键关系：from 列全名 table.col、to 列全名、cardinality=1:1|1:n|n:1|n:n、on_delete 动作",
+      "required": true
+    },
+    {
+      "name": "views",
+      "type": "array<object>",
+      "meaning": "视图/物化视图：name、depends_on[] 基础表",
+      "required": false
+    },
+    {
+      "name": "migration_order",
+      "type": "array<string>",
+      "meaning": "迁移执行顺序（文件名或版本号）",
+      "required": false
+    }
+  ],
+  "sample": {
+    "engine": "postgresql",
+    "tables": [
+      {
+        "name": "customers",
+        "schema": "public",
+        "data-source": "ddl",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigserial",
+            "pk": true,
+            "nullable": false
+          },
+          {
+            "name": "name",
+            "type": "varchar(64)",
+            "pk": false,
+            "nullable": false
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz",
+            "pk": false,
+            "nullable": false,
+            "default": "now()"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "pk_customers",
+            "columns": [
+              "id"
+            ],
+            "unique": true
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "schema": "public",
+        "data-source": "ddl",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigserial",
+            "pk": true,
+            "nullable": false
+          },
+          {
+            "name": "customer_id",
+            "type": "bigint",
+            "pk": false,
+            "fk": "customers.id",
+            "nullable": false
+          },
+          {
+            "name": "amount",
+            "type": "numeric(12,2)",
+            "pk": false,
+            "nullable": false
+          },
+          {
+            "name": "status",
+            "type": "varchar(16)",
+            "pk": false,
+            "nullable": false
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_orders_customer",
+            "columns": [
+              "customer_id"
+            ],
+            "unique": false
+          }
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "orders.customer_id",
+        "to": "customers.id",
+        "cardinality": "n:1",
+        "on_delete": "restrict"
+      }
+    ],
+    "views": [
+      {
+        "name": "v_order_daily",
+        "depends_on": [
+          "orders"
+        ]
+      }
+    ],
+    "migration_order": [
+      "init_schema.sql",
+      "add_orders.sql"
+    ]
+  }
+}

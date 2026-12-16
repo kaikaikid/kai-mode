@@ -1,0 +1,63 @@
+{
+  "schema_version": "diagram-map-1",
+  "diagram": "waterfall",
+  "cn": "瀑布图",
+  "support": "partial",
+  "evidence_source": "按目录 LOC 增减（需两份 evidence）",
+  "data_attributes": [
+    "data-carry",
+    "data-name",
+    "data-value",
+    "data-role"
+  ],
+  "max_nodes": 12,
+  "source_evidence": {
+    "repository": "local",
+    "rev": null,
+    "captured_at": "2026-12-16T11:35:49+08:00",
+    "working_tree_dirty_lines": 0,
+    "totals": {
+      "nodes": 8,
+      "relationships": 5,
+      "unknowns": 0,
+      "parse_errors": 0
+    }
+  },
+  "data": {
+    "steps": [
+      {
+        "data-label": "rust",
+        "data-start": 17,
+        "data-delta": 13,
+        "data-end": 30,
+        "data-kind": "increase"
+      },
+      {
+        "data-label": "java",
+        "data-start": 17,
+        "data-delta": 8,
+        "data-end": 25,
+        "data-kind": "increase"
+      },
+      {
+        "data-label": "go",
+        "data-start": 26,
+        "data-delta": 0,
+        "data-end": 26,
+        "data-kind": "flat"
+      }
+    ],
+    "order": "desc",
+    "totals": {
+      "loc_before": 60,
+      "loc_after": 81,
+      "loc_delta": 21,
+      "nodes_before": 8,
+      "nodes_after": 8,
+      "relationships_before": 5,
+      "relationships_after": 5
+    }
+  },
+  "missing_inputs": [],
+  "unknowns": []
+}

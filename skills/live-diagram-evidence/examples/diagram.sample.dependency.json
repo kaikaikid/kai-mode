@@ -1,0 +1,230 @@
+{
+  "schema_version": "diagram-map-1",
+  "diagram": "dependency",
+  "cn": "依赖图",
+  "support": "derived",
+  "evidence_source": "relationships + 入度/出度",
+  "data_attributes": [
+    "data-from",
+    "data-to",
+    "data-ranks",
+    "data-name",
+    "data-series",
+    "data-value",
+    "data-size",
+    "data-span"
+  ],
+  "max_nodes": 9,
+  "source_evidence": {
+    "repository": "https://github.com/cathrynlavery/diagram-design.git",
+    "rev": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+    "captured_at": "2026-12-16T11:28:36+08:00",
+    "working_tree_dirty_lines": 0,
+    "totals": {
+      "nodes": 82,
+      "relationships": 58,
+      "unknowns": 0,
+      "parse_errors": 0
+    }
+  },
+  "data": {
+    "nodes": [
+      {
+        "data-name": "scripts.css_property_scan",
+        "data-from": "scripts.css_property_scan",
+        "data-value": 414,
+        "data-size": 22,
+        "label": "css_property_scan",
+        "language": "python",
+        "data-ranks": 1,
+        "fan_in": 20,
+        "fan_out": 1,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.html_comments",
+        "data-from": "scripts.html_comments",
+        "data-value": 28,
+        "data-size": 2,
+        "label": "html_comments",
+        "language": "python",
+        "data-ranks": 2,
+        "fan_in": 21,
+        "fan_out": 0,
+        "role": "leaf"
+      },
+      {
+        "data-name": "scripts.verify_static_svg_visibility",
+        "data-from": "scripts.verify_static_svg_visibility",
+        "data-value": 441,
+        "data-size": 23,
+        "label": "verify_static_svg_visibility",
+        "language": "python",
+        "data-ranks": 1,
+        "fan_in": 5,
+        "fan_out": 0,
+        "role": "leaf"
+      },
+      {
+        "data-name": "scripts.verify-procedure-chart",
+        "data-from": "scripts.verify-procedure-chart",
+        "data-value": 1192,
+        "data-size": 33,
+        "label": "verify-procedure-chart",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 3,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.verify-marimekko",
+        "data-from": "scripts.verify-marimekko",
+        "data-value": 1170,
+        "data-size": 60,
+        "label": "verify-marimekko",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 3,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.verify-architecture-delta",
+        "data-from": "scripts.verify-architecture-delta",
+        "data-value": 584,
+        "data-size": 29,
+        "label": "verify-architecture-delta",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 3,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.verify-box-plot",
+        "data-from": "scripts.verify-box-plot",
+        "data-value": 2371,
+        "data-size": 96,
+        "label": "verify-box-plot",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 2,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.verify-git-graph",
+        "data-from": "scripts.verify-git-graph",
+        "data-value": 1535,
+        "data-size": 66,
+        "label": "verify-git-graph",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 2,
+        "role": "internal"
+      },
+      {
+        "data-name": "scripts.verify-sbgn",
+        "data-from": "scripts.verify-sbgn",
+        "data-value": 1349,
+        "data-size": 64,
+        "label": "verify-sbgn",
+        "language": "python",
+        "data-ranks": 0,
+        "fan_in": 0,
+        "fan_out": 2,
+        "role": "internal"
+      }
+    ],
+    "edges": [
+      {
+        "data-from": "scripts.css_property_scan",
+        "data-to": "scripts.html_comments",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-architecture-delta",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-architecture-delta",
+        "data-to": "scripts.html_comments",
+        "data-span": 2,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-box-plot",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-box-plot",
+        "data-to": "scripts.html_comments",
+        "data-span": 2,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-git-graph",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-marimekko",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-marimekko",
+        "data-to": "scripts.html_comments",
+        "data-span": 2,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-procedure-chart",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-procedure-chart",
+        "data-to": "scripts.html_comments",
+        "data-span": 2,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-procedure-chart",
+        "data-to": "scripts.verify_static_svg_visibility",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-sbgn",
+        "data-to": "scripts.css_property_scan",
+        "data-span": 1,
+        "confidence": "sibling-module"
+      },
+      {
+        "data-from": "scripts.verify-sbgn",
+        "data-to": "scripts.html_comments",
+        "data-span": 2,
+        "confidence": "sibling-module"
+      }
+    ],
+    "cycles": []
+  },
+  "missing_inputs": [],
+  "unknowns": [
+    {
+      "reason": "budget",
+      "detail": "73 个节点超出 9 节点预算，已折叠"
+    }
+  ]
+}

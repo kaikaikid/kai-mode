@@ -31,7 +31,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $VersionFile = Join-Path $Root "VERSION"
-$SyncScript = Join-Path $Root "core\skills\set-kai-mode\scripts\magpie-sync.py"
+$SyncScript = Join-Path $Root "skills\set-kai-mode\scripts\magpie-sync.py"
 $GuardScript = Join-Path $Root "scripts\pre-apply-check.ps1"
 
 function Say([string]$m) { Write-Host "[release] $m" }
@@ -243,7 +243,7 @@ if (Test-Path $GuardScript) {
 }
 
 if (-not (Test-Path $SyncScript)) {
-    Stop-With "找不到 magpie-sync：core\skills\set-kai-mode\scripts\magpie-sync.py" @(
+    Stop-With "找不到 magpie-sync：skills\set-kai-mode\scripts\magpie-sync.py" @(
         "tag 已发布成功，不需要回滚",
         "补回脚本或手工在中央库侧 apply"
     )

@@ -82,6 +82,8 @@ DOMAIN_OF = {
     # 交接件与台账
     "handoff-slots": "handoff",
     "trails-integrity": "handoff",
+    "git-hooks": "handoff",
+    "governance-registry": "handoff",
     # 记忆
     "memory-quality": "memory",
     # 手册落地页
@@ -96,7 +98,6 @@ DOMAIN_OF = {
     "ui-scale": "ui",
     "ui-registry": "ui",
     "board-tokens-sync": "ui",
-    "artifact-fresh": "ui",
     # 手册事实同步（技能数／插件数／ADR 数／默认入口）
     "fact-sync": "manual",
 }

@@ -1,0 +1,135 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "deployment",
+  "cn": "部署图",
+  "support": "external",
+  "needs": [
+    "运行环境/主机/容器清单",
+    "网络与端口拓扑"
+  ],
+  "note": "运行环境与主机/容器清单、网络分区与端口暴露；一台主机一条记录，一个链路一条 link。",
+  "fields": [
+    {
+      "name": "environments",
+      "type": "array<object>",
+      "meaning": "环境：name=dev|staging|prod、hosts[] 主机/容器、links[] 网络链路",
+      "required": true
+    },
+    {
+      "name": "hosts[]",
+      "type": "object",
+      "meaning": "主机：id、role=web|app|db|cache|gateway、image 镜像与版本、zone 分区、instances 实例数、ports[] 端口（port/protocol/expose=public|internal）",
+      "required": true
+    },
+    {
+      "name": "links[]",
+      "type": "object",
+      "meaning": "链路：from 主机 id、to 主机 id、protocol、port、tls 是否加密",
+      "required": true
+    },
+    {
+      "name": "networks",
+      "type": "array<object>",
+      "meaning": "网络分区：name、cidr、egress 出网策略",
+      "required": false
+    },
+    {
+      "name": "volumes",
+      "type": "array<object>",
+      "meaning": "存储挂载：host、path、type、size",
+      "required": false
+    }
+  ],
+  "sample": {
+    "environments": [
+      {
+        "name": "prod",
+        "hosts": [
+          {
+            "id": "lb-01",
+            "role": "gateway",
+            "image": "nginx:1.27-alpine",
+            "zone": "dmz",
+            "instances": 2,
+            "ports": [
+              {
+                "port": 443,
+                "protocol": "https",
+                "expose": "public"
+              }
+            ]
+          },
+          {
+            "id": "app-01",
+            "role": "app",
+            "image": "order-api:1.5.0",
+            "zone": "app",
+            "instances": 4,
+            "ports": [
+              {
+                "port": 8080,
+                "protocol": "http",
+                "expose": "internal"
+              }
+            ]
+          },
+          {
+            "id": "db-01",
+            "role": "db",
+            "image": "postgres:16",
+            "zone": "data",
+            "instances": 1,
+            "ports": [
+              {
+                "port": 5432,
+                "protocol": "tcp",
+                "expose": "internal"
+              }
+            ]
+          }
+        ],
+        "links": [
+          {
+            "from": "lb-01",
+            "to": "app-01",
+            "protocol": "http",
+            "port": 8080,
+            "tls": false
+          },
+          {
+            "from": "app-01",
+            "to": "db-01",
+            "protocol": "tcp",
+            "port": 5432,
+            "tls": true
+          }
+        ]
+      }
+    ],
+    "networks": [
+      {
+        "name": "dmz",
+        "cidr": "10.0.1.0/24",
+        "egress": "limited"
+      },
+      {
+        "name": "app",
+        "cidr": "10.0.2.0/24",
+        "egress": "none"
+      },
+      {
+        "name": "data",
+        "cidr": "10.0.3.0/24",
+        "egress": "none"
+      }
+    ],
+    "volumes": [
+      {
+        "host": "db-01",
+        "path": "/var/lib/postgresql",
+        "type": "ssd",
+        "size": "500Gi"
+      }
+    ]
+  }
+}

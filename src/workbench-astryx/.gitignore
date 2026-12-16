@@ -1,0 +1,6 @@
+node_modules/
+dist/
+refresh-watch.log
+refresh-watch.lock
+refresh-watch.state.json
+refresh-watch.pause

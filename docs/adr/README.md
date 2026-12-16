@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 60 份 ｜ accepted 57 ｜ proposed 2 ｜ retired 1
+共 67 份 ｜ accepted 60 ｜ proposed 6 ｜ retired 1
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -67,3 +67,10 @@
 | 0058 | 0058 开发流程回到 ADR 先行：理解→拆解→完成→提交合并推送，并承接本轮五项校准 | proposed | [0058-adr-first-development-flow-and-calibration.md](0058-adr-first-development-flow-and-calibration.md) |
 | 0059 | 0059 四层架构定案与工具层标签登记册 | proposed | [0059-four-layer-architecture-and-capability-registry.md](0059-four-layer-architecture-and-capability-registry.md) |
 | 0060 | 0060 round-exchange 契约归属与版本约定：正本随插件分发，两侧测试各守一半 | accepted | [0060-round-exchange-contract-home-and-versioning.md](0060-round-exchange-contract-home-and-versioning.md) |
+| 0061 | 0061 工作台统一框架：单一外壳、原生内容、现场页分级 | accepted | [0061-workbench-unified-shell-and-content-model.md](0061-workbench-unified-shell-and-content-model.md) |
+| 0062 | 0062 security 域四条判据留册观察：不补正本，也不撤登记 | proposed | [0062-security-four-drafts-held-as-observation.md](0062-security-four-drafts-held-as-observation.md) |
+| 0063 | 0063 域数服从判据数：维持 9 域，不扩 11 域 | proposed | [0063-domain-count-follows-rule-count.md](0063-domain-count-follows-rule-count.md) |
+| 0064 | 0064 不做许可声明，只做依赖许可声明：不建 LICENSE，建 THIRD-PARTY-NOTICES.md | proposed | [0064-license-posture-notices-only.md](0064-license-posture-notices-only.md) |
+| 0065 | 0065 artifact-fresh 门禁整项移除：64→63 项的取舍与恢复前提 | accepted | [0065-artifact-fresh-gate-removed.md](0065-artifact-fresh-gate-removed.md) |
+| 0066 | 0066 布局迁移收口：正本住 skills/，core/ 只留协议与命令 | proposed | [0066-layout-migration-core-skills-to-skills.md](0066-layout-migration-core-skills-to-skills.md) |
+| 0067 | 0067 keep-fit 退役处置：40 项测试去留与导入链修复 | accepted | [0067-keepfit-retirement-and-import-chain.md](0067-keepfit-retirement-and-import-chain.md) |

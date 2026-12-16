@@ -1,0 +1,168 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "axonometric-plan",
+  "cn": "轴测平面图",
+  "support": "external",
+  "needs": [
+    "房间/机位的二维坐标与层高",
+    "焦点对象"
+  ],
+  "note": "建筑/机位平面坐标：以米为单位，原点自定；房间与设备用矩形 + 层高描述。",
+  "fields": [
+    {
+      "name": "data-axo-plan",
+      "type": "object",
+      "meaning": "图纸参数：unit 单位、scale 比例、origin 原点[x,y]、projection 投影",
+      "required": true
+    },
+    {
+      "name": "rooms",
+      "type": "array<object>",
+      "meaning": "房间/分区：data-room 编号、data-name 名称、data-kind、data-role=plate、data-plate 所属板、data-rect [x,y,w,h]、data-z 底标高、data-h 层高、data-focal 是否焦点",
+      "required": true
+    },
+    {
+      "name": "boxes",
+      "type": "array<object>",
+      "meaning": "家具/设备：data-box 编号、data-name、data-kind、data-role=box、data-origin 基准点、data-rect [x,y,w,h]、data-z、data-h、data-focal",
+      "required": true
+    },
+    {
+      "name": "motion",
+      "type": "object",
+      "meaning": "机位/人物动线：data-motion-item 动线 id、data-focal 是否高亮、steps[] 每步 data-step 序号 + data-at [x,y] + data-t 秒",
+      "required": false
+    },
+    {
+      "name": "annotations",
+      "type": "array<object>",
+      "meaning": "标注：name 文本、at [x,y]、kind",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-axo-plan": {
+      "unit": "m",
+      "scale": 50,
+      "origin": [
+        120,
+        240
+      ],
+      "projection": "isometric"
+    },
+    "rooms": [
+      {
+        "data-room": "R1",
+        "data-name": "受理大厅",
+        "data-kind": "hall",
+        "data-role": "plate",
+        "data-plate": "P1",
+        "data-rect": [
+          0,
+          0,
+          12,
+          8
+        ],
+        "data-z": 0,
+        "data-h": 3.6,
+        "data-focal": true
+      },
+      {
+        "data-room": "R2",
+        "data-name": "后台办公",
+        "data-kind": "office",
+        "data-role": "plate",
+        "data-plate": "P1",
+        "data-rect": [
+          12,
+          0,
+          9,
+          8
+        ],
+        "data-z": 0,
+        "data-h": 3.0,
+        "data-focal": false
+      }
+    ],
+    "boxes": [
+      {
+        "data-box": "B1",
+        "data-name": "服务台",
+        "data-kind": "fixture",
+        "data-role": "box",
+        "data-origin": [
+          2.0,
+          3.0
+        ],
+        "data-rect": [
+          2.0,
+          3.0,
+          3.2,
+          0.9
+        ],
+        "data-z": 0,
+        "data-h": 1.1,
+        "data-focal": true
+      },
+      {
+        "data-box": "B2",
+        "data-name": "工位岛",
+        "data-kind": "fixture",
+        "data-role": "box",
+        "data-origin": [
+          13.0,
+          1.5
+        ],
+        "data-rect": [
+          13.0,
+          1.5,
+          6.0,
+          3.0
+        ],
+        "data-z": 0,
+        "data-h": 2.0,
+        "data-focal": false
+      }
+    ],
+    "motion": {
+      "data-motion-item": "cam-path",
+      "data-focal": true,
+      "steps": [
+        {
+          "data-step": 1,
+          "data-at": [
+            1.0,
+            6.0
+          ],
+          "data-t": 0.0
+        },
+        {
+          "data-step": 2,
+          "data-at": [
+            3.5,
+            3.4
+          ],
+          "data-t": 8.0
+        },
+        {
+          "data-step": 3,
+          "data-at": [
+            16.0,
+            3.0
+          ],
+          "data-t": 22.0
+        }
+      ]
+    },
+    "annotations": [
+      {
+        "name": "主入口",
+        "at": [
+          0.4,
+          7.2
+        ],
+        "kind": "door"
+      }
+    ]
+  }
+}

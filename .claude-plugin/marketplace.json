@@ -38,7 +38,7 @@
       "name": "engine",
       "displayName": "执行内核",
       "source": "./engine",
-      "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk；通用方法按名用宿主中央库原版。"
+      "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk、活证据图表；通用方法按名用宿主中央库原版。"
     },
     {
       "name": "dna",

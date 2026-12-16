@@ -1,0 +1,127 @@
+{
+  "schema_version": "external-input-1",
+  "diagram": "event-modeling",
+  "cn": "事件建模图",
+  "support": "external",
+  "needs": [
+    "业务事件流（command/event/aggregate/view）"
+  ],
+  "note": "事件建模：命令→事件→读模型，按时间阶段(swimlane)排布；bounded context 用 stage 表达。",
+  "fields": [
+    {
+      "name": "data-diagram-type",
+      "type": "string",
+      "meaning": "固定为 event-modeling",
+      "required": true
+    },
+    {
+      "name": "stages",
+      "type": "array<object>",
+      "meaning": "阶段/限界上下文：data-event-stage 阶段 id、data-stage-order 顺序号、label",
+      "required": true
+    },
+    {
+      "name": "events",
+      "type": "array<object>",
+      "meaning": "节点：data-event-id 唯一 id、data-event-kind=command|event|aggregate|read-model|policy、data-diagram-role 同 kind、data-event-stage 所属阶段、label",
+      "required": true
+    },
+    {
+      "name": "relations",
+      "type": "array<object>",
+      "meaning": "流转：data-from、data-to、data-event-rel=emits|handles|updates|triggers、label 条件",
+      "required": true
+    },
+    {
+      "name": "hotspots",
+      "type": "array<object>",
+      "meaning": "热点/未决问题：event 节点 id、question、owner",
+      "required": false
+    }
+  ],
+  "sample": {
+    "data-diagram-type": "event-modeling",
+    "stages": [
+      {
+        "data-event-stage": "S1",
+        "data-stage-order": 1,
+        "label": "下单上下文"
+      },
+      {
+        "data-event-stage": "S2",
+        "data-stage-order": 2,
+        "label": "履约上下文"
+      }
+    ],
+    "events": [
+      {
+        "data-event-id": "cmd-place",
+        "data-event-kind": "command",
+        "data-diagram-role": "command",
+        "data-event-stage": "S1",
+        "label": "PlaceOrder"
+      },
+      {
+        "data-event-id": "evt-placed",
+        "data-event-kind": "event",
+        "data-diagram-role": "event",
+        "data-event-stage": "S1",
+        "label": "OrderPlaced"
+      },
+      {
+        "data-event-id": "agg-order",
+        "data-event-kind": "aggregate",
+        "data-diagram-role": "aggregate",
+        "data-event-stage": "S1",
+        "label": "Order"
+      },
+      {
+        "data-event-id": "pol-ship",
+        "data-event-kind": "policy",
+        "data-diagram-role": "policy",
+        "data-event-stage": "S2",
+        "label": "下单即建履约单"
+      },
+      {
+        "data-event-id": "cmd-ship",
+        "data-event-kind": "command",
+        "data-diagram-role": "command",
+        "data-event-stage": "S2",
+        "label": "CreateShipment"
+      }
+    ],
+    "relations": [
+      {
+        "data-from": "cmd-place",
+        "data-to": "agg-order",
+        "data-event-rel": "handles",
+        "label": "校验库存"
+      },
+      {
+        "data-from": "agg-order",
+        "data-to": "evt-placed",
+        "data-event-rel": "emits",
+        "label": null
+      },
+      {
+        "data-from": "evt-placed",
+        "data-to": "pol-ship",
+        "data-event-rel": "triggers",
+        "label": "事件订阅"
+      },
+      {
+        "data-from": "pol-ship",
+        "data-to": "cmd-ship",
+        "data-event-rel": "emits",
+        "label": null
+      }
+    ],
+    "hotspots": [
+      {
+        "event": "cmd-place",
+        "question": "超时未支付是否回滚库存",
+        "owner": "订单组"
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+# 0061 工作台统一框架：单一外壳、原生内容、现场页分级
+
+## Status
+
+**accepted** — 2026-12-16。框架与样例页同批落地，非提案。
+
+## 事实基准（2026-12-15/16 实测）
+
+| 项 | 实测值 |
+| --- | --- |
+| 旧工作台线上版本 | `i5fidc6ilfpvj4ril6q6ogd4wm` v5（1,863,439 B，`dist-final` 与 v5 同哈希 `18B0123E…`） |
+| 线上原文 | 2,003,280 B（magpie 注入运行时脚本，比本体多约 140 KB） |
+| 旧工程 | `D:\kaikaikid\tools\kai-workbench-astryx`，无 `.git`，三套外壳并存（`final`/`final-shell`/`final-dual`） |
+| 旧页面 | 13 页，6 页是独立 artifact 或进程挂载，3 个整页 iframe |
+| 真源 | `registry.json`（技能 44 / 插件 7，core 23）＋ `ui/pages.json`（13 导航项 / 7 挂载入口） |
+| 页面是否消费真源 | 否：`registry.json` 在 v5 中 0 命中 |
+| magpie 沙箱 | 线上页在无 `allow-same-origin` 的 iframe 中运行；`localStorage` 抛 SecurityError（实测） |
+| 记忆控制台 | 有 `/api/status`、`/api/models`（GET）与 `/api/action`（POST，需 `X-Kai-Token`，沙箱页拿不到） |
+| 中控台 | 由 `console/sections/*.py` 生成单文件，非移植即完成 |
+| 看板 | `boards/kai-mode/board.json` 当前被占用读不了（Access denied），`board.db` 可读 |
+
+## 问题
+
+1. **页面套页面**：整页 iframe 把自带导航、顶栏、主题切换的完整应用塞进内容区，外层只能再套一层壳。
+2. **导航三处重复**：左导航、内嵌页导航、右监视器各有一份跳转。
+3. **风格无统一**：手册体、结构体、控制台深色体混排，没有共同的设计语言。
+4. **无内容模型**：每页源码各写各的数字和布局，改一处漏多处。
+5. **无发布纪律**：人工复制发布，无溯源、无门禁、无回滚点。
+
+## Decision
+
+### D1 单一外壳
+
+全站只有一个外壳 `src/shell.tsx`：astryx `AppShell` ＋ 左 `SideNav` ＋ 顶 `TopNav` ＋ 中 `LayoutContent` ＋ 右信息栏。页面组件不自带导航、顶栏或主题切换。
+
+### D2 内容用 TSX ＋ 共享区块，不另立 JSON 规格
+
+页面是用共享区块组件（`src/ui/blocks.tsx`：页头、区块、提示条、键值表、步骤、代码、折叠、入口卡）写成的 TSX。理由：单人维护、单一渲染器，JSON 规格只会多一层转换。旧的 page-spec 继续服务旧链，不并行第二套。
+
+### D3 导航唯一，两层，4 组
+
+分组为「上手 / 日常 / 能力 / 现场」。「遇到问题」不进导航，由顶栏帮助入口进入。页面数超过 25 个再考虑第三层。
+
+### D4 现场页分级，不做整页内嵌
+
+| 现场页 | 首期做法 | 后续 |
+| --- | --- | --- |
+| 结构快照 | 原生四层图 ＋ 完整快照外链（2026-12-16 已做） | 需要逐节点细节时再取图区 |
+| 记忆控制台 | 入口卡新标签打开 | 只读状态卡（`/api/status`）；写操作留在原页 |
+| 中控台 | 入口卡新标签打开 | 按需把区块重写为原生内容 |
+| 看板 | 入口卡新标签打开 | 读 `board.db` 或修复 `board.json` 权限后原生渲染 |
+
+### D5 信息栏只在有可操作信息时出现
+
+右栏不再重复正文的标题与 artifact 信息；只放来源、注意事项、打开原页、刷新状态这类正文没有的内容，没有就折叠。
+
+### D6 数据来自真源
+
+`scripts/gen-data.mjs` 在构建期读 `registry.json` 与 `ui/pages.json` 生成 `src/data/generated.ts`；页面不写死技能数、插件数、页数。生成物不含当前时间，同一真源两次构建字节一致（实测 `98913F0A…`）。
+
+### D7 发布与刷新
+
+- 发布：`node scripts/publish.mjs`＝构建 → 写 `contentHash/sourceCommit/builtAt` → 经 magpie MCP（`http://127.0.0.1:3425/mcp/magpie/hub`）发布 → 回读。
+- 刷新：页面内被动刷新（HEAD 自身地址）＋ 顶栏手动刷新按钮；后台 30 分钟低频守护（启动项 VBS 拉起，单实例锁，哈希不变跳过，`refresh-watch.pause` 暂停）。
+- 工程跟随 kai-mode，不单独建仓。
+
+## 后果
+
+- 正面：导航只有一处；每页只关心内容；数字只有真源；发布可重放。
+- 代价：中区不再直接使用现场应用的完整交互，首期靠新标签打开；接深要逐页做。
+- 待办：kai 主题从 `ui/tokens.css` 派生（当前用 astryx neutral）；发布脚本加干净树门禁；启动项改为 PATH 查找 node；剪贴板在沙箱内的兜底需实测。
+

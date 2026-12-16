@@ -129,10 +129,12 @@ var $=function(i){return document.getElementById(i)}
 var API='http://127.0.0.1:8891';
 // 写动作令牌由 8891 在服务本页时注入（T9 #40）；iframe 里的静态页拿不到，写动作一律被拒。
 var TOKEN=__KAI_CONSOLE_TOKEN_JSON__;
-var busy=false,cfg={idle_minutes:30,auto_wake:true,load_mmproj:false};
+var busy=false,cfg={idle_minutes:30,auto_wake:true,load_mmproj:false},loadedOnce=false,curBuild=null,blockedKey=null;
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},3200)}
 function lock(v){busy=v;document.querySelectorAll('button').forEach(function(b){b.disabled=v})}
-async function act(action,extra,forceable){,ok2=true;
+async function act(action,extra,forceable){
+  if(busy)return;
+  var opt=extra||{},ok2=true;
   if(forceable){
     if(blockedKey===action){opt.force=true;blockedKey=null}
     else{blockedKey=null}
@@ -180,7 +182,8 @@ async function refresh(){
     $('banner').style.display='block';
     $('banner').textContent='控制台 (8891) 无响应 —— 记忆控制台服务可能已停止。可以运行 start-memory.ps1 重新拉起，或重开本页。';
     $('svc').innerHTML='<div class="note">离线</div>';return;
-  },jb=$('jobbox');
+  }
+  var j=d.job||{},jb=$('jobbox');
   if(j.msgs&&j.msgs.length){
     jb.style.display='block';jb.className=j.running?'':'off';
     var secs=j.running?Math.max(0,Math.round(Date.now()/1000-j.since)):(j.elapsed==null?0:j.elapsed);
@@ -198,7 +201,7 @@ async function refresh(){
   var h='';
   (d.services||[]).forEach(function(s){
     h+='<div class="row"><div><span class="dot '+(s.up?'on':'')+'"></span><span class="svcname">'+s.name+'</span> <span class="mono mini">:'+s.port+'</span> <span class="mono mini">'+(s.up?('pid '+s.pid):'未运行')+'</span></div>'+svcButtons(s.key)+'</div>';
-  };
+  });
   cfg={idle_minutes:idle.minutes,auto_wake:idle.auto_wake,load_mmproj:idle.load_mmproj,active_model:idle.active_model};
   var _am=d.active_embed_model;
   var actv=(_am&&typeof _am==='object')?(_am.file||_am.path||''):(_am||'');
@@ -279,7 +282,7 @@ async function refresh(){
         var op=document.createElement('option');op.disabled=true;
         op.value='';op.textContent=x.file+' (投影器，不可作主模型)';selc.appendChild(op);
       });
-    }
+    }catch(e){}
     loadedOnce=true;
   }
   $('foot').textContent='kai-mode 控制台（记忆栈 + llama.cpp） · build '+d.build+' · 改完 memory_console.py 重启控制台后本页会自动刷新';
