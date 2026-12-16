@@ -1,0 +1,26 @@
+{
+  "id": "agent-snow-001",
+  "kind": "agent",
+  "title": "琼恩·雪诺 — 已退役角色（agent 资产留档）",
+  "level": "L3",
+  "domain": "common",
+  "class": "decision",
+  "status": "retired",
+  "version": "1.0.0",
+  "owner": "kai-mode",
+  "scope": "project:kai-mode",
+  "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+  "agent": {
+    "agent_id": "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a",
+    "identity_source": "adapters/role-person-ids.json#snow + roles/role-instructions/snow.md",
+    "project": "kai-mode",
+    "read": ["state:state/profiles/snow"],
+    "write": [],
+    "agent_version": "1.0.0",
+    "gold_samples": ["GS-05"],
+    "lifecycle": "retired",
+    "retire_condition": "2026-12 角色退役（ADR-0053 在册名单），库冻结保留",
+    "credential_revocation": "宿主 agent 已停用；state/profiles/snow 冻结保留不删"
+  },
+  "delegation_chain": ["human:kaikaikid", "agent:ellen_joe", "agent:snow", "task:retired-2026-12"]
+}

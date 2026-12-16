@@ -1,0 +1,26 @@
+{
+  "id": "agent-koichi-araki-001",
+  "kind": "agent",
+  "title": "岸边露伴 — 创作域负责人（agent 资产）",
+  "level": "L3",
+  "domain": "common",
+  "class": "decision",
+  "status": "active",
+  "version": "1.0.0",
+  "owner": "kai-mode",
+  "scope": "project:kai-mode",
+  "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+  "agent": {
+    "agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
+    "identity_source": "adapters/role-person-ids.json#koichi_araki + roles/role-instructions/koichi_araki.md",
+    "project": "kai-mode",
+    "read": ["repo:kai-mode", "state:state/profiles/araki"],
+    "write": ["state:state/profiles/araki"],
+    "agent_version": "1.0.0",
+    "gold_samples": ["GS-02", "GS-08"],
+    "lifecycle": "active",
+    "retire_condition": "角色退役或项目移交（ADR-0053）",
+    "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/araki 冻结保留"
+  },
+  "delegation_chain": ["human:kaikaikid", "agent:ellen_joe", "agent:koichi_araki", "task:kai-mode-2026-12-17-creative"]
+}

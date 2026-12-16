@@ -1,0 +1,26 @@
+{
+  "id": "agent-reinhardt-001",
+  "kind": "agent",
+  "title": "莱恩·逐星 — Kai-mode 单仓正本与本地部署负责人（agent 资产）",
+  "level": "L3",
+  "domain": "common",
+  "class": "decision",
+  "status": "active",
+  "version": "1.0.0",
+  "owner": "kai-mode",
+  "scope": "project:kai-mode",
+  "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+  "agent": {
+    "agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
+    "identity_source": "adapters/role-person-ids.json#reinhardt + roles/role-instructions/reinhardt.md",
+    "project": "kai-mode",
+    "read": ["repo:kai-mode（docs/、skills/、scripts/、roles/、manifests/）", "state:state/profiles/reinhardt"],
+    "write": ["repo:kai-mode（工作树，单线程写）", "state:state/profiles/reinhardt"],
+    "agent_version": "1.0.0",
+    "gold_samples": ["GS-01", "GS-02", "GS-03", "GS-04", "GS-05", "GS-06", "GS-08", "GS-10"],
+    "lifecycle": "active",
+    "retire_condition": "角色退役或项目移交（ADR-0053）",
+    "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/reinhardt 冻结保留"
+  },
+  "delegation_chain": ["human:kaikaikid", "agent:ellen_joe", "agent:reinhardt", "task:kai-mode-2026-12-17-governance"]
+}

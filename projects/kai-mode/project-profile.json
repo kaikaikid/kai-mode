@@ -3,7 +3,39 @@
   "id": "kai-mode",
   "repo": "D:/kaikaikid/tools/kai-mode",
   "owner": "kai-mode 规范维护线（莱恩·逐星）",
-  "agents": [],
+  "summary": "G3 试点项目：kai-mode 自身接入（单仓正本）",
+  "agents": [
+    {
+      "person_role_id": "reinhardt",
+      "role": "reinhardt",
+      "openbot_agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
+      "status": "active",
+      "project_lead": "框架与单仓正本项目"
+    },
+    {
+      "person_role_id": "kona",
+      "role": "kona",
+      "openbot_agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
+      "status": "active",
+      "project_lead": "工程与主线项目"
+    },
+    {
+      "person_role_id": "ellen_joe",
+      "role": "ellen_joe",
+      "openbot_agent_id": "agent-1232d150-e32b-40d1-8263-30f612424b99",
+      "status": "active",
+      "project_lead": null
+    },
+    {
+      "person_role_id": "koichi_araki",
+      "role": "koichi_araki",
+      "openbot_agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
+      "status": "active",
+      "project_lead": "创作域"
+    }
+  ],
   "write_owners": ["human:kaikaikid"],
-  "single_thread_write": true
+  "single_thread_write": true,
+  "nine_step_mapping": "projects/kai-mode/nine-step-mapping.md",
+  "updated": "2026-12-17"
 }

@@ -67,7 +67,7 @@
   },
   "not_adopted": {
     "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。",
-    "grill-with-docs": "纯转发壳：正文只有一行「调 grilling 与 domain-modeling 两次」，无自有规范。两件按名调用即覆盖同一功能，ADR 与术语的判定口径改由 documentation-adr-gates-001 承担；转发层不留在本仓。"
+    "grill-with-docs": "纯转发壳：正文只有一行「调 grilling 与 domain-modeling 两次」，无自有规范。两件按名调用即覆盖同一功能，ADR 与术语的判定口径改由 documentation-adr-001 承担；转发层不留在本仓。"
   },
   "provenance_notes": {
     "in-your-own-words": "来自 cursor/plugins（pstack/skills/in-your-own-words），非 mattpocock/skills 套件；按名调用零拷贝，登记在 productivity 档与 docs/method-pointers.md 对账。"

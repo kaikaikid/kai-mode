@@ -1,0 +1,26 @@
+{
+  "id": "agent-kona-001",
+  "kind": "agent",
+  "title": "康娜 — 工程与主线项目负责人（agent 资产）",
+  "level": "L3",
+  "domain": "common",
+  "class": "decision",
+  "status": "active",
+  "version": "1.0.0",
+  "owner": "kai-mode",
+  "scope": "project:kai-mode",
+  "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+  "agent": {
+    "agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
+    "identity_source": "adapters/role-person-ids.json#kona + roles/role-instructions/kona.md",
+    "project": "kai-mode",
+    "read": ["repo:kai-mode", "state:state/profiles/kona"],
+    "write": ["state:state/profiles/kona"],
+    "agent_version": "1.0.0",
+    "gold_samples": ["GS-01", "GS-05", "GS-08"],
+    "lifecycle": "active",
+    "retire_condition": "角色退役或项目移交（ADR-0053）",
+    "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/kona 冻结保留"
+  },
+  "delegation_chain": ["human:kaikaikid", "agent:ellen_joe", "agent:kona", "task:kai-mode-2026-12-17-engineering"]
+}

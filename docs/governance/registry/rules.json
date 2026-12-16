@@ -1,55 +1,45 @@
 [
   {
-    "id": "ui-tokens-001",
+    "id": "architecture-single-home-001",
     "kind": "rule",
-    "title": "令牌唯一源 ui/tokens.css",
-    "level": "L1",
-    "domain": "design-ui",
+    "title": "唯一代码正本单一仓（不设第二套开发正本）",
+    "level": "L0",
+    "domain": "architecture",
     "class": "invariant",
     "status": "active",
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "doctor board-tokens-sync + scripts/sync_board_tokens.py --check"
+    "verification": "doctor decoupling-gate + doctor project-aliases",
+    "type": "invariant"
   },
   {
-    "id": "design-ui-page-spec-002",
+    "id": "architecture-registry-002",
     "kind": "rule",
-    "title": "页面规格 page-spec v0（信封 + 通用区块 + 四原型白名单）",
+    "title": "架构元数据由 Registry 四份生成物承载（rules/skills/projects/relations）",
     "level": "L1",
-    "domain": "design-ui",
+    "domain": "architecture",
     "class": "invariant",
     "status": "active",
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "scripts/render_page_spec.py --check"
+    "verification": "doctor governance-registry（四份生成物一致、引用无悬空）",
+    "type": "invariant"
   },
   {
-    "id": "design-ui-no-bare-003",
+    "id": "architecture-host-neutral-003",
     "kind": "rule",
-    "title": "规格与页面禁裸值（色值与字号只用令牌）",
+    "title": "内核不依赖宿主专有 token（宿主差异留在适配层）",
     "level": "L1",
-    "domain": "design-ui",
+    "domain": "architecture",
     "class": "invariant",
     "status": "active",
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "scripts/render_page_spec.py 校验 + doctor machine-path/ui-dangling-tokens"
-  },
-  {
-    "id": "design-ui-a11y-004",
-    "kind": "rule",
-    "title": "可访问性走令牌（对比度以令牌值为准）",
-    "level": "L2",
-    "domain": "design-ui",
-    "class": "default",
-    "status": "trial",
-    "version": "0.1.0",
-    "owner": "kai-mode",
-    "scope": "global",
-    "verification": "待补：对比度脚本读数（AA 4.5:1 正文）"
+    "verification": "doctor host-neutral + doctor openbot-projection",
+    "type": "invariant"
   },
   {
     "id": "code-quality-registry-001",
@@ -62,7 +52,8 @@
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "doctor registry-file/registry-fields/plugin-manifest"
+    "verification": "doctor registry-file/registry-fields/plugin-manifest",
+    "type": "invariant"
   },
   {
     "id": "code-quality-frontmatter-002",
@@ -75,7 +66,8 @@
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "doctor skill-frontmatter/frontmatter-yaml"
+    "verification": "doctor skill-frontmatter/frontmatter-yaml",
+    "type": "invariant"
   },
   {
     "id": "code-quality-machine-path-003",
@@ -88,20 +80,8 @@
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "doctor machine-path"
-  },
-  {
-    "id": "design-ui-astryx-flow-005",
-    "kind": "rule",
-    "title": "工作台默认流程为 astryx（建项目→生成→单文件→发布）",
-    "level": "L1",
-    "domain": "design-ui",
-    "class": "decision",
-    "status": "active",
-    "version": "1.0.0",
-    "owner": "kai-mode",
-    "scope": "global",
-    "verification": "skills/ui-workbench-astryx/SKILL.md 流程 + astryx doctor --built 0 fail"
+    "verification": "doctor machine-path",
+    "type": "invariant"
   },
   {
     "id": "code-quality-generated-004",
@@ -114,20 +94,277 @@
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "doctor governance-registry + plugin-check 锁比对"
+    "verification": "doctor governance-registry + plugin-check 锁比对",
+    "type": "invariant"
   },
   {
-    "id": "documentation-adr-gates-001",
+    "id": "common-single-source-001",
     "kind": "rule",
-    "title": "ADR 三门槛（难逆转／无上下文会困惑／真权衡，三条同时满足才写）",
+    "title": "一语义一个家（同一规则只留一处正本，其余只写指针）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor canon-dup + doctor summary-derived",
+    "type": "invariant"
+  },
+  {
+    "id": "common-generated-002",
+    "kind": "rule",
+    "title": "能用脚本管理的数据不手填（生成物禁手改）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor governance-registry + doctor capability-registry",
+    "type": "invariant"
+  },
+  {
+    "id": "common-verifiable-003",
+    "kind": "rule",
+    "title": "每条强制规则可验证、可追溯、可撤回（active 必有 verification）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor governance-registry（active 无 verification 判红）",
+    "type": "invariant"
+  },
+  {
+    "id": "data-api-schema-001",
+    "kind": "rule",
+    "title": "跨进程 JSON 契约必须带 schema 版本字段",
+    "level": "L1",
+    "domain": "data-api",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "scripts/check-registry.py + 人工检查清单：新增 JSON 契约须带 schema 字段",
+    "type": "invariant"
+  },
+  {
+    "id": "data-api-boundary-002",
+    "kind": "rule",
+    "title": "数据层只经显式接口读写（不跨层直连内部存储）",
+    "level": "L1",
+    "domain": "data-api",
+    "class": "default",
+    "status": "trial",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待补：跨层调用点盘点清单（人工评审）",
+    "type": "default"
+  },
+  {
+    "id": "data-api-error-003",
+    "kind": "rule",
+    "title": "外部调用失败返回结构化错误（禁止静默零值兜底）",
+    "level": "L1",
+    "domain": "data-api",
+    "class": "default",
+    "status": "trial",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待补：失败分支评审清单（错误码／错误消息／退出码）",
+    "type": "default"
+  },
+  {
+    "id": "ui-tokens-001",
+    "kind": "rule",
+    "title": "令牌唯一源 ui/tokens.css",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor board-tokens-sync + scripts/sync_board_tokens.py --check",
+    "type": "invariant"
+  },
+  {
+    "id": "design-ui-page-spec-002",
+    "kind": "rule",
+    "title": "页面规格 page-spec v0（信封 + 通用区块 + 四原型白名单）",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "scripts/render_page_spec.py --check",
+    "type": "invariant",
+    "references": [
+      "ui/artifacts/tickets.spec.json"
+    ]
+  },
+  {
+    "id": "design-ui-no-bare-003",
+    "kind": "rule",
+    "title": "规格与页面禁裸值（色值与字号只用令牌）",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "scripts/render_page_spec.py 校验 + doctor machine-path/ui-dangling-tokens",
+    "type": "invariant"
+  },
+  {
+    "id": "design-ui-a11y-004",
+    "kind": "rule",
+    "title": "可访问性走令牌（对比度以令牌值为准）",
     "level": "L2",
+    "domain": "design-ui",
+    "class": "default",
+    "status": "trial",
+    "version": "0.1.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待补：对比度脚本读数（AA 4.5:1 正文）",
+    "type": "default"
+  },
+  {
+    "id": "design-ui-astryx-flow-005",
+    "kind": "rule",
+    "title": "工作台默认流程为 astryx（建项目→生成→单文件→发布）",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "skills/ui-workbench-astryx/SKILL.md 流程 + astryx doctor --built 0 fail",
+    "type": "decision"
+  },
+  {
+    "id": "design-ui-workbench-layout-006",
+    "kind": "rule",
+    "title": "工作台统一三栏布局（左导航 / 中工作区 / 右监视器）",
+    "level": "L1",
+    "domain": "design-ui",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "src/workbench-astryx 结构审查 + astryx doctor --built 0 fail",
+    "type": "decision"
+  },
+  {
+    "id": "documentation-adr-001",
+    "kind": "rule",
+    "title": "ADR 三门槛（缺一不写）",
+    "level": "L1",
     "domain": "documentation",
     "class": "default",
     "status": "active",
     "version": "1.0.0",
     "owner": "kai-mode",
     "scope": "global",
-    "verification": "人审三问；ADR 正文须有 ## Status 小节，机检 scripts/gen-adr-index.py --check"
+    "verification": "gen-adr-index.py --check（结构层）+ 人工三问（语义层）",
+    "type": "default"
+  },
+  {
+    "id": "frontend-single-file-001",
+    "kind": "rule",
+    "title": "前端产物单文件自包含（JS/CSS/运行时内联，不依赖 CDN）",
+    "level": "L1",
+    "domain": "frontend",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "人工检查清单：产物 HTML 无 http(s) 外链 script/link + astryx doctor --built 0 fail",
+    "type": "invariant"
+  },
+  {
+    "id": "frontend-tokens-002",
+    "kind": "rule",
+    "title": "组件样式只用设计令牌（禁裸色值、裸字号、裸圆角）",
+    "level": "L1",
+    "domain": "frontend",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "doctor ui-dangling-tokens + doctor ui-scale + doctor ui-legacy-palette",
+    "type": "invariant"
+  },
+  {
+    "id": "frontend-keyboard-003",
+    "kind": "rule",
+    "title": "交互控件键盘可达（语义标签、focus 可见、Enter/Space 可触发）",
+    "level": "L1",
+    "domain": "frontend",
+    "class": "default",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "人工检查清单：Tab 走查全部可交互控件 + 对比度 AA 4.5:1 读数",
+    "type": "default"
+  },
+  {
+    "id": "testing-regression-001",
+    "kind": "rule",
+    "title": "每次改动跑相关 pytest，新失败模式补一条可机检用例",
+    "level": "L1",
+    "domain": "testing",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "python -m pytest scripts/tests -q + doctor skill-tests --with-tests",
+    "type": "invariant"
+  },
+  {
+    "id": "testing-negative-002",
+    "kind": "rule",
+    "title": "新门禁必须带正例全绿＋反例判红",
+    "level": "L1",
+    "domain": "testing",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "python -m pytest scripts/tests -q（含 negative 用例）+ doctor skill-tests --with-tests",
+    "type": "invariant"
+  },
+  {
+    "id": "testing-fresh-003",
+    "kind": "rule",
+    "title": "提交产物必须与源码一致（构建物新鲜度有测试钉住）",
+    "level": "L1",
+    "domain": "testing",
+    "class": "invariant",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "python -m pytest scripts/tests/test_console_build.py -q（test_committed_artifact_is_fresh）",
+    "type": "invariant"
   },
   {
     "id": "security-guardrail-001",
@@ -180,5 +417,204 @@
     "owner": "kai-mode",
     "scope": "global",
     "verification": "待验证：沙箱/钩子/网关强制证据"
+  },
+  {
+    "id": "agent-ellen-joe-001",
+    "kind": "agent",
+    "title": "艾莲·乔 — 全局默认入口兼顶层路由（agent 资产）",
+    "level": "L3",
+    "domain": "common",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "project:kai-mode",
+    "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+    "agent": {
+      "agent_id": "agent-1232d150-e32b-40d1-8263-30f612424b99",
+      "identity_source": "adapters/role-person-ids.json#ellen_joe + roles/role-instructions/ellen_joe.md",
+      "project": "kai-mode",
+      "read": [
+        "repo:kai-mode（只读）",
+        "state:state/profiles/shark"
+      ],
+      "write": [
+        "state:state/profiles/shark"
+      ],
+      "agent_version": "1.0.0",
+      "gold_samples": [
+        "GS-05",
+        "GS-06",
+        "GS-07"
+      ],
+      "lifecycle": "active",
+      "retire_condition": "角色退役（ADR-0053）",
+      "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/shark 冻结保留"
+    },
+    "delegation_chain": [
+      "human:kaikaikid",
+      "agent:ellen_joe",
+      "task:kai-mode-2026-12-17-routing"
+    ]
+  },
+  {
+    "id": "agent-koichi-araki-001",
+    "kind": "agent",
+    "title": "岸边露伴 — 创作域负责人（agent 资产）",
+    "level": "L3",
+    "domain": "common",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "project:kai-mode",
+    "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+    "agent": {
+      "agent_id": "agent-45b5f8fa-3152-4cdb-843f-0a94ad49a0f3",
+      "identity_source": "adapters/role-person-ids.json#koichi_araki + roles/role-instructions/koichi_araki.md",
+      "project": "kai-mode",
+      "read": [
+        "repo:kai-mode",
+        "state:state/profiles/araki"
+      ],
+      "write": [
+        "state:state/profiles/araki"
+      ],
+      "agent_version": "1.0.0",
+      "gold_samples": [
+        "GS-02",
+        "GS-08"
+      ],
+      "lifecycle": "active",
+      "retire_condition": "角色退役或项目移交（ADR-0053）",
+      "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/araki 冻结保留"
+    },
+    "delegation_chain": [
+      "human:kaikaikid",
+      "agent:ellen_joe",
+      "agent:koichi_araki",
+      "task:kai-mode-2026-12-17-creative"
+    ]
+  },
+  {
+    "id": "agent-kona-001",
+    "kind": "agent",
+    "title": "康娜 — 工程与主线项目负责人（agent 资产）",
+    "level": "L3",
+    "domain": "common",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "project:kai-mode",
+    "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+    "agent": {
+      "agent_id": "agent-4fb58dfe-b359-4c77-9e3c-b82786a2bde4",
+      "identity_source": "adapters/role-person-ids.json#kona + roles/role-instructions/kona.md",
+      "project": "kai-mode",
+      "read": [
+        "repo:kai-mode",
+        "state:state/profiles/kona"
+      ],
+      "write": [
+        "state:state/profiles/kona"
+      ],
+      "agent_version": "1.0.0",
+      "gold_samples": [
+        "GS-01",
+        "GS-05",
+        "GS-08"
+      ],
+      "lifecycle": "active",
+      "retire_condition": "角色退役或项目移交（ADR-0053）",
+      "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/kona 冻结保留"
+    },
+    "delegation_chain": [
+      "human:kaikaikid",
+      "agent:ellen_joe",
+      "agent:kona",
+      "task:kai-mode-2026-12-17-engineering"
+    ]
+  },
+  {
+    "id": "agent-reinhardt-001",
+    "kind": "agent",
+    "title": "莱恩·逐星 — Kai-mode 单仓正本与本地部署负责人（agent 资产）",
+    "level": "L3",
+    "domain": "common",
+    "class": "decision",
+    "status": "active",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "project:kai-mode",
+    "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+    "agent": {
+      "agent_id": "agent-8a75b2f8-f31b-452c-b41d-eddb00747bef",
+      "identity_source": "adapters/role-person-ids.json#reinhardt + roles/role-instructions/reinhardt.md",
+      "project": "kai-mode",
+      "read": [
+        "repo:kai-mode（docs/、skills/、scripts/、roles/、manifests/）",
+        "state:state/profiles/reinhardt"
+      ],
+      "write": [
+        "repo:kai-mode（工作树，单线程写）",
+        "state:state/profiles/reinhardt"
+      ],
+      "agent_version": "1.0.0",
+      "gold_samples": [
+        "GS-01",
+        "GS-02",
+        "GS-03",
+        "GS-04",
+        "GS-05",
+        "GS-06",
+        "GS-08",
+        "GS-10"
+      ],
+      "lifecycle": "active",
+      "retire_condition": "角色退役或项目移交（ADR-0053）",
+      "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/reinhardt 冻结保留"
+    },
+    "delegation_chain": [
+      "human:kaikaikid",
+      "agent:ellen_joe",
+      "agent:reinhardt",
+      "task:kai-mode-2026-12-17-governance"
+    ]
+  },
+  {
+    "id": "agent-snow-001",
+    "kind": "agent",
+    "title": "琼恩·雪诺 — 已退役角色（agent 资产留档）",
+    "level": "L3",
+    "domain": "common",
+    "class": "decision",
+    "status": "retired",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "project:kai-mode",
+    "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+    "agent": {
+      "agent_id": "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a",
+      "identity_source": "adapters/role-person-ids.json#snow + roles/role-instructions/snow.md",
+      "project": "kai-mode",
+      "read": [
+        "state:state/profiles/snow"
+      ],
+      "write": [],
+      "agent_version": "1.0.0",
+      "gold_samples": [
+        "GS-05"
+      ],
+      "lifecycle": "retired",
+      "retire_condition": "2026-12 角色退役（ADR-0053 在册名单），库冻结保留",
+      "credential_revocation": "宿主 agent 已停用；state/profiles/snow 冻结保留不删"
+    },
+    "delegation_chain": [
+      "human:kaikaikid",
+      "agent:ellen_joe",
+      "agent:snow",
+      "task:retired-2026-12"
+    ]
   }
 ]

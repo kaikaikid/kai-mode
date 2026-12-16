@@ -77,6 +77,7 @@ EXPECTED_IDS = [
     "capability-registry",
     "goals",
     "goals-ledger",
+    "governance-assets",
     "skill-spec",
     "command-surface",
     "canon-dup",

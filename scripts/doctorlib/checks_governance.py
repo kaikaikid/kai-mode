@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import date
 
 GOV_REL = os.path.join("docs", "governance")
 REG_REL = os.path.join(GOV_REL, "registry")
@@ -194,3 +195,145 @@ def chk_goals_ledger(root: str, ms=None):
         return "fail", "底账 goals 计数与台账不一致：" + "；".join(problems)
     dist = "／".join(f"{k} {v}" for k, v in sorted(want.items()))
     return "ok", f"底账 goals 计数与 goals.md 一致：{total} 条（{dist}），{len(text.splitlines())} 行"
+
+
+def _parse_fm(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    out = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if ":" in line:
+            key, _, value = line.partition(":")
+            out[key.strip()] = value.strip().strip("'\"")
+    return out
+
+
+def chk_governance_assets(root: str, ms=None):
+    """G1/G5 实物：kind=agent 资产、委派链、例外到期、金样例集。"""
+    problems, notes = [], []
+    reg_path = os.path.join(root, *REG_REL.replace(os.sep, "/").split("/"), "rules.json")
+    try:
+        with open(reg_path, encoding="utf-8") as f:
+            rules = json.load(f)
+    except (OSError, ValueError) as exc:
+        return "fail", f"读不出 registry/rules.json：{exc}"
+    agents = [r for r in rules if isinstance(r, dict) and r.get("kind") == "agent"]
+    required_agent = ("agent_id", "identity_source", "project", "read", "write",
+                      "agent_version", "lifecycle")
+    for rec in agents:
+        rid = rec.get("id", "?")
+        block = rec.get("agent")
+        if not isinstance(block, dict):
+            problems.append(f"{rid} 缺 agent 块")
+            continue
+        lifecycle = block.get("lifecycle")
+        if lifecycle not in ("trial", "active", "paused", "retired"):
+            problems.append(f"{rid} lifecycle 非法：{lifecycle!r}")
+        for key in required_agent:
+            if key not in block:
+                problems.append(f"{rid} agent 缺 {key}")
+            elif key in ("read", "write"):
+                val = block[key]
+                if not isinstance(val, list) or (not val and lifecycle != "retired"):
+                    problems.append(f"{rid} agent 的 {key} 须为非空数组（退役件可为空）")
+            elif block[key] in (None, "", []):
+                problems.append(f"{rid} agent 缺 {key}")
+        chain = rec.get("delegation_chain")
+        if not isinstance(chain, list) or not chain:
+            problems.append(f"{rid} 缺委派链 delegation_chain")
+        elif not all(isinstance(x, str) and x.strip() for x in chain):
+            problems.append(f"{rid} 委派链有空项")
+        else:
+            if not chain[0].startswith("human:"):
+                problems.append(f"{rid} 委派链首跳须为 human:")
+            if not chain[-1].startswith("task:"):
+                problems.append(f"{rid} 委派链末跳须为 task:")
+            bad = [x for x in chain[1:-1] if not x.startswith("agent:")]
+            if bad:
+                problems.append(f"{rid} 委派链中段须为 agent: {bad}")
+    notes.append(f"agent 资产 {len(agents)} 条")
+
+    exc_dir = os.path.join(root, "exceptions")
+    exc_total, expired = 0, []
+    today = date.today().isoformat()
+    if os.path.isdir(exc_dir):
+        for proj in sorted(os.listdir(exc_dir)):
+            pdir = os.path.join(exc_dir, proj)
+            if not os.path.isdir(pdir):
+                continue
+            for name in sorted(os.listdir(pdir)):
+                if not name.endswith(".md"):
+                    continue
+                exc_total += 1
+                fm = _parse_fm(os.path.join(pdir, name))
+                rid = name[:-3]
+                for key in ("rule", "project", "approved_by", "approved", "expires"):
+                    if not fm.get(key):
+                        problems.append(f"例外 {proj}/{name} 缺 {key}")
+                if fm.get("rule") and fm["rule"] != rid:
+                    problems.append(f"例外 {proj}/{name} 的 rule 与文件名不一致")
+                if fm.get("project") and fm["project"] != proj:
+                    problems.append(f"例外 {proj}/{name} 的 project 与目录不一致")
+                if fm.get("approved_by") and not fm["approved_by"].startswith("human:"):
+                    problems.append(f"例外 {proj}/{name} 批准人须为 human:<名>")
+                for key in ("approved", "expires"):
+                    val = fm.get(key)
+                    if val and not re.match(r"^\d{4}-\d{2}-\d{2}$", val):
+                        problems.append(f"例外 {proj}/{name} {key} 非 YYYY-MM-DD")
+                exp = fm.get("expires")
+                if exp and re.match(r"^\d{4}-\d{2}-\d{2}$", exp) and exp < today:
+                    expired.append(f"{proj}/{rid}（{exp}）")
+    if expired:
+        problems.append("例外已到期：" + "、".join(expired))
+    notes.append(f"例外 {exc_total} 条（到期 {len(expired)}）")
+
+    gs_path = os.path.join(root, "docs", "governance", "gold-samples", "cases.json")
+    gs_total, cats, ids = 0, {}, set()
+    if not os.path.isfile(gs_path):
+        problems.append("缺 docs/governance/gold-samples/cases.json")
+    else:
+        try:
+            with open(gs_path, encoding="utf-8") as f:
+                cases = json.load(f)
+        except (OSError, ValueError) as exc:
+            cases = None
+            problems.append(f"金样例 cases.json 读不出：{exc}")
+        if isinstance(cases, dict) and isinstance(cases.get("cases"), list):
+            cases = cases["cases"]
+        if cases is not None and not isinstance(cases, list):
+            problems.append("金样例 cases.json 须为数组")
+            cases = []
+        for idx, doc in enumerate(cases or [], 1):
+            gs_total += 1
+            if not isinstance(doc, dict):
+                problems.append(f"金样例第 {idx} 条不是对象")
+                continue
+            for key in ("id", "category", "title", "input", "expect"):
+                if not doc.get(key):
+                    problems.append(f"金样例第 {idx} 条缺 {key}")
+            gid = doc.get("id")
+            if gid in ids:
+                problems.append(f"金样例 ID 重复：{gid}")
+            if gid:
+                ids.add(gid)
+            cat = doc.get("category")
+            if cat:
+                cats[cat] = cats.get(cat, 0) + 1
+        if gs_total < 10:
+            problems.append(f"金样例 {gs_total} 条 < 10 条起步线")
+        for need in ("normal", "permission-denied", "tool-failure"):
+            if not cats.get(need):
+                problems.append(f"金样例缺类别 {need}")
+        for rec in agents:
+            block = rec.get("agent") if isinstance(rec.get("agent"), dict) else {}
+            for gid in block.get("gold_samples") or []:
+                if gid not in ids:
+                    problems.append(f"{rec.get('id')} gold_samples 引用不存在的 {gid}")
+    notes.append(f"金样例 {gs_total} 条（" + "／".join(f"{k} {v}" for k, v in sorted(cats.items())) + "）")
+    if problems:
+        return "fail", "；".join(problems[:8]) + (f"（共 {len(problems)} 处）" if len(problems) > 8 else "")
+    return "ok", "；".join(notes)

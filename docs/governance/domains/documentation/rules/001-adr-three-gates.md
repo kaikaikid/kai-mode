@@ -4,8 +4,8 @@ kind: rule
 title: ADR 三门槛（缺一不写）
 level: L1
 domain: documentation
-type: discipline
-class: discipline
+type: default
+class: default
 status: active
 version: 1.0.0
 owner: kai-mode

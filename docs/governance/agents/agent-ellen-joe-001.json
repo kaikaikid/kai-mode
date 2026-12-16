@@ -1,0 +1,26 @@
+{
+  "id": "agent-ellen-joe-001",
+  "kind": "agent",
+  "title": "艾莲·乔 — 全局默认入口兼顶层路由（agent 资产）",
+  "level": "L3",
+  "domain": "common",
+  "class": "decision",
+  "status": "active",
+  "version": "1.0.0",
+  "owner": "kai-mode",
+  "scope": "project:kai-mode",
+  "verification": "doctor governance-assets（agent 块字段齐＋委派链合法）＋ doctor governance-registry",
+  "agent": {
+    "agent_id": "agent-1232d150-e32b-40d1-8263-30f612424b99",
+    "identity_source": "adapters/role-person-ids.json#ellen_joe + roles/role-instructions/ellen_joe.md",
+    "project": "kai-mode",
+    "read": ["repo:kai-mode（只读）", "state:state/profiles/shark"],
+    "write": ["state:state/profiles/shark"],
+    "agent_version": "1.0.0",
+    "gold_samples": ["GS-05", "GS-06", "GS-07"],
+    "lifecycle": "active",
+    "retire_condition": "角色退役（ADR-0053）",
+    "credential_revocation": "宿主停用 OpenBot agent 与 API key；state/profiles/shark 冻结保留"
+  },
+  "delegation_chain": ["human:kaikaikid", "agent:ellen_joe", "task:kai-mode-2026-12-17-routing"]
+}

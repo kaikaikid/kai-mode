@@ -87,6 +87,7 @@ DOMAIN_OF = {
     "governance-registry": "handoff",
     "goals": "handoff",
     "goals-ledger": "handoff",
+    "governance-assets": "handoff",
     # 记忆
     "memory-quality": "memory",
     # 手册落地页

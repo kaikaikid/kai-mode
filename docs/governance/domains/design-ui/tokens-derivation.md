@@ -35,7 +35,7 @@
 3. **字号基准**：kai-mode 基准 14px（--fs-body），astryx 几何缩放也是 14px 基准（--font-size-base），可对齐；但 doc 长文的 --fs-read 16px / --fs-doc-title clamp 在 astryx 无对应档，走 derive 的自定义 token。
 4. **暗色模式机制**：kai-mode 用 `html[data-theme="dark"]` 覆盖，astryx 用 `light-dark()`。派生时以 astryx 的 light-dark 结构为准，kai-mode 暗色值填 dark 槽，不保留双机制。
 
-## 建议规则（修订 design-ui-tokens-001）
+## 建议规则（修订 ui-tokens-001）
 
 > 令牌唯一源仍是 `ui/tokens.css`。astryx 主题由它派生：derive 脚本读 kai-mode 令牌、按映射表生成 astryx `defineTheme` 源文件，再跑 `astryx theme build`；生成物禁手改，doctor 新增 `astryx-tokens-derived` 门（重跑 derive 比对）。lilac 不映射到 accent，accent 蓝保留 astryx 原生（待主人拍板）。
 
