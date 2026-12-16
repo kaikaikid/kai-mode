@@ -74,7 +74,6 @@ REGISTRY_ONLY_RULES = [
 ]
 
 
-
 def load_rules() -> list:
     """规则正本 frontmatter 聚合；另收 ADR-0062 观察档与 kind=agent 资产。"""
     rules = []
