@@ -34,6 +34,7 @@
 
 - `scripts/check-registry.py` 的实体源仍指旧布局 `core/skills`（现布局是仓根 `skills/`），因此第 ⑥ 项双向对账恒红
   （实测 5/6）。与两臂能力无关，属单项工具修复：重指实体源、复跑、再把它并入门禁。修好之前，能力登记册的可信度按第 ⑥ 项留白读。
+  - **2026-12-17 已修（提交 `59a850b`）**：实体源改指仓根 `skills/`；`manifests/capability-registry.json` 补齐至 169 条（skill 50／playbook 45／command 8／script 66）；`python scripts/check-registry.py` 6/6 PASS（rc=0）；doctor 新增 `capability-registry` 项并绿（64 项：ok 62／skip 2／fail 0）。
 
 ## 记账规矩
 
