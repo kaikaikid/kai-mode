@@ -81,3 +81,21 @@ def test_gold_samples_short_is_red(tmp_path):
     root = _root(tmp_path, gold=_gold(9))
     status, detail = chk_governance_assets(str(root))
     assert status == "fail" and "10 条起步线" in detail
+
+
+def test_zero_agent_assets_is_red(tmp_path):
+    """已接入 G1/G6 的仓不允许资产整体消失：rules.json 在位即须至少一条 kind=agent。"""
+    root = _root(tmp_path, rules=[])
+    status, detail = chk_governance_assets(str(root))
+    assert status == "fail" and "kind=agent 资产 0 条" in detail
+
+
+def test_on_duty_agent_without_asset_is_red(tmp_path):
+    """projects.json 里的在岗 agent 必须有对应资产登记。"""
+    root = _root(tmp_path)
+    (root / "docs" / "governance" / "registry" / "projects.json").write_text(
+        json.dumps([{"id": "kai-mode", "agents": [
+            {"person_role_id": "kona", "role": "kona", "status": "active"}]}],
+            ensure_ascii=False), encoding="utf-8")
+    status, detail = chk_governance_assets(str(root))
+    assert status == "fail" and "在岗 agent 缺资产登记：kona" in detail

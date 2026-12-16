@@ -28,7 +28,7 @@ compatibility: Host-agnostic; 需要 gold 与 paladin 已装
 2. **术前检查**：跑 `scripts/preflight.py <目标路径...> --prescription <处方.json>`。处方缺失或缺团长签字 rc=1；任一红即停，把红项原样报给团长，不许绕过、不许手改判据。
 3. **留样**：目标不在 git 下时，先留一份原件备份（路径写进病历）；无留样不下手。
 4. **净化**：按处方逐条执行——清创（删正文）、换药（改正本）、清残留。一条一提交、一条一提交信息，不合并、不顺手扩范围。处方外的文件一个字节都不碰。
-5. **病历**：每手一行落 run 目录（`scripts/record.py append --run-dir <run目录>`；字段＝目标／动作／依据／回滚／时间），`scripts/record.py check` 可整批读回。病历是交付物，不是日志。
+5. **病历**：每手一行落 run 目录（`scripts/record.py append --run-dir <run目录> --prescription <处方.json> --target <路径>`；字段＝目标／动作／依据／回滚／时间＋处方＋下手路径）。下手路径不在处方 `actions` 里即 rc=1；`scripts/record.py check` 整批读回核对。病历是交付物，不是日志。
 6. **复查**：治完跑对应门禁（`doctor` / `plugin-check` / `check-skill.py` / `gen-adr-index.py --check`）。红了即回滚，不硬推绿。
 7. **交诊结**：结论交 `final-review` 或团长，出 `accept｜return`。牧师不给自己判 `accept`。
 

@@ -25,6 +25,7 @@ import os
 import subprocess
 import sys
 import urllib.request
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DEFAULT = os.path.dirname(HERE)
@@ -234,13 +235,30 @@ def build_skills(repo: str, reg: dict, tracked, quality: str) -> dict:
             "触发词与依赖在 SKILL.md，不在本图"]},
     ]
     views = [{"id": "v_all", "label": "全部插件", "focus": [components[0]["id"]]}] if components else []
-    return _doc("G6 · 技能能力", "skills.json：47 件技能按插件分组，节点挂 SKILL.md 源",
+    return _doc("G6 · 技能能力",
+                "skills.json：%d 件技能按插件分组，节点挂 SKILL.md 源" % len(reg["skills"]),
                 "g6-skills.html", quality, components, boundaries, [], cards, views, bottom,
                 repo, VIEW_COLS["skills"])
 
 
 def build_projects(repo: str, reg: dict, tracked, quality: str) -> dict:
     groups, connections = [], []
+    # agent 资产源路径从登记册实际文件名取，不拼死「agent-<role>-001.json」——
+    # 资产文件改名或换编号时节点会挂到不存在的路径上。
+    asset_paths = {}
+    agents_dir = os.path.join(repo, "docs", "governance", "agents")
+    if os.path.isdir(agents_dir):
+        for name in sorted(os.listdir(agents_dir)):
+            if not name.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(agents_dir, name), encoding="utf-8") as fh:
+                    doc = json.load(fh)
+            except (OSError, ValueError):
+                continue
+            block = doc.get("agent") if isinstance(doc, dict) else None
+            if isinstance(block, dict) and block.get("agent_id"):
+                asset_paths[str(block["agent_id"])] = "docs/governance/agents/" + name
     for proj in reg["projects"]:
         pid = str(proj.get("id", "project")).replace("-", "_")
         items = [(pid, "database", _short(proj.get("id", "")), "写权限人 %s" % (
@@ -252,7 +270,7 @@ def build_projects(repo: str, reg: dict, tracked, quality: str) -> dict:
             agent_items.append(("agent_" + aid, "backend", _short(agent.get("role", aid)),
                                 "%s · %s" % (agent.get("status", "?"),
                                              agent.get("project_lead") or "无项目线"),
-                                "docs/governance/agents/agent-%s-001.json" % aid.replace("_", "-"),
+                                asset_paths.get(str(agent.get("openbot_agent_id", "")), ""),
                                 "person"))
             connections.append({"id": "proj_%s" % aid, "from": pid, "to": "agent_" + aid,
                                 "label": "在岗 agent", "variant": "emphasis"})
@@ -385,7 +403,9 @@ def cmd_render(args) -> int:
         if not os.path.isfile(src):
             log("%s 缺候选 JSON，先跑 build" % name)
             return 3
-        run_id = "g6-%s" % name
+        # 收据是 sidecar，同目录重复跑会报 finalize-receipt-changed-during-inspection：
+        # 每次渲染用独立 run-id，并先清掉该 run 的旧工作目录。
+        run_id = "g6-%s-%s" % (name, datetime.now().strftime("%Y%m%d%H%M%S"))
         work_wsl = "%s/%s" % (WSL_WORK_ROOT, run_id)
         sh_path = os.path.join(out_dir, "render-%s.sh" % name)
         body = RENDER_SH.format(arch=ARCHIFY_WSL, src=win_to_wsl(src), work=work_wsl,
@@ -393,6 +413,8 @@ def cmd_render(args) -> int:
                                 outdir_wsl=win_to_wsl(out_dir))
         with open(sh_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(body)
+        _run_wsl(["bash", "-lc", "rm -rf %s" % work_wsl],
+                 os.path.join(out_dir, "clean-%s.log" % name), timeout=120)
         code, out = _run_wsl(["bash", win_to_wsl(sh_path)],
                              os.path.join(out_dir, "gate-%s.log" % name))
         tail = "\n".join(ln for ln in (out or "").splitlines()
@@ -450,6 +472,41 @@ def _mcp_call(name, arguments):
     return res.read().decode("utf-8")
 
 
+def _publish_ok(text: str):
+    """解析 JSON-RPC 响应：只有 result 里 isError=false 且带回执文本才算发布成功。
+
+    只搜 '"error"' 字符串会把 isError=true、ErrorContent、非 JSON 响应都误判成成功。
+    """
+    payloads = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        elif not line.startswith("{"):
+            continue
+        if not line:
+            continue
+        try:
+            payloads.append(json.loads(line))
+        except ValueError:
+            return False, "响应不是 JSON：%s" % text[:200]
+    for doc in payloads:
+        if doc.get("error"):
+            return False, "JSON-RPC error：%s" % json.dumps(doc["error"], ensure_ascii=False)[:200]
+        result = doc.get("result")
+        if not isinstance(result, dict):
+            continue
+        if result.get("isError"):
+            return False, "tools/call isError=true"
+        content = result.get("content")
+        if not isinstance(content, list) or not content:
+            continue
+        body = " ".join(str(c.get("text", "")) for c in content if isinstance(c, dict))
+        if "Published" in body or "address:" in body:
+            return True, body[:300]
+    return False, "响应里没有发布回执：%s" % (text or "")[:200]
+
+
 TITLES = {
     "rules": ("G6 · 规范体系", "kai-mode Registry 视图：rules.json 九域规则与 agent 资产；图是视图不是正本"),
     "skills": ("G6 · 技能能力", "kai-mode Registry 视图：skills.json 技能按插件分组；图是视图不是正本"),
@@ -474,8 +531,9 @@ def cmd_publish(args) -> int:
         except Exception as exc:
             log("%s 发布异常：%r" % (name, exc))
             return 6
-        log("%s 发布返回：%s" % (name, text[:400].replace("\n", " ")))
-        if '"error"' in text:
+        ok, detail = _publish_ok(text)
+        log("%s 发布%s：%s" % (name, "成功" if ok else "失败", detail.replace("\n", " ")[:300]))
+        if not ok:
             return 6
     return 0
 

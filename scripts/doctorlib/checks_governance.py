@@ -53,15 +53,31 @@ def chk_governance_registry(root: str, ms=None):
     if problems:
         # 假仓／旧仓无 Registry 即跳过：本门只审已接入 G1/G6 的仓，不拦未接入的
         return "skip", "无 docs/governance/registry（未接入 G1/G6，门禁不适用）：" + "；".join(problems)
-    # fresh：重跑生成器到临时目录再逐字节比对（生成器只写固定四份，不读输出）
+    # fresh：把四份生成物快照下来 → 重跑生成器 → 与快照逐字节比对。
+    # 只看生成器 rc=0 不够：手改生成物只要内容仍合法就能过门，等于没有 fresh 判据。
+    reg_dir = os.path.join(root, *REG_REL.split(os.sep))
     with tempfile.TemporaryDirectory() as tmp:
-        fake_gov = os.path.join(tmp, "docs", "governance", "registry")
-        os.makedirs(fake_gov)
+        before = {}
+        for name in ("rules.json", "skills.json", "projects.json", "relations.json"):
+            with open(os.path.join(reg_dir, name), "rb") as fh:
+                before[name] = fh.read()
         r = subprocess.run([sys.executable, os.path.join(root, *GEN_SCRIPT.split("/"))],
                            cwd=root, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
             return "fail", f"生成器跑失败：{(r.stderr or r.stdout).strip()[:200]}"
+        drifted = []
+        for name, blob in before.items():
+            with open(os.path.join(reg_dir, name), "rb") as fh:
+                if fh.read() != blob:
+                    drifted.append(name)
+        if drifted:
+            # 生成器已在仓内重写生成物：把快照还回去，不给判据留副作用。
+            for name, blob in before.items():
+                with open(os.path.join(reg_dir, name), "wb") as fh:
+                    fh.write(blob)
+            return "fail", ("生成物与源不一致（疑似手改）：" + "、".join(drifted)
+                            + "；已还原快照，修法：改正本后重跑 scripts/gen-governance-registry.py")
     # Schema 轻检
     rules = data["rules.json"]
     seen = {}
@@ -225,6 +241,36 @@ def chk_governance_assets(root: str, ms=None):
     except (OSError, ValueError) as exc:
         return "fail", f"读不出 registry/rules.json：{exc}"
     agents = [r for r in rules if isinstance(r, dict) and r.get("kind") == "agent"]
+    # 已接入 G1/G6 的仓不允许「资产整体消失」：rules.json 在位即须至少一条 kind=agent，
+    # 且 projects.json 里每个在岗 agent 都要有对应资产，否则委派链留痕等于没有。
+    proj_path = os.path.join(root, *REG_REL.split(os.sep), "projects.json")
+    on_duty = []
+    if os.path.isfile(proj_path):
+        try:
+            with open(proj_path, encoding="utf-8") as fh:
+                projects = json.load(fh)
+        except (OSError, ValueError):
+            projects = []
+        for proj in projects if isinstance(projects, list) else []:
+            if not isinstance(proj, dict):
+                continue
+            for agent in proj.get("agents") or []:
+                if isinstance(agent, dict) and agent.get("status") == "active" and agent.get("role"):
+                    on_duty.append(str(agent["role"]))
+    if not agents:
+        problems.append("rules.json 里 kind=agent 资产 0 条（已接入 G1/G6 的仓至少要有 1 条）")
+    declared = set()
+    for rec in agents:
+        block = rec.get("agent") if isinstance(rec.get("agent"), dict) else {}
+        if block.get("agent_id"):
+            declared.add(str(block["agent_id"]))
+    missing_agents = []
+    for role in on_duty:
+        want = "agent-%s-001" % str(role).replace("_", "-")
+        if not any(r.get("id") == want for r in agents if isinstance(r, dict)):
+            missing_agents.append(role)
+    if missing_agents:
+        problems.append("在岗 agent 缺资产登记：" + "、".join(missing_agents))
     required_agent = ("agent_id", "identity_source", "project", "read", "write",
                       "agent_version", "lifecycle")
     for rec in agents:

@@ -47,3 +47,20 @@ def test_missing_registry_file_is_red(tmp_path):
     except OSError:
         return
     raise AssertionError("缺 registry 时必须报错，不许静默出空图")
+
+
+def test_publish_ok_rejects_error_shaped_responses():
+    """发布判定只认带 Published 回执的 result；isError／JSON-RPC error／非 JSON 一律判失败。"""
+    mod = _load()
+    good = ('event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"content":'
+            '[{"text":"Published \\"G6 · 规范体系\\": http://127.0.0.1:3425/a/x/ id: x, version 1."}],'
+            '"isError":false}}')
+    ok, detail = mod._publish_ok(good)
+    assert ok and "Published" in detail
+
+    assert mod._publish_ok('data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"text":"boom"}],'
+                           '"isError":true}}')[0] is False
+    assert mod._publish_ok('data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,'
+                           '"message":"bad args"}}')[0] is False
+    assert mod._publish_ok("not json at all")[0] is False
+    assert mod._publish_ok('data: {"jsonrpc":"2.0","id":1,"result":{"content":[]}}')[0] is False
