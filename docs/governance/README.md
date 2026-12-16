@@ -116,6 +116,7 @@
 - Registry 按类型拆：`rules.json`、`skills.json`、`projects.json`、`relations.json`，全部生成物。
 - 校验在 pre-commit 钩子与 doctor 双门禁：Schema、重复 ID、悬空引用、循环依赖、孤儿规则、过期例外、非法状态跳转。
 - 三张视图（规范体系、技能能力、项目映射）用 archify 从 Registry 渲染成 artifact；图是视图不是正本。
+- 三张视图的生成链：`python scripts/g6_views.py build`（Registry → archify 候选 JSON）→ `render`（WSL ext4 内 validate＋finalize 四闸）→ `publish`（Magpie 官方 artifact 通道）。产物是视图，改规则先改正本再重跑。
 - 按需触发：普通文字修订不跑，层级或依赖变化才跑。
 
 ## 与白皮书一致的保留

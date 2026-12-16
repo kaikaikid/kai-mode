@@ -46,6 +46,7 @@
     "src/",
     "skills/",
     "projects/",
+    "exceptions/",
     "docs/governance/",
     "archive/"
   ],
