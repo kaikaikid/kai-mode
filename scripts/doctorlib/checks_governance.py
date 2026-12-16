@@ -121,3 +121,26 @@ def chk_governance_registry(root: str, ms=None):
     if problems:
         return "fail", "；".join(problems[:8]) + (f"（共 {len(problems)} 处）" if len(problems) > 8 else "")
     return "ok", f"registry 4 份一致：rules {len(rules)}／skills {len(data['skills.json'])}／projects {len(data['projects.json'])}／relations {len(data['relations.json'])}"
+
+
+GOALS_SCRIPT = os.path.join("scripts", "check-goals.py")
+
+
+def chk_goals(root: str, ms=None):
+    """G-04 目标本门：调用 scripts/check-goals.py，七项判据全绿才绿。"""
+    script = os.path.join(root, *GOALS_SCRIPT.split("/"))
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/check-goals.py（旧仓不适用）"
+    try:
+        p = subprocess.run([sys.executable, script, "--repo", root], cwd=root,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return "fail", f"跑不动 check-goals：{exc}"
+    out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
+    if p.returncode != 0:
+        return "fail", f"check-goals rc={p.returncode}：{out[:600]}"
+    summary = ""
+    for line in (p.stdout or "").splitlines():
+        if "项通过" in line:
+            summary = line.strip().lstrip("-").strip()
+    return "ok", ("check-goals " + summary) if summary else out[:300]

@@ -75,6 +75,7 @@ EXPECTED_IDS = [
     "git-hooks",
     "governance-registry",
     "capability-registry",
+    "goals",
     "skill-spec",
     "command-surface",
     "canon-dup",

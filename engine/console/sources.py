@@ -85,6 +85,7 @@ DOMAIN_OF = {
     "trails-integrity": "handoff",
     "git-hooks": "handoff",
     "governance-registry": "handoff",
+    "goals": "handoff",
     # 记忆
     "memory-quality": "memory",
     # 手册落地页
