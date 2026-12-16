@@ -5,8 +5,8 @@ approved_by: human:kaikaikid
 approved: 2026-12-11
 sources: [skills/gold/SKILL.md, skills/harness-audit/SKILL.md, skills/principles/SKILL.md]
 description: 圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。触发（酒馆）：守誓、查律、清点行囊、验一验规矩；（通用）治理、体检、收敛、对账、文本债务、查重、audit、govern、cleanup、debt；（行业）agent 产出审查、hallucination 风险、评测口径、技术债盘点、harness 审计、MCP 权限边界；（散文治理，承 keep-fit 退役遗产）散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、减肥、keep-fit。不做：删正文、改正本、自己签字放行。
-version: 0.2.0
-updated: 2026-12-11
+version: 0.2.1
+updated: 2026-12-17
 allowed-tools: Read Grep
 compatibility: Host-agnostic; 需要 gold 已装
 ---
@@ -23,6 +23,7 @@ compatibility: Host-agnostic; 需要 gold 已装
 4. **消融**：第 3 步默认 SKIP；只有三种情况升级（删后两周同类返工／候选件 > 20KB／团长点名）。
 5. **出评分卡**：第 4 步四件产物（评分卡／零打开清单／删除台账／失败模式转 test）。
 6. **审计与查重**：要判技能、插件、ADR、协议的质量与重叠 → `harness-audit`；要判「一个语义几个家」→ `principles`。
+7. **出处方**：诊断清单结构化按 `references/prescription.md`（目标／动作／依据／回滚／禁改＋团长签字），`scripts/check-prescription.py` 校验；只出候选不动刀。
 
 ## 不做
 

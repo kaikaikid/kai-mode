@@ -87,6 +87,7 @@ from .checks_hooks import (
 from .checks_governance import (
     chk_governance_registry,
     chk_goals,
+    chk_goals_ledger,
 )
 from .checks_page import (
     chk_structure_page,
@@ -156,6 +157,7 @@ CHECKS = (
     ("governance-registry", "G1/G6 Registry 生成物一致（禁手改）", chk_governance_registry),
     ("capability-registry", "能力登记册（ADR-0059 六项校验：path/id/owns/domain/load/双向）", chk_capability_registry),
     ("goals", "目标本门（goals.md 七项判据）", chk_goals),
+    ("goals-ledger", "底账口径对齐台账（text-debt goals 同源计数）", chk_goals_ledger),
     ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),

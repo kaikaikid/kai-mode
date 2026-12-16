@@ -32,14 +32,14 @@
     "path": "skills/paladin",
     "version": "0.2.0",
     "plugin": "core",
-    "sha": "e29b8d6ce238"
+    "sha": "aa1b1e7c1464"
   },
   {
     "id": "priest",
     "path": "skills/priest",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "075c4e4c5dcb"
+    "sha": "252a10b07e11"
   },
   {
     "id": "goals",

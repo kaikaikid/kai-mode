@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -144,3 +145,52 @@ def chk_goals(root: str, ms=None):
         if "项通过" in line:
             summary = line.strip().lstrip("-").strip()
     return "ok", ("check-goals " + summary) if summary else out[:300]
+
+
+GOAL_ID_RE = re.compile(r"^G-\d{2}$")
+
+
+def chk_goals_ledger(root: str, ms=None):
+    """G-03 圣骑士底账口径对齐台账：text-debt summary 的 goals 计数与 goals.md 同源一致。"""
+    script = os.path.join(root, "scripts", "text-debt.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/text-debt.py（旧仓不适用）"
+    goals_path = os.path.join(root, "docs", "governance", "goals.md")
+    if not os.path.isfile(goals_path):
+        return "fail", "缺 docs/governance/goals.md"
+    with open(goals_path, encoding="utf-8") as f:
+        text = f.read()
+    want = {}
+    total = 0
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip().strip("`").strip() for c in line.strip("|").split("|")]
+        if cells and GOAL_ID_RE.match(cells[0]):
+            total += 1
+            status = cells[2] if len(cells) > 2 else ""
+            want[status] = want.get(status, 0) + 1
+    try:
+        p = subprocess.run([sys.executable, script, "summary", "--repo", root], cwd=root,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return "fail", f"跑不动 text-debt summary：{exc}"
+    if p.returncode != 0:
+        return "fail", f"text-debt summary rc={p.returncode}：{(p.stderr or p.stdout).strip()[:200]}"
+    try:
+        data = json.loads(p.stdout)
+    except ValueError as exc:
+        return "fail", f"text-debt summary 输出不是 JSON：{exc}"
+    got = data.get("goals") or {}
+    problems = []
+    if got.get("total") != total:
+        problems.append(f"目标总数 {got.get('total')} != {total}")
+    if got.get("by_status") != want:
+        problems.append(f"状态分布 {got.get('by_status')} != {want}")
+    if got.get("lines") != len(text.splitlines()):
+        problems.append(f"行数 {got.get('lines')} != {len(text.splitlines())}")
+    if problems:
+        return "fail", "底账 goals 计数与台账不一致：" + "；".join(problems)
+    dist = "／".join(f"{k} {v}" for k, v in sorted(want.items()))
+    return "ok", f"底账 goals 计数与 goals.md 一致：{total} 条（{dist}），{len(text.splitlines())} 行"

@@ -5,8 +5,8 @@ approved_by: human:kaikaikid
 approved: 2026-12-15
 sources: [skills/paladin/SKILL.md, skills/warrior/SKILL.md, skills/gold/SKILL.md, docs/governance/charter.md]
 description: 牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。触发（酒馆）：净化、治疗、执行判决、落地治理、照单清创；（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup；（行业）技能退役落地、registry 同步、死指针清理、重复正文删除、孤儿文件回收、门禁修复。不做：不自己出诊断、不自己签字、不留样就上手、不超出处方范围。
-version: 0.1.0
-updated: 2026-12-16
+version: 0.1.1
+updated: 2026-12-17
 allowed-tools: Read Grep Edit Bash
 compatibility: Host-agnostic; 需要 gold 与 paladin 已装
 ---
@@ -25,10 +25,10 @@ compatibility: Host-agnostic; 需要 gold 与 paladin 已装
 ## 步骤
 
 1. **接诊**：手上有 `paladin` 出的诊断清单 + 团长签字才算接诊。缺任一件，回 `paladin` 补诊断、回团长补签字，不自行补全。
-2. **术前检查**：跑 `scripts/preflight.py <目标路径...>`。rc=1 即停，把红项原样报给团长，不许绕过、不许手改判据。
+2. **术前检查**：跑 `scripts/preflight.py <目标路径...> --prescription <处方.json>`。处方缺失或缺团长签字 rc=1；任一红即停，把红项原样报给团长，不许绕过、不许手改判据。
 3. **留样**：目标不在 git 下时，先留一份原件备份（路径写进病历）；无留样不下手。
 4. **净化**：按处方逐条执行——清创（删正文）、换药（改正本）、清残留。一条一提交、一条一提交信息，不合并、不顺手扩范围。处方外的文件一个字节都不碰。
-5. **病历**：每手一行记进病历（目标／动作／依据／回滚命令／时间）。病历是交付物，不是日志。
+5. **病历**：每手一行落 run 目录（`scripts/record.py append --run-dir <run目录>`；字段＝目标／动作／依据／回滚／时间），`scripts/record.py check` 可整批读回。病历是交付物，不是日志。
 6. **复查**：治完跑对应门禁（`doctor` / `plugin-check` / `check-skill.py` / `gen-adr-index.py --check`）。红了即回滚，不硬推绿。
 7. **交诊结**：结论交 `final-review` 或团长，出 `accept｜return`。牧师不给自己判 `accept`。
 

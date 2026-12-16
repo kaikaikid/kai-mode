@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 GLOBS = (
@@ -35,6 +36,8 @@ GLOBS = (
 )
 
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "temp"}
+GOALS_REL = os.path.join("docs", "governance", "goals.md")
+GOAL_ID_RE = re.compile(r"^G-\d{2}$")
 
 
 def _rel(path: str, repo: str) -> str:
@@ -88,6 +91,28 @@ def collect(repo: str, extra_paths: list[str] | None = None) -> list[dict]:
     return [_entry(seen[k], repo) for k in sorted(seen)]
 
 
+def goals_summary(repo: str) -> dict:
+    """与 docs/governance/goals.md 同源计数：目标条数、状态分布、行数。"""
+    path = os.path.join(repo, GOALS_REL)
+    out = {"source": "docs/governance/goals.md", "exists": os.path.isfile(path),
+           "total": 0, "by_status": {}, "lines": 0}
+    if not out["exists"]:
+        return out
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    out["lines"] = len(text.splitlines())
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip().strip("`").strip() for c in line.strip("|").split("|")]
+        if cells and GOAL_ID_RE.match(cells[0]):
+            status = cells[2] if len(cells) > 2 else ""
+            out["total"] += 1
+            out["by_status"][status] = out["by_status"].get(status, 0) + 1
+    return out
+
+
 def cmd_inventory(args: argparse.Namespace) -> int:
     repo = os.path.abspath(args.repo)
     if not os.path.isdir(repo):
@@ -113,6 +138,27 @@ def cmd_inventory(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_summary(args: argparse.Namespace) -> int:
+    """底账摘要（JSON）：inventory 计数＋goals.md 同源计数。"""
+    repo = os.path.abspath(args.repo)
+    if not os.path.isdir(repo):
+        print(f"仓根不存在：{repo}", file=sys.stderr)
+        return 2
+    entries = collect(repo)
+    present = sum(1 for e in entries if e["status"] == "present")
+    payload = {
+        "inventory": {
+            "entries": len(entries),
+            "present": present,
+            "missing": len(entries) - present,
+            "bytes": sum(e["bytes"] or 0 for e in entries),
+        },
+        "goals": goals_summary(repo),
+    }
+    print(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="文本债务治理 · 第 1 步底账（Inventory）")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -122,6 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     inv.add_argument("--out", default="", help="写入文件；不给则打到 stdout")
     inv.add_argument("--paths", nargs="*", default=[], help="额外显式路径，缺件登记 missing")
     inv.set_defaults(func=cmd_inventory)
+
+    summ = sub.add_parser("summary", help="底账摘要（inventory 计数＋goals.md 同源计数）")
+    summ.add_argument("--repo", default=".", help="仓根，默认当前目录")
+    summ.set_defaults(func=cmd_summary)
 
     args = ap.parse_args(argv)
     return args.func(args)

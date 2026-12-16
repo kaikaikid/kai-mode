@@ -86,6 +86,7 @@ DOMAIN_OF = {
     "git-hooks": "handoff",
     "governance-registry": "handoff",
     "goals": "handoff",
+    "goals-ledger": "handoff",
     # 记忆
     "memory-quality": "memory",
     # 手册落地页

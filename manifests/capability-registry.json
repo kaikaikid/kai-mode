@@ -1,7 +1,7 @@
 {
   "schema": "kai-mode-capability-registry/1",
   "version": 1,
-  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（47）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（45，kind=playbook）、core/commands/*.md（8）、scripts/*.py（66）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（47）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（46，kind=playbook）、core/commands/*.md（8）、scripts/*.py（66）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
   "capabilities": [
     {
       "id": "skill.BOOK",
@@ -1308,6 +1308,23 @@
       "not_owns": [
         "不自动删文本",
         "不碰散文治理三箱候选产出"
+      ]
+    },
+    {
+      "id": "ref.paladin.prescription",
+      "kind": "playbook",
+      "path": "skills/paladin/references/prescription.md",
+      "job": "圣骑士处方 JSON 的字段、形状与团长签字要求",
+      "domain": "paladin",
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "处方 JSON 字段规范",
+        "处方签字要求"
+      ],
+      "not_owns": [
+        "不执行处方",
+        "不替代牧师病历"
       ]
     },
     {

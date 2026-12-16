@@ -43,8 +43,8 @@
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.3.0",
         "make-agent": "0.1.0",
-        "paladin": "0.2.0",
-        "priest": "0.1.0",
+        "paladin": "0.2.1",
+        "priest": "0.1.1",
         "principles": "1.2.0",
         "set-kai-mode": "7.0.0",
         "sharpen": "0.1.1",
@@ -73,7 +73,7 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "1981b87d42b932239c29e49cfd6d461f8e3cd112d52c587bded290d5c4929eb5",
+      "digest": "91270fb71cfe4b868ccb7cb024da44c1cc419221cd7232a9ee1d1fe4cb6422b7",
       "skills": {
         "cast-route": "0.1.0",
         "fleet": "0.9.1",
