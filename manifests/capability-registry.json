@@ -1,7 +1,7 @@
 {
   "schema": "kai-mode-capability-registry/1",
   "version": 1,
-  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（21）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（27，kind=playbook）、core/commands/*.md（8）、scripts/*.py（42）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（47）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（45，kind=playbook）、core/commands/*.md（8）、scripts/*.py（66）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
   "capabilities": [
     {
       "id": "skill.BOOK",
@@ -509,6 +509,512 @@
       ]
     },
     {
+      "id": "skill.accessibility-audit",
+      "kind": "skill",
+      "path": "skills/accessibility-audit/SKILL.md",
+      "job": "按 WCAG 2.2 逐条带证据审页面并出严重度与修法，不出合规声明",
+      "domain": null,
+      "scene": [
+        "review"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "WCAG 2.2 逐条取证审计",
+        "无障碍严重度与修法清单"
+      ],
+      "not_owns": [
+        "不改站点或文件",
+        "不声称测过读屏",
+        "不出验收判词",
+        "不把最佳实践写成 blocker"
+      ]
+    },
+    {
+      "id": "skill.alt-text",
+      "kind": "skill",
+      "path": "skills/alt-text/SKILL.md",
+      "job": "按图片用途写可直接复制的 alt 文本并覆盖装饰图与图表规则",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "图片用途型 alt 文本写法",
+        "装饰图与图表 alt 规则"
+      ],
+      "not_owns": [
+        "只给文本不改页面",
+        "不改文档",
+        "不做整页审计"
+      ]
+    },
+    {
+      "id": "skill.astryx-ui",
+      "kind": "skill",
+      "path": "skills/astryx-ui/SKILL.md",
+      "job": "在新建 React 19+ 界面或项目已依赖 Astryx 时用本地设计系统搭页面",
+      "domain": null,
+      "scene": [
+        "work"
+      ],
+      "load": "resident",
+      "owns": [
+        "Astryx 进场闸门判据",
+        "Astryx CLI 起页与组件选用"
+      ],
+      "not_owns": [
+        "不接 Vue",
+        "不改造既有 Kai-vass 页面",
+        "不做全局安装",
+        "不替用户做观感取舍"
+      ]
+    },
+    {
+      "id": "skill.board",
+      "kind": "skill",
+      "path": "skills/board/SKILL.md",
+      "job": "把各源采集归一化落库并产出 board.json 与 index.html 的看板展示形态",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "看板三层模块地图",
+        "看板配置字段与产物形态",
+        "看板源插件扩展规则"
+      ],
+      "not_owns": [
+        "不改票面与任务表",
+        "不写 handoff 卡片",
+        "不改目标仓源码",
+        "不把 index.html 当数据源"
+      ]
+    },
+    {
+      "id": "skill.cast-route",
+      "kind": "skill",
+      "path": "skills/cast-route/SKILL.md",
+      "job": "按四域把任务路由给本机已装助手并把结果交回主会话核实",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "四域成员路由映射",
+        "场景卡任务包封装",
+        "跨模型结果回仓核实"
+      ],
+      "not_owns": [
+        "不替流程执行者拍板",
+        "不代替 fleet 拆票与门点",
+        "不把上游正文抄进仓",
+        "不自己往下派"
+      ]
+    },
+    {
+      "id": "skill.design-critique",
+      "kind": "skill",
+      "path": "skills/design-critique/SKILL.md",
+      "job": "按任务给界面排出优先级的可执行改法且只出清单不动文件",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "界面改法优先级清单"
+      ],
+      "not_owns": [
+        "不动文件",
+        "不改设计",
+        "不出验收判词",
+        "不重做产品风格"
+      ]
+    },
+    {
+      "id": "skill.design-handoff",
+      "kind": "skill",
+      "path": "skills/design-handoff/SKILL.md",
+      "job": "把设计稿写成开发可直接施工的规格并列出偏离设计系统的数值",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "设计稿转开发交付规格",
+        "设计系统偏离数值清单"
+      ],
+      "not_owns": [
+        "不评审设计好坏",
+        "不写代码",
+        "不改设计稿"
+      ]
+    },
+    {
+      "id": "skill.director",
+      "kind": "skill",
+      "path": "skills/director/SKILL.md",
+      "job": "产出分镜表、动态分镜、成片与声音字幕规格",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "分镜表与动态分镜产出",
+        "成片声音与字幕规格"
+      ],
+      "not_owns": [
+        "不改文字定稿",
+        "不改视觉风格"
+      ]
+    },
+    {
+      "id": "skill.dna-flywheel",
+      "kind": "skill",
+      "path": "skills/dna-flywheel/SKILL.md",
+      "job": "视觉 DNA 阅卷数据工程入口，v1 跑 validate/evaluate/reflux 三个纯文件子命令",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "DNA 飞轮七子命令入口",
+        "DNA 校验评估回流纯文件链"
+      ],
+      "not_owns": [
+        "不写正本目录",
+        "不把 AI 候选写成人工真值",
+        "不在技能内内置阈值",
+        "不新建第二套图片资产真源"
+      ]
+    },
+    {
+      "id": "skill.final-review",
+      "kind": "skill",
+      "path": "skills/final-review/SKILL.md",
+      "job": "独立验收逐条对委托与清单核证据并出 accept|return|defer 判词",
+      "domain": null,
+      "scene": [
+        "review"
+      ],
+      "load": "resident",
+      "owns": [
+        "交付终审判词产出",
+        "四类镜头证据验收"
+      ],
+      "not_owns": [
+        "只判不修",
+        "不修改被审成果",
+        "不重做设计评审",
+        "判词不写成已验收"
+      ]
+    },
+    {
+      "id": "skill.fleet",
+      "kind": "skill",
+      "path": "skills/fleet/SKILL.md",
+      "job": "由队长调度的一张票一个 run 的执行内核控制平面",
+      "domain": null,
+      "scene": [
+        "work"
+      ],
+      "load": "reference",
+      "owns": [
+        "fleet 控制平面推进",
+        "run 任务图与门点流程",
+        "执行内核铁律"
+      ],
+      "not_owns": [
+        "不直接改 state.json",
+        "不复述跨宿主借兵禁令",
+        "不调用创作交付武器",
+        "子会话不 push 或 merge",
+        "不展开并发槽位细则"
+      ]
+    },
+    {
+      "id": "skill.incident-response",
+      "kind": "skill",
+      "path": "skills/incident-response/SKILL.md",
+      "job": "事故时先分级止损并记录时间线，再出复盘与后续票",
+      "domain": null,
+      "scene": [
+        "ops"
+      ],
+      "load": "reference",
+      "owns": [
+        "事故分级与止损顺序",
+        "事故复盘与后续票"
+      ],
+      "not_owns": [
+        "事故中不改产品代码",
+        "不编造指标",
+        "不猜根因",
+        "不把没数据写成没问题",
+        "不另立事故时间线口径（归 hunter）"
+      ]
+    },
+    {
+      "id": "skill.kai-boom-idea-log",
+      "kind": "skill",
+      "path": "skills/kai-boom-idea-log/SKILL.md",
+      "job": "把想法全文落本地一天一份文件并在汇总票只贴简述",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "想法本地详情文件落盘",
+        "想法池汇总票简述分发"
+      ],
+      "not_owns": [
+        "只收想法不开票",
+        "不改代码",
+        "不做分发整理"
+      ]
+    },
+    {
+      "id": "skill.lead-artist",
+      "kind": "skill",
+      "path": "skills/lead-artist/SKILL.md",
+      "job": "产出风格板、角色、色彩、版面与成稿等视觉产物",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "视觉风格板与角色成稿",
+        "色脚本与视觉接口卡"
+      ],
+      "not_owns": [
+        "不改故事结构",
+        "不改节奏",
+        "不碰文字定稿"
+      ]
+    },
+    {
+      "id": "skill.lead-writer",
+      "kind": "skill",
+      "path": "skills/lead-writer/SKILL.md",
+      "job": "产出故事骨架、剧本、台词、文案与字幕等文字产物",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "故事骨架与剧本文案产出",
+        "语感指南与逐条证据"
+      ],
+      "not_owns": [
+        "不排版",
+        "不定色",
+        "不改视觉与节奏"
+      ]
+    },
+    {
+      "id": "skill.live-diagram-evidence",
+      "kind": "skill",
+      "path": "skills/live-diagram-evidence/SKILL.md",
+      "job": "把真实代码结构冻结成可校验证据并按契约映射到 diagram-design 图型",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "reference",
+      "owns": [
+        "代码证据冻结与行区间哈希",
+        "图漂移四态校验",
+        "证据驱动绘图入口流程"
+      ],
+      "not_owns": [
+        "不做渲染风格与几何校验",
+        "不做纯概念示意图",
+        "不改目标仓库配置"
+      ]
+    },
+    {
+      "id": "skill.marketing",
+      "kind": "skill",
+      "path": "skills/marketing/SKILL.md",
+      "job": "把作品包装成可到达受众的物料并排渠道、投放节奏与回收数据",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "resident",
+      "owns": [
+        "物料与渠道投放排期",
+        "投放数据回收"
+      ],
+      "not_owns": [
+        "不改作品内容",
+        "不替创作者定风格",
+        "没有渠道不假装已发布"
+      ]
+    },
+    {
+      "id": "skill.pk",
+      "kind": "skill",
+      "path": "skills/pk/SKILL.md",
+      "job": "对多对象做维度化对比并输出图表、结论与证据链",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "多对象维度化对比分析",
+        "对比图表与证据链产出"
+      ],
+      "not_owns": [
+        "不改代码",
+        "不开票",
+        "不走施工流水线",
+        "不做单对象评审"
+      ]
+    },
+    {
+      "id": "skill.priest",
+      "kind": "skill",
+      "path": "skills/priest/SKILL.md",
+      "job": "照团长签字的处方执行治理清创、换药与清残留并留病历",
+      "domain": "paladin",
+      "scene": [
+        "govern"
+      ],
+      "load": "resident",
+      "owns": [
+        "治理处方执行与病历",
+        "留样与回滚执行",
+        "处方外零越界净化"
+      ],
+      "not_owns": [
+        "不自己出诊断",
+        "不自己签字",
+        "不留样不上手",
+        "不超出处方范围"
+      ]
+    },
+    {
+      "id": "skill.producer",
+      "kind": "skill",
+      "path": "skills/producer/SKILL.md",
+      "job": "把创作类委托拆成可交付阶段、排期与验收标准",
+      "domain": null,
+      "scene": [
+        "plan"
+      ],
+      "load": "resident",
+      "owns": [
+        "创作委托阶段拆解与排期",
+        "创作接口卡与风险回滚"
+      ],
+      "not_owns": [
+        "不做创作决定",
+        "不写稿",
+        "不画图",
+        "不剪片"
+      ]
+    },
+    {
+      "id": "skill.prototype-demo",
+      "kind": "skill",
+      "path": "skills/prototype-demo/SKILL.md",
+      "job": "把想法做成 2–5 屏可点击静态原型并附点击路径证据与发布门槛",
+      "domain": null,
+      "scene": [
+        "design"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "2–5 屏可点静态原型",
+        "原型点击路径证据"
+      ],
+      "not_owns": [
+        "不做生产代码",
+        "不替代设计评审"
+      ]
+    },
+    {
+      "id": "skill.runbook",
+      "kind": "skill",
+      "path": "skills/runbook/SKILL.md",
+      "job": "把重复操作写成每步带预期结果与失败分支的运维手册",
+      "domain": null,
+      "scene": [
+        "ops"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "运维手册步骤与失败分支",
+        "运维手册模板产出"
+      ],
+      "not_owns": [
+        "不写没有验证办法的步骤",
+        "不把破坏性动作藏在普通步骤里"
+      ]
+    },
+    {
+      "id": "skill.security-review-desk",
+      "kind": "skill",
+      "path": "skills/security-review-desk/SKILL.md",
+      "job": "从入口与信任边界找具体安全风险并按影响排序给证据与最小修法",
+      "domain": null,
+      "scene": [
+        "review"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "入口与信任边界安全审查",
+        "安全风险证据与最小修法"
+      ],
+      "not_owns": [
+        "不制造警报",
+        "不碰活系统",
+        "不把纵深建议混作确认漏洞"
+      ]
+    },
+    {
+      "id": "skill.smith",
+      "kind": "skill",
+      "path": "skills/smith/SKILL.md",
+      "job": "把仓内代码分析、结构化数据、门禁校验与可交互交付物串成四阶段流水线",
+      "domain": null,
+      "scene": [
+        "work"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "结构快照四阶段流水线",
+        "可交互结构交付物闸门"
+      ],
+      "not_owns": [
+        "不做 Mermaid 一次性画图",
+        "不改 Viewer 与渲染后 HTML",
+        "不在 NTFS 上跑 validate 或 finalize"
+      ]
+    },
+    {
+      "id": "skill.ui-workbench-astryx",
+      "kind": "skill",
+      "path": "skills/ui-workbench-astryx/SKILL.md",
+      "job": "按建项目、生成页面、单文件打包、发布 artifact 四步落地 astryx 工作台",
+      "domain": null,
+      "scene": [
+        "work"
+      ],
+      "load": "resident",
+      "owns": [
+        "astryx 工作台默认流程",
+        "单文件打包与 artifact 发布步骤"
+      ],
+      "not_owns": [
+        "不改 kai-mode 13 页工作台正本",
+        "不并行两套强调色"
+      ]
+    },
+    {
       "id": "ref.BOOK.协议",
       "kind": "playbook",
       "path": "skills/BOOK/references/协议.md",
@@ -706,7 +1212,7 @@
       "job": "角色层产出：人格卡七字段与职责正文禁入判定",
       "domain": null,
       "scene": [],
-      "load": "on-demand",
+      "load": "reference",
       "owns": [
         "角色层人格卡产出规则"
       ],
@@ -721,7 +1227,7 @@
       "job": "领域层产出：域壳八字段与六十行上限",
       "domain": null,
       "scene": [],
-      "load": "on-demand",
+      "load": "reference",
       "owns": [
         "领域层域壳产出规则"
       ],
@@ -736,7 +1242,7 @@
       "job": "场景层产出：十键路由卡与首键 seq 规则",
       "domain": null,
       "scene": [],
-      "load": "on-demand",
+      "load": "reference",
       "owns": [
         "场景层路由卡产出规则"
       ],
@@ -751,7 +1257,7 @@
       "job": "工具层产出：九字段入册与双脚本验收",
       "domain": null,
       "scene": [],
-      "load": "on-demand",
+      "load": "reference",
       "owns": [
         "工具层入册产出规则"
       ],
@@ -963,6 +1469,219 @@
       ],
       "not_owns": [
         "不碰团长能力退役去向登记"
+      ]
+    },
+    {
+      "id": "ref.dna-flywheel.cache-key",
+      "kind": "playbook",
+      "path": "skills/dna-flywheel/references/cache-key.md",
+      "job": "定义 DNA 飞轮 v1 缓存键组成与不落缓存库的边界",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "DNA 缓存键组成",
+        "DNA 缓存键硬规矩"
+      ],
+      "not_owns": [
+        "不落缓存库",
+        "不做命中判定",
+        "不存样本数据"
+      ]
+    },
+    {
+      "id": "ref.dna-flywheel.round-exchange-contract",
+      "kind": "playbook",
+      "path": "skills/dna-flywheel/references/round-exchange-contract.md",
+      "job": "规定工作台喂给飞轮的素材标注轮次单向交换格式 v1.0",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "round-exchange 顶层与记录字段契约",
+        "工作台到飞轮单向交换格式"
+      ],
+      "not_owns": [
+        "不约束飞轮回给工作台的运行输出",
+        "不做渲染",
+        "不存数据"
+      ]
+    },
+    {
+      "id": "ref.dna-flywheel.run-contract",
+      "kind": "playbook",
+      "path": "skills/dna-flywheel/references/run-contract.md",
+      "job": "规定 DNA 飞轮三个 v1 子命令统一的运行输出 JSON 形状",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "DNA 运行输出统一 JSON 形状",
+        "DNA 运行稳定编号规则"
+      ],
+      "not_owns": [
+        "不定义交换输入格式",
+        "不改 validate/evaluate/reflux 规则",
+        "不写正本"
+      ]
+    },
+    {
+      "id": "ref.dna-flywheel.stage-rules",
+      "kind": "playbook",
+      "path": "skills/dna-flywheel/references/stage-rules.md",
+      "job": "定义 DNA 飞轮七阶段职责、门点与 v1 实现边界",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "DNA 七阶段职责与门点",
+        "DNA 阶段三条不许越的线"
+      ],
+      "not_owns": [
+        "不是流水线状态机",
+        "不实现四个桩阶段",
+        "不定评估阈值"
+      ]
+    },
+    {
+      "id": "ref.fleet.commands",
+      "kind": "playbook",
+      "path": "skills/fleet/references/commands.md",
+      "job": "列出 fleet 控制平面全部命令与作用，参数细节以 --help 为准",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "fleet 命令全表"
+      ],
+      "not_owns": [
+        "不抄全量参数细节",
+        "不替代 fleet --help"
+      ]
+    },
+    {
+      "id": "ref.fleet.concurrency",
+      "kind": "playbook",
+      "path": "skills/fleet/references/concurrency.md",
+      "job": "规定 fleet 的 run、Crew、Worker 并发数量、排队与重试预算",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "fleet 并发数量与槽位计数",
+        "fleet 排队与重试预算",
+        "fleet 目标分支与自动关票口径"
+      ],
+      "not_owns": [
+        "不规定调度命令实现",
+        "不改变 run 集合独立计数口径"
+      ]
+    },
+    {
+      "id": "ref.live-diagram-evidence.diagram-matrix",
+      "kind": "playbook",
+      "path": "skills/live-diagram-evidence/references/diagram-matrix.md",
+      "job": "记录 diagram-design 54 图型契约与 live_evidence 证据的三档映射矩阵",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "54 图型证据支持度矩阵",
+        "external 型出图模板索引"
+      ],
+      "not_owns": [
+        "不手改生成表格",
+        "不定义图型渲染",
+        "不补外部输入数据"
+      ]
+    },
+    {
+      "id": "ref.live-diagram-evidence.evidence-schema",
+      "kind": "playbook",
+      "path": "skills/live-diagram-evidence/references/evidence-schema.md",
+      "job": "定义 evidence.json schema live-evidence-1 顶层字段与漂移四态语义",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "evidence.json 字段契约",
+        "证据漂移四态语义"
+      ],
+      "not_owns": [
+        "不执行被分析项目代码",
+        "不做图型渲染",
+        "不存目标仓库配置"
+      ]
+    },
+    {
+      "id": "ref.live-diagram-evidence.external-inputs",
+      "kind": "playbook",
+      "path": "skills/live-diagram-evidence/references/external-inputs.md",
+      "job": "说明 external 型图外部输入模板字段、边界与补齐流程",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "external 输入模板字段说明",
+        "external 输入补齐流程"
+      ],
+      "not_owns": [
+        "不改技能内模板",
+        "不存私有项目结构",
+        "不定义图型渲染"
+      ]
+    },
+    {
+      "id": "ref.live-diagram-evidence.integration",
+      "kind": "playbook",
+      "path": "skills/live-diagram-evidence/references/integration.md",
+      "job": "规定 live-diagram-evidence 接入 diagram-design 的 data-trace 契约与校验器红线",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "data-trace 落点属性契约",
+        "diagram-design 校验器红线"
+      ],
+      "not_owns": [
+        "不做证据采集",
+        "不做图型渲染",
+        "不放宽几何红线"
+      ]
+    },
+    {
+      "id": "ref.smith.embed-viewer",
+      "kind": "playbook",
+      "path": "skills/smith/references/embed-viewer.md",
+      "job": "说明把原生 Viewer 以 iframe srcdoc 或静态 SVG 接进页面的选路与验收",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "原生 Viewer 接入选路判据",
+        "Viewer 接入后五项验收"
+      ],
+      "not_owns": [
+        "不改 Viewer 本体",
+        "不替代几何校验",
+        "不凭上次尺寸判断"
+      ]
+    },
+    {
+      "id": "ref.smith.gate-errors",
+      "kind": "playbook",
+      "path": "skills/smith/references/gate-errors.md",
+      "job": "列出结构交付门禁错误码、根因与对症修法",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "结构门禁错误码对症修法",
+        "门禁判负口径"
+      ],
+      "not_owns": [
+        "不放宽门禁",
+        "不凭感觉重摆 JSON 指针"
       ]
     },
     {
@@ -1723,6 +2442,419 @@
       ],
       "not_owns": [
         "不加签不写账"
+      ]
+    },
+    {
+      "id": "script.adopt_shell",
+      "kind": "script",
+      "path": "scripts/adopt_shell.py",
+      "job": "把尚未接壳的独立 HTML 页机械接进 build_ui 统一外壳",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "独立页接入统一外壳",
+        "接壳页面备份与还原"
+      ],
+      "not_owns": [
+        "不改页面原有样式与脚本",
+        "不重写页面正文",
+        "不生成新内容"
+      ]
+    },
+    {
+      "id": "script.apply_manual_pager",
+      "kind": "script",
+      "path": "scripts/apply_manual_pager.py",
+      "job": "给 manual/ 手写手册页补统一的上一篇与下一篇翻页条",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "手册页翻页条注入",
+        "手册页翻页条幂等校验"
+      ],
+      "not_owns": [
+        "不维护第二份阅读顺序清单",
+        "不改手册正文",
+        "不碰非手册页"
+      ]
+    },
+    {
+      "id": "script.archify_build",
+      "kind": "script",
+      "path": "scripts/archify_build.py",
+      "job": "从 build_kai_mode_map 取数生成 archify architecture 候选图",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "结构快照首屏矢量图取数",
+        "archify 候选图生成"
+      ],
+      "not_owns": [
+        "不改 build_kai_mode_map.py",
+        "不跑门禁校验",
+        "不抽 Viewer SVG"
+      ]
+    },
+    {
+      "id": "script.archify_flow",
+      "kind": "script",
+      "path": "scripts/archify_flow.py",
+      "job": "把代码分析、结构化数据、门禁校验与可交互交付串成一条 archify 链",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "archify 四阶段交付链",
+        "WSL ext4 门禁校验与 Viewer 回取"
+      ],
+      "not_owns": [
+        "不抽裸 SVG",
+        "不替代 publish_structure.py",
+        "不手改候选 JSON"
+      ]
+    },
+    {
+      "id": "script.board_live",
+      "kind": "script",
+      "path": "scripts/board_live.py",
+      "job": "把看板目录以 CORS 与 no-store 暴露给 artifact 页面的本机实时服务",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "看板目录本机实时服务",
+        "看板实时服务端口自愈"
+      ],
+      "not_owns": [
+        "不修改看板内容",
+        "不生成看板数据",
+        "不做公网暴露"
+      ]
+    },
+    {
+      "id": "script.build_console",
+      "kind": "script",
+      "path": "scripts/build_console.py",
+      "job": "把 console/ 四分区与首页汇成一页自包含 HTML 中控台",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "中控台单文件 HTML 构建",
+        "中控台产物过期校验"
+      ],
+      "not_owns": [
+        "不引外链",
+        "不改 console 分区正文",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.build_manual",
+      "kind": "script",
+      "path": "scripts/build_manual.py",
+      "job": "把 manual/ 手册正文接入统一外壳生成单文件 HTML",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "手册单文件 HTML 构建",
+        "手册构建幂等校验"
+      ],
+      "not_owns": [
+        "不改手册正文源",
+        "不手写顶栏侧栏",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.build_manual_spa",
+      "kind": "script",
+      "path": "scripts/build_manual_spa.py",
+      "job": "已退役：保留 SPA 手册旧构建脚本作历史留档",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "SPA 手册退役构建留档"
+      ],
+      "not_owns": [
+        "不再作为手册构建入口",
+        "不写 manual/*.html",
+        "不恢复已删 SPA 资产"
+      ]
+    },
+    {
+      "id": "script.build_structure_simple",
+      "kind": "script",
+      "path": "scripts/build_structure_simple.py",
+      "job": "用仓内图元库生成结构页首图并替掉 archify 重口径大图",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "结构页首图简单矢量图生成",
+        "首图节点与图例读数"
+      ],
+      "not_owns": [
+        "不写死色值",
+        "不改结构快照取数",
+        "不跑 archify 门禁"
+      ]
+    },
+    {
+      "id": "script.build_ui",
+      "kind": "script",
+      "path": "scripts/build_ui.py",
+      "job": "把 ui 令牌、外壳脚本与页面注册表打成可内联资产并提供统一外壳 API",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "UI 令牌与外壳资产内联",
+        "全站违规色值与未迁移页扫描"
+      ],
+      "not_owns": [
+        "不构建手册正文",
+        "不改 ui/tokens.css 正本",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.build_workbench",
+      "kind": "script",
+      "path": "scripts/build_workbench.py",
+      "job": "把手册九页、造 agent 输入卡、结构快照、看板与中控台合并成单文件工作台",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "工作台单文件 DOM 合并",
+        "工作台产物指纹校验"
+      ],
+      "not_owns": [
+        "不用 iframe 套壳",
+        "不改各页正文源",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.capture_memory_console",
+      "kind": "script",
+      "path": "scripts/capture_memory_console.py",
+      "job": "把运行时记忆控制台抓成可内嵌的静态源并剥掉自带入口",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "记忆控制台静态源抓取",
+        "控制台自带入口剥离"
+      ],
+      "not_owns": [
+        "不渲染记忆控制台",
+        "不改记忆数据",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.check-goals",
+      "kind": "script",
+      "path": "scripts/check-goals.py",
+      "job": "只读校验 docs/governance/goals.md 的七项长期目标判据",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "长期目标七项判据",
+        "目标状态与 ADR 引用校验"
+      ],
+      "not_owns": [
+        "不写盘",
+        "不改 goals.md",
+        "不替团长排序"
+      ]
+    },
+    {
+      "id": "script.clean-tmp",
+      "kind": "script",
+      "path": "scripts/clean-tmp.py",
+      "job": "盘点仓同级 .kai-mode-tmp 测试槽位并产出宿主删除清单",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "测试槽位盘点清单",
+        "测试槽位陈旧判定"
+      ],
+      "not_owns": [
+        "不物理删除文件",
+        "不动仓内源码",
+        "不自动清空目录"
+      ]
+    },
+    {
+      "id": "script.gen-governance-registry",
+      "kind": "script",
+      "path": "scripts/gen-governance-registry.py",
+      "job": "从 registry.json、tokens.css 与人审增量生成 G1/G6 治理 Registry 四份 JSON",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "治理 Registry 四份生成物",
+        "治理规则与关系派生"
+      ],
+      "not_owns": [
+        "生成物禁手改",
+        "不改 registry.json 正本",
+        "不写业务代码"
+      ]
+    },
+    {
+      "id": "script.inject_entries",
+      "kind": "script",
+      "path": "scripts/inject_entries.py",
+      "job": "给四张 kai-mode 页面注入统一入口块，修有去无回",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "页面统一入口块注入",
+        "侧栏与顶条入口注入模式"
+      ],
+      "not_owns": [
+        "不改页面主体内容",
+        "不生成新页面",
+        "不发布 artifact"
+      ]
+    },
+    {
+      "id": "script.patch_board_shell",
+      "kind": "script",
+      "path": "scripts/patch_board_shell.py",
+      "job": "给看板渲染源接入统一外壳，让重渲产物每次带壳",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "看板渲染源外壳接入",
+        "看板外壳接入幂等检测"
+      ],
+      "not_owns": [
+        "不手改看板产物",
+        "不改看板数据源",
+        "不绕过看板渲染链"
+      ]
+    },
+    {
+      "id": "script.publish_structure",
+      "kind": "script",
+      "path": "scripts/publish_structure.py",
+      "job": "一键从仓内源码生成结构快照矢量图并出结构页",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "结构快照一键出图出页",
+        "结构快照 ext4 门禁发布链"
+      ],
+      "not_owns": [
+        "不手敲 archify 命令",
+        "不跳过 ext4 finalize",
+        "不改结构取数口径"
+      ]
+    },
+    {
+      "id": "script.purge_legacy_palette",
+      "kind": "script",
+      "path": "scripts/purge_legacy_palette.py",
+      "job": "把产物与生成器中的退役色值同步替换为 tokens.css 定版令牌",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "退役色值批量清除",
+        "退役色值检查报告"
+      ],
+      "not_owns": [
+        "不改变量名与结构",
+        "不改视觉语义",
+        "不新增色值"
+      ]
+    },
+    {
+      "id": "script.render_page_spec",
+      "kind": "script",
+      "path": "scripts/render_page_spec.py",
+      "job": "把 page-spec v0 规格渲染成引用 tokens.css 的页面并校验结构",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "page-spec v0 渲染",
+        "page-spec 结构三层校验"
+      ],
+      "not_owns": [
+        "规格不写样式细节",
+        "不改 tokens.css 正本",
+        "不手改产物"
+      ]
+    },
+    {
+      "id": "script.sync_board_tokens",
+      "kind": "script",
+      "path": "scripts/sync_board_tokens.py",
+      "job": "把 ui/tokens.css 令牌段同步成 board 插件内的派生副本",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "看板令牌派生副本同步",
+        "看板令牌漂移校验"
+      ],
+      "not_owns": [
+        "不维护第二份令牌正本",
+        "不改 tokens.css 正本",
+        "不碰看板业务数据"
+      ]
+    },
+    {
+      "id": "script.text-debt",
+      "kind": "script",
+      "path": "scripts/text-debt.py",
+      "job": "文本债务治理第 1 步：把范围内文件登记成 JSONL 底账",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "文本债务 Inventory 底账",
+        "底账 path/bytes/lines 登记"
+      ],
+      "not_owns": [
+        "不做分档回填",
+        "不做证据回填",
+        "不改文本正文"
+      ]
+    },
+    {
+      "id": "script.tokenize_palette",
+      "kind": "script",
+      "path": "scripts/tokenize_palette.py",
+      "job": "把生成器 CSS 字面色值收敛到 ui/tokens.css 令牌变量",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "生成器字面色值令牌化",
+        "灰阶与语义色分组映射"
+      ],
+      "not_owns": [
+        "不改 Python/JS 逻辑",
+        "不新建色值",
+        "不写盘于 --check"
       ]
     }
   ]

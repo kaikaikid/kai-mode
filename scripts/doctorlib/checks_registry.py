@@ -156,6 +156,27 @@ def chk_plugin_manifest(root: str, ms=None):
     return "ok", out.split("总结：")[-1][:300] if "总结：" in out else out[:300]
 
 
+def chk_capability_registry(root: str, ms=None):
+    """能力登记册六项校验：调用 scripts/check-registry.py，任一红即红。"""
+    script = os.path.join(root, "scripts", "check-registry.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/check-registry.py（旧仓不适用）"
+    try:
+        p = subprocess.run([sys.executable, script], cwd=root,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return "fail", f"跑不动 check-registry：{exc}"
+    out = " ".join(x.strip() for x in ((p.stdout or "") + (p.stderr or "")).splitlines() if x.strip())
+    if p.returncode != 0:
+        return "fail", f"check-registry rc={p.returncode}：{out[:600]}"
+    detail = ""
+    for line in (p.stdout or "").splitlines():
+        if line.startswith("PASS ⑥"):
+            detail = line.strip()
+            break
+    return "ok", ("check-registry 6/6 PASS；" + detail) if detail else out[:300]
+
+
 def chk_registry_fields(root, ms):
     """02 每条：字段齐全、kind/scope/install 取值合法、summary 非空。"""
     data, err = registry(root, ms)

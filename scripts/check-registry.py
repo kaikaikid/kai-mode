@@ -23,7 +23,7 @@ FIELDS = ("id", "kind", "path", "job", "domain", "scene", "load", "owns", "not_o
 
 def entities():
     """实体清单：(kind, 相对仓根 path)。与入册范围一一对应。"""
-    skills = ROOT / "core" / "skills"
+    skills = ROOT / "skills"
     out = []
     for p in sorted(skills.glob("*/SKILL.md")):
         out.append(("skill", p))

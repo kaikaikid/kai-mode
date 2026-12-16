@@ -74,6 +74,7 @@ EXPECTED_IDS = [
     "trails-integrity",
     "git-hooks",
     "governance-registry",
+    "capability-registry",
     "skill-spec",
     "command-surface",
     "canon-dup",
