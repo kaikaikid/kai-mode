@@ -4,45 +4,34 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-17T13:54:18+08:00",
- "run_id": "20261217T055415Z",
+ "generated_at": "2026-12-17T14:16:14+08:00",
+ "run_id": "20261217T061612Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
-  "total": 61,
-  "open": 38,
+  "total": 60,
+  "open": 37,
   "by_stage": {
    "assigned": 1,
    "closed": 23,
    "queued": 28,
-   "ready": 9
+   "ready": 8
   },
   "in_flight": 0,
   "to_ship": 0,
-  "ready": 9,
+  "ready": 8,
   "queued": 28,
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
   "closed": 23,
-  "open_with_face": 9,
+  "open_with_face": 8,
   "open_no_face": 29,
   "closed_today": 0,
   "planned": 1,
-  "ready_plus_queued": 37
+  "ready_plus_queued": 36
  },
  "flights": [
-  {
-   "ticket": "#75",
-   "title": "diagram-design 收编施工：待 ADR-0069 三处冲突裁决",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "",
-   "why": "标签：可领",
-   "updated_at": "2026-12-17T05:24:06Z",
-   "milestone": ""
-  },
   {
    "ticket": "#74",
    "title": "委托榜状态同步：G-03／G-04／G-05／G-10 转 dropped＋新增 G-16",
@@ -145,45 +134,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261217T012217Z",
-   "at": "2026-12-17T09:22:20+08:00",
-   "kpi": {
-    "total": 55,
-    "open": 32,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 3,
-    "queued": 28,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 23,
-    "open_with_face": 3,
-    "open_no_face": 29,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 31
-   },
-   "by_stage": {
-    "assigned": 1,
-    "closed": 23,
-    "queued": 28,
-    "ready": 3
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261217T014108Z",
    "at": "2026-12-17T09:41:10+08:00",
@@ -456,6 +406,45 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261217T061612Z",
+   "at": "2026-12-17T14:16:14+08:00",
+   "kpi": {
+    "total": 60,
+    "open": 37,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 8,
+    "queued": 28,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 23,
+    "open_with_face": 8,
+    "open_no_face": 29,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 36
+   },
+   "by_stage": {
+    "assigned": 1,
+    "closed": 23,
+    "queued": 28,
+    "ready": 8
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -495,8 +484,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 9,
-   "detail": "9 张票"
+   "rows": 8,
+   "detail": "8 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -668,7 +657,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 19518,
+    "age_min": 19540,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -682,15 +671,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-17T05:24:17+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-17T06:24:17+08:00",
     "runs": 1,
@@ -789,6 +769,15 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-17T14:16:14+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -796,15 +785,15 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 61,
+   "total": 60,
    "done": 23
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 9,
-  "flights_included": 9,
+  "flights_total": 8,
+  "flights_included": 8,
   "flights_truncated": false,
-  "open_total": 38
+  "open_total": 37
  }
 }
