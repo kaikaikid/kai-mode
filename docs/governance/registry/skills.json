@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "bf062e1472b0"
+    "sha": "e9103875a421"
   },
   {
     "id": "warrior",
@@ -123,7 +123,7 @@
     "path": "skills/set-kai-mode",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "5feac655ffbe"
+    "sha": "d39732507e1b"
   },
   {
     "id": "staff",
@@ -186,14 +186,14 @@
     "path": "skills/accessibility-audit",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "580dd18aa5fe"
+    "sha": "64ba5bbaea05"
   },
   {
     "id": "alt-text",
     "path": "skills/alt-text",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "d8c4da5c0230"
+    "sha": "025563f25aed"
   },
   {
     "id": "astryx-ui",
@@ -207,14 +207,14 @@
     "path": "skills/design-critique",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "12e65fb71060"
+    "sha": "ebae3b26a9d8"
   },
   {
     "id": "design-handoff",
     "path": "skills/design-handoff",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "e51d0710dcc8"
+    "sha": "d9aeabf74e48"
   },
   {
     "id": "director",
@@ -263,14 +263,14 @@
     "path": "skills/prototype-demo",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "4cb1e0425d91"
+    "sha": "282e80f4d19d"
   },
   {
     "id": "security-review-desk",
     "path": "skills/security-review-desk",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "5d63af73f10f"
+    "sha": "9b21fde410a9"
   },
   {
     "id": "fleet",
@@ -347,7 +347,7 @@
     "path": "skills/diagram-design",
     "version": "2.6.0",
     "plugin": "engine",
-    "sha": "2cf598cec973"
+    "sha": "98c3ebc74d59"
   },
   {
     "id": "set-auto-loop",
@@ -417,7 +417,7 @@
     "path": "skills/pr",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "21e2833506e2"
+    "sha": "9c46e247ba01"
   },
   {
     "id": "prototype",
