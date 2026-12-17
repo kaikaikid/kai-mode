@@ -1,0 +1,24 @@
+# wait-what 上游记录与差异
+
+## 上游
+
+- repo: `mattpocock/skills`
+- path: `skills/productivity/wait-what`
+- 基线 commit: `61703f8f71d668e40369940cc95e0d758d02e67b`
+- 基线 hash: `95393f96e730b20dabc6b425515cb6292d34bd9a91859a03c2c821e24d321112`
+
+## 差异表
+
+| 上游 | 本仓 fork |
+|---|---|
+| `skills/productivity/wait-what` frontmatter 只有 name/description与少量扩展字段 | 补 status/approved_by/approved/sources/version/updated 六字段并按本仓八字段顺序排列；上游 description 原句与 disable-model-invocation 扩展行原样留尾，正文逐字保留 |
+| `skills/productivity/wait-what` 含 `agents/openai.yaml` 宿主配置 | 原样收录，与上游一致 |
+| `skills/productivity/wait-what` 上游正文为 CRLF 换行 | 本仓统一为 LF 换行，正文文字逐字保留（基线 hash 按上游原文计算） |
+
+## 对账命令
+
+```bash
+python skills/fork-skills/scripts/check_upstream_drift.py --repo . --skill wait-what --report-only
+```
+
+脚本只读出漂移报告：上游当前 commit 与基线是否相同、差异条目数；不自动合并。中央库同名件（`wait-what`）：落盘时核 `data/library/skills/wait-what` 不存在，无需撤库；doctor `fork-drift` 同名并存检查持续覆盖。

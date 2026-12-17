@@ -30,6 +30,7 @@ tagged or not. ``scripts/pre-apply-check.ps1`` keeps guarding
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import subprocess
 import sys
@@ -61,6 +62,18 @@ def run(name: str, cmd: list[str], cwd: str | None = None) -> tuple[int, str]:
         return p.returncode, tail
     except Exception as exc:  # never block git
         return -1, f"EXC {exc!r}"
+
+
+def forked_landed() -> list[str]:
+    """ADR-0068 已收编落盘的件名：装机同步不得把它们写进中央库（fork-drift 禁并存）。"""
+    path = os.path.join(ROOT, "manifests", "method-upstream.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [x["name"] for x in cfg.get("forked") or []
+            if isinstance(x, dict) and x.get("landed") and x.get("name")]
 
 
 def steps() -> list[tuple[str, str]]:
@@ -120,7 +133,12 @@ def main() -> int:
             log(f"{stamp} {name} SKIP missing {path}")
             red += 1
             continue
-        rc, tail = run(name, [sys.executable, path, *ARGS[name]])
+        args = list(ARGS[name])
+        if name == "magpie-sync":
+            landed = forked_landed()
+            if landed:
+                args += ["--skip", ",".join(landed), "--retire", ",".join(landed)]
+        rc, tail = run(name, [sys.executable, path, *args])
         if rc != 0:
             red += 1
         log(f"{stamp} {name} rc={rc} {tail}")

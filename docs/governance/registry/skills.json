@@ -376,5 +376,229 @@
     "version": "1.0.0",
     "plugin": "core",
     "sha": "5ae36ec08216"
+  },
+  {
+    "id": "codebase-design",
+    "path": "skills/codebase-design",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "91009aca45ce"
+  },
+  {
+    "id": "diagnosing-bugs",
+    "path": "skills/diagnosing-bugs",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "bd0f37ddff3e"
+  },
+  {
+    "id": "domain-modeling",
+    "path": "skills/domain-modeling",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "216ceb437dcb"
+  },
+  {
+    "id": "implement-spec",
+    "path": "skills/implement-spec",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "ac5d92df1426"
+  },
+  {
+    "id": "improve-codebase-architecture",
+    "path": "skills/improve-codebase-architecture",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "1e315f98994e"
+  },
+  {
+    "id": "pr",
+    "path": "skills/pr",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "21e2833506e2"
+  },
+  {
+    "id": "prototype",
+    "path": "skills/prototype",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "7f16f7605b2f"
+  },
+  {
+    "id": "research",
+    "path": "skills/research",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "4700a9e99624"
+  },
+  {
+    "id": "retro",
+    "path": "skills/retro",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "7488039a97c4"
+  },
+  {
+    "id": "setup-matt-pocock-skills",
+    "path": "skills/setup-matt-pocock-skills",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "427c7738051d"
+  },
+  {
+    "id": "tdd",
+    "path": "skills/tdd",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "669c536db4ac"
+  },
+  {
+    "id": "to-spec",
+    "path": "skills/to-spec",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "8f850a486b89"
+  },
+  {
+    "id": "to-tickets",
+    "path": "skills/to-tickets",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "dd14e8ada207"
+  },
+  {
+    "id": "triage",
+    "path": "skills/triage",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "bbf17561deaf"
+  },
+  {
+    "id": "wayfinder",
+    "path": "skills/wayfinder",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "d265680655a5"
+  },
+  {
+    "id": "wizard",
+    "path": "skills/wizard",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "40c133e0ac48"
+  },
+  {
+    "id": "writing-plans",
+    "path": "skills/writing-plans",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "8743a49e3066"
+  },
+  {
+    "id": "in-your-own-words",
+    "path": "skills/in-your-own-words",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "79df1c8c99c6"
+  },
+  {
+    "id": "to-questionnaire",
+    "path": "skills/to-questionnaire",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "cfb2b6602b56"
+  },
+  {
+    "id": "wait-what",
+    "path": "skills/wait-what",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "0cee3b804941"
+  },
+  {
+    "id": "writing-for-agents",
+    "path": "skills/writing-for-agents",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "fad8ceda52ea"
+  },
+  {
+    "id": "chief-of-staff",
+    "path": "skills/chief-of-staff",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "8fe8b1b69a4d"
+  },
+  {
+    "id": "claude-handoff",
+    "path": "skills/claude-handoff",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "facff2f8b9fd"
+  },
+  {
+    "id": "loop-me",
+    "path": "skills/loop-me",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "9503263ab283"
+  },
+  {
+    "id": "setup-ts-deep-modules",
+    "path": "skills/setup-ts-deep-modules",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "6d4a9c717516"
+  },
+  {
+    "id": "writing-beats",
+    "path": "skills/writing-beats",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "126fbc758369"
+  },
+  {
+    "id": "writing-fragments",
+    "path": "skills/writing-fragments",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "fb52a147193f"
+  },
+  {
+    "id": "writing-shape",
+    "path": "skills/writing-shape",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "4ace89fcb06d"
+  },
+  {
+    "id": "git-guardrails-claude-code",
+    "path": "skills/git-guardrails-claude-code",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "e76fdf563398"
+  },
+  {
+    "id": "migrate-to-shoehorn",
+    "path": "skills/migrate-to-shoehorn",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "ad8007aef2fd"
+  },
+  {
+    "id": "scaffold-exercises",
+    "path": "skills/scaffold-exercises",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "e8ccb835467c"
+  },
+  {
+    "id": "setup-pre-commit",
+    "path": "skills/setup-pre-commit",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "1be837ea1f5d"
   }
 ]

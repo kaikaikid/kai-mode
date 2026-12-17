@@ -64,7 +64,8 @@
  },
  "not_adopted": {
   "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。",
-  "handoff": "mattpocock/skills 原版 handoff 已 fork 为本仓自有件 skills/handoff（中央库同名条目改指本仓件）；上游记录与差异表见 skills/handoff/references/source.md，不再作为上游按名调用。"
+  "handoff": "mattpocock/skills 原版 handoff 已 fork 为本仓自有件 skills/handoff（中央库同名条目改指本仓件）；上游记录与差异表见 skills/handoff/references/source.md，不再作为上游按名调用。",
+  "grill-me": "纯转发壳（上游正文仅一句转发 grilling），团长 2026-12-17 裁定不要；盘问判据在 skills/principles §拷问一次一问，本仓盘问件为 skills/grilling。"
  },
  "provenance_notes": {
   "in-your-own-words": "来自 cursor/plugins（pstack/skills/in-your-own-words），非 mattpocock/skills 套件；ADR-0068 收编范围内，正文落盘时 source.md 的 repo 字段按本来源写。",
@@ -84,15 +85,18 @@
   },
   {
    "name": "codebase-design",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "diagnosing-bugs",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "domain-modeling",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "implement",
@@ -101,123 +105,148 @@
   },
   {
    "name": "implement-spec",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "improve-codebase-architecture",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "pr",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "prototype",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "research",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "retro",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "setup-matt-pocock-skills",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "tdd",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "to-spec",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "to-tickets",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "triage",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "wayfinder",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "wizard",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "writing-plans",
-   "landed": false
-  },
-  {
-   "name": "grill-me",
-   "landed": false
+   "landed": true,
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
   },
   {
    "name": "in-your-own-words",
-   "landed": false
+   "landed": true,
+   "commit": "21fd23b108e61ccfbc99f48a07a3168dbec8e052"
   },
   {
    "name": "to-questionnaire",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "wait-what",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "writing-for-agents",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "chief-of-staff",
-   "landed": false
+   "landed": true,
+   "commit": "295a2de07ad67c3a37665d2784377a030dcffac4"
   },
   {
    "name": "claude-handoff",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "loop-me",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "setup-ts-deep-modules",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "writing-beats",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "writing-fragments",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "writing-shape",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "git-guardrails-claude-code",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "migrate-to-shoehorn",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "scaffold-exercises",
-   "landed": false
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
    "name": "setup-pre-commit",
-   "landed": false
+   "landed": true,
+   "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf"
   }
  ]
 }

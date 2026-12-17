@@ -1,8 +1,8 @@
-﻿# 方法收编清单 —— 收编件以本仓为权威，未收编件按名调用
+# 方法收编清单 —— 收编件以本仓为权威，未收编件按名调用
 
-> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档上游清单 38 项中，36 项收编为本仓自有件，`teach` 维持不引入；纯转发壳类上游件不登记、不用（ADR-0068 裁决）。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
+> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档上游清单 38 项中，35 项收编为本仓自有件，`teach` 与 `grill-me` 不引入（`grill-me` 纯转发壳，2026-12-17 团长裁定不要，比照 `grill-with-docs` 先例）。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
 > 本表既是收编件清单，也是「本仓追加约束」的登记处：改过正文的件逐条写约束，未改过的写明与上游一致。
-> 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪；本表口径生效不等于这 36 件已经施工完成。
+> 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪；2026-12-17 起 35 件已全部落盘施工完成（首批 3 件 + 第二批 32 件），各件状态以 `manifests/method-upstream.json` 的 `landed` 为准。
 
 ## 一、使用口径（四条）
 
@@ -11,7 +11,7 @@
 3. **两档维护**：未改过与改过两档的判据与动作，正本在 `docs/governance/charter.md` §7.4 与 ADR-0068 D2，本表不复述。
 4. **fork 即脱钩**：收编件用 `fork-skills fork` 走流程；Magpie 中央库同名上游条目必须撤除，版本由本仓自管（`registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json`）。
 
-## 二、收编件清单（36 项，含追加约束）
+## 二、收编件清单（35 项，含追加约束）
 
 下方两节保留为历史清单：它记录 ADR-0068 前的上游档位与本仓追加约束，不再表示这些件仍从中央库调用。正文落盘状态以 `skills/` 目录和 `manifests/method-upstream.json` 的 `forked` 为准。
 
@@ -45,8 +45,8 @@
 
 | 想干什么 | 收编件（原上游名） | 本仓追加约束 |
 |---|---|---|
-| 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
-| 想压力测试自己的思路 | `grill-me`（上游） | 本仓盘问走第五节自有件；「怎么问」的判据住 `skills/principles/SKILL.md` §拷问一次一问，本表不复述；与 `grill-me` 择一，不连用两轮（`gold` §1 三级校准·第二级） |
+| 计划 / 设计要被打穿 | `grill-me`（上游） | 本仓不引入（团长 2026-12-17 裁定：正文仅一句转发 `grilling`，纯转发壳）；盘问判据在 `skills/principles/SKILL.md` §拷问一次一问，正文走本仓自有件 `grilling` |
+| 想压力测试自己的思路 | `grilling`（本仓自有件） | 盘问走第五节自有件 `grilling`；「怎么问」的判据住 `skills/principles/SKILL.md` §拷问一次一问，本表不复述；不连用两轮盘问（`gold` §1 三级校准·第二级） |
 | 会话要交给下一个 agent | 本仓交接件 | 现在指本仓自有件 `skills/handoff`（见第五节）：交接件落**任务所在仓**的 `handoff/`，不在框架仓另存第二份；槽位与命名走该技能 |
 | 确认「我听到的是不是你要的」 | `in-your-own-words` | 复述 2–3 行：目标＋实际问题／预期结果／我看到的理解偏差；默认开，简单任务过了第一级直接进 §2 不访谈（`gold` §1 三级校准·第一级） |
 | 讲个新技能 / 新概念 | `teach` | 本仓不引入（见第五节缺件登记）；要学写技能的用 `writing-for-agents` |
@@ -54,9 +54,9 @@
 | 上一条没落地，要重讲 | `wait-what` | 重讲只换说法，不改事实与数字 |
 | 写 SKILL / AGENTS 文档 | `writing-for-agents` | 不替代 `docs/skill-layout.md` 的八字段契约 |
 
-## 三、只登记名字：in-progress（7 项，待收编）
+## 三、只登记名字：in-progress（7 项，已收编）
 
-上游标注为在制；按 ADR-0068 在收编范围内，正文落盘时补 `skills/<名字>/references/source.md` 四件。
+上游标注为在制；已按 ADR-0068 在第二批（2026-12-17）收编，上游记录见 `skills/<名字>/references/source.md`。
 
 | 名字 | 上游自述的用途 |
 |---|---|
@@ -68,9 +68,9 @@
 | `writing-fragments` | 从原始碎料里挖可用片段 |
 | `writing-shape` | 把原始素材塑成成稿 |
 
-## 四、只登记名字：misc（4 项，待收编）
+## 四、只登记名字：misc（4 项，已收编）
 
-多为单一宿主或单一技术栈的接线件；按 ADR-0068 在收编范围内，正文落盘时补 `skills/<名字>/references/source.md` 四件。
+多为单一宿主或单一技术栈的接线件；已按 ADR-0068 在第二批（2026-12-17）收编，上游记录见 `skills/<名字>/references/source.md`。
 
 | 名字 | 上游自述的用途 |
 |---|---|
@@ -84,7 +84,7 @@
 这些技能是本仓原创或按本仓剧本重写，**上游没有对应件**，因此不适用「按名用原版」。
 标记 ⚠ 者为退役件，仅留历史验证用例，不得作为现行入口。
 
-### core（18）
+### core（55）
 
 | 件 | 为什么不引上游 |
 |---|---|
@@ -102,6 +102,38 @@
 | `ask-matt` | 上游 `mattpocock/skills` engineering/ask-matt 已收编（ADR-0068 首批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/ask-matt/references/source.md` |
 | `code-review` | 上游 `mattpocock/skills` engineering/code-review 已收编（ADR-0068 首批，2026-12-17），沿用原名；双轴输出与 open-code-review 执行面分工是本仓追加约束，见上表口径行；上游记录见 `skills/code-review/references/source.md` |
 | `implement` | 上游 `mattpocock/skills` engineering/implement 已收编（ADR-0068 首批，2026-12-17），沿用原名；验收以 spec 的 AC 为界是本仓追加约束，见上表口径行；上游记录见 `skills/implement/references/source.md` |
+| `codebase-design` | 上游 `mattpocock/skills` skills/engineering/codebase-design 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/codebase-design/references/source.md` |
+| `diagnosing-bugs` | 上游 `mattpocock/skills` skills/engineering/diagnosing-bugs 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/diagnosing-bugs/references/source.md` |
+| `domain-modeling` | 上游 `mattpocock/skills` skills/engineering/domain-modeling 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/domain-modeling/references/source.md` |
+| `implement-spec` | 上游 `mattpocock/skills` skills/engineering/implement-spec 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/implement-spec/references/source.md` |
+| `improve-codebase-architecture` | 上游 `mattpocock/skills` skills/engineering/improve-codebase-architecture 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/improve-codebase-architecture/references/source.md` |
+| `pr` | 上游 `mattpocock/skills` skills/engineering/pr 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/pr/references/source.md` |
+| `prototype` | 上游 `mattpocock/skills` skills/engineering/prototype 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/prototype/references/source.md` |
+| `research` | 上游 `mattpocock/skills` skills/engineering/research 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/research/references/source.md` |
+| `retro` | 上游 `mattpocock/skills` skills/engineering/retro 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/retro/references/source.md` |
+| `setup-matt-pocock-skills` | 上游 `mattpocock/skills` skills/engineering/setup-matt-pocock-skills 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/setup-matt-pocock-skills/references/source.md` |
+| `tdd` | 上游 `mattpocock/skills` skills/engineering/tdd 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/tdd/references/source.md` |
+| `to-spec` | 上游 `mattpocock/skills` skills/engineering/to-spec 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/to-spec/references/source.md` |
+| `to-tickets` | 上游 `mattpocock/skills` skills/engineering/to-tickets 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/to-tickets/references/source.md` |
+| `triage` | 上游 `mattpocock/skills` skills/engineering/triage 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/triage/references/source.md` |
+| `wayfinder` | 上游 `mattpocock/skills` skills/engineering/wayfinder 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/wayfinder/references/source.md` |
+| `wizard` | 上游 `mattpocock/skills` skills/engineering/wizard 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/wizard/references/source.md` |
+| `writing-plans` | 上游 `obra/superpowers` skills/writing-plans 已收编（ADR-0068 第二批，2026-12-17），实际来源非 mattpocock 套件，见上游记录；本仓追加约束见上表口径行；上游记录见 `skills/writing-plans/references/source.md` |
+| `in-your-own-words` | 上游 `cursor/plugins` pstack/skills/in-your-own-words 已收编（ADR-0068 第二批，2026-12-17），实际来源为 cursor pstack，见上游记录；本仓追加约束见上表口径行；上游记录见 `skills/in-your-own-words/references/source.md` |
+| `to-questionnaire` | 上游 `mattpocock/skills` skills/productivity/to-questionnaire 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/to-questionnaire/references/source.md` |
+| `wait-what` | 上游 `mattpocock/skills` skills/productivity/wait-what 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/wait-what/references/source.md` |
+| `writing-for-agents` | 上游 `mattpocock/skills` skills/productivity/writing-for-agents 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/writing-for-agents/references/source.md` |
+| `chief-of-staff` | 上游 `mattpocock/skills` skills/in-progress/chief-of-staff 已收编（ADR-0068 第二批，2026-12-17），上游已改名 `ea`，本仓保留原名取改名前基线；本仓追加约束见上表口径行；上游记录见 `skills/chief-of-staff/references/source.md` |
+| `claude-handoff` | 上游 `mattpocock/skills` skills/in-progress/claude-handoff 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/claude-handoff/references/source.md` |
+| `loop-me` | 上游 `mattpocock/skills` skills/in-progress/loop-me 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/loop-me/references/source.md` |
+| `setup-ts-deep-modules` | 上游 `mattpocock/skills` skills/in-progress/setup-ts-deep-modules 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/setup-ts-deep-modules/references/source.md` |
+| `writing-beats` | 上游 `mattpocock/skills` skills/in-progress/writing-beats 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/writing-beats/references/source.md` |
+| `writing-fragments` | 上游 `mattpocock/skills` skills/in-progress/writing-fragments 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/writing-fragments/references/source.md` |
+| `writing-shape` | 上游 `mattpocock/skills` skills/in-progress/writing-shape 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/writing-shape/references/source.md` |
+| `git-guardrails-claude-code` | 上游 `mattpocock/skills` skills/misc/git-guardrails-claude-code 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/git-guardrails-claude-code/references/source.md` |
+| `migrate-to-shoehorn` | 上游 `mattpocock/skills` skills/misc/migrate-to-shoehorn 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/migrate-to-shoehorn/references/source.md` |
+| `scaffold-exercises` | 上游 `mattpocock/skills` skills/misc/scaffold-exercises 已收编（ADR-0068 第二批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/scaffold-exercises/references/source.md` |
+| `setup-pre-commit` | 上游 `mattpocock/skills` skills/misc/setup-pre-commit 已收编（ADR-0068 第二批，2026-12-17），上游已移除本件，本仓取移除前基线收编；本仓追加约束见上表口径行；上游记录见 `skills/setup-pre-commit/references/source.md` |
 | `kai-persona-deep` | 深度人设，绑本仓角色与指令分层 |
 | `principles` | 沟通与决策原则，是本仓的行为口径 |
 | `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |
@@ -147,6 +179,7 @@
 |---|---|---|
 | `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，按 ADR-0068 判断是否收编并更新本条 |
 | `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；ADR-0068 已裁决维持不引入 |
+| `grill-me`（上游有、本仓决定不引入） | 盘问判据在 `skills/principles/SKILL.md` §拷问一次一问，正文走本仓自有件 `skills/grilling` | 不再补；纯转发壳，2026-12-17 团长裁定不要（比照 `grill-with-docs` 先例） |
 
 ## 七、入口双轨（2026-12-05 已收口）
 

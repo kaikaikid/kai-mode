@@ -4138,6 +4138,1011 @@
    "not_owns": [
     "不复制源件全文"
    ]
+  },
+  {
+   "id": "skill.codebase-design",
+   "kind": "skill",
+   "path": "skills/codebase-design/SKILL.md",
+   "job": "用深模块词汇讨论模块边界",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "模块边界深浅讨论",
+    "深化设计的词汇对齐"
+   ],
+   "not_owns": [
+    "不直接改代码",
+    "不定仓内分层口径"
+   ]
+  },
+  {
+   "id": "ref.codebase-design.source",
+   "kind": "playbook",
+   "path": "skills/codebase-design/references/source.md",
+   "job": "上游 codebase-design 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 codebase-design 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.diagnosing-bugs",
+   "kind": "skill",
+   "path": "skills/diagnosing-bugs/SKILL.md",
+   "job": "先造反馈环再定位难缠故障",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "反馈环搭建",
+    "根因定位"
+   ],
+   "not_owns": [
+    "不靠猜测改代码",
+    "常规施工不用"
+   ]
+  },
+  {
+   "id": "ref.diagnosing-bugs.source",
+   "kind": "playbook",
+   "path": "skills/diagnosing-bugs/references/source.md",
+   "job": "上游 diagnosing-bugs 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 diagnosing-bugs 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.domain-modeling",
+   "kind": "skill",
+   "path": "skills/domain-modeling/SKILL.md",
+   "job": "术语表与 ADR 成稿",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "术语落表",
+    "ADR 成稿记录"
+   ],
+   "not_owns": [
+    "不替项目做业务决策",
+    "不另造术语"
+   ]
+  },
+  {
+   "id": "ref.domain-modeling.source",
+   "kind": "playbook",
+   "path": "skills/domain-modeling/references/source.md",
+   "job": "上游 domain-modeling 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 domain-modeling 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.implement-spec",
+   "kind": "skill",
+   "path": "skills/implement-spec/SKILL.md",
+   "job": "按 spec 与工单全程施工并逐条验收",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "全程施工落地",
+    "逐条对照验收"
+   ],
+   "not_owns": [
+    "不另立 spec",
+    "不越工单范围"
+   ]
+  },
+  {
+   "id": "ref.implement-spec.source",
+   "kind": "playbook",
+   "path": "skills/implement-spec/references/source.md",
+   "job": "上游 implement-spec 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 implement-spec 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.improve-codebase-architecture",
+   "kind": "skill",
+   "path": "skills/improve-codebase-architecture/SKILL.md",
+   "job": "巡检架构并出深化候选清单",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "深化候选扫描",
+    "巡检报告成稿"
+   ],
+   "not_owns": [
+    "不直接重构",
+    "不自定排期"
+   ]
+  },
+  {
+   "id": "ref.improve-codebase-architecture.source",
+   "kind": "playbook",
+   "path": "skills/improve-codebase-architecture/references/source.md",
+   "job": "上游 improve-codebase-architecture 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 improve-codebase-architecture 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.pr",
+   "kind": "skill",
+   "path": "skills/pr/SKILL.md",
+   "job": "按本仓提交口径写 PR 正文",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "PR 正文成稿",
+    "变更面组织"
+   ],
+   "not_owns": [
+    "不贴内部绝对路径",
+    "不代替合并裁决"
+   ]
+  },
+  {
+   "id": "ref.pr.source",
+   "kind": "playbook",
+   "path": "skills/pr/references/source.md",
+   "job": "上游 pr 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 pr 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.prototype",
+   "kind": "skill",
+   "path": "skills/prototype/SKILL.md",
+   "job": "做一次性的原型验证",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "快速验证",
+    "验证结论留档"
+   ],
+   "not_owns": [
+    "不进 registry",
+    "不作正式实现"
+   ]
+  },
+  {
+   "id": "ref.prototype.source",
+   "kind": "playbook",
+   "path": "skills/prototype/references/source.md",
+   "job": "上游 prototype 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 prototype 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.research",
+   "kind": "skill",
+   "path": "skills/research/SKILL.md",
+   "job": "只认一手来源的外部事实查证",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "一手来源查证",
+    "结论落盘留痕"
+   ],
+   "not_owns": [
+    "不凭二手转述下结论",
+    "不替裁决"
+   ]
+  },
+  {
+   "id": "ref.research.source",
+   "kind": "playbook",
+   "path": "skills/research/references/source.md",
+   "job": "上游 research 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 research 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.retro",
+   "kind": "skill",
+   "path": "skills/retro/SKILL.md",
+   "job": "复盘一轮活并落可执行改法",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "复盘记录落盘",
+    "改法落成工单"
+   ],
+   "not_owns": [
+    "不口头散场",
+    "不替工单验收"
+   ]
+  },
+  {
+   "id": "ref.retro.source",
+   "kind": "playbook",
+   "path": "skills/retro/references/source.md",
+   "job": "上游 retro 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 retro 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.setup-matt-pocock-skills",
+   "kind": "skill",
+   "path": "skills/setup-matt-pocock-skills/SKILL.md",
+   "job": "给新宿主接线票源与分诊配置",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "宿主票源接线",
+    "分诊配置落盘"
+   ],
+   "not_owns": [
+    "不重跑已成型的适配层",
+    "不改业务流程"
+   ]
+  },
+  {
+   "id": "ref.setup-matt-pocock-skills.source",
+   "kind": "playbook",
+   "path": "skills/setup-matt-pocock-skills/references/source.md",
+   "job": "上游 setup-matt-pocock-skills 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 setup-matt-pocock-skills 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.tdd",
+   "kind": "skill",
+   "path": "skills/tdd/SKILL.md",
+   "job": "预确认接缝后先红后绿开发",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "先红后绿节奏",
+    "接缝测试落地"
+   ],
+   "not_owns": [
+    "非代码票不硬写测试",
+    "不自定接缝"
+   ]
+  },
+  {
+   "id": "ref.tdd.source",
+   "kind": "playbook",
+   "path": "skills/tdd/references/source.md",
+   "job": "上游 tdd 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 tdd 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.to-spec",
+   "kind": "skill",
+   "path": "skills/to-spec/SKILL.md",
+   "job": "把讨论收敛成 spec",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "spec 成稿"
+   ],
+   "not_owns": [
+    "不直接开票施工",
+    "不替裁决"
+   ]
+  },
+  {
+   "id": "ref.to-spec.source",
+   "kind": "playbook",
+   "path": "skills/to-spec/references/source.md",
+   "job": "上游 to-spec 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 to-spec 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.to-tickets",
+   "kind": "skill",
+   "path": "skills/to-tickets/SKILL.md",
+   "job": "把 spec 拆成工单草案",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "拆票草案成稿"
+   ],
+   "not_owns": [
+    "不直接开票",
+    "不替排期"
+   ]
+  },
+  {
+   "id": "ref.to-tickets.source",
+   "kind": "playbook",
+   "path": "skills/to-tickets/references/source.md",
+   "job": "上游 to-tickets 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 to-tickets 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.triage",
+   "kind": "skill",
+   "path": "skills/triage/SKILL.md",
+   "job": "分诊筛查外部 issue 与 PR",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "分诊结论成稿"
+   ],
+   "not_owns": [
+    "红线项不自行处置",
+    "不代替裁决"
+   ]
+  },
+  {
+   "id": "ref.triage.source",
+   "kind": "playbook",
+   "path": "skills/triage/references/source.md",
+   "job": "上游 triage 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 triage 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.wayfinder",
+   "kind": "skill",
+   "path": "skills/wayfinder/SKILL.md",
+   "job": "用决策票推进大块活的地图",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "决策票逐个推进",
+    "地图状态维护"
+   ],
+   "not_owns": [
+    "不把地图正文抄进仓",
+    "不代替裁决"
+   ]
+  },
+  {
+   "id": "ref.wayfinder.source",
+   "kind": "playbook",
+   "path": "skills/wayfinder/references/source.md",
+   "job": "上游 wayfinder 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 wayfinder 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.wizard",
+   "kind": "skill",
+   "path": "skills/wizard/SKILL.md",
+   "job": "生成一次性人机操作向导",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "一次性向导生成"
+   ],
+   "not_owns": [
+    "不写凭据明文",
+    "不作常驻流程"
+   ]
+  },
+  {
+   "id": "ref.wizard.source",
+   "kind": "playbook",
+   "path": "skills/wizard/references/source.md",
+   "job": "上游 wizard 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 wizard 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-plans",
+   "kind": "skill",
+   "path": "skills/writing-plans/SKILL.md",
+   "job": "把 spec 写成分步实施计划",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "实施计划成稿"
+   ],
+   "not_owns": [
+    "不代替拆票草案",
+    "不替票面验收取舍"
+   ]
+  },
+  {
+   "id": "ref.writing-plans.source",
+   "kind": "playbook",
+   "path": "skills/writing-plans/references/source.md",
+   "job": "上游 writing-plans 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-plans 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.in-your-own-words",
+   "kind": "skill",
+   "path": "skills/in-your-own-words/SKILL.md",
+   "job": "先复述理解再动手对齐",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "理解复述对齐"
+   ],
+   "not_owns": [
+    "简单任务不长篇访谈",
+    "不代替裁决"
+   ]
+  },
+  {
+   "id": "ref.in-your-own-words.source",
+   "kind": "playbook",
+   "path": "skills/in-your-own-words/references/source.md",
+   "job": "上游 in-your-own-words 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 in-your-own-words 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.to-questionnaire",
+   "kind": "skill",
+   "path": "skills/to-questionnaire/SKILL.md",
+   "job": "把待定决定写成问卷",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "问卷成稿"
+   ],
+   "not_owns": [
+    "不代替裁决",
+    "不自行脑补答案"
+   ]
+  },
+  {
+   "id": "ref.to-questionnaire.source",
+   "kind": "playbook",
+   "path": "skills/to-questionnaire/references/source.md",
+   "job": "上游 to-questionnaire 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 to-questionnaire 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.wait-what",
+   "kind": "skill",
+   "path": "skills/wait-what/SKILL.md",
+   "job": "没落地时换说法重讲",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "重讲对齐"
+   ],
+   "not_owns": [
+    "不改事实与数字",
+    "不代替裁决"
+   ]
+  },
+  {
+   "id": "ref.wait-what.source",
+   "kind": "playbook",
+   "path": "skills/wait-what/references/source.md",
+   "job": "上游 wait-what 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 wait-what 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-for-agents",
+   "kind": "skill",
+   "path": "skills/writing-for-agents/SKILL.md",
+   "job": "写技能与代理文档的规约",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "技能文档成稿规约"
+   ],
+   "not_owns": [
+    "不替代本仓八字段契约",
+    "不代替评审关闭"
+   ]
+  },
+  {
+   "id": "ref.writing-for-agents.source",
+   "kind": "playbook",
+   "path": "skills/writing-for-agents/references/source.md",
+   "job": "上游 writing-for-agents 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-for-agents 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.chief-of-staff",
+   "kind": "skill",
+   "path": "skills/chief-of-staff/SKILL.md",
+   "job": "单会话内协调子代理追长期目标",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "长期目标的会话内协调",
+    "子代理教训记入 wiki"
+   ],
+   "not_owns": [
+    "不跨会话常驻调度",
+    "不代替主会话裁决"
+   ]
+  },
+  {
+   "id": "ref.chief-of-staff.source",
+   "kind": "playbook",
+   "path": "skills/chief-of-staff/references/source.md",
+   "job": "上游 chief-of-staff 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 chief-of-staff 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.claude-handoff",
+   "kind": "skill",
+   "path": "skills/claude-handoff/SKILL.md",
+   "job": "把当前会话移交给新 agent",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "会话交接启动"
+   ],
+   "not_owns": [
+    "不代替本仓 handoff 落盘规范",
+    "不丢会话上下文"
+   ]
+  },
+  {
+   "id": "ref.claude-handoff.source",
+   "kind": "playbook",
+   "path": "skills/claude-handoff/references/source.md",
+   "job": "上游 claude-handoff 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 claude-handoff 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.loop-me",
+   "kind": "skill",
+   "path": "skills/loop-me/SKILL.md",
+   "job": "盘问待建流程直到规格清楚",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "流程规格盘问成稿"
+   ],
+   "not_owns": [
+    "不直接施工",
+    "不代替裁决"
+   ]
+  },
+  {
+   "id": "ref.loop-me.source",
+   "kind": "playbook",
+   "path": "skills/loop-me/references/source.md",
+   "job": "上游 loop-me 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 loop-me 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.setup-ts-deep-modules",
+   "kind": "skill",
+   "path": "skills/setup-ts-deep-modules/SKILL.md",
+   "job": "给 TS 项目接依赖巡航守深模块",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "依赖边界巡航配置"
+   ],
+   "not_owns": [
+    "不改业务代码结构",
+    "不代替评审"
+   ]
+  },
+  {
+   "id": "ref.setup-ts-deep-modules.source",
+   "kind": "playbook",
+   "path": "skills/setup-ts-deep-modules/references/source.md",
+   "job": "上游 setup-ts-deep-modules 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 setup-ts-deep-modules 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-beats",
+   "kind": "skill",
+   "path": "skills/writing-beats/SKILL.md",
+   "job": "把原始素材编排成节拍",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "素材节拍编排"
+   ],
+   "not_owns": [
+    "不直接成稿",
+    "不代替内容判断"
+   ]
+  },
+  {
+   "id": "ref.writing-beats.source",
+   "kind": "playbook",
+   "path": "skills/writing-beats/references/source.md",
+   "job": "上游 writing-beats 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-beats 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-fragments",
+   "kind": "skill",
+   "path": "skills/writing-fragments/SKILL.md",
+   "job": "从碎料里挖可用片段",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "片段挖掘"
+   ],
+   "not_owns": [
+    "不直接拼成稿",
+    "不代替内容取舍"
+   ]
+  },
+  {
+   "id": "ref.writing-fragments.source",
+   "kind": "playbook",
+   "path": "skills/writing-fragments/references/source.md",
+   "job": "上游 writing-fragments 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-fragments 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-shape",
+   "kind": "skill",
+   "path": "skills/writing-shape/SKILL.md",
+   "job": "把素材塑成成稿形态",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "素材塑形"
+   ],
+   "not_owns": [
+    "不替代内容判断",
+    "不代替终审"
+   ]
+  },
+  {
+   "id": "ref.writing-shape.source",
+   "kind": "playbook",
+   "path": "skills/writing-shape/references/source.md",
+   "job": "上游 writing-shape 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-shape 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.git-guardrails-claude-code",
+   "kind": "skill",
+   "path": "skills/git-guardrails-claude-code/SKILL.md",
+   "job": "拦截危险 git 命令的钩子守卫",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "危险 git 命令拦截"
+   ],
+   "not_owns": [
+    "不代行 git 操作决策",
+    "不放宽拦截口径"
+   ]
+  },
+  {
+   "id": "ref.git-guardrails-claude-code.source",
+   "kind": "playbook",
+   "path": "skills/git-guardrails-claude-code/references/source.md",
+   "job": "上游 git-guardrails-claude-code 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 git-guardrails-claude-code 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.migrate-to-shoehorn",
+   "kind": "skill",
+   "path": "skills/migrate-to-shoehorn/SKILL.md",
+   "job": "把 as 断言迁到 shoehorn",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "as 断言迁移"
+   ],
+   "not_owns": [
+    "不扩散到无关类型改造",
+    "不改正业务逻辑"
+   ]
+  },
+  {
+   "id": "ref.migrate-to-shoehorn.source",
+   "kind": "playbook",
+   "path": "skills/migrate-to-shoehorn/references/source.md",
+   "job": "上游 migrate-to-shoehorn 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 migrate-to-shoehorn 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.scaffold-exercises",
+   "kind": "skill",
+   "path": "skills/scaffold-exercises/SKILL.md",
+   "job": "生成练习脚手架",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "练习骨架生成"
+   ],
+   "not_owns": [
+    "不作正式功能实现",
+    "不代替课程裁决"
+   ]
+  },
+  {
+   "id": "ref.scaffold-exercises.source",
+   "kind": "playbook",
+   "path": "skills/scaffold-exercises/references/source.md",
+   "job": "上游 scaffold-exercises 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 scaffold-exercises 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.setup-pre-commit",
+   "kind": "skill",
+   "path": "skills/setup-pre-commit/SKILL.md",
+   "job": "接 lint-staged 提交钩子",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "提交钩子配置"
+   ],
+   "not_owns": [
+    "不改业务代码",
+    "不放松钩子判据"
+   ]
+  },
+  {
+   "id": "ref.setup-pre-commit.source",
+   "kind": "playbook",
+   "path": "skills/setup-pre-commit/references/source.md",
+   "job": "上游 setup-pre-commit 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 setup-pre-commit 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
   }
  ]
 }

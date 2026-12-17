@@ -10,7 +10,7 @@
     "unique_fingerprints": 486,
     "dup_fingerprints": 4,
     "dup_occurrences": 8,
-    "note": "rules/totals 按 W6 口径剔除 frontmatter 结构行（176 行不进棘轮）；allow 与 doctor 判据同口径；2026-12-17 收编 diagram-design 追加冻结 30 条基线外指纹（见 allow 内 reason），全局判据不变"
+    "note": "rules/totals 按 W6 口径剔除 frontmatter 结构行（176 行不进棘轮）；allow 与 doctor 判据同口径；2026-12-17 收编 diagram-design 追加冻结 30 条基线外指纹（见 allow 内 reason），全局判据不变；2026-12-17 ADR-0068 余 32 件收编追加冻结 2 条基线外指纹（见 allow 内 reason），全局判据不变"
   },
   "allow": {
     "13b668d00dbd1773": {
@@ -212,6 +212,18 @@
       "line": 85,
       "count": 2,
       "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "b7c93a0e862b9fa4": {
+      "path": "skills/code-review/SKILL.md",
+      "line": 21,
+      "count": 2,
+      "reason": "ADR-0068 收编件上游原文重复措辞（多件共享 issue-tracker 前置句），2026-12-17 团长收编裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "c9e92feeb25306ed": {
+      "path": "skills/to-spec/SKILL.md",
+      "line": 17,
+      "count": 2,
+      "reason": "ADR-0068 收编件上游原文重复措辞（多件共享 issue-tracker 前置句），2026-12-17 团长收编裁定保留原文并冻结处数；只限本指纹，不放宽基线"
     }
   }
 }

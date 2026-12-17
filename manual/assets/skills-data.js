@@ -14,11 +14,81 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "ask-matt",
+    "oneLine": "Ask which skill or flow fits your situation. A router over the skills in this repo.",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "card-output",
     "oneLine": "对话卡片输出：把长文字回复按 active 卡组织，结构化出口（表/图/交互页）先按 本技能路由选型，证据槽必填。",
     "trigger": "比较、确认、进度、追问、变更、交互页；输出契约的结构化出口判据唯一家",
     "command": "",
     "version": "1.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "chief-of-staff",
+    "oneLine": "Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session pick…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "claude-handoff",
+    "oneLine": "Hand the current conversation off to a fresh background agent that picks up the work immediately.",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "code-review",
+    "oneLine": "\"Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does t…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "codebase-design",
+    "oneLine": "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interfac…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "diagnosing-bugs",
+    "oneLine": "Diagnosis loop for hard bugs and performance regressions. Use when the user says \"diagnose\"/\"debug this\", or r…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "domain-modeling",
+    "oneLine": "Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLO…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -59,6 +129,16 @@ window.KAI_SKILLS = [
     "trigger": "「fork 技能」「收编上游技能」「按 fork-skills 收编」「对账 fork 漂移」「检查上游 skill 有没有更新」",
     "command": "",
     "version": "0.1.1"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "git-guardrails-claude-code",
+    "oneLine": "Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before t…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -134,6 +214,46 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "implement",
+    "oneLine": "\"Implement a piece of work based on a spec or set of tickets.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "implement-spec",
+    "oneLine": "\"Implement the result of /to-spec and /to-tickets in code.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "improve-codebase-architecture",
+    "oneLine": "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whicheve…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "in-your-own-words",
+    "oneLine": "\"Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use f…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "kai-mode-sync",
     "oneLine": "全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→ 实装从远端拉起→技能库与宿主拷贝同步→OpenBot 指令投影与技能拷贝同步→手册与 wiki…",
     "trigger": "全面同步、全局同步、全量同步、把 kai-mode 与 OpenBot 一起对齐",
@@ -154,6 +274,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "loop-me",
+    "oneLine": "Grill me about specs for the workflows I want to build, within this workspace.",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "make-agent",
     "oneLine": "把一件事或一套工作惯例做成可复用的 agent 载体：技能为骨、表单页为面、校验脚本为手。",
     "trigger": "「造个 agent」「做个 bot」「把这活自动化」「把我的习惯做成技能」「从历史里挖我的惯例」「给某个岗位配个 agent」",
@@ -164,11 +294,31 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "migrate-to-shoehorn",
+    "oneLine": "Migrate test files from as type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wan…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "paladin",
     "oneLine": "圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。",
     "trigger": "—",
     "command": "/paladin",
     "version": "0.2.1"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "pr",
+    "oneLine": "\"Use when writing a PR body.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -194,6 +344,46 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "prototype",
+    "oneLine": "Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a sta…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "research",
+    "oneLine": "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the r…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "retro",
+    "oneLine": "\"Conduct a retrospective on a coding session.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "scaffold-exercises",
+    "oneLine": "Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "set-auto-loop",
     "oneLine": "初始化本机自动模式面：飞书取任务 routine、kai.task 直调入口、看板源登记与自检。",
     "trigger": "自动模式初始化、auto-loop 初始化、开启自动模式、注册飞书取任务、region 直调",
@@ -209,6 +399,36 @@ window.KAI_SKILLS = [
     "trigger": "/set-kai-mode；说「装一下」",
     "command": "/set-kai-mode",
     "version": "7.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "setup-matt-pocock-skills",
+    "oneLine": "\"Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "setup-pre-commit",
+    "oneLine": "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use w…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "setup-ts-deep-modules",
+    "oneLine": "Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -244,6 +464,56 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "tdd",
+    "oneLine": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "to-questionnaire",
+    "oneLine": "Turn a decision you can't fully answer into a questionnaire for someone else to fill in.",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "to-spec",
+    "oneLine": "\"Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just syn…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "to-tickets",
+    "oneLine": "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocki…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "triage",
+    "oneLine": "Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "ui-workbench-astryx",
     "oneLine": "工作台 astryx 默认流程：建项目 → 生成页面 → 单文件打包 → 发布 artifact。",
     "trigger": "工作台迁移、astryx 工作台、新页起架、page-spec 落地",
@@ -264,6 +534,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "wait-what",
+    "oneLine": "\"Stop. That last message did not land: re-pitch it.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "warrior",
     "oneLine": "战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。",
     "trigger": "—",
@@ -274,11 +554,81 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "wayfinder",
+    "oneLine": "Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your i…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "why",
     "oneLine": "只读溯源：回答一段代码或一个决策为什么长这样，七类证据源逐类盘点后给置信度。",
     "trigger": "/why、「为什么这样」「当时为什么选它」「这阈值哪来的」「回归/复盘根因」",
     "command": "",
     "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "wizard",
+    "oneLine": "Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provision…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "writing-beats",
+    "oneLine": "Writing, exploit; assemble raw material into a journey of beats, grounding each term before a beat leans on it…",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "writing-for-agents",
+    "oneLine": "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "writing-fragments",
+    "oneLine": "\"Writing, explore: mine raw fragments, no structure yet.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "writing-plans",
+    "oneLine": "Use when you have a spec or requirements for a multi-step task, before touching code",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "writing-shape",
+    "oneLine": "\"Writing, exploit: shape raw material into an article, paragraph by paragraph.\"",
+    "trigger": "—",
+    "command": "",
+    "version": "1.0.0"
   },
   {
     "group": "看板",
