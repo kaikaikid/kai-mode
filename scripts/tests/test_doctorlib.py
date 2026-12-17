@@ -97,6 +97,7 @@ EXPECTED_IDS = [
     "ui-scale",
     "ui-registry",
     "board-tokens-sync",
+    "diagram-contrast",
     "fact-sync",
 ]
 

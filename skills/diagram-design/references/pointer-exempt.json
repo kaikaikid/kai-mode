@@ -192,11 +192,6 @@
       "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
     },
     {
-      "path": "scripts/verify-contrast.py",
-      "source": "references/style-guide.md",
-      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
-    },
-    {
       "path": "scripts/verify-docs-sync.py",
       "source": "references/doctor.md",
       "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"

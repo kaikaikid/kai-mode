@@ -17,6 +17,7 @@
 | `references/primitive-icons.md` 105,941 字节，超过本仓「技能内其它 md」65,536 字节上限 | 原文不拆、全局上限不放宽；逐文件豁免登记在 `skills/diagram-design/references/budget-exempt.json`（路径＋hash＋理由） | 2026-12-17 团长确认 |
 | 77 份 md 中 63 个反引号路径指向上游 repo 根的 verify-*/lint-*/commands/prompts 机器面 | 只收技能目录，不收 repo 根；逐路径豁免登记在 `skills/diagram-design/references/pointer-exempt.json`（路径＋来源文件＋理由），上游对账时可复核 | 2026-12-17 团长确认 |
 | 上游 MIT LICENSE 未随技能目录分发 | 保留本仓 `THIRD-PARTY-NOTICES.md` 索引式登记；不搬运、不改写上游文件 | 2026-12-17 团长确认 |
+| `scripts/verify-contrast.py` 在上游 repo 根、原走指针豁免，对比度只能手算 | 按团长 2026-12-17 拍板补入库 `skills/diagram-design/scripts/verify-contrast.py`（上游基线 commit `1b8ff2d` 原文，sha256 `8b2905c4…a0e81`），`pointer-exempt.json` 对应条目消项（63→62），并由 doctor 项 `diagram-contrast` 机检本仓 style-guide 与 kai-mode profile 双面取值 | 2026-12-17 团长拍板（缺口二案 A） |
 
 ## 对账命令
 

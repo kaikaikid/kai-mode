@@ -371,3 +371,51 @@ def chk_board_tokens_sync(root: str, ms=None):
         detail = "；".join(out[1:4])
         return "fail", head + ("：" + detail if detail else "")
     return "ok", head
+
+
+def chk_diagram_contrast(root: str, ms=None):
+    """diagram-design 对比度门禁：本仓收编的 verify-contrast.py 必须对 style-guide 与本机 kai-mode profile 都跑绿。
+
+    脚本为上游基线原文（source.md 差异表登记）；判据不放宽——正文 4.5:1、大字与非文字 3:1。
+    profile 只存在于本机 ~/.diagram-design/profiles/，不在仓内：缺文件时子项跳过并在读数里明说，
+    不冒充已检。仓根 .diagram-design 标记给出 profile 名。
+    """
+    import subprocess
+    script = os.path.join(root, "skills", "diagram-design", "scripts", "verify-contrast.py")
+    if not os.path.exists(script):
+        return "skip", "缺 skills/diagram-design/scripts/verify-contrast.py（对比度脚本未入库）"
+    targets = []
+    guide = os.path.join(root, "skills", "diagram-design", "references", "style-guide.md")
+    if os.path.exists(guide):
+        targets.append(("style-guide", guide))
+    profile_name = ""
+    marker = os.path.join(root, ".diagram-design")
+    if os.path.exists(marker):
+        try:
+            for line in _read(marker).splitlines():
+                line = line.lstrip("﻿").strip()
+                if line.startswith("profile:"):
+                    profile_name = line.split(":", 1)[1].strip()
+        except OSError:
+            profile_name = ""
+    profile_note = "（无仓根标记，profile 子项未检）"
+    if profile_name:
+        prof = os.path.join(os.path.expanduser("~"), ".diagram-design", "profiles", profile_name + ".md")
+        if os.path.exists(prof):
+            targets.append(("profile:" + profile_name, prof))
+            profile_note = ""
+        else:
+            profile_note = "（profile %s 不在本机，子项跳过）" % profile_name
+    if not targets:
+        return "skip", "无可检目标（style-guide 不在仓内）"
+    done = []
+    for label, path in targets:
+        r = subprocess.run([sys.executable, script, "--style-guide", path, "--quiet"],
+                           cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            lines = [ln for ln in (r.stdout or "").strip().splitlines() if ln.strip()]
+            tail = "；".join(lines[-3:]) if lines else (r.stderr or "无输出").strip()
+            return "fail", "%s 对比度不过线：%s" % (label, tail)
+        lines = [ln for ln in (r.stdout or "").strip().splitlines() if "OK" in ln]
+        done.append("%s %s" % (label, lines[-1] if lines else "通过"))
+    return "ok", "；".join(done) + profile_note

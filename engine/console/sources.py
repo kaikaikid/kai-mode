@@ -104,6 +104,7 @@ DOMAIN_OF = {
     "ui-scale": "ui",
     "ui-registry": "ui",
     "board-tokens-sync": "ui",
+"diagram-contrast": "ui",
     # 手册事实同步（技能数／插件数／ADR 数／默认入口）
     "fact-sync": "manual",
 }

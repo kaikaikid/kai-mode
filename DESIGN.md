@@ -57,4 +57,4 @@ doctor 是聚合门禁，Phase 5 六项的现有判据映射见 `docs/governance
 | accent-tint | `--wb-accent-soft` `rgba(150,112,42,0.14)` | 同上 |
 | link | 无独立变量，当前用 `--wb-accent` | 同 accent |
 
-对比度门禁沿用 diagram-design 的契约：正文文本 4.5:1、大字与非文字要素 3:1。收编与 profile 落地前，本表只登记映射，不宣称已过门禁。
+对比度门禁沿用 diagram-design 的契约：正文文本 4.5:1、大字与非文字要素 3:1。已机检：doctor 项 `diagram-contrast` 跑收编入库的 `skills/diagram-design/scripts/verify-contrast.py`，对仓内 style-guide 与本仓 kai-mode profile 双面核验；profile 不在本机的机器只检 style-guide 并在读数里明说子项跳过。
