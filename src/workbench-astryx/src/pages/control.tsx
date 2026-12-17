@@ -2,13 +2,14 @@
 import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import live from '../data/live.json';
+import {useLiveBoard} from '../liveBoard';
 import {KeyValue, MiniTable, Note, PageHeader, Section} from '../ui/blocks';
 
 const CONSOLE = 'http://127.0.0.1:8892';
 const LEGACY = 'gbmaawfxm2sxyp4azf353a6u6u';
 
 export function ControlCenterPage() {
+  const {live, origin, error} = useLiveBoard();
   return (
     <VStack gap={6}>
       <PageHeader
@@ -27,6 +28,7 @@ export function ControlCenterPage() {
         <KeyValue
           rows={[
             {label: '总卡 / 在办 / 已收尾', value: `${live.total} / ${live.openTotal} / ${live.closedTotal}`},
+            {label: '数据口径', value: origin === 'runtime' ? '运行时活数据（8892 /api/board）' : `构建快照兜底${error ? '（' + error + '）' : ''}`},
             {label: '看板库', value: live.source || '不可用'},
             {label: '板配置', value: live.configSource || '不可用'},
             {label: '阶段', value: live.lanes.map((lane) => `${lane.label} ${lane.count}`).join(' · ') || '无'},

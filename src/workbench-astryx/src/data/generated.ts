@@ -1,11 +1,11 @@
 // 自动生成：node scripts/gen-data.mjs；不要手改。
-// 真源：registry.json（skills 50 / plugins 7）＋ ui/pages.json（13 个导航项）
+// 真源：registry.json（skills 51 / plugins 7）＋ ui/pages.json（13 个导航项）
 export const DATA = {
-  "generatedAt": "2026-12-17T05:42:25.016Z",
-  "skills": 50,
+  "generatedAt": "2026-12-17T08:52:13.472Z",
+  "skills": 51,
   "plugins": 7,
   "tierCounts": {
-    "core": 27,
+    "core": 28,
     "board": 1,
     "intake": 1,
     "ops": 2,
@@ -19,7 +19,7 @@ export const DATA = {
       "displayName": "酒馆冒险团与安装",
       "description": "侍从长（鲨鱼妹）与七位可派发角色、装机、升级、交接与原则合集。",
       "version": "1.5.0",
-      "count": 27
+      "count": 28
     },
     {
       "name": "studio",
@@ -291,6 +291,7 @@ export const DATA = {
     "prototype-demo",
     "runbook",
     "security-review-desk",
+    "set-auto-loop",
     "set-kai-mode",
     "sharpen",
     "smith",

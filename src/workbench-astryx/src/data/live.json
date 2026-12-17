@@ -3,15 +3,65 @@
   "source": "boards\\kai-mode\\board.db",
   "configSource": "boards\\kai-mode\\board.config.json",
   "degraded": "",
-  "total": 61,
-  "openTotal": 38,
+  "total": 58,
+  "openTotal": 35,
   "closedTotal": 23,
   "lanes": [
     {
       "key": "queued",
       "label": "排队",
-      "count": 28,
+      "count": 33,
       "cards": [
+        {
+          "no": "（无票号）",
+          "title": "迁飞书取任务脚本到 kai-mode 并并行验证新链路（见 docs/design/2026-12-17 迁移方案）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-17 16:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "dispatch 触发器切换并建 /set-auto-loop 初始化技能",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-17 16:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "停旧 autoloop 中台并归档留底（依赖前两张）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-17 16:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "任务看板接入仪表盘：一份 board.json 多展示层活数据",
+          "owner": "designer",
+          "stage": "排队",
+          "updated": "2026-12-17 16:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "工作台重构上线准备：workbench-astryx 构建发布与数据链验收",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-17 16:10",
+          "url": "",
+          "why": "",
+          "open": true
+        },
         {
           "no": "#56",
           "title": "docs/skill-layout.md 补布局迁移三节（ADR-0066 落地）",
@@ -76,56 +126,6 @@
           "no": "（无票号）",
           "title": "两条有正文无登记补登记（md-only）",
           "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "五条有登记无正文逐条落处置结论",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "旁支待清项标注 design-ui-tokens-001",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "处置子项目 DESIGN.md 的层级与取值复制",
-          "owner": "designer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "写仓根 DESIGN.md，九章只放决策与指针",
-          "owner": "designer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "写 THIRD-PARTY-NOTICES.md 承接依赖许可声明",
-          "owner": "writer",
           "stage": "排队",
           "updated": "2026-12-16 15:41",
           "url": "",
@@ -284,68 +284,8 @@
     {
       "key": "ready",
       "label": "可领",
-      "count": 9,
+      "count": 1,
       "cards": [
-        {
-          "no": "#75",
-          "title": "diagram-design 收编施工：待 ADR-0069 三处冲突裁决",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T05:24:06Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/75",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#73",
-          "title": "Phase 5 六项：rule-conflict／agents-load-audit 判据＋upgrade-impact 脚本＋门禁映射表",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T04:48:30Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/73",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#74",
-          "title": "委托榜状态同步：G-03／G-04／G-05／G-10 转 dropped＋新增 G-16",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T04:48:30Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/74",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#71",
-          "title": "handoff fork：kai-handoff 改名 handoff ＋ 新规范落硬约束首条",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:47:22Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/71",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#70",
-          "title": "grilling fork 为自有件（不加前缀）＋撤 Magpie 上游条目",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:47:05Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/70",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#69",
-          "title": "流程去重：复述技能判据处改指针（判据一个家）",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:47:00Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/69",
-          "why": "标签：可领",
-          "open": true
-        },
         {
           "no": "#68",
           "title": "全量门禁复跑后 push origin/main（29 笔本地提交）",
@@ -353,26 +293,6 @@
           "stage": "可领",
           "updated": "2026-12-17T01:07:56Z",
           "url": "https://github.com/kaikaikid/kai-mode/issues/68",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#67",
-          "title": "委托榜：G-07–G-15 迁入 goals.md（G-10 按 ADR-0064 去 LICENSE）",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:07:43Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/67",
-          "why": "标签：可领",
-          "open": true
-        },
-        {
-          "no": "#66",
-          "title": "许可姿态：ADR-0064 转 accepted ＋ THIRD-PARTY-NOTICES.md（16 条依赖）",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:07:39Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/66",
           "why": "标签：可领",
           "open": true
         }
