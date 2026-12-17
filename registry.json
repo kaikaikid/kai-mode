@@ -617,6 +617,39 @@
    "plugin": "core",
    "version": "0.1.0",
    "since": "0.1.0"
+  },
+  {
+   "name": "ask-matt",
+   "path": "skills/ask-matt",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "问答路由：按情形推荐用哪件技能或哪条流程；推介前先读被荐件 SKILL.md 再下断言。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
+  },
+  {
+   "name": "code-review",
+   "path": "skills/code-review",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "双轴审查：自固定点起按本仓规范（Standards）与原工单（Spec）并行审查，报告并排输出。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
+  },
+  {
+   "name": "implement",
+   "path": "skills/implement",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "按 spec 或工单逐件施工：定点跑类型检查与单测、收尾全量测试、提交后自审一轮。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
   }
  ]
 }

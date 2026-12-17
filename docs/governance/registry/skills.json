@@ -355,5 +355,26 @@
     "version": "0.1.0",
     "plugin": "core",
     "sha": "3c9de49e74d7"
+  },
+  {
+    "id": "ask-matt",
+    "path": "skills/ask-matt",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "aae6af001da5"
+  },
+  {
+    "id": "code-review",
+    "path": "skills/code-review",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "d08c5f66b3ab"
+  },
+  {
+    "id": "implement",
+    "path": "skills/implement",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "5ae36ec08216"
   }
 ]

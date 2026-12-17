@@ -1,220 +1,223 @@
 {
-  "schema": "kai-mode-method-upstream/1",
-  "source": {
-    "repo": "https://github.com/mattpocock/skills",
-    "ref": "main",
-    "commit": "59db609",
-    "checked": "2026-12-05"
-  },
-  "pointer_doc": "docs/method-pointers.md",
-  "constraint_required": [
-    "engineering",
-    "productivity"
+ "schema": "kai-mode-method-upstream/1",
+ "source": {
+  "repo": "https://github.com/mattpocock/skills",
+  "ref": "main",
+  "commit": "59db609",
+  "checked": "2026-12-05"
+ },
+ "pointer_doc": "docs/method-pointers.md",
+ "constraint_required": [
+  "engineering",
+  "productivity"
+ ],
+ "name_only": [
+  "in-progress",
+  "misc"
+ ],
+ "categories": {
+  "engineering": [
+   "ask-matt",
+   "code-review",
+   "codebase-design",
+   "diagnosing-bugs",
+   "domain-modeling",
+   "implement",
+   "implement-spec",
+   "improve-codebase-architecture",
+   "pr",
+   "prototype",
+   "research",
+   "retro",
+   "setup-matt-pocock-skills",
+   "tdd",
+   "to-spec",
+   "to-tickets",
+   "triage",
+   "wayfinder",
+   "wizard",
+   "writing-plans"
   ],
-  "name_only": [
-    "in-progress",
-    "misc"
+  "productivity": [
+   "grill-me",
+   "in-your-own-words",
+   "teach",
+   "to-questionnaire",
+   "wait-what",
+   "writing-for-agents"
   ],
-  "categories": {
-    "engineering": [
-      "ask-matt",
-      "code-review",
-      "codebase-design",
-      "diagnosing-bugs",
-      "domain-modeling",
-      "implement",
-      "implement-spec",
-      "improve-codebase-architecture",
-      "pr",
-      "prototype",
-      "research",
-      "retro",
-      "setup-matt-pocock-skills",
-      "tdd",
-      "to-spec",
-      "to-tickets",
-      "triage",
-      "wayfinder",
-      "wizard",
-      "writing-plans"
-    ],
-    "productivity": [
-      "grill-me",
-      "in-your-own-words",
-      "teach",
-      "to-questionnaire",
-      "wait-what",
-      "writing-for-agents"
-    ],
-    "in-progress": [
-      "chief-of-staff",
-      "claude-handoff",
-      "loop-me",
-      "setup-ts-deep-modules",
-      "writing-beats",
-      "writing-fragments",
-      "writing-shape"
-    ],
-    "misc": [
-      "git-guardrails-claude-code",
-      "migrate-to-shoehorn",
-      "scaffold-exercises",
-      "setup-pre-commit"
-    ]
-  },
-  "not_adopted": {
-    "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。",
-    "handoff": "mattpocock/skills 原版 handoff 已 fork 为本仓自有件 skills/handoff（中央库同名条目改指本仓件）；上游记录与差异表见 skills/handoff/references/source.md，不再作为上游按名调用。"
-  },
-  "provenance_notes": {
-    "in-your-own-words": "来自 cursor/plugins（pstack/skills/in-your-own-words），非 mattpocock/skills 套件；ADR-0068 收编范围内，正文落盘时 source.md 的 repo 字段按本来源写。",
-    "grilling": "上游 mattpocock/skills（skills/productivity/grilling，基线 commit 1fffdf0c54d934d4cde43044cdf7477ec5284dfd、hash 8ff635bf4b371d9dc663738bcc936e9e145aff913295e04064828db77d788ae2）已 fork 为本仓自有件 skills/grilling，沿用原名；上游记录与差异表见 skills/grilling/references/source.md；Magpie 中央库同名上游条目已撤，本仓不再跟上游同步。"
-  },
-  "copy_forbidden": false,
-  "forked": [
-    {
-      "name": "ask-matt",
-      "landed": false
-    },
-    {
-      "name": "code-review",
-      "landed": false
-    },
-    {
-      "name": "codebase-design",
-      "landed": false
-    },
-    {
-      "name": "diagnosing-bugs",
-      "landed": false
-    },
-    {
-      "name": "domain-modeling",
-      "landed": false
-    },
-    {
-      "name": "implement",
-      "landed": false
-    },
-    {
-      "name": "implement-spec",
-      "landed": false
-    },
-    {
-      "name": "improve-codebase-architecture",
-      "landed": false
-    },
-    {
-      "name": "pr",
-      "landed": false
-    },
-    {
-      "name": "prototype",
-      "landed": false
-    },
-    {
-      "name": "research",
-      "landed": false
-    },
-    {
-      "name": "retro",
-      "landed": false
-    },
-    {
-      "name": "setup-matt-pocock-skills",
-      "landed": false
-    },
-    {
-      "name": "tdd",
-      "landed": false
-    },
-    {
-      "name": "to-spec",
-      "landed": false
-    },
-    {
-      "name": "to-tickets",
-      "landed": false
-    },
-    {
-      "name": "triage",
-      "landed": false
-    },
-    {
-      "name": "wayfinder",
-      "landed": false
-    },
-    {
-      "name": "wizard",
-      "landed": false
-    },
-    {
-      "name": "writing-plans",
-      "landed": false
-    },
-    {
-      "name": "grill-me",
-      "landed": false
-    },
-    {
-      "name": "in-your-own-words",
-      "landed": false
-    },
-    {
-      "name": "to-questionnaire",
-      "landed": false
-    },
-    {
-      "name": "wait-what",
-      "landed": false
-    },
-    {
-      "name": "writing-for-agents",
-      "landed": false
-    },
-    {
-      "name": "chief-of-staff",
-      "landed": false
-    },
-    {
-      "name": "claude-handoff",
-      "landed": false
-    },
-    {
-      "name": "loop-me",
-      "landed": false
-    },
-    {
-      "name": "setup-ts-deep-modules",
-      "landed": false
-    },
-    {
-      "name": "writing-beats",
-      "landed": false
-    },
-    {
-      "name": "writing-fragments",
-      "landed": false
-    },
-    {
-      "name": "writing-shape",
-      "landed": false
-    },
-    {
-      "name": "git-guardrails-claude-code",
-      "landed": false
-    },
-    {
-      "name": "migrate-to-shoehorn",
-      "landed": false
-    },
-    {
-      "name": "scaffold-exercises",
-      "landed": false
-    },
-    {
-      "name": "setup-pre-commit",
-      "landed": false
-    }
+  "in-progress": [
+   "chief-of-staff",
+   "claude-handoff",
+   "loop-me",
+   "setup-ts-deep-modules",
+   "writing-beats",
+   "writing-fragments",
+   "writing-shape"
+  ],
+  "misc": [
+   "git-guardrails-claude-code",
+   "migrate-to-shoehorn",
+   "scaffold-exercises",
+   "setup-pre-commit"
   ]
+ },
+ "not_adopted": {
+  "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。",
+  "handoff": "mattpocock/skills 原版 handoff 已 fork 为本仓自有件 skills/handoff（中央库同名条目改指本仓件）；上游记录与差异表见 skills/handoff/references/source.md，不再作为上游按名调用。"
+ },
+ "provenance_notes": {
+  "in-your-own-words": "来自 cursor/plugins（pstack/skills/in-your-own-words），非 mattpocock/skills 套件；ADR-0068 收编范围内，正文落盘时 source.md 的 repo 字段按本来源写。",
+  "grilling": "上游 mattpocock/skills（skills/productivity/grilling，基线 commit 1fffdf0c54d934d4cde43044cdf7477ec5284dfd、hash 8ff635bf4b371d9dc663738bcc936e9e145aff913295e04064828db77d788ae2）已 fork 为本仓自有件 skills/grilling，沿用原名；上游记录与差异表见 skills/grilling/references/source.md；Magpie 中央库同名上游条目已撤，本仓不再跟上游同步。"
+ },
+ "copy_forbidden": false,
+ "forked": [
+  {
+   "name": "ask-matt",
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
+  },
+  {
+   "name": "code-review",
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
+  },
+  {
+   "name": "codebase-design",
+   "landed": false
+  },
+  {
+   "name": "diagnosing-bugs",
+   "landed": false
+  },
+  {
+   "name": "domain-modeling",
+   "landed": false
+  },
+  {
+   "name": "implement",
+   "landed": true,
+   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
+  },
+  {
+   "name": "implement-spec",
+   "landed": false
+  },
+  {
+   "name": "improve-codebase-architecture",
+   "landed": false
+  },
+  {
+   "name": "pr",
+   "landed": false
+  },
+  {
+   "name": "prototype",
+   "landed": false
+  },
+  {
+   "name": "research",
+   "landed": false
+  },
+  {
+   "name": "retro",
+   "landed": false
+  },
+  {
+   "name": "setup-matt-pocock-skills",
+   "landed": false
+  },
+  {
+   "name": "tdd",
+   "landed": false
+  },
+  {
+   "name": "to-spec",
+   "landed": false
+  },
+  {
+   "name": "to-tickets",
+   "landed": false
+  },
+  {
+   "name": "triage",
+   "landed": false
+  },
+  {
+   "name": "wayfinder",
+   "landed": false
+  },
+  {
+   "name": "wizard",
+   "landed": false
+  },
+  {
+   "name": "writing-plans",
+   "landed": false
+  },
+  {
+   "name": "grill-me",
+   "landed": false
+  },
+  {
+   "name": "in-your-own-words",
+   "landed": false
+  },
+  {
+   "name": "to-questionnaire",
+   "landed": false
+  },
+  {
+   "name": "wait-what",
+   "landed": false
+  },
+  {
+   "name": "writing-for-agents",
+   "landed": false
+  },
+  {
+   "name": "chief-of-staff",
+   "landed": false
+  },
+  {
+   "name": "claude-handoff",
+   "landed": false
+  },
+  {
+   "name": "loop-me",
+   "landed": false
+  },
+  {
+   "name": "setup-ts-deep-modules",
+   "landed": false
+  },
+  {
+   "name": "writing-beats",
+   "landed": false
+  },
+  {
+   "name": "writing-fragments",
+   "landed": false
+  },
+  {
+   "name": "writing-shape",
+   "landed": false
+  },
+  {
+   "name": "git-guardrails-claude-code",
+   "landed": false
+  },
+  {
+   "name": "migrate-to-shoehorn",
+   "landed": false
+  },
+  {
+   "name": "scaffold-exercises",
+   "landed": false
+  },
+  {
+   "name": "setup-pre-commit",
+   "landed": false
+  }
+ ]
 }

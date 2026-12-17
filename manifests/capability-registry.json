@@ -4042,6 +4042,102 @@
     "看板正文生成",
     "数据源搬迁"
    ]
+  },
+  {
+   "id": "skill.ask-matt",
+   "kind": "skill",
+   "path": "skills/ask-matt/SKILL.md",
+   "job": "按当前情形推荐技能与流程路径",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "技能与流程路由推荐",
+    "推介前读被荐件正文的核对"
+   ],
+   "not_owns": [
+    "不复写被荐件判据",
+    "不代替被荐件施工"
+   ]
+  },
+  {
+   "id": "skill.code-review",
+   "kind": "skill",
+   "path": "skills/code-review/SKILL.md",
+   "job": "自固定点起做 Standards 与 Spec 双轴并行审查并报告",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "固定点 diff 范围核定",
+    "Standards 与 Spec 双轴并行审查"
+   ],
+   "not_owns": [
+    "审查只报不直接改代码",
+    "不代替工单验收关闭"
+   ]
+  },
+  {
+   "id": "skill.implement",
+   "kind": "skill",
+   "path": "skills/implement/SKILL.md",
+   "job": "按 spec 或工单逐件施工并收尾自审",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "按 spec 或工单逐件施工",
+    "类型检查与测试节奏"
+   ],
+   "not_owns": [
+    "不自定 spec",
+    "不跳过收尾审查"
+   ]
+  },
+  {
+   "id": "ref.ask-matt.source",
+   "kind": "playbook",
+   "path": "skills/ask-matt/references/source.md",
+   "job": "上游 ask-matt 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 ask-matt 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.code-review.source",
+   "kind": "playbook",
+   "path": "skills/code-review/references/source.md",
+   "job": "上游 code-review 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 code-review 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.implement.source",
+   "kind": "playbook",
+   "path": "skills/implement/references/source.md",
+   "job": "上游 implement 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": null,
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 implement 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
   }
  ]
 }

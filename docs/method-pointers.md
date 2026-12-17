@@ -19,13 +19,13 @@
 
 | 想干什么 | 收编件（原上游名） | 本仓追加约束 |
 |---|---|---|
-| 不知道该用哪个方法 | `ask-matt` | 先查本表；本表无解再让它路由，路由结果不许覆盖本表已定的口径 |
-| 审查 diff | `code-review` | 上游技能已自中央库删除（执行被 open-code-review 顶替，2026-12-11）；双轴只作输出层：Standards 与 Spec 分开报，执行统一走 open-code-review 的 MCP 服务（工具名以宿主实际暴露的为准），不再手工起两轴子代理，也不直接调 `ocr` 命令行；不代替机器门，不越出票面 AC |
+| 不知道该用哪个方法 | `ask-matt` | 已收编为本仓自有件（ADR-0068 首批，2026-12-17；上游记录见 `skills/ask-matt/references/source.md`）；先查本表；本表无解再让它路由，路由结果不许覆盖本表已定的口径 |
+| 审查 diff | `code-review` | 已收编为本仓自有件（ADR-0068 首批，2026-12-17；上游记录见 `skills/code-review/references/source.md`）；本仓追加约束不变：双轴只作输出层，Standards 与 Spec 分开报，执行统一走 open-code-review 的 MCP 服务（工具名以宿主实际暴露的为准），不再手工起两轴子代理，也不直接调 `ocr` 命令行；不代替机器门，不越出票面 AC |
 | 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
 | 有文档在手要盘问计划 | `grilling` | 本仓自有件（fork 自上游 productivity/grilling），行为判据正本在 `skills/principles/SKILL.md` §拷问一次一问；落 ADR 与术语两件走 `domain-modeling` |
-| 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
+| 有 spec 要落码 | `implement` | 已收编为本仓自有件（ADR-0068 首批，2026-12-17；上游记录见 `skills/implement/references/source.md`）；验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
 | 写 PR 正文 | `pr` | 正文按本仓提交口径（门禁读数＋变更面），不贴内部绝对路径 |
@@ -99,6 +99,9 @@
 | `handoff` | 上游 `handoff` 已 fork 为本仓自有件，沿用原名不加前缀；交接件的槽位 / 命名 / frontmatter 契约与「存任务所在仓」规范本仓独有 |
 | `grilling` | 上游 `grilling` 已 fork 为本仓自有件，沿用原名不加前缀；盘问方法微调为宿主默认选项卡口径，行为判据指 `principles`；Magpie 同名上游条目已撤，版本由本仓自管 |
 | `diagram-design` | 上游 `cathrynlavery/diagram-design` 已收编为本仓自有件，沿用原名；渲染/风格/几何校验归它，证据层归 `live-diagram-evidence`；令牌角色沿用上游 11 个、值由仓根 `DESIGN.md` 与 `.diagram-design` profile 绑定；上游判定与差异见 `skills/diagram-design/references/source.md` |
+| `ask-matt` | 上游 `mattpocock/skills` engineering/ask-matt 已收编（ADR-0068 首批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/ask-matt/references/source.md` |
+| `code-review` | 上游 `mattpocock/skills` engineering/code-review 已收编（ADR-0068 首批，2026-12-17），沿用原名；双轴输出与 open-code-review 执行面分工是本仓追加约束，见上表口径行；上游记录见 `skills/code-review/references/source.md` |
+| `implement` | 上游 `mattpocock/skills` engineering/implement 已收编（ADR-0068 首批，2026-12-17），沿用原名；验收以 spec 的 AC 为界是本仓追加约束，见上表口径行；上游记录见 `skills/implement/references/source.md` |
 | `kai-persona-deep` | 深度人设，绑本仓角色与指令分层 |
 | `principles` | 沟通与决策原则，是本仓的行为口径 |
 | `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |

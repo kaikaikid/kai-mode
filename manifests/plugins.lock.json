@@ -30,7 +30,9 @@
       "digest": "fd8bf2deab71113e4cfef83c58532e2e3094287bad728c5b6b03320d547749c6",
       "skills": {
         "BOOK": "1.0.1",
+        "ask-matt": "1.0.0",
         "card-output": "1.1.0",
+        "code-review": "1.0.0",
         "dream": "0.5.0",
         "druid": "0.2.0",
         "elite-team-intake": "1.0.2",
@@ -42,6 +44,7 @@
         "harness-audit": "0.2.2",
         "how": "0.1.0",
         "hunter": "0.2.0",
+        "implement": "1.0.0",
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.3.0",
         "make-agent": "0.1.0",

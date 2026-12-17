@@ -138,7 +138,14 @@ def chk_governance_registry(root: str, ms=None):
             problems.append(f"skills.json 条数 {got} 与 registry.json {want} 不一致（疑似手改输出）")
     if problems:
         return "fail", "；".join(problems[:8]) + (f"（共 {len(problems)} 处）" if len(problems) > 8 else "")
-    return "ok", f"registry 4 份一致：rules {len(rules)}／skills {len(data['skills.json'])}／projects {len(data['projects.json'])}／relations {len(data['relations.json'])}"
+    kinds = {}
+    for r in rules:
+        if isinstance(r, dict):
+            kinds[r.get("kind") or "?"] = kinds.get(r.get("kind") or "?", 0) + 1
+    kind_txt = "＋".join("%s %d" % (k, kinds[k]) for k in sorted(kinds))
+    return "ok", (f"registry 4 份一致：rules {len(rules)}（分类计数：{kind_txt}，"
+                  f"不凑正文份数）／skills {len(data['skills.json'])}／"
+                  f"projects {len(data['projects.json'])}／relations {len(data['relations.json'])}")
 
 
 GOALS_SCRIPT = os.path.join("scripts", "check-goals.py")
