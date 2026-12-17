@@ -145,6 +145,11 @@ def _tabs():
 def build_document(root, ctx=None):
     """返回单文件 HTML 全文。同一份事实快照重复构建得到同一字节流（幂等）。"""
     ctx = ctx or {"facts": F.read_facts(root), "root": root}
+    if "built_at" not in ctx:
+        from datetime import datetime, timezone
+        ctx["built_at"] = datetime.now(timezone.utc)
+    # 数据年龄等相对时间统一取一个构建时刻（写进 ctx，同一次构建内所有分区一致；
+    # 同一份 ctx 重复构建字节一致，避免幂等测试被「N 秒前」误伤）。
     tokens = _read(os.path.join(root, "ui", "tokens.css"))
     ui_js = _read(os.path.join(root, "ui", "kai-ui.js"))
     panes = "\n".join(mod.render(ctx) for mod in REGISTRY)

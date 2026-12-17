@@ -6,7 +6,7 @@
 <title>kai-mode 中控台</title>
 <meta name="kai-api" content="http://127.0.0.1:8892">
 <meta name="kai-sections" content="home, manual, board, memory, doctor">
-<meta name="kai-build-digest" content="90539676092d9e1f">
+<meta name="kai-build-digest" content="d07815f56cac19fd">
 <meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
 <style>
 /* kai-mode 统一设计系统 · 唯一令牌来源
@@ -648,9 +648,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <path data-edge-from="boardlive" data-edge-to="artifact" data-edge-key="0" data-edge-label="发布" d="M 283 181 L 383 217" class="a-emphasis" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 <text x="20" y="286" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="external"><rect x="20" y="298" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="40" y="309" fill="currentColor" class="t-muted">页面</text></g><g data-legend-semantic-kind="security"><rect x="116" y="298" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="136" y="309" fill="currentColor" class="t-muted">聚合</text></g><g data-legend-semantic-kind="backend"><rect x="212" y="298" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="232" y="309" fill="currentColor" class="t-muted">数据正本</text></g><g data-legend-semantic-kind="database"><rect x="308" y="298" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="328" y="309" fill="currentColor" class="t-muted">产物</text></g>
 </svg></figure>
-    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">50</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">69</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">37</b><span class="kai-label">张 · 源 boards/kai-mode/board.db</span></div></div>
-    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 37 张、其中 8 张可领：先动手把手册分区（T13）填起来。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-17T14:16:14+08:00（源 board.json）</p>
+    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">86</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">70</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">32</b><span class="kai-label">张 · 源 boards/kai-mode/board.db</span></div></div>
+    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 32 张、其中 1 张可领：先动手把手册分区（T13）填起来。</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-18T01:00:24+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <h2>五组手册，一页看全</h2>
   <p class="kai-label">按「我现在要做什么」分组，不按文件分。图是链路，表是术语与原文出处。</p>
   <ul class="kai-list">
-    <li>技能 <strong>50</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>69</strong>项 · 在办票 <strong>37</strong>张</li>
+    <li>技能 <strong>86</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>70</strong>项 · 在办票 <strong>32</strong>张</li>
     <li>数字全部构建期从正本取；取不到的项写「本项不提供」，不显示零值。</li>
   </ul>
   <nav class="kai-nav kc-jump">
@@ -717,9 +717,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>kai-mode 任务看板</h2>
-    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-17T14:16:14+08:00｜数据年龄：6 分钟前</p>
+    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-18T01:00:24+08:00｜数据年龄：22 分钟前</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
-    <p class="kai-label">正本 <code>boards\kai-mode\board.db</code>（票全量 60 张）｜阶段配置 <code>boards\kai-mode\board.config.json</code>｜分布：排队 28、施工中 0、审查 0、待发货 0、已收尾 23</p>
+    <p class="kai-label">正本 <code>boards\kai-mode\board.db</code>（票全量 60 张）｜阶段配置 <code>boards\kai-mode\board.config.json</code>｜分布：排队 30、施工中 0、审查 0、待发货 0、已收尾 28</p>
     <div class="kc-toolbar">
       <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
       <button class="kai-btn" type="button" id="kc-restart">重启服务</button>
@@ -727,16 +727,32 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh（60 秒限流）；实时页按仓内现状现构建，静态产物里的数据定格在构建时刻。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>60</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>37</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>23</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>28</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：6 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>60</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>32</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>28</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>30</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：22 分钟前</span></div></div>
   <div class="kai-card kai-card--plain">
-    <h2>任务看板 <span class="kai-chip kc-chip--miss">51 张在链上</span></h2>
+    <h2>任务看板 <span class="kai-chip kc-chip--miss">58 张在链上</span></h2>
     <p class="kai-label">五步链一格一列，票卡点开看判据与来源；列头数字是这一格现算的张数，不是抄来的摘要。</p>
     <div class="kc-kb-board"><div class="kc-kb-col kc-kb-col--chain" data-stage="queued">
-  <div class="kc-kb-head"><span class="kc-kb-name">排队</span><span class="kc-kb-cnt">28</span></div>
+  <div class="kc-kb-head"><span class="kc-kb-name">排队</span><span class="kc-kb-cnt">30</span></div>
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no">#77</span>OpenBot 面数字卡：接 8892 同源只读看板卡（总数/在办/已完成）</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">6 小时前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T11:11:11Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#77</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/77">打开票面</a>
+</details><details class="kc-kb-card">
+  <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no">#76</span>36 件收编续编：剩余 33 件按 ADR-0068 落盘（含 grill-me 去留待定）</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">6 小时前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T11:11:08Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#76</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/76">打开票面</a>
+</details><details class="kc-kb-card">
+  <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#56</span>docs/skill-layout.md 补布局迁移三节（ADR-0066 落地）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">10 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">21 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">writer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 20:04</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#56</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -744,7 +760,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#58</span>交接件事实认定修正：P-01 建议复位、第四节两处稻草人、读数时序</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">10 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">21 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">writer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 20:04</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#58</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -752,7 +768,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>六份正本按八字段补 frontmatter 元数据块</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -760,7 +776,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>六份正本多 H1 收敛为单 H1</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -768,7 +784,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>版本口径归一并落映射表</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -776,7 +792,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>错名对 documentation-adr-gates-001 对齐为 documentation-adr-001</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -784,7 +800,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>两条有正文无登记补登记（md-only）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -792,7 +808,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>五条有登记无正文逐条落处置结论</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -800,7 +816,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>旁支待清项标注 design-ui-tokens-001</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -808,7 +824,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>处置子项目 DESIGN.md 的层级与取值复制</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">designer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">designer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">designer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -816,7 +832,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>写仓根 DESIGN.md，九章只放决策与指针</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">designer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">designer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">designer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -824,7 +840,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>写 THIRD-PARTY-NOTICES.md 承接依赖许可声明</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">writer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -832,7 +848,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>判据落点：把两条判据写进 skills/principles/SKILL.md</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">researcher</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">researcher</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">researcher</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -840,7 +856,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>修两处无源指认（sources.json 与 method-pointers）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -848,7 +864,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>删宿主面 grill-with-docs 整目录并清 5 行入库活引用</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -856,7 +872,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>校验 handoff-slots 不回退</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">archivist</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">archivist</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">archivist</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -864,7 +880,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>清 docs/design 下已并入的临时方案文档引用</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">archivist</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">14 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">archivist</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">25 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">archivist</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 15:41</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -936,7 +952,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">7 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">8 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:10</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -944,7 +960,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">7 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">8 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:10</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -952,7 +968,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">8 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-08 09:43</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -968,11 +984,51 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kc-kb-head"><span class="kc-kb-name">待发货</span><span class="kc-kb-cnt">0</span></div>
   <div class="kc-kb-cards"><p class="kc-kb-empty">这一格没有票</p></div>
 </div><div class="kc-kb-col kc-kb-col--chain" data-stage="closed">
-  <div class="kc-kb-head"><span class="kc-kb-name">已收尾</span><span class="kc-kb-cnt">23</span></div>
+  <div class="kc-kb-head"><span class="kc-kb-name">已收尾</span><span class="kc-kb-cnt">28</span></div>
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>迁飞书取任务脚本到 kai-mode 并并行验证新链路（见 docs/design/2026-12-17 迁移方案）</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17 17:14</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  
+</details><details class="kc-kb-card">
+  <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>停旧 autoloop 中台并归档留底（依赖前两张）</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">19 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17 17:04</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  
+</details><details class="kc-kb-card">
+  <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>dispatch 触发器切换并建 /set-auto-loop 初始化技能</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">26 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17 16:57</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  
+</details><details class="kc-kb-card">
+  <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>任务看板接入仪表盘：一份 board.json 多展示层活数据</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">designer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">26 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">designer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17 16:57</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  
+</details><details class="kc-kb-card">
+  <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>工作台重构上线准备：workbench-astryx 构建发布与数据链验收</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">26 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17 16:57</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
+  <p class="kc-kb-why">正本没写判据 / 下一步</p>
+  
+</details><details class="kc-kb-card">
+  <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#55</span>修 6 处 core/skills 生产死链：checks_roles 守卫与 keep-fit 导入链恢复</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">20 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 20:47</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#55</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -980,7 +1036,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#57</span>test_roles.py 288/297 补改与交接件行号清单修正</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">20 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 20:47</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#57</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -988,7 +1044,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#59</span>keep-fit 40 项测试处置落地（ADR-0067 D1 拍板后）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">20 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-16 20:27</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#59</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -996,7 +1052,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>0055 共享层旧称呼统一清理（范围与验收见 2026-12-08-shared-terminology-cleanup.md；本轮不施工）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">8 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-08 09:30</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1076,7 +1132,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>T02 默认入口口径统一：AGENTS/GLOSSARY 改鲨鱼妹唯一、删 primary</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">coordinator</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">coordinator</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">10 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">coordinator</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-07 09:55</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1084,7 +1140,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>T01 旧 ADR 补演变注：0042/0036/0034 指向 0053</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">9 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">writer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">10 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">writer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-07 09:34</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1108,7 +1164,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>ADR-0036/0037/0040 三份 proposed 待逐份拍板</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">11 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">12 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 16:09</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1116,7 +1172,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>W0 preset 改名：待 Hindsight 库迁移解阻后执行（旧名暂不归零）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">11 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">12 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 15:35</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1124,7 +1180,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>kai-studio 正式仓与工作区开通：双仓五题／宿主／皮肤待拍板</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">coordinator</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">11 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">coordinator</span><span class="kc-kb-tag">blocked</span><span class="kc-kb-age">12 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">coordinator</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 13:10</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1132,7 +1188,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>结构页 Artifact 生成器入仓，脱离会话 temp</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">11 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">12 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 10:45</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1140,7 +1196,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>宿主根 158 软链加守护判据，防漂移回实体</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">11 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">engineer</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">12 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">engineer</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已收尾</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-05 10:45</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -1158,81 +1214,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   </div>
   
   <div class="kai-card kai-card--plain">
-    <h2>离链：不在正流程里的票 <span class="kai-chip kc-chip--miss">9 张</span></h2>
+    <h2>离链：不在正流程里的票 <span class="kai-chip kc-chip--miss">2 张</span></h2>
     <p class="kai-label">可领、已派未动、挡住、停滞、残留分支都算离链；单列出来，不混进五步链。</p>
     <div class="kc-kb-board kc-kb-board--off"><div class="kc-kb-col kc-kb-col--off" data-stage="ready">
-  <div class="kc-kb-head"><span class="kc-kb-name">可领</span><span class="kc-kb-cnt">8</span></div>
+  <div class="kc-kb-head"><span class="kc-kb-name">可领</span><span class="kc-kb-cnt">1</span></div>
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#73</span>Phase 5 六项：rule-conflict／agents-load-audit 判据＋upgrade-impact 脚本＋门禁映射表</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">1 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T04:48:30Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#73</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/73">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#74</span>委托榜状态同步：G-03／G-04／G-05／G-10 转 dropped＋新增 G-16</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">1 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T04:48:30Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#74</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/74">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#71</span>handoff fork：kai-handoff 改名 handoff ＋ 新规范落硬约束首条</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:47:22Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#71</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/71">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#70</span>grilling fork 为自有件（不加前缀）＋撤 Magpie 上游条目</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:47:05Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#70</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/70">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#69</span>流程去重：复述技能判据处改指针（判据一个家）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:47:00Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#69</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/69">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#68</span>全量门禁复跑后 push origin/main（29 笔本地提交）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">16 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:07:56Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#68</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
   <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/68">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#67</span>委托榜：G-07–G-15 迁入 goals.md（G-10 按 ADR-0064 去 LICENSE）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:07:43Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#67</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/67">打开票面</a>
-</details><details class="kc-kb-card">
-  <summary>
-    <span class="kc-kb-ttl"><span class="kc-kb-no">#66</span>许可姿态：ADR-0064 转 accepted ＋ THIRD-PARTY-NOTICES.md（16 条依赖）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
-  </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-17T01:07:39Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#66</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
-  <p class="kc-kb-why">标签：可领</p>
-  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/66">打开票面</a>
 </details></div>
 </div><div class="kc-kb-col kc-kb-col--off" data-stage="assigned">
   <div class="kc-kb-head"><span class="kc-kb-name">已派未动</span><span class="kc-kb-cnt">1</span></div>
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">7 天前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">architect</span><span class="kc-kb-tag">task</span><span class="kc-kb-age">8 天前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">architect</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">已派未动</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">已指派 agent（无施工中证据）</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-09 15:26</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">board-cards</span></div>
   <p class="kc-kb-why">已指派 agent（无施工中证据）</p>
@@ -1250,11 +1250,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   </div>
   <div class="kai-card kai-card--plain">
     <h2>里程碑进度</h2>
-    <table class="kai-table"><thead><tr><th>里程碑</th><th>已收</th><th>总数</th><th>完成</th></tr></thead><tbody><tr><td>（无里程碑）</td><td>23</td><td>60</td><td>38%</td></tr></tbody></table>
+    <table class="kai-table"><thead><tr><th>里程碑</th><th>已收</th><th>总数</th><th>完成</th></tr></thead><tbody><tr><td>（无里程碑）</td><td>28</td><td>60</td><td>47%</td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2>当前卡在哪一步</h2>
-    <svg class="kc-figure" viewBox="0 0 900 168" role="img" aria-label="票从排队到已收尾的五步链路，标出当前卡点"><defs><marker id="arrowhead-emphasis" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-normal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-faint" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity=".55"/></marker></defs><g data-swimlane-kind="backend"><rect x="8" y="8" width="884" height="88" rx="12" fill="none" stroke="var(--layer-1)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="26" fill="currentColor" class="t-muted">票的链路：排队 → 施工中 → 审查 → 待发货 → 已收尾</text></g><g data-node-id="queued" class="semantic-sigil s-backend"><rect x="20" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="95" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">排队</text></g><g data-node-id="flying" class="semantic-sigil s-cloud"><rect x="200" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-3)" stroke-width="1.4"/><text x="275" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">施工中</text></g><g data-node-id="review" class="semantic-sigil s-security"><rect x="380" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-4)" stroke-width="1.4"/><text x="455" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">审查</text></g><g data-node-id="to_ship" class="semantic-sigil s-database"><rect x="560" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-2)" stroke-width="1.4"/><text x="635" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">待发货</text></g><g data-node-id="closed" class="semantic-sigil s-external"><rect x="740" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="815" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">已收尾</text></g><path data-edge-from="queued" data-edge-to="flying" data-edge-key="0" d="M 170 54 L 200 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="flying" data-edge-to="review" data-edge-key="0" d="M 350 54 L 380 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="review" data-edge-to="to_ship" data-edge-key="0" d="M 530 54 L 560 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="to_ship" data-edge-to="closed" data-edge-key="0" d="M 710 54 L 740 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><g data-badge-kind="security"><rect x="20" y="82" width="96" height="20" rx="10" fill="none" stroke="var(--layer-4)" stroke-width="1.2"/><text x="68" y="92" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-meta">当前 28 张</text></g><text x="20" y="144" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="backend"><rect x="20" y="156" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="40" y="167" fill="currentColor" class="t-muted">排队等槽</text></g><g data-legend-semantic-kind="cloud"><rect x="124" y="156" width="12" height="12" rx="3" fill="var(--layer-3)" stroke="none"/><text x="144" y="167" fill="currentColor" class="t-muted">施工中</text></g><g data-legend-semantic-kind="security"><rect x="228" y="156" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="248" y="167" fill="currentColor" class="t-muted">审查口</text></g><g data-legend-semantic-kind="database"><rect x="332" y="156" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="352" y="167" fill="currentColor" class="t-muted">待发货</text></g><g data-legend-semantic-kind="external"><rect x="436" y="156" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="456" y="167" fill="currentColor" class="t-muted">已收尾</text></g></svg>
+    <svg class="kc-figure" viewBox="0 0 900 168" role="img" aria-label="票从排队到已收尾的五步链路，标出当前卡点"><defs><marker id="arrowhead-emphasis" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-normal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity="1"/></marker><marker id="arrowhead-faint" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" stroke="none" opacity=".55"/></marker></defs><g data-swimlane-kind="backend"><rect x="8" y="8" width="884" height="88" rx="12" fill="none" stroke="var(--layer-1)" stroke-width="1" stroke-dasharray="6 5"/><text x="20" y="26" fill="currentColor" class="t-muted">票的链路：排队 → 施工中 → 审查 → 待发货 → 已收尾</text></g><g data-node-id="queued" class="semantic-sigil s-backend"><rect x="20" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-1)" stroke-width="1.4"/><text x="95" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">排队</text></g><g data-node-id="flying" class="semantic-sigil s-cloud"><rect x="200" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-3)" stroke-width="1.4"/><text x="275" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">施工中</text></g><g data-node-id="review" class="semantic-sigil s-security"><rect x="380" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-4)" stroke-width="1.4"/><text x="455" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">审查</text></g><g data-node-id="to_ship" class="semantic-sigil s-database"><rect x="560" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--layer-2)" stroke-width="1.4"/><text x="635" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">待发货</text></g><g data-node-id="closed" class="semantic-sigil s-external"><rect x="740" y="34" width="150" height="40" rx="8" fill="none" stroke="var(--ink-42)" stroke-width="1.4"/><text x="815" y="54" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-primary">已收尾</text></g><path data-edge-from="queued" data-edge-to="flying" data-edge-key="0" d="M 170 54 L 200 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="flying" data-edge-to="review" data-edge-key="0" d="M 350 54 L 380 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="review" data-edge-to="to_ship" data-edge-key="0" d="M 530 54 L 560 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><path data-edge-from="to_ship" data-edge-to="closed" data-edge-key="0" d="M 710 54 L 740 54" class="a-normal" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arrowhead-normal)"/><g data-badge-kind="security"><rect x="20" y="82" width="96" height="20" rx="10" fill="none" stroke="var(--layer-4)" stroke-width="1.2"/><text x="68" y="92" text-anchor="middle" dominant-baseline="middle" fill="currentColor" class="t-meta">当前 30 张</text></g><text x="20" y="144" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="backend"><rect x="20" y="156" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="40" y="167" fill="currentColor" class="t-muted">排队等槽</text></g><g data-legend-semantic-kind="cloud"><rect x="124" y="156" width="12" height="12" rx="3" fill="var(--layer-3)" stroke="none"/><text x="144" y="167" fill="currentColor" class="t-muted">施工中</text></g><g data-legend-semantic-kind="security"><rect x="228" y="156" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="248" y="167" fill="currentColor" class="t-muted">审查口</text></g><g data-legend-semantic-kind="database"><rect x="332" y="156" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="352" y="167" fill="currentColor" class="t-muted">待发货</text></g><g data-legend-semantic-kind="external"><rect x="436" y="156" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="456" y="167" fill="currentColor" class="t-muted">已收尾</text></g></svg>
   </div>
   
   <div class="kai-card kai-card--plain">
@@ -1342,29 +1342,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <p class="kai-label">记忆服务 http://127.0.0.1:8888（库 kai-mode）｜可回溯原文入口 http://127.0.0.1:8889｜本分区只读，不做语义检索、不写、不代做高亮定位。</p>
 </div>
   <div class="kai-card kai-card--plain">
-    <h2>最近决策 <span class="kai-chip">可用</span></h2>
-    <p class="kai-label">按最近写入取 8 条；没有决策类标记的条目时，如实退回展示最近条目并注明。</p>
-    <table class="kai-table"><thead><tr><th>内容</th><th>类型</th><th>日期</th><th>原文出处</th></tr></thead><tbody><tr><td>D:\kaikaikid\tools\llama.cpp 升级按目录级替换、不入 git；替换后必须重跑三模态探活并把读…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>9c430036-e5eb-41c8-a9cb-3f0618d1cd74</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 升级按目录级替换、不入 git；替换后必须重跑三模态探活并把读…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>docs/projects-index.md 的 tools 表该行改为标注「由 kai-mode 的引擎启停、受 ka…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>10dbeb9b-11d4-4678-9da8-c88666b9f3a1</code></details></td></tr><tr><td>docs/projects-index.md 的 tools 表该行改为标注「由 kai-mode 的引擎启停、受 ka…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 归 kai-mode 管理，不作为独立项目看待；它是 kai-…</td><td>observation</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>4d49f87a-c712-4e5c-bc36-3c408a772ae3</code></details></td></tr><tr><td>D:\kaikaikid\tools\llama.cpp 归 kai-mode 管理，不作为独立项目看待；它是 kai-…</td><td>world</td><td>2026-12-10T15:44:44</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=aeb04645-2b83-4adf-9cdb-a1eb2e50ca68">aeb04645-2b83-4adf-9cdb-a1eb2e50ca68</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_aeb04645-2b83-4adf-9cdb-a1eb2e50ca68_0</code></details></td></tr><tr><td>ST 侧（sentence-transformers EmbeddingGemma-2 多模态编码）当前不能原生读 vi…</td><td>observation</td><td>2026-12-10T15:44:21</td><td><a href="http://127.0.0.1:8889">（无出处文档）</a><details class="kc-src"><summary>chunk</summary><code>26f00931-a63c-470e-88a9-f96b6ef0e7d3</code></details></td></tr><tr><td>条件满足后，ST 侧（sentence-transformers EmbeddingGemma-2 多模态编码）由 Py…</td><td>world</td><td>2026-12-10T15:44:21</td><td><a href="http://127.0.0.1:8889/?bank=kai-mode&amp;document=dedd89c0-8a31-45d5-b563-ce97ed735370">dedd89c0-8a31-45d5-b563-ce97ed735370</a><details class="kc-src"><summary>chunk</summary><code>kai-mode_dedd89c0-8a31-45d5-b563-ce97ed735370_0</code></details></td></tr></tbody></table>
+    <h2>最近决策 <span class="kai-chip kc-chip--miss">不提供</span></h2>
+    <p class="kc-miss">本项不提供（记忆服务未在线（http://127.0.0.1:8888）：&lt;urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。&gt;）</p>
   </div>
   <div class="kai-card kai-card--plain">
-    <h2>记忆变更 <span class="kai-chip">可用</span></h2>
-    <table class="kai-table"><thead><tr><th>项</th><th>读数</th><th>数据年龄</th></tr></thead>
-    <tbody><tr><td>记忆条目</td><td>170</td><td></td></tr><tr><td>文档</td><td>74</td><td></td></tr><tr><td>观测</td><td>81</td><td></td></tr><tr><td>待处理操作</td><td>0</td><td></td></tr><tr><td>失败操作</td><td>0</td><td></td></tr><tr><td>最近写入</td><td>2026-12-10T15:46:30.546611+00:00</td><td>数据年龄：6 天前</td></tr><tr><td>最近整合</td><td>2026-12-10T15:46:30.552742+00:00</td><td>数据年龄：6 天前</td></tr><tr><td>类型分布</td><td>world 85、observation 81、experience 4</td><td></td></tr></tbody></table>
-    <p class="kai-label">审计日志 0 条（该库未开启审计，变更看上面的写入与整合时间）。</p>
+    <h2>记忆变更 <span class="kai-chip kc-chip--miss">不提供</span></h2>
+    <p class="kc-miss">本项不提供（记忆服务未在线，读不到写入与整合状态）</p>
+    <p class="kai-label">一句话修：<code>python engine/memory/hindsight/ui-server.py</code> 或按引擎自带启动脚本起 8888。</p>
   </div>
   <div class="kai-card kai-card--plain">
-    <h2>可回溯原文 <span class="kai-chip">降级为只读跳转</span></h2>
-    <p class="kai-label">点出处跳到记忆服务的原文页（只读）。高亮定位要写动作令牌，令牌这版没批（T9 未放行），
-    所以本分区只做跳转、不代做定位，令牌不出现在本页任何位置。</p>
-    <p class="kai-label">降级说明：原定「可逆高亮定位」需聚合服务令牌；T9（8891 bank 代理 + 写动作令牌）未放行，按票面降级为只读跳转。</p>
+    <h2>可回溯原文 <span class="kai-chip kc-chip--miss">不提供</span></h2>
+    <p class="kc-miss">本项不提供（库里读不到条目，就没有能回溯的原文）</p>
   </div>
 </section>
 
 <section class="kc-pane" id="pane-doctor" role="tabpanel" aria-labelledby="tab-doctor" tabindex="0">
   <div class="kai-card kai-card--plain">
-    <h2><span class="kc-dot--red" aria-hidden="true"></span>体检 红（1 项要修）</h2>
-    <p class="kai-label">69 项｜红 1｜黄 2｜绿 66｜结论 红（1 项要修）</p>
-    <p class="kai-label">体检时间 2026-12-17 14:22:44｜读数刚跑过，耗时 19.4 秒｜缓存 60 秒</p>
+    <h2><span class="kc-dot--green" aria-hidden="true"></span>体检 绿（红项 0）</h2>
+    <p class="kai-label">70 项｜红 0｜黄 2｜绿 68｜结论 绿（红项 0）</p>
+    <p class="kai-label">体检时间 2026-12-18 01:22:35｜读数来自服务缓存｜缓存 60 秒</p>
     <p class="kai-label">红＝该跑没过；黄＝按条件跳过（附跳过原因，不算通过）；绿＝过了。
     页面只读聚合服务的缓存读数，不在这里真跑体检——要重跑在终端敲 <code>python scripts/doctor.py</code>。</p>
   </div>
@@ -1373,13 +1369,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     <h2><span class="kc-dot--green" aria-hidden="true"></span>内核与契约</h2>
     <p class="kai-label">共 38 项｜红 0｜黄 0｜绿 38</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-file</code></td><td><details class="kc-src"><summary>registry.json schema=kai-mode-registry/1，versi…</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-fields</code></td><td><details class="kc-src"><summary>50 条字段齐全、kind/scope/install 合法、summary 非空</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-frontmatter</code></td><td><details class="kc-src"><summary>50 条 frontmatter 八字段齐全、顺序一致、name 三处一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>frontmatter-yaml</code></td><td><details class="kc-src"><summary>50 份 frontmatter YAML 形状合规（无未加引号的 ': ' / 保留字符开…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-bindings</code></td><td><details class="kc-src"><summary>3 个方法技能的 owner/allowed 角色都在 v8 在册角色内</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>unregistered-skill</code></td><td><details class="kc-src"><summary>插件源中 0 个技能都登记了；插件 7 个；skills/ 旧布局 50 个都登记了</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>missing-skill-path</code></td><td><details class="kc-src"><summary>50 条路径与 SKILL.md 都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>machine-path</code></td><td><details class="kc-src"><summary>没有机器绝对路径（量了 349 个文件，豁免 7 处）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>broken-link</code></td><td><details class="kc-src"><summary>50 份 SKILL.md 的相对链接都在；sources 随装件路径 25 条都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>pointer-targets</code></td><td><details class="kc-src"><summary>348 份正文的仓内路径指针都可解析（runtime 15 处按根与形状核验）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>tracked-cache</code></td><td><details class="kc-src"><summary>git 跟踪的文件里没有缓存/运行数据/开发流水</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>gitattributes-bat</code></td><td><details class="kc-src"><summary>.gitattributes 有 `*.bat text eol=crlf`</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>version-in-readme</code></td><td><details class="kc-src"><summary>VERSION=0.58.0 出现在 README.md</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-refs</code></td><td><details class="kc-src"><summary>283 份安装面文本：框架仓 URL／ADR 编号与文件名／维护者门禁命令 0 处（manu…</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>decoupling-gate</code></td><td><details class="kc-src"><summary>core/board/intake/ops/templates/roles 扫了 75 份文…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>project-aliases</code></td><td><details class="kc-src"><summary>manifests/project-aliases.json：canonical=kai-s…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-person-candidates</code></td><td><details class="kc-src"><summary>adapters/role-person-candidates.json：临时工 3 条（o…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>profiles</code></td><td><details class="kc-src"><summary>5 个 Profile（在岗 4）：state_dir 互不共用、写权不越界、角色指令文件在…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>core-protocol</code></td><td><details class="kc-src"><summary>核心协议在位（5375 字符）：输入/信封/输出/总结/真实性/权限/失败处理/无 Skil…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-instructions</code></td><td><details class="kc-src"><summary>6 份角色指令：身份/职责/范围/权限/禁止/转交/升级/交付八段齐，待岗模板自报状态</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>workflows</code></td><td><details class="kc-src"><summary>4 条工作流：步骤/门点/异常分支/适用/交付物五项齐</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-neutral</code></td><td><details class="kc-src"><summary>插件目录（commands/ 是宿主面，豁免）扫了 407 份文本文件，宿主专有 token…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>dispatch-preset</code></td><td><details class="kc-src"><summary>3 个框架 preset 合法：content-small、deep-build、revie…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-boundary</code></td><td><details class="kc-src"><summary>对话面（ellen_joe、machao）只调度、gold 无热修例外、ADR-0020 D…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-registry</code></td><td><details class="kc-src"><summary>1 份 profile registry 与各 Profile 的核心协议＋角色指令指纹一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-projection</code></td><td><details class="kc-src"><summary>4 份 OpenBot AGENTS 投影与正本一致；候选席位 1 席未落点（machao，…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>spec-shared</code></td><td><details class="kc-src"><summary>角色指令 6 份零抄写共享块；四块共享底座各一份；5 个 Profile 拼装顺序为指纹→核…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>output-contract</code></td><td><details class="kc-src"><summary>output-contract 全过（repo＋library＋install＋agent＋…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>summary-derived</code></td><td><details class="kc-src"><summary>summary-convention／summary-slots 派生一致；gold 仅短指…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>slot-binding</code></td><td><details class="kc-src"><summary>槽位绑定有效：6 个人的 15 个字段名都能在各自角色指令里找到</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>emoji-derived</code></td><td><details class="kc-src"><summary>6 份角色指令各自给表情（frontmatter 唯一家，人各留各的主题，正文零字面量）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-spec</code></td><td><details class="kc-src"><summary>50 份 SKILL.md 对齐规范 1.2（version/description/行数/…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>command-surface</code></td><td><details class="kc-src"><summary>command-surface 扫了 50 份 SKILL.md 的 ```bash 块，2…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>canon-dup</code></td><td><details class="kc-src"><summary>1007 个文件：退役词 60 个零命中，判据键 3 条单点住家</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>naming-vocabulary</code></td><td><details class="kc-src"><summary>命名审计通过：1007 文件、退役词 61 个零命中</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-zero-copy</code></td><td><details class="kc-src"><summary>零拷贝通过：214 份库技能全是 junction；本地独有未登记 5 项</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-budget</code></td><td><details class="kc-src"><summary>AGENTS.md ≤12KB：最大 AGENTS.md 3.0KB（25%）；逐文件豁免 …</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>adr-index</code></td><td><details class="kc-src"><summary>索引与目录一致：69 份 ADR</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-file</code></td><td><details class="kc-src"><summary>registry.json schema=kai-mode-registry/1，versi…</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>registry-fields</code></td><td><details class="kc-src"><summary>86 条字段齐全、kind/scope/install 合法、summary 非空</summary><p class="kai-label">一句话修：<code>改 registry.json 后重跑 python scripts/doctor.py</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-frontmatter</code></td><td><details class="kc-src"><summary>86 条 frontmatter 八字段齐全、顺序一致、name 三处一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>frontmatter-yaml</code></td><td><details class="kc-src"><summary>86 份 frontmatter YAML 形状合规（无未加引号的 ': ' / 保留字符开…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-bindings</code></td><td><details class="kc-src"><summary>3 个方法技能的 owner/allowed 角色都在 v8 在册角色内</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>unregistered-skill</code></td><td><details class="kc-src"><summary>插件源中 0 个技能都登记了；插件 7 个；skills/ 旧布局 86 个都登记了</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>missing-skill-path</code></td><td><details class="kc-src"><summary>86 条路径与 SKILL.md 都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>machine-path</code></td><td><details class="kc-src"><summary>没有机器绝对路径（量了 482 个文件，豁免 7 处）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>broken-link</code></td><td><details class="kc-src"><summary>86 份 SKILL.md 的相对链接都在；sources 随装件路径 25 条都在</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>pointer-targets</code></td><td><details class="kc-src"><summary>449 份正文的仓内路径指针都可解析（runtime 15 处按根与形状核验）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>tracked-cache</code></td><td><details class="kc-src"><summary>git 跟踪的文件里没有缓存/运行数据/开发流水</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>gitattributes-bat</code></td><td><details class="kc-src"><summary>.gitattributes 有 `*.bat text eol=crlf`</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>version-in-readme</code></td><td><details class="kc-src"><summary>VERSION=0.58.0 出现在 README.md</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-refs</code></td><td><details class="kc-src"><summary>409 份安装面文本：框架仓 URL／ADR 编号与文件名／维护者门禁命令 0 处（manu…</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>decoupling-gate</code></td><td><details class="kc-src"><summary>core/board/intake/ops/templates/roles 扫了 78 份文…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>project-aliases</code></td><td><details class="kc-src"><summary>manifests/project-aliases.json：canonical=kai-s…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-person-candidates</code></td><td><details class="kc-src"><summary>adapters/role-person-candidates.json：临时工 3 条（o…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>profiles</code></td><td><details class="kc-src"><summary>5 个 Profile（在岗 4）：state_dir 互不共用、写权不越界、角色指令文件在…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>core-protocol</code></td><td><details class="kc-src"><summary>核心协议在位（5375 字符）：输入/信封/输出/总结/真实性/权限/失败处理/无 Skil…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-instructions</code></td><td><details class="kc-src"><summary>6 份角色指令：身份/职责/范围/权限/禁止/转交/升级/交付八段齐，待岗模板自报状态</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>workflows</code></td><td><details class="kc-src"><summary>4 条工作流：步骤/门点/异常分支/适用/交付物五项齐</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-neutral</code></td><td><details class="kc-src"><summary>插件目录（commands/ 是宿主面，豁免）扫了 537 份文本文件，宿主专有 token…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>dispatch-preset</code></td><td><details class="kc-src"><summary>3 个框架 preset 合法：content-small、deep-build、revie…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-boundary</code></td><td><details class="kc-src"><summary>对话面（ellen_joe、machao）只调度、gold 无热修例外、ADR-0020 D…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>role-registry</code></td><td><details class="kc-src"><summary>1 份 profile registry 与各 Profile 的核心协议＋角色指令指纹一致</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-projection</code></td><td><details class="kc-src"><summary>4 份 OpenBot AGENTS 投影与正本一致；候选席位 1 席未落点（machao，…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>spec-shared</code></td><td><details class="kc-src"><summary>角色指令 6 份零抄写共享块；四块共享底座各一份；5 个 Profile 拼装顺序为指纹→核…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>output-contract</code></td><td><details class="kc-src"><summary>output-contract 全过（repo＋library＋install＋agent＋…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>summary-derived</code></td><td><details class="kc-src"><summary>summary-convention／summary-slots 派生一致；gold 仅短指…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>slot-binding</code></td><td><details class="kc-src"><summary>槽位绑定有效：6 个人的 15 个字段名都能在各自角色指令里找到</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>emoji-derived</code></td><td><details class="kc-src"><summary>6 份角色指令各自给表情（frontmatter 唯一家，人各留各的主题，正文零字面量）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>skill-spec</code></td><td><details class="kc-src"><summary>86 份 SKILL.md 对齐规范 1.2（version/description/行数/…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>command-surface</code></td><td><details class="kc-src"><summary>command-surface 扫了 86 份 SKILL.md 的 ```bash 块，3…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>canon-dup</code></td><td><details class="kc-src"><summary>1151 个文件：退役词 60 个零命中，判据键 3 条单点住家</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>naming-vocabulary</code></td><td><details class="kc-src"><summary>命名审计通过：1151 文件、退役词 61 个零命中</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>openbot-zero-copy</code></td><td><details class="kc-src"><summary>零拷贝通过：154 份库技能全是 junction；本地独有未登记 5 项</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>payload-budget</code></td><td><details class="kc-src"><summary>AGENTS.md ≤12KB：最大 AGENTS.md 3.0KB（25%）；逐文件豁免 …</summary><p class="kai-label">一句话修：<code>看 detail 指向的清单文件补齐引用</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>adr-index</code></td><td><details class="kc-src"><summary>索引与目录一致：70 份 ADR</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
-    <h2><span class="kc-dot--red" aria-hidden="true"></span>安装与插件</h2>
-    <p class="kai-label">共 7 项｜红 1｜黄 1｜绿 5</p>
+    <h2><span class="kc-dot--yellow" aria-hidden="true"></span>安装与插件</h2>
+    <p class="kai-label">共 7 项｜红 0｜黄 1｜绿 6</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>plugin-manifest</code></td><td><details class="kc-src"><summary>7 个插件 / 50 个技能 / 0 项红；结论：绿</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-set-match</code></td><td><details class="kc-src"><summary>一致：45 条（accessibility-audit、alt-text、astryx-ui…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--yellow" aria-hidden="true"></span>黄</td><td><code>install-sync</code></td><td><details class="kc-src" open><summary>库来源按团长拍板指向正本仓（D:\kaikaikid\tools\kai-mode），工作区…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-profiles</code></td><td><details class="kc-src"><summary>2 个档位；core 19 条 ⊆ full 45 条</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-receipt</code></td><td><details class="kc-src"><summary>回执 45 条技能、档位=full；哈希与库一致</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>package-layout</code></td><td><details class="kc-src" open><summary>repo_only 漏登记被跟踪的顶层项：.diagram-design</summary><p class="kai-label">一句话修：<code>在 manifests/package-layout.json 的 repo_only 里补登记该项</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>config-instance</code></td><td><details class="kc-src"><summary>实跑生成实例通过：32 个叶子键与模板一致，零占位、零机器路径；gates 1 键里只有问答…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>plugin-manifest</code></td><td><details class="kc-src"><summary>7 个插件 / 86 个技能 / 0 项红；结论：绿</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-set-match</code></td><td><details class="kc-src"><summary>一致：80 条（accessibility-audit、alt-text、ask-matt、…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--yellow" aria-hidden="true"></span>黄</td><td><code>install-sync</code></td><td><details class="kc-src" open><summary>库来源按团长拍板指向正本仓（D:\kaikaikid\tools\kai-mode），工作区…</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-profiles</code></td><td><details class="kc-src"><summary>2 个档位；core 19 条 ⊆ full 80 条</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>install-receipt</code></td><td><details class="kc-src"><summary>回执 45 条技能、档位=full；哈希与库一致</summary><p class="kai-label">一句话修：<code>核对 tools 正本仓的安装源与 marker</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>package-layout</code></td><td><details class="kc-src"><summary>三层边界通过：安装面 80 条无开发件；骨架 8 槽／23 件与清单逐件一致</summary><p class="kai-label">一句话修：<code>在 manifests/package-layout.json 的 repo_only 里补登记该项</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>config-instance</code></td><td><details class="kc-src"><summary>实跑生成实例通过：32 个叶子键与模板一致，零占位、零机器路径；gates 1 键里只有问答…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--yellow" aria-hidden="true"></span>技能测试</h2>
@@ -1391,7 +1387,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     <h2><span class="kc-dot--green" aria-hidden="true"></span>手册</h2>
     <p class="kai-label">共 2 项｜红 0｜黄 0｜绿 2</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>landing-compare</code></td><td><details class="kc-src"><summary>0 份落点带 v8 指纹且与现拼一致；7 份宿主自维护文件无指纹（v8 提示词现拼不落盘，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>fact-sync</code></td><td><details class="kc-src"><summary>手册与正本一致（插件 7｜技能 50｜ADR 69 份｜默认入口 console-cente…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>landing-compare</code></td><td><details class="kc-src"><summary>0 份落点带 v8 指纹且与现拼一致；7 份宿主自维护文件无指纹（v8 提示词现拼不落盘，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>fact-sync</code></td><td><details class="kc-src"><summary>手册与正本一致（插件 7｜技能 86｜ADR 70 份｜默认入口 console-cente…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>记忆</h2>
@@ -1403,19 +1399,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     <h2><span class="kc-dot--green" aria-hidden="true"></span>交接件与台账</h2>
     <p class="kai-label">共 2 项｜红 0｜黄 0｜绿 2</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>handoff-slots</code></td><td><details class="kc-src"><summary>handoff/ 八槽齐全，91 份文档两级路径·命名·frontmatter 均合规；提示…</summary><p class="kai-label">一句话修：<code>补 handoff frontmatter 六字段（date／from／to／scope／status／next）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>trails-integrity</code></td><td><details class="kc-src"><summary>trails.log 未启用（两份落点都无文件）；写入后本项校验列数/日期/符号/`x` 签…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>handoff-slots</code></td><td><details class="kc-src"><summary>handoff/ 八槽齐全，103 份文档两级路径·命名·frontmatter 均合规；提…</summary><p class="kai-label">一句话修：<code>补 handoff frontmatter 六字段（date／from／to／scope／status／next）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>trails-integrity</code></td><td><details class="kc-src"><summary>trails.log 未启用（两份落点都无文件）；写入后本项校验列数/日期/符号/`x` 签…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>未归类</h2>
-    <p class="kai-label">共 9 项｜红 0｜黄 0｜绿 9</p>
+    <p class="kai-label">共 10 项｜红 0｜黄 0｜绿 10</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>git-hooks</code></td><td><details class="kc-src"><summary>钩子一致 3/3（D:\kaikaikid\tools\kai-mode\.git\hook…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-registry</code></td><td><details class="kc-src"><summary>registry 4 份一致：rules 35／skills 50／projects 1／r…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>capability-registry</code></td><td><details class="kc-src"><summary>check-registry 6/6 PASS；PASS ⑥ 双向无遗漏（skill 53、…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals</code></td><td><details class="kc-src"><summary>check-goals 7/7 项通过</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals-ledger</code></td><td><details class="kc-src"><summary>底账 goals 计数与 goals.md 一致：15 条（dropped 4／later …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-assets</code></td><td><details class="kc-src"><summary>agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／pe…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>rule-conflict</code></td><td><details class="kc-src"><summary>规则 35 条：同 id 0 重复；同 scope 同 class 同 title 0 冲突…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>agents-load-audit</code></td><td><details class="kc-src"><summary>加载审计 1 份 AGENTS.md／68 行：每份 ≤120 行且 ≤12KB，零技能判据…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>fork-drift</code></td><td><details class="kc-src"><summary>收编清单 36 项：已落盘 0 项（source.md 四件齐）、待落盘 36 项；不引入 …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>git-hooks</code></td><td><details class="kc-src"><summary>钩子一致 3/3（D:\kaikaikid\tools\kai-mode\.git\hook…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-registry</code></td><td><details class="kc-src"><summary>registry 4 份一致：rules 41（分类计数：agent 5＋rule 36，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>capability-registry</code></td><td><details class="kc-src"><summary>check-registry 6/6 PASS；PASS ⑥ 双向无遗漏（skill 89、…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals</code></td><td><details class="kc-src"><summary>check-goals 7/7 项通过</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals-ledger</code></td><td><details class="kc-src"><summary>底账 goals 计数与 goals.md 一致：15 条（dropped 5／later …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-assets</code></td><td><details class="kc-src"><summary>agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／pe…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>rule-conflict</code></td><td><details class="kc-src"><summary>规则 41 条：同 id 0 重复；同 scope 同 class 同 title 0 冲突…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>agents-load-audit</code></td><td><details class="kc-src"><summary>加载审计 1 份 AGENTS.md／68 行：每份 ≤120 行且 ≤12KB，零技能判据…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>fork-drift</code></td><td><details class="kc-src"><summary>收编清单 35 项：已落盘 35 项（source.md 四件齐）、待落盘 0 项；不引入 …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>diagram-contrast</code></td><td><details class="kc-src"><summary>style-guide OK verify-contrast: 20 role checks…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>统一 UI 面</h2>
     <p class="kai-label">共 9 项｜红 0｜黄 0｜绿 9</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>keep-fit-ratchet</code></td><td><details class="kc-src"><summary>安装面 172 件／规则 1741 条／重复指纹 34 条（基线内 34，基线外 0）；结构…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>structure-page</code></td><td><details class="kc-src"><summary>kai-mode-structure-flow.html（四层链路首屏）：svg=1 节点=…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-root-links</code></td><td><details class="kc-src"><summary>宿主根 154 项＝软链 154／实体 0／断链 0（C:\Users\Administra…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-single-source</code></td><td><details class="kc-src"><summary>令牌 14233 字节／组件 9552 字节／别名层零字面色值</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-legacy-palette</code></td><td><details class="kc-src"><summary>全产物 35 个样式面零字面色值（令牌文件与注释除外）；显式豁免：svg 内嵌图形 44 处…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-dangling-tokens</code></td><td><details class="kc-src"><summary>全产物零悬空令牌；产物内自建令牌 1103 个（自带定义，单独计数不判红）；豁免件内悬空 3…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-scale</code></td><td><details class="kc-src"><summary>全产物零字面尺度（font-size 全覆盖，非只 body/h1/h2）；manual.c…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-registry</code></td><td><details class="kc-src"><summary>四入口 7 条／导航 5 组 13 项／本地目标全部存在／口径统一</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>board-tokens-sync</code></td><td><details class="kc-src"><summary>绿：assets/tokens.css 与 ui/tokens.css 一致（63 个令牌）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>keep-fit-ratchet</code></td><td><details class="kc-src"><summary>安装面 244 件／规则 2416 条／重复指纹 36 条（基线内 36，基线外 0）；结构…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>structure-page</code></td><td><details class="kc-src"><summary>kai-mode-structure-flow.html（四层链路首屏）：svg=1 节点=…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>host-root-links</code></td><td><details class="kc-src"><summary>宿主根 125 项＝软链 125／实体 0／断链 0（C:\Users\Administra…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-single-source</code></td><td><details class="kc-src"><summary>令牌 14233 字节／组件 9552 字节／别名层零字面色值</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-legacy-palette</code></td><td><details class="kc-src"><summary>全产物 35 个样式面零字面色值（令牌文件与注释除外）；显式豁免：svg 内嵌图形 44 处…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-dangling-tokens</code></td><td><details class="kc-src"><summary>全产物零悬空令牌；产物内自建令牌 1103 个（自带定义，单独计数不判红）；豁免件内悬空 3…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-scale</code></td><td><details class="kc-src"><summary>全产物零字面尺度（font-size 全覆盖，非只 body/h1/h2）；manual.c…</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>ui-registry</code></td><td><details class="kc-src"><summary>四入口 7 条／导航 5 组 13 项／本地目标全部存在／口径统一</summary><p class="kai-label">一句话修：<code>python scripts/build_ui.py --check</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>board-tokens-sync</code></td><td><details class="kc-src"><summary>绿：assets/tokens.css 与 ui/tokens.css 一致（63 个令牌）</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
 </section>
 <div class="kai-card kai-card--plain kc-svc" id="kc-svc">
@@ -1430,7 +1426,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <p class="kc-miss" id="kc-err" hidden></p>
 </div>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-17T14:16:14+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-18T01:00:24+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>

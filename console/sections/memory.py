@@ -28,7 +28,7 @@ def _esc(text):
             .replace('"', "&quot;"))
 
 
-def _age(stamp):
+def _age(stamp, now=None):
     if not stamp:
         return "数据年龄不明（服务没给写入时间）"
     try:
@@ -37,7 +37,8 @@ def _age(stamp):
         return "数据年龄不明（时间戳读不动）"
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
-    seconds = (datetime.now(timezone.utc) - when).total_seconds()
+    # 构建时刻由 ctx 注入（未注入时退回当前时间），同一份 ctx 重复构建字节一致；线上仍显示真实年龄。
+    seconds = ((now or datetime.now(timezone.utc)) - when).total_seconds()
     if seconds < 0:
         return "数据年龄：写入时间在未来"
     if seconds < 90:
@@ -166,8 +167,8 @@ def render(ctx):
             ("观测", stats.get("total_observations"), ""),
             ("待处理操作", stats.get("pending_operations"), ""),
             ("失败操作", stats.get("failed_operations"), ""),
-            ("最近写入", stats.get("last_memory_write_at"), _age(stats.get("last_memory_write_at"))),
-            ("最近整合", stats.get("last_consolidated_at"), _age(stats.get("last_consolidated_at"))),
+            ("最近写入", stats.get("last_memory_write_at"), _age(stats.get("last_memory_write_at"), (ctx or {}).get("built_at"))),
+            ("最近整合", stats.get("last_consolidated_at"), _age(stats.get("last_consolidated_at"), (ctx or {}).get("built_at"))),
         ]
         stat_rows.append(("类型分布", type_text, ""))
 

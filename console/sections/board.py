@@ -43,7 +43,7 @@ def _esc(text):
             .replace('"', "&quot;"))
 
 
-def _age(stamp):
+def _age(stamp, now=None):
     """数据年龄：正本时间戳到构建时刻的差，说人话。"""
     from datetime import datetime, timezone
     if not stamp:
@@ -54,7 +54,7 @@ def _age(stamp):
         return "数据年龄不明（时间戳读不动：%s）" % _esc(stamp)
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
-    seconds = (datetime.now(timezone.utc) - when).total_seconds()
+    seconds = ((now or datetime.now(timezone.utc)) - when).total_seconds()
     if seconds < 0:
         return "数据年龄：正本时间在未来（%s）" % _esc(stamp)
     if seconds < 90:
@@ -71,7 +71,7 @@ def _chip(text, kind=""):
     return '<span class="%s">%s</span>' % (cls, _esc(text))
 
 
-def _card(card, live_since=None):
+def _card(card, now=None):
     """一张票卡：票号 + 标题打头，承接/里程碑/标签一行，why 两行截断，年龄靠右。"""
     meta = []
     meta.append('<span class="kc-kb-own">%s</span>' % _esc(card["owner"]))
@@ -108,15 +108,15 @@ def _card(card, live_since=None):
   %s
 </details>""" % (
         no_cls, _esc(card["no"]), _esc(card["title"]),
-        "".join(meta), _esc(_age(card["updated_at"]).replace("数据年龄：", "")),
+        "".join(meta), _esc(_age(card["updated_at"], now).replace("数据年龄：", "")),
         kv, _esc(card["why"] or "正本没写判据 / 下一步"),
         link,
     )
 
 
-def _lane(lane, live_since=None):
+def _lane(lane, now=None):
     """一列泳道：列头（名字 + 计数）+ 卡流。空列也留着，让人看见这一格确实没人。"""
-    body = "".join(_card(c, live_since) for c in lane["cards"])
+    body = "".join(_card(c, now) for c in lane["cards"])
     if not body:
         body = '<p class="kc-kb-empty">这一格没有票</p>'
     kind = lane.get("kind", "chain")
@@ -279,7 +279,8 @@ def render(ctx):
 </section>""" % _esc(why)
 
     board = snap.get("board") or {}
-    age = _age(snap.get("generated_at"))
+    now = (ctx or {}).get("built_at")
+    age = _age(snap.get("generated_at"), now)
 
     # KPI 条：正面数字 + 主链各格计数，全部来自 v_flight 现算，不抄摘要面
     kpi_rows = [("全部票", snap["total"]), ("在办", snap["open_total"]),
@@ -290,8 +291,8 @@ def render(ctx):
         '<p><strong>%s</strong></p><span class="kai-chip">%s</span></div>'
         % (_esc(label), _esc(value), _esc(age)) for label, value in kpi_rows)
 
-    chain_html = "".join(_lane(lane) for lane in snap["lanes"])
-    off_html = "".join(_lane(lane) for lane in snap["off_lanes"])
+    chain_html = "".join(_lane(lane, now) for lane in snap["lanes"])
+    off_html = "".join(_lane(lane, now) for lane in snap["off_lanes"])
     off_block = ""
     if off_html:
         off_block = """
@@ -383,7 +384,7 @@ def render(ctx):
         "chain_html": chain_html,
         "off_block": off_block,
         "flying": _chip("%d 张" % len(flying), "miss" if not flying else ""),
-        "flying_html": "".join(_card(c) for c in flying) or
+        "flying_html": "".join(_card(c, now) for c in flying) or
                        '<p class="kc-miss">当前没有在施工的票（正本 flying=0）</p>',
         "toship": _chip("%d 张" % len(to_ship), "miss" if not to_ship else ""),
         "toship_html": _rows(to_ship_rows, (("ticket", "票"), ("title", "标题"), ("owner", "承接")),
