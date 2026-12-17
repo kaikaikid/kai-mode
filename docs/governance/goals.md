@@ -40,7 +40,7 @@ AIGC:
 | G-10 | 载体补齐：DESIGN.md 九章、SECURITY、CONTRIBUTING、CLAUDE | `dropped` | 根目录四件在位；DESIGN.md 九章齐 | — | 0064 |
 | G-11 | 门禁加固：doctor 按新增规则扩项，红项清零 | `later` | doctor 退出码 0；handoff-slots 转绿；新增判据逐条登记 | 待域层就位后按域写判据函数 | 0044 |
 | G-12 | 委托榜挂接：每阶段目标按六列格式登记并随进度推进 | `next` | check-entry 正例全绿；ADR 索引与目录一致 | 每段收口即登记，不等阶段末尾补齐 | — |
-| G-13 | 指路牌清算：grill-with-docs 转发壳与旧引用清零 | `next` | `git grep 'grill-with-docs'` 返回 0 行 | 先补判据落点进 `skills/principles`，再删宿主面整目录，最后同批清 5 行入库活引用 | — |
+| G-13 | 指路牌清算：grill-with-docs 转发壳与旧引用清零 | `dropped` | 活引用 0 行（method-pointers／upstream 清单／domain 三处同批清，单改一侧必红）；历史档案（design、ADR-0068）与 boards 生成物含该名按留档另账，不计入 | 已完成，证据见文末砍掉理由 G-13 段 | — |
 | G-14 | 实例试跑：取一个真实项目仓走完整流程反向验证 | `later` | config-instance 与 decoupling-gate 绿；载体五件在位 | 待门禁加固完成后再试跑 | — |
 | G-15 | 归档交接：handoff 六字段齐备，版本与变更记录同步 | `later` | handoff-slots 绿；VERSION 与 README 口径一致 | 待实例试跑收口后归档 | — |
 
@@ -52,7 +52,8 @@ AIGC:
 
 ## 砍掉的理由
 
-- G-03/G-04/G-05 已落地改 `dropped`（2026-12-17）。G-03 P0 四项证据：`skills/paladin/scripts/check-prescription.py`＋`skills/paladin/tests/test_prescription.py`（处方 JSON 校验）；`skills/priest/scripts/preflight.py --prescription`＋`skills/priest/tests/test_preflight.py`（缺处方 rc=1）；`skills/priest/scripts/record.py`＋`skills/priest/tests/test_record.py`（病历 JSONL）；`scripts/text-debt.py summary`＋doctor `goals-ledger`（底账同源）。改前 doctor `goals-ledger` ok「底账 goals 计数与 goals.md 一致：15 条（later 6／next 7／now 2），59 行」，改后 ok「15 条（dropped 3／later 5／next 5／now 2），60 行」。证据清单见 `skills/goals/references/arm-roadmap.md` P0 表下 2026-12-17 落地段。
-- G-04 已落地改 `dropped`（2026-12-17）——`check-goals.py` 注册进 doctor（`scripts/doctorlib/checks_governance.py:148` 的 `check_goals`）。doctor 读数：`goals` ok「check-goals 7/7 项通过」；`python scripts/check-goals.py` 7/7、rc=0。
+- G-03/G-04/G-05 已落地改 `dropped`（2026-12-17）。G-03 P0 四项证据：`skills/paladin/scripts/check-prescription.py`＋`skills/paladin/tests/test_prescription.py`（处方 JSON 校验）；`skills/priest/scripts/preflight.py --prescription`＋`skills/priest/tests/test_preflight.py`（缺处方 rc=1）；`skills/priest/scripts/record.py`＋`skills/priest/tests/test_record.py`（病历 JSONL）；`scripts/text-debt.py summary`＋doctor `goals-ledger`（底账同源）。改前 doctor `goals-ledger` ok「底账 goals 计数与 goals.md 一致：15 条（later 6／next 7／now 2），59 行」，现行 ok「15 条（dropped 5／later 5／next 3／now 2），59 行」（G-13 同日收口后读数）。证据清单见 `skills/goals/references/arm-roadmap.md` P0 表下 2026-12-17 落地段。
+- G-04 已落地改 `dropped`（2026-12-17）——`check-goals.py` 注册进 doctor（`scripts/doctorlib/checks_governance.py:251` 的 `chk_goals`）。doctor 读数：`goals` ok「check-goals 7/7 项通过」；`python scripts/check-goals.py` 7/7、rc=0。
 - G-05 已落地改 `dropped`（2026-12-17）——`skills/goals` 按 Skill 入库（doctor `install-set-match` 在册、frontmatter/skill-spec 49 份全绿），`check-entry.py` 正例与 canonical rc=0；doctor 读数：`governance-assets` ok「agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／permission-denied 3／tool-failure 3）」。
+- G-13 已落地改 `dropped`（2026-12-17）——方案 A′ 四步：判据落点在 `skills/principles/SKILL.md` §拷问一次一问（选项卡形态＋自由输入口两条已在位，本轮补收口串联句）；两处无源指认已修（`docs/skill-sources/sources.json` reason 统一指向 principles，`docs/method-pointers.md` 主表行改指本仓自有件 `grilling`）；宿主面 `.workbuddy/skills/grill-with-docs` 整目录已删（转发壳 SKILL.md＋已断链的 agents 符号链接，指向目标实测不存在）；活引用同批清零：`docs/method-pointers.md`（裁决句、主表行、缺件登记行）、`manifests/method-upstream.json`（categories 与 not_adopted）、`docs/agents/domain.md`，三文件 `git grep` 0 行、doctor `method-pointers` 不回退。
 *（内容由AI生成，仅供参考）*

@@ -1,6 +1,6 @@
 ﻿# 方法收编清单 —— 收编件以本仓为权威，未收编件按名调用
 
-> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档上游清单 38 项中，36 项收编为本仓自有件，`teach` 与 `grill-with-docs` 维持不引入。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
+> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档上游清单 38 项中，36 项收编为本仓自有件，`teach` 维持不引入；纯转发壳类上游件不登记、不用（ADR-0068 裁决）。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
 > 本表既是收编件清单，也是「本仓追加约束」的登记处：改过正文的件逐条写约束，未改过的写明与上游一致。
 > 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪；本表口径生效不等于这 36 件已经施工完成。
 
@@ -24,7 +24,7 @@
 | 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
-| 有文档在手要盘问计划 | `grill-with-docs` | 本仓不引入（见第六节缺件登记）；改用本仓自有件盘问 ＋ `domain-modeling` 落 ADR 与术语两件 |
+| 有文档在手要盘问计划 | `grilling` | 本仓自有件（fork 自上游 productivity/grilling），行为判据正本在 `skills/principles/SKILL.md` §拷问一次一问；落 ADR 与术语两件走 `domain-modeling` |
 | 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
@@ -144,7 +144,6 @@
 |---|---|---|
 | `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，按 ADR-0068 判断是否收编并更新本条 |
 | `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；ADR-0068 已裁决维持不引入 |
-| `grill-with-docs`（上游有、本仓决定不引入） | 纯转发壳：正文只有「调 `grilling` 与 `domain-modeling` 两次」，无自有规范；两件按名调用即覆盖同一功能，ADR 判定口径见 `docs/governance/domains/documentation/rules/001-adr-three-gates.md` | 不再补；ADR-0068 已裁决维持不引入 |
 
 ## 七、入口双轨（2026-12-05 已收口）
 

@@ -22,7 +22,6 @@
       "codebase-design",
       "diagnosing-bugs",
       "domain-modeling",
-      "grill-with-docs",
       "implement",
       "implement-spec",
       "improve-codebase-architecture",
@@ -65,7 +64,6 @@
   },
   "not_adopted": {
     "teach": "本仓已有 how / why / sharpen 三个教与导的正本件，teach 的增量只在「面向用户讲解」这一场景；它仍须在指针表登记为不引入，不得按缺件伪装已具备。",
-    "grill-with-docs": "纯转发壳：正文只有一行「调 grilling 与 domain-modeling 两次」，无自有规范。两件按名调用即覆盖同一功能，ADR 与术语的判定口径改由 documentation-adr-001 承担；转发层不留在本仓。",
     "handoff": "mattpocock/skills 原版 handoff 已 fork 为本仓自有件 skills/handoff（中央库同名条目改指本仓件）；上游记录与差异表见 skills/handoff/references/source.md，不再作为上游按名调用。"
   },
   "provenance_notes": {
