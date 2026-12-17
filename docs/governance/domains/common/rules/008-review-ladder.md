@@ -1,4 +1,4 @@
-﻿---
+---
 id: common-interaction-008
 kind: rule
 title: 审查阶梯（自检、同行审查、前台核验、验收四层）

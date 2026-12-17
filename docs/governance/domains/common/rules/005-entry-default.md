@@ -1,4 +1,4 @@
-﻿---
+---
 id: common-interaction-005
 kind: rule
 title: 入口是默认值，不是必经之路

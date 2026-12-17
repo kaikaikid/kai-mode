@@ -1,4 +1,4 @@
-﻿---
+---
 id: common-interaction-009
 kind: rule
 title: 自动模式运行（一轮不等、文字不进指令、至少一次先核实）

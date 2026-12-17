@@ -1,4 +1,4 @@
-﻿---
+---
 id: common-interaction-004
 kind: rule
 title: 先判模式，再判域（agents-mode 总称，对话／自动两模式）

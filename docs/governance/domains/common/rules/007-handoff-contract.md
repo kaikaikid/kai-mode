@@ -1,4 +1,4 @@
-﻿---
+---
 id: common-interaction-007
 kind: rule
 title: 交接契约（声明控制权，回执只给路径与四件索引）
