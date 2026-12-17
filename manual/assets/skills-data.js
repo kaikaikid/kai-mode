@@ -194,6 +194,16 @@ window.KAI_SKILLS = [
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
+    "skill": "set-auto-loop",
+    "oneLine": "初始化本机自动模式面：飞书取任务 routine、kai.task 直调入口、看板源登记与自检。",
+    "trigger": "自动模式初始化、auto-loop 初始化、开启自动模式、注册飞书取任务、region 直调",
+    "command": "",
+    "version": "0.1.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
     "skill": "set-kai-mode",
     "oneLine": "安装与体检：先看缺什么，只装缺的。",
     "trigger": "/set-kai-mode；说「装一下」",

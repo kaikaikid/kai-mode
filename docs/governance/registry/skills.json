@@ -348,5 +348,12 @@
     "version": "2.6.0",
     "plugin": "engine",
     "sha": "2cf598cec973"
+  },
+  {
+    "id": "set-auto-loop",
+    "path": "skills/set-auto-loop",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "3c9de49e74d7"
   }
 ]

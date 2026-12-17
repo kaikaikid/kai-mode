@@ -140,6 +140,20 @@
     "type": "invariant"
   },
   {
+    "id": "common-interaction-006",
+    "kind": "rule",
+    "title": "自动模式任务包（双面字段，权限预算停条件只引不抄）",
+    "level": "L0",
+    "domain": "common",
+    "class": "default",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：任务图字段检查；票内无权限预算停条件重复定义；brief 指代检查",
+    "type": "default"
+  },
+  {
     "id": "data-api-schema-001",
     "kind": "rule",
     "title": "跨进程 JSON 契约必须带 schema 版本字段",
