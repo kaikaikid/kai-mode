@@ -49,6 +49,8 @@ ADR-0050 的零副本口径在本仓实测为负收益（抄正文＝副本漂�
 
 `in-your-own-words` 的上游是 cursor/plugins（pstack），非 mattpocock 套件，收编时 source.md 的 repo 字段按实际来源写，不沿用清单里的 mattpocock 源。
 
+2026-12-17 实测补记：中央库同名上游件实际撤除 **29 件**，不是上文清单的 21 件——多出的 8 件是 `loop-me`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`、`git-guardrails-claude-code`、`migrate-to-shoehorn`、`scaffold-exercises`。另有装机同步回装的本仓 3 件副本（`ask-matt`/`code-review`/`implement`）一并撤除，库条目 157 → 125。撤前 `library.json` 备份在 `D:/kaikaikid/data/backups/2026-12-17_21-01-05-fork32-central` 等目录；`scripts/downstream-sync.py` 已改为装机步自动跳过并退役已收编件，防再次回装。
+
 ### D4 `method-upstream.json` 口径改造
 
 `copy_forbidden` 由 `true` 改为 `false`；新增 `forked` 数组登记已收编件名与基线 commit，作为 `check` 对账的数据源。四档 `categories` 保留作上游清单快照，不再用于指针覆盖判据。

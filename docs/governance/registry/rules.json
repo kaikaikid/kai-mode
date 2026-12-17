@@ -140,6 +140,34 @@
     "type": "invariant"
   },
   {
+    "id": "common-interaction-004",
+    "kind": "rule",
+    "title": "先判模式，再判域（agents-mode 总称，对话／自动两模式）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：自动模式运行记录含 mode 字段；晋升 active 须真实运行记录（doctor governance-assets 复核）",
+    "type": "invariant"
+  },
+  {
+    "id": "common-interaction-005",
+    "kind": "rule",
+    "title": "入口是默认值，不是必经之路",
+    "level": "L0",
+    "domain": "common",
+    "class": "default",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：路由日志可显示不经默认入口的直接会话；默认入口记录无产物改写与验收签字",
+    "type": "default"
+  },
+  {
     "id": "common-interaction-006",
     "kind": "rule",
     "title": "自动模式任务包（双面字段，权限预算停条件只引不抄）",
@@ -152,6 +180,48 @@
     "scope": "global",
     "verification": "待验证：任务图字段检查；票内无权限预算停条件重复定义；brief 指代检查",
     "type": "default"
+  },
+  {
+    "id": "common-interaction-007",
+    "kind": "rule",
+    "title": "交接契约（声明控制权，回执只给路径与四件索引）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：回执消息含路径与四件索引；handoff 文件存在；失败事件有返回记录",
+    "type": "invariant"
+  },
+  {
+    "id": "common-interaction-008",
+    "kind": "rule",
+    "title": "审查阶梯（自检、同行审查、前台核验、验收四层）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：每次自动模式交付记录含四层状态；前台核验记录不含质量评分或验收签字",
+    "type": "invariant"
+  },
+  {
+    "id": "common-interaction-009",
+    "kind": "rule",
+    "title": "自动模式运行（一轮不等、文字不进指令、至少一次先核实）",
+    "level": "L0",
+    "domain": "common",
+    "class": "invariant",
+    "status": "draft",
+    "version": "1.0.0",
+    "owner": "kai-mode",
+    "scope": "global",
+    "verification": "待验证：routine 配置含停条件与预算字段；运行记录 mode=auto-loop；审批记录引用对应规则",
+    "type": "invariant"
   },
   {
     "id": "data-api-schema-001",

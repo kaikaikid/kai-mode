@@ -35,7 +35,7 @@ AIGC:
 | G-05 | 委托榜以 Skill 入库，委托方按统一格式书写 | `dropped` | `skills/goals` 过 `check-skill.py` 与 doctor；`check-entry.py` 正例全绿、反例判红 | 先立格式，再迁存量目标行 | — |
 | G-06 | 治理臂缓办能力登记在册，缓而不丢 | `later` | 台账每条带「为什么缓」与「重启条件」，无一漏记 | 待 G-03 首批上线后再议 | — |
 | G-07 | 白皮书六份正本立基：单 H1、统一元数据块、版本口径归一 | `next` | 六份 H1 各为 1；元数据块齐全；版本映射表成文 | 先补齐六份元数据块，再收 H1 与章号对照 | — |
-| G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | 按 kind×domain 分类计数对账，不硬凑条数等于正文份数（rules 36＝rule 31＋agent 5；security 草稿 4 条无正文单列）；ID 错名 0 处 | 分类口径已施工（2026-12-17 团长选 G08-A）；common 正文未登记 5 份待补登记后关 | 0044 |
+| G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | 按 kind×domain 分类计数对账，不硬凑条数等于正文份数（rules 41＝rule 36＋agent 5，含 agents-mode 草稿 6 条、security 观察档 4 条）；ID 错名 0 处 | 分类口径已施工（G08-A）；5 份 agents-mode 草稿因 BOM 漏登记已修复并登记，草稿定稿后复核计数再关 | 0044 |
 | G-09 | 域层扩张为十一域加 shared，四件套全部有实体文件 | `later` | 十一域四件套齐全；examples 与 verify 空目录 0 | 待域扩张时点拍板后按编号索引施工 | — |
 | G-10 | 载体补齐：DESIGN.md 九章、SECURITY、CONTRIBUTING、CLAUDE | `dropped` | 根目录四件在位；DESIGN.md 九章齐 | — | 0064 |
 | G-11 | 门禁加固：doctor 按新增规则扩项，红项清零 | `later` | doctor 退出码 0；handoff-slots 转绿；新增判据逐条登记 | 待域层就位后按域写判据函数 | 0044 |

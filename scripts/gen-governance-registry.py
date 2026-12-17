@@ -41,7 +41,9 @@ def _scalar(raw: str):
 
 
 def parse_frontmatter(path: str) -> dict:
-    with open(path, encoding="utf-8") as f:
+    # 带 BOM 的规则文件（常见于 Windows 编辑器另存）首行是 \ufeff---，按 utf-8 读会解析不出 frontmatter，
+    # 整条规则被静默漏登记；用 utf-8-sig 吞掉 BOM，正文其余不变。
+    with open(path, encoding="utf-8-sig") as f:
         lines = f.read().splitlines()
     if not lines or lines[0].strip() != "---":
         return {}
