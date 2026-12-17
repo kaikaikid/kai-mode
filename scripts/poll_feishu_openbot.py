@@ -23,7 +23,11 @@ import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
-CHAT_ID = "oc_3a8643d8ea5bc62d1c668029ae0f1bc2"  # bot 与团长的单聊
+# 私聊 chat_id 可配置：KAI_FEISHU_CHAT_ID 优先，默认保留历史值。
+# 2026-12-17 实测：默认值 oc_3a8643… 是「可莉」桥（app cli_aa17130…）的私聊；当前 lark-cli
+# 身份是 app cli_ab83082268f89cc7，其 bot 不在该 chat（230002 Bot/User can NOT be out of the chat），
+# 也列不出任何 chat。团长与当前 bot 的私聊 chat_id 需团长提供后设 KAI_FEISHU_CHAT_ID，不猜。
+CHAT_ID = os.environ.get("KAI_FEISHU_CHAT_ID", "oc_3a8643d8ea5bc62d1c668029ae0f1bc2")
 OWNER = "ou_4128a08cada84538014ca2a6f014597e"     # 只接团长本人的消息
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATE = Path(os.environ.get("KAI_FEISHU_STATE") or (REPO_ROOT / ".coding" / "feishu-poller" / "state-openbot.json"))

@@ -52,3 +52,17 @@ def test_state_roundtrip_and_routine_target_unchanged(tmp_path, monkeypatch):
     assert mod.routine_url("http://127.0.0.1:60733").endswith(
         "/v1/agents/agent-8eb5fdea-bd45-4ffe-bde1-ac369733b6a7/routines/e87d63d8-5831-472c-9c27-f2e452b87bef/run")
     assert mod.STATE.name == "state-openbot.json"
+
+
+def test_chat_id_env_override(monkeypatch):
+    import importlib.util as iu
+    monkeypatch.setenv("KAI_FEISHU_CHAT_ID", "oc_private_test")
+    spec2 = iu.spec_from_file_location("poll_feishu_openbot_env", SCRIPT)
+    mod2 = iu.module_from_spec(spec2)
+    spec2.loader.exec_module(mod2)
+    assert mod2.CHAT_ID == "oc_private_test"
+    monkeypatch.delenv("KAI_FEISHU_CHAT_ID")
+    spec3 = iu.spec_from_file_location("poll_feishu_openbot_default", SCRIPT)
+    mod3 = iu.module_from_spec(spec3)
+    spec3.loader.exec_module(mod3)
+    assert mod3.CHAT_ID == "oc_3a8643d8ea5bc62d1c668029ae0f1bc2"
