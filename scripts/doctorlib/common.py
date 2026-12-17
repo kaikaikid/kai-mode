@@ -176,7 +176,10 @@ HANDOFF_NAME_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-(.+)\.md$")
 HANDOFF_MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
 
 
-ROOT_MD_ALLOWED = ("README.md", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md")
+# 仓根常驻说明件：README/AGENTS/CHANGELOG/GLOSSARY 四份加 ADR-0064 D2 的
+# THIRD-PARTY-NOTICES.md（依赖许可告知，正本要求建在仓根，不是交接件）。
+# 只放这三类：已在册的四份、ADR 明写落仓根的依赖声明。散落文档照旧判红。
+ROOT_MD_ALLOWED = ("README.md", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md", "THIRD-PARTY-NOTICES.md")
 
 
 INBOX_TTL_DAYS = 7

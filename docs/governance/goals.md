@@ -8,31 +8,21 @@ AIGC:
     PropagateID: 945a3962ac84e5fbd987eabff3d5a424_5f745220f8ac11f1b4df52540072b1e8
     ReservedCode2: RDx+Rmi4dyQL7/nkeFU+Ns45wdkj3MRqfrRNtABPFB5Bunhx5E6x7/jIx8EXIco1JuzINzZtwFr20/zX1rTD7k7r88Yfsaykm8oZ46VzmTSPi5KzcxjU4giZIX5nBnEk/4a901BfS6xBekitObWvOpoXzpKTg+6yoGe5UDz7HEtA/iXft/20fXG3i0o=
 ---
-
 # 委托榜（长期目标本）
 
-> 定位：方向与优先级的正本。不是规范，不是路线图。术语两分：**委托榜**＝本文件（目标清单）；
-> **委托板**＝`gold` 的入口接委托定域，两者不是一件事。
-> 与 `route.md` 的分界：`route.md` 收已冻结的实施阶段（Phase 1–5）；本文件收尚未冻结、会不定期改的目标与优先级。两者不互相复制条文。
-> 与 ADR 的分界：ADR 记单个不可逆决策的取舍，定后不改，改写走新 ADR；本文件记目标与状态。目标推进中一旦产生不可逆取舍，才在 `docs/adr/` 落一条 ADR，编号回填到本表 ADR 列。
-> 与 Hindsight 的分界：Hindsight 只存检索索引与变更痕迹，不作正本；两者冲突以本文件为准（同 G5：Hindsight 只作线索）。
-> 更新方式：手改本文件 → 跑 `python scripts/check-goals.py` → 7 项全绿再提交。
+> 定位：方向与优先级的正本，不是规范也不是路线图。**委托榜**＝本文件；**委托板**＝`gold` 的入口接委托定域，两者不是一件事。
+> 分界：`route.md` 收已冻结阶段；ADR 记单个不可逆取舍；`charter.md` 记原则底线；Hindsight 只作线索，冲突以本文件为准。
+> 更新方式：手改本文件 → 跑 `python scripts/check-goals.py` → 7 项全绿再提交；格式细则见 `skills/goals/references/format.md`。
 
 ## 纲领
 
-1. **唯一正本**：目标与优先级只写这里；做法、判据、步骤一律给指针（冻结路线 → `route.md`；不可逆取舍 → `docs/adr/`；原则与底线 → `charter.md`；门禁 → `scripts/check-goals.py`）。
-2. **委托方守干净**：一条一行、六列齐、单条目标 60 字内；不写背景、不贴证据、不写小作文。书写格式由 `skills/goals` 规约，细则在 `skills/goals/references/format.md`。
-3. **与 ADR 强关联**：改一条目标前先查它牵着的 ADR 还成不成立；产生不可逆取舍就新开 ADR 并把编号回填；ADR 被新 ADR 取代时，回查引用它的目标行，该改状态就改。回链单向：目标 → ADR，ADR 正文不写回目标。
-4. **不确定即记账**：看不清的落 `later` 行，不悬在对话里，也不硬上；每条缓办项在台账里写「为什么缓」与「重启条件」。
+1. **唯一正本**：目标与优先级只写这里；做法、判据、步骤一律给指针（冻结路线 → `route.md`；不可逆取舍 → `docs/adr/`；门禁 → `scripts/check-goals.py`）。
+2. **委托方守干净**：一条一行、六列齐、单条目标 60 字内，不写背景与证据。
+3. **与 ADR 强关联、不确定即记账**：产生不可逆取舍就新开 ADR 并回填编号；看不清的落 `later` 行，台账写「为什么缓」与「重启条件」。
 
 ## 状态词（封闭四值）
 
-| 值 | 含义 | 硬约束 |
-|---|---|---|
-| `now` | 本阶段唯一焦点 | 同时最多 2 条；验收与下一步必填 |
-| `next` | 已排期，未开工 | 验收与下一步必填 |
-| `later` | 想做，没排期 | 验收必填，下一步可空 |
-| `dropped` | 主动砍掉 | 验收与下一步可空，但必须在「砍掉的理由」里留一行 |
+`now` 本阶段焦点（同时最多 2 条，验收与下一步必填）｜`next` 已排期（两项必填）｜`later` 没排期（验收必填）｜`dropped` 主动砍掉（理由记在文末）。
 
 ## 目标表
 
@@ -44,14 +34,24 @@ AIGC:
 | G-04 | 目标本自身接入 doctor 门禁 | `later` | `check-goals.py` 注册进 doctor，7 项常驻为门 | 待 G-01/G-02 状态稳定后再挂 | — |
 | G-05 | 委托榜以 Skill 入库，委托方按统一格式书写 | `next` | `skills/goals` 过 `check-skill.py` 与 doctor；`check-entry.py` 正例全绿、反例判红 | 先立格式，再迁存量目标行 | — |
 | G-06 | 治理臂缓办能力登记在册，缓而不丢 | `later` | 台账每条带「为什么缓」与「重启条件」，无一漏记 | 待 G-03 首批上线后再议 | — |
+| G-07 | 白皮书六份正本立基：单 H1、统一元数据块、版本口径归一 | `next` | 六份 H1 各为 1；元数据块齐全；版本映射表成文 | 先补齐六份元数据块，再收 H1 与章号对照 | — |
+| G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | rules.json 条数等于规则正文份数；ID 错名 0 处 | 先处置五条无正文的 registry 条目 | 0044 |
+| G-09 | 域层扩张为十一域加 shared，四件套全部有实体文件 | `later` | 十一域四件套齐全；examples 与 verify 空目录 0 | 待域扩张时点拍板后按编号索引施工 | — |
+| G-10 | 载体补齐：DESIGN.md 九章、SECURITY、CONTRIBUTING、CLAUDE | `next` | 根目录四件在位；DESIGN.md 九章齐 | 先写 DESIGN.md 九章骨架，再补三件 | 0064 |
+| G-11 | 门禁加固：doctor 按新增规则扩项，红项清零 | `later` | doctor 退出码 0；handoff-slots 转绿；新增判据逐条登记 | 待域层就位后按域写判据函数 | 0044 |
+| G-12 | 委托榜挂接：每阶段目标按六列格式登记并随进度推进 | `next` | check-entry 正例全绿；ADR 索引与目录一致 | 每段收口即登记，不等阶段末尾补齐 | — |
+| G-13 | 指路牌清算：grill-with-docs 转发壳与旧引用清零 | `next` | `git grep 'grill-with-docs'` 返回 0 行 | 先补判据落点进 `skills/principles`，再删宿主面整目录，最后同批清 5 行入库活引用 | — |
+| G-14 | 实例试跑：取一个真实项目仓走完整流程反向验证 | `later` | config-instance 与 decoupling-gate 绿；载体五件在位 | 待门禁加固完成后再试跑 | — |
+| G-15 | 归档交接：handoff 六字段齐备，版本与变更记录同步 | `later` | handoff-slots 绿；VERSION 与 README 口径一致 | 待实例试跑收口后归档 | — |
 
 ## 备注
 
 - G-01、G-02 来自团长既有明确要求（2026-12-09 偏好人设记忆、2026-12-16 仓体精简任务）。
 - G-03、G-04 由本轮规划推得，未逐条核准；团长否掉即改 `dropped` 并写理由。
-- 单条目标篇幅上限 1 行 60 字以内，讲不清就拆成两条，不写小作文。
 - G-05、G-06 由 2026-12-16 定调推得：委托方只交干净条目，正文与台账另住指针件。
 - G-04 已于 2026-12-17 落地：`check-goals.py` 接入 doctor（`goals` 项，7/7 绿）。
+- G-07 与 G-01、G-02 语义相邻但互不覆盖：G-01 管项目按 kai-mode 规范开发，G-02 管中央仓瘦身，G-07 只管六份正本的元数据与版本口径。
+- G-10 的载体清单不含 LICENSE：按 ADR-0064 D1 不建 LICENSE，依赖许可由仓根 `THIRD-PARTY-NOTICES.md` 承接。
 
 ## 砍掉的理由
 
