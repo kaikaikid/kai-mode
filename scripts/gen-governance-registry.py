@@ -170,7 +170,8 @@ def main() -> int:
     rules = load_rules()
     projects = load_projects()
     relations = [
-        {"from": "security-guardrail-001", "to": "skills/cast-route", "type": "enforced-by", "evidence": "待补"},
+        {"from": "security-guardrail-001", "to": "skills/cast-route", "type": "enforced-by",
+         "evidence": "observed（2026-12-18 核）：skills/cast-route 硬规则只派已装成员、work 场景在干净副本跑、不落凭据、不钉模型（SKILL.md 硬规则）；route.py 仅校验成员在 installed 名单并原样转发中央库 cast.py，无沙箱/白名单/凭证隔离的机器强制，属人工约定"},
         {"from": "ui-tokens-001", "to": "skills/board", "type": "verified-by", "evidence": "doctor board-tokens-sync"},
     ]
     os.makedirs(OUT, exist_ok=True)

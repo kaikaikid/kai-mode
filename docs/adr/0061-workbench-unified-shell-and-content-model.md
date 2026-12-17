@@ -1,5 +1,7 @@
 # 0061 工作台统一框架：单一外壳、原生内容、现场页分级
 
+> 路径约定：本文路径相对本仓根；工作台工程根为 `src/workbench-astryx/`。
+
 ## Status
 
 **accepted** — 2026-12-16。框架与样例页同批落地，非提案。
@@ -31,11 +33,11 @@
 
 ### D1 单一外壳
 
-全站只有一个外壳 `src/shell.tsx`：astryx `AppShell` ＋ 左 `SideNav` ＋ 顶 `TopNav` ＋ 中 `LayoutContent` ＋ 右信息栏。页面组件不自带导航、顶栏或主题切换。
+全站只有一个外壳 `src/workbench-astryx/src/shell.tsx`：astryx `AppShell` ＋ 左 `SideNav` ＋ 顶 `TopNav` ＋ 中 `LayoutContent` ＋ 右信息栏。页面组件不自带导航、顶栏或主题切换。
 
 ### D2 内容用 TSX ＋ 共享区块，不另立 JSON 规格
 
-页面是用共享区块组件（`src/ui/blocks.tsx`：页头、区块、提示条、键值表、步骤、代码、折叠、入口卡）写成的 TSX。理由：单人维护、单一渲染器，JSON 规格只会多一层转换。旧的 page-spec 继续服务旧链，不并行第二套。
+页面是用共享区块组件（`src/workbench-astryx/src/ui/blocks.tsx`：页头、区块、提示条、键值表、步骤、代码、折叠、入口卡）写成的 TSX。理由：单人维护、单一渲染器，JSON 规格只会多一层转换。旧的 page-spec 继续服务旧链，不并行第二套。
 
 ### D3 导航唯一，两层，4 组
 
@@ -67,7 +69,7 @@
 | 看板与中控 | 看板 ＋ 中控台 | `board` → `BoardControlPage` |
 | 遇到问题（顶栏） | 排障 | `troubleshoot` → `TroubleshootPage` |
 
-合并页首段给 H1（合并后的页名），旧页正文作为同页的二级段落（`PageTitle embedded`），不丢内容。旧 id（`progress`、`others`、`plugins`、`console-center`）在 `pages/index.tsx` 里保留别名指向合并页，深链接不死。工作台导航标签在 `src/nav.ts` 覆盖为短名；`ui/pages.json` 仍是手册导航真源，本轮未改其条目结构。
+合并页首段给 H1（合并后的页名），旧页正文作为同页的二级段落（`PageTitle embedded`），不丢内容。旧 id（`progress`、`others`、`plugins`、`console-center`）在 `pages/index.tsx` 里保留别名指向合并页，深链接不死。工作台导航标签在 `src/workbench-astryx/src/nav.ts` 覆盖为短名；`ui/pages.json` 仍是手册导航真源，本轮未改其条目结构。
 
 ### D5 信息栏只在有可操作信息时出现
 
@@ -75,7 +77,7 @@
 
 ### D6 数据来自真源
 
-`scripts/gen-data.mjs` 在构建期读 `registry.json` 与 `ui/pages.json` 生成 `src/data/generated.ts`；页面不写死技能数、插件数、页数。生成物不含当前时间，同一真源两次构建字节一致（实测 `98913F0A…`）。
+`scripts/gen-data.mjs` 在构建期读 `registry.json` 与 `ui/pages.json` 生成 `src/workbench-astryx/src/data/generated.ts`；页面不写死技能数、插件数、页数。生成物不含当前时间，同一真源两次构建字节一致（实测 `98913F0A…`）。
 
 ### D7 发布与刷新
 

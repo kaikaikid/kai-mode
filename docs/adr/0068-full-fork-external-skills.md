@@ -2,7 +2,7 @@
 
 ## Status
 
-**accepted** — 2026-12-17。团长拍板「全 fork，版本改动统一维护也方便，我打包也方便」，并经确认卡选择「全 fork ＋ 撤中央库 21 件」。本 ADR 取代 ADR-0050 的 D1（零副本）与 D2/D3（上游清单四档＋指针表逐条约束）；ADR-0050 同日转 retired。规范口径按本 ADR 落地；36 件技能正文收编与中央库 21 件撤除属后续施工，不因本 ADR 转正而视为已完成。
+**accepted** — 2026-12-17。团长拍板「全 fork，版本改动统一维护也方便，我打包也方便」，并经确认卡选择「全 fork ＋ 撤中央库 21 件」（历史计划读数：36 件收编／21 件撤除）。本 ADR 取代 ADR-0050 的 D1（零副本）与 D2/D3（上游清单四档＋指针表逐条约束）；ADR-0050 同日转 retired。规范口径按本 ADR 落地；现行读数：35 件收编（`grill-me` 与 `teach` 不引入）、中央库同名件撤除 29 件＋本仓回装副本 3 件撤除（实测见 D3 补记与影响面）；36 件/21 件为施工前的历史计划读数。
 
 ## 事实基准（2026-12-17 实测）
 
@@ -32,7 +32,7 @@ ADR-0050 的零副本口径在本仓实测为负收益（抄正文＝副本漂�
 
 `skills/<原名>/` 落正文，目录名＝frontmatter name，沿用原名不加前缀（fork-skills 硬规则 1）。四档不再区分「逐条给约束」与「只登记名字」，一律收编。
 
-例外：`teach`、`grill-with-docs` 维持 ADR-0050 的不引入裁决（前者增量仅「面向用户讲解」一场景，本仓 `how`／`why`／`sharpen` 已覆盖；后者是纯转发壳，无自有规范）。其余 36 项全部收编。 2026-12-17 修正：团长裁定 `grill-me` 不要（纯转发壳，正文仅一句转发 `grilling`，比照 `grill-with-docs` 先例），移入 `not_adopted`，收编总数由 36 改为 35；余 32 件已在同日第二批落盘。
+例外：`teach`、`grill-with-docs` 维持 ADR-0050 的不引入裁决（前者增量仅「面向用户讲解」一场景，本仓 `how`／`why`／`sharpen` 已覆盖；后者是纯转发壳，无自有规范）。其余 36 项全部收编（历史计划读数，后修正为 35）。 2026-12-17 修正：团长裁定 `grill-me` 不要（纯转发壳，正文仅一句转发 `grilling`，比照 `grill-with-docs` 先例），移入 `not_adopted`，收编总数由 36 改为 35；余 32 件已在同日第二批落盘。
 
 ### D2 维护分两档，按「本仓是否改过」判
 
@@ -43,9 +43,9 @@ ADR-0050 的零副本口径在本仓实测为负收益（抄正文＝副本漂�
 
 两档的共同义务是每件都留 `references/source.md` 四件（上游 repo＋路径、基线 commit/hash、差异表、对账命令），缺任一项判红。
 
-### D3 撤中央库 21 件同名上游件
+### D3 撤中央库同名上游件（历史计划 21 件；实测 29 件＋3 件回装副本）
 
-按 fork-skills 硬规则 5，走 `magpie.exe library skill rm <name>`，不手改 `library.json`；撤前记录条目数/hash/agents 引用数，撤后记录读数。收编后这 21 件由本仓自管，宿主按名解析到本仓件。
+按 fork-skills 硬规则 5，走 `magpie.exe library skill rm <name>`，不手改 `library.json`；撤前记录条目数/hash/agents 引用数，撤后记录读数。收编后这些件由本仓自管，宿主按名解析到本仓件。历史计划撤中央库 21 件同名上游件；2026-12-17 实测撤除 29 件同名上游件＋3 件本仓回装副本（见下实测补记）。
 
 `in-your-own-words` 的上游是 cursor/plugins（pstack），非 mattpocock 套件，收编时 source.md 的 repo 字段按实际来源写，不沿用清单里的 mattpocock 源。
 
@@ -69,8 +69,8 @@ ADR-0050 的零副本口径在本仓实测为负收益（抄正文＝副本漂�
 | --- | --- |
 | 门禁 | `method-pointers` 项重写为 `fork-drift`；`copy_forbidden` 反转 |
 | 文档 | `docs/method-pointers.md` 结构改写；ADR-0050 改 `retired` |
-| 中央库 | 21 件同名上游件撤除 |
-| 安装件 | 新增 36 件技能入 `registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json` |
+| 中央库 | 29 件同名上游件撤除＋3 件本仓回装副本撤除（历史计划读数 21 件） |
+| 安装件 | 新增 35 件收编技能入 `registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json`（历史计划读数 36 件） |
 | 打包 | 整包含上游正文，可离线分发、版本由本仓钉死 |
 
 ## 备选与放弃理由
@@ -83,6 +83,6 @@ ADR-0050 的零副本口径在本仓实测为负收益（抄正文＝副本漂�
 
 ## 风险与回滚
 
-- 维护面从 2 件扩大到 36 件：上游 `main` 持续变动，未改过档需定期 `check` 对账。
-- 撤中央库 21 件会影响其他 agent 与其他项目：撤除前须记录引用数，有外部引用者先报团长。
+- 维护面从 2 件扩大到 35 件（历史计划读数 36 件）：上游 `main` 持续变动，未改过档需定期 `check` 对账。
+- 撤中央库同名件（实测 29 件＋3 件回装副本；历史计划 21 件）会影响其他 agent 与其他项目：撤除前须记录引用数，有外部引用者先报团长。
 - 回滚：把 `copy_forbidden` 改回 `true`、恢复指针表口径、重新登记中央库同名件；正文可留 `skills/.retired/`。

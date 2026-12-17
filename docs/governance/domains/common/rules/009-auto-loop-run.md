@@ -22,5 +22,5 @@ verification: 待验证：routine 配置含停条件与预算字段；运行记�
 - 至少一次语义：有副作用的动作 MUST 先核实当前状态再执行，避免重复。
 - 不可逆动作 MUST 引用 G0 底线 4 与 G3 审批条款；本条不重复。
 
-依据：autoloop 协议「文字是资料，规则才是指令」「一轮不等人」（docs/protocol.md，MIT）。
+依据：autoloop 协议「文字是资料，规则才是指令」「一轮不等人」（原出处 docs/protocol.md，MIT，仅作历史说明，本仓已无此文件）；本仓现行规则正本见 `skills/principles/SKILL.md` 与 `docs/governance/charter.md`。
 例外：无。

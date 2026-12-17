@@ -33,7 +33,7 @@ AIGC:
 | G-03 | 治理臂从靠自觉改为脚本判据 | `dropped` | 圣骑士、牧师各 ≥2 项能力有可机检门禁；doctor 全绿 | 按台账 P0 两项先上：处方 JSON、病历 JSONL（`skills/goals/references/arm-roadmap.md`） | 0044 |
 | G-04 | 目标本自身接入 doctor 门禁 | `dropped` | `check-goals.py` 注册进 doctor，7 项常驻为门 | 待 G-01/G-02 状态稳定后再挂 | — |
 | G-05 | 委托榜以 Skill 入库，委托方按统一格式书写 | `dropped` | `skills/goals` 过 `check-skill.py` 与 doctor；`check-entry.py` 正例全绿、反例判红 | 先立格式，再迁存量目标行 | — |
-| G-06 | 治理臂缓办能力登记在册，缓而不丢 | `later` | 台账每条带「为什么缓」与「重启条件」，无一漏记 | 待 G-03 首批上线后再议 | — |
+| G-06 | 治理臂缓办能力登记在册，缓而不丢 | `later` | 台账每条带「为什么缓」与「重启条件」，无一漏记 | 待治理臂缓办能力重新排期后再议 | — |
 | G-07 | 白皮书六份正本立基：单 H1、统一元数据块、版本口径归一 | `next` | 六份 H1 各为 1；元数据块齐全；版本映射表成文 | 先补齐六份元数据块，再收 H1 与章号对照 | — |
 | G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | 按 kind×domain 分类计数对账，不硬凑条数等于正文份数（rules 41＝rule 36＋agent 5，含 agents-mode 草稿 6 条、security 观察档 4 条）；ID 错名 0 处 | 分类口径已施工（G08-A）；5 份 agents-mode 草稿因 BOM 漏登记已修复并登记，草稿定稿后复核计数再关 | 0044 |
 | G-09 | 域层扩张为十一域加 shared，四件套全部有实体文件 | `later` | 十一域四件套齐全；examples 与 verify 空目录 0 | 待域扩张时点拍板后按编号索引施工 | — |

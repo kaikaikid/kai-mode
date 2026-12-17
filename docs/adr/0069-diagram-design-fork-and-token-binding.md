@@ -33,7 +33,7 @@ diagram-design 管渲染、风格与几何校验；live-diagram-evidence 只管�
 ## 裁决记录（2026-12-17 团长拍板）
 
 1. 图标大文件：`primitive-icons.md` 保留原文不拆；全局 65,536 字节上限不放宽。单文件豁免登记表 `skills/diagram-design/references/budget-exempt.json` 逐文件写明路径、字节、sha256 与理由，1 条。
-2. repo-only 面：不收上游 repo 根，只收 `skills/diagram-design` 子目录。63 个路径逐条登记在 `skills/diagram-design/references/pointer-exempt.json`（路径＋来源文件＋理由），不整目录放行、不静默忽略。
+2. repo-only 面：不收上游 repo 根，只收 `skills/diagram-design` 子目录。裁决 63 条／落盘后 62 条（`verify-contrast.py` 消项 1 条），逐条登记在 `skills/diagram-design/references/pointer-exempt.json`（路径＋来源文件＋理由），差异见 `skills/diagram-design/references/source.md`；不整目录放行、不静默忽略。
 3. 调色：soft `#6E6A5E`、暗色 accent `#BE9344`、light accent `#96702A` 经团长确认，profile 头与差异表注明「2026-12-17 团长确认」，作为经批准的本仓有意改动。
 
 ## 三处冲突（历史记录，已按上节裁决施工）
@@ -55,7 +55,7 @@ diagram-design 管渲染、风格与几何校验；live-diagram-evidence 只管�
 | 项 | 读数 |
 |---|---|
 | 收编落盘 | `skills/diagram-design` 347 文件（上游 342 件 + source.md + 5 份豁免清单），SKILL.md 八字段齐 |
-| 豁免清单 | `budget-exempt.json` 1 条（primitive-icons.md 105,941 字节，sha256 `ea768a2b…3c43`）；`pointer-exempt.json` 63 条；另 `host-exempt.json` 76 条、`leaf-exempt.json` 42 条、`emoji-exempt.json` 21 条。均为逐文件/逐行登记，全局阈值（64KB/80 行/宿主 token 零命中）不变 |
+| 豁免清单 | `budget-exempt.json` 1 条（primitive-icons.md 105,941 字节，sha256 `ea768a2b…3c43`）；`pointer-exempt.json` 裁决 63 条／落盘后 62 条（`verify-contrast.py` 消项 1 条，见 `skills/diagram-design/references/source.md`）；另 `host-exempt.json` 76 条、`leaf-exempt.json` 42 条、`emoji-exempt.json` 21 条。均为逐文件/逐行登记，全局阈值（64KB/80 行/宿主 token 零命中）不变 |
 | 中央库撤除 | 撤前 154 件、hash `ab569897…4470`、agents 7（claude/codex/opencode/hermes/kimi/openbot/claude-desktop）；经 `magpie.exe library skill rm diagram-design` 撤后 153 件、同名条目 0；Magpie 自动备份 `data/backups/2026-12-17_13-43-49.267` |
 | 门禁 | doctor 67 项 ok 65 / skip 2 / fail 0；`check-registry` 6/6 PASS；`plugin-check` 7 插件 / 50 技能 / 0 红；`check-skill.py skills/diagram-design` 7/7；`fork_registry_check.py --repo . --skill diagram-design` 11/11；`check_upstream_drift.py ... --report-only` rc=0（未取到上游当前状态，如实报告，不自动合并）；`scripts/tests` 780 passed |
 | keep-fit | 基线 allow 4 → 34 条，新增 30 条逐条冻结上游重复指纹及处数，全局判据未放宽；doctor `keep-fit-ratchet` 绿 |
