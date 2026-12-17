@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Prototype Builder／Prototype Build＋Distinctive Frontend Design（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-prototype-build"
+  - resource: "外部技能市场 · Prototype Builder／Prototype Build＋Distinctive Frontend Design（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-prototype-build"
 description: >
   武器｜可点原型：把想法做成 2–5 屏可点击静态原型，附点击路径证据与发布门槛。
   触发：`/proto`，或说「做个能点的原型」「点击演示」「先走一遍流程」。
@@ -33,7 +33,7 @@ metadata:
 1. **写点击路径**：把用户要走完的 2–5 步写成编号步骤。只建这些步骤需要的屏，不建整站。
 2. **定视觉方向**：新想法先定一个紧凑方向——配色、字体角色、布局逻辑、一个标志性元素；每项选择都要能说出它对应内容里的哪件真事，删掉换成任何同类产品都成立的默认审美。已有品牌或设计系统时按用户的来。
 3. **建原型**：在工作区 `prototypes/<短名>/` 里用原生 HTML／CSS／JavaScript，`index.html` 是起点。语义化标签、真按钮真链接、焦点可见；不引框架、不为一个组件加库、不引外部脚本。
-4. **守托管上限**：常用读数是 20 个文件、总计 2 MB、单文件 1 MB；只放 HTML、CSS、JS、JSON、SVG、WebP、PNG、JPEG、ICO、WOFF2、TXT 与 web manifest。装 `openbot-site-hosting` 时以其上限为准。
+4. **守托管上限**：常用读数是 20 个文件、总计 2 MB、单文件 1 MB；只放 HTML、CSS、JS、JSON、SVG、WebP、PNG、JPEG、ICO、WOFF2、TXT 与 web manifest。装宿主站点托管技能时以其上限为准（宿主落点见适配层 `adapters/<宿主>.md`）。
 5. **本地预览**：浏览器只认地址不认文件路径；在工作区起一个绑定 `127.0.0.1` 的静态文件服务器，打开命令打印的地址，做完关掉。
 6. **走一遍并留证**：开始录屏，按真实用户的方式点击和输入（不调脚本），每步截一张图；走完停止录屏。再量一次移动宽度，坏了就修，修完重走。**宿主不支持改视口时**：在「未测」栏写「移动宽度未测」并说明原因，不谎报、不卡死。
 7. **标清真假**：示例内容标「示例」，只看起来像真的部分标「未实现」；不编客户、价格、引语。
@@ -72,5 +72,5 @@ metadata:
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Prototype Builder／Prototype Build＋Distinctive Frontend Design（frontmatter `sources` 有全文抓取地址）。
-- 站点能力与上限：以宿主的站点托管技能为准；OpenBot 是 `openbot-site-hosting`。
+- 方法出处：外部技能市场 Prototype Builder／Prototype Build＋Distinctive Frontend Design（frontmatter `sources` 有全文抓取地址）。
+- 站点能力与上限：以宿主的站点托管技能为准（宿主适配见 `adapters/<宿主>.md`）。

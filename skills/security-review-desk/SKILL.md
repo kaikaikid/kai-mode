@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Security Reviewer／Secure Code Guidance＋Repository Threat Model（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-secure-code-guidance 与 .../repository-threat-model"
+  - resource: "外部技能市场 · Security Reviewer／Secure Code Guidance＋Repository Threat Model（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-secure-code-guidance 与 .../repository-threat-model"
 description: >
   武器｜安全审查：从入口与信任边界找具体风险，按影响排序，每条给代码证据与最小修法。
   触发：`/security`，或说「安全审查」「安全审计」「威胁建模」。
@@ -70,5 +70,5 @@ Out of scope：<没看的入口／边界／环境>
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Security Reviewer／Secure Code Guidance＋Repository Threat Model（frontmatter `sources` 有抓取地址）。
+- 方法出处：外部技能市场 Security Reviewer／Secure Code Guidance＋Repository Threat Model（frontmatter `sources` 有抓取地址）。
 - 一般质量与 bug 审查走 `ponytail-review`／`code-review`；交付判词走 `final-review`。

@@ -116,7 +116,7 @@ metadata:
 3. **一条卡**：任务清单＋AC 摘要＋红线风险＋最多 5 个问题（每题带默认值）＋最后一行「全按默认收下」。
 4. **开工后**：覆盖不到的问题进待决队列，同一问题只问一次，收尾统一列「待你拍板」。
 
-判据与默认值查 `~/OpenBot/Shared/kai-team/decision-defaults.md`；本段只写流程，不另抄一份表。
+判据与默认值查团队共享目录的 `<宿主共享目录>/kai-team/decision-defaults.md`（宿主落点见适配层 `adapters/README.md` 与 `adapters/<宿主>.md`）；本段只写流程，不另抄一份表。
 
 ### 1.6 开工前的任务书（模糊且活大时才走）
 
@@ -169,7 +169,7 @@ metadata:
 ### 3. 清场（发货前必须做）
 
 主树有已跟踪脏件时内核拒绝发货。先分类再处置，五类判据与可逆命令见
-[`references/dirty-triage.md`](references/dirty-triage.md)。与本次任务无关的脏件默认可逆 park（留回执），只有「删任何未提交内容」才问团长；默认表见 `~/OpenBot/Shared/kai-team/decision-defaults.md`。
+[`references/dirty-triage.md`](references/dirty-triage.md)。与本次任务无关的脏件默认可逆 park（留回执），只有「删任何未提交内容」才问团长；默认表见 `<宿主共享目录>/kai-team/decision-defaults.md`（适配层见 `adapters/README.md` 与 `adapters/<宿主>.md`）。
 
 **终点**：`fleet dirty --json` 里已跟踪件只剩「记录件」与本次任务自身的在制。
 
@@ -188,7 +188,7 @@ fleet warp "<任务或票号>" [--ships 1-3]
 - 任务文本里有 `#123` 或 issue URL，发货时自动关票；没有票也能跑，只是不关票。
 - 有明确任务图加 `--tasks tasks.json`；没有就由主会话现场拆。
 - 默认在内核里自己走完：claim → 派子会话 → report → 审查 → verdict → 发货（速推）。`--no-auto` 才退回逐条手动。
-- 无人值守需要宿主命令：项目 `.coding/config.json` 写 `worker_cmd`／`reviewer_cmd`，或同名环境变量。不配则按缺件登记、退回手动。**OpenBot 上没有这两个口**：速推＝消息驱动编排（短任务 `kai-run.ps1 -Wait`，长任务 `send_message` ＋ `await_event`），不宣称无人值守。
+- 无人值守需要宿主命令：项目 `.coding/config.json` 写 `worker_cmd`／`reviewer_cmd`，或同名环境变量。不配则按缺件登记、退回手动。**没有宿主命令口的宿主（如消息驱动编排型）不走这条**：速推＝消息驱动编排（短任务 `kai-run.ps1 -Wait`，长任务 `send_message` ＋ `await_event`），不宣称无人值守；各宿主差异与落法见适配层 `adapters/README.md` 与 `adapters/<宿主>.md`。
 - 进度 `fleet status`；断点续跑 `fleet resume <run>`。
 
 **终点**：每个 task 都有一个判词（accept 或 returned 带回执，旧 pass 已禁用，见 `fleet` 信封契约）。
@@ -208,7 +208,7 @@ fleet warp "<任务或票号>" [--ships 1-3]
 3. **缺关键输入**：不问就开不了工。
 4. **卡死**：同一错误连续两次、冲突解不开、审查连续退回 3 轮。
 
-覆盖不到的偏好／产品问题不当场停：记入待决队列（`owner_deferred[]` 或本次清单），继续跑别的票；**同一问题只问一次**，收尾统一列「待你拍板」。默认值查 `~/OpenBot/Shared/kai-team/decision-defaults.md`，停机记 `~/OpenBot/Shared/kai-team/stop-ledger.md`。
+覆盖不到的偏好／产品问题不当场停：记入待决队列（`owner_deferred[]` 或本次清单），继续跑别的票；**同一问题只问一次**，收尾统一列「待你拍板」。默认值查 `<宿主共享目录>/kai-team/decision-defaults.md`，停机记 `<宿主共享目录>/kai-team/stop-ledger.md`（宿主落点见适配层 `adapters/README.md` 与 `adapters/<宿主>.md`）。
 其余自决：拆几个任务、派几个子会话、用哪档模型、先做哪件——记一行理由即可。
 失败与停下的处置见 [`references/failure-modes.md`](references/failure-modes.md)。
 

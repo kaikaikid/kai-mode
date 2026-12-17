@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Accessibility Desk／Alt Text（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-alt-text"
+  - resource: "外部技能市场 · Accessibility Desk／Alt Text（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-alt-text"
 description: >
   武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则。
   触发：`/alt`，或说「替代文本」「alt 怎么写」「图片描述」。
@@ -68,5 +68,5 @@ alt 说出了用途、没超长度、没编事实；看不见图的人读完，�
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Accessibility Desk／Alt Text（frontmatter `sources` 有全文抓取地址）。
+- 方法出处：外部技能市场 Accessibility Desk／Alt Text（frontmatter `sources` 有全文抓取地址）。
 - 页面级问题走 `accessibility-audit`；一般设计改进走 `design-critique`。

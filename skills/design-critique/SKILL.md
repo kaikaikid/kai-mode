@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Design Critic／Interface Critique（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-interface-critique"
+  - resource: "外部技能市场 · Design Critic／Interface Critique（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-interface-critique"
 description: >
   武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件。
   触发：`/critique`，或说「评审这个界面」「先改哪里」「设计评审」。
@@ -79,5 +79,5 @@ metadata:
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Design Critic／Interface Critique（frontmatter `sources` 有全文抓取地址）。
+- 方法出处：外部技能市场 Design Critic／Interface Critique（frontmatter `sources` 有全文抓取地址）。
 - 设计系统数值：以项目仓的 tokens 为准；项目无设计系统时才查 `soft-design-system`，不在本技能里复述。

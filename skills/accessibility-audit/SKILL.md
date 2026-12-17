@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Accessibility Desk／Accessibility Audit（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-accessibility-audit"
+  - resource: "外部技能市场 · Accessibility Desk／Accessibility Audit（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-accessibility-audit"
 description: >
   武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明。
   触发：`/a11y`，或说「无障碍审计」「WCAG 审查」「键盘走一遍」。
@@ -76,5 +76,5 @@ metadata:
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Accessibility Desk／Accessibility Audit（frontmatter `sources` 有全文抓取地址）。
+- 方法出处：外部技能市场 Accessibility Desk／Accessibility Audit（frontmatter `sources` 有全文抓取地址）。
 - alt 文本写法走 `alt-text`；一般设计改进走 `design-critique`；交付验收判词走 `final-review`。

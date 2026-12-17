@@ -4,8 +4,8 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "OpenBot 市场 · Handoff Spec Writer／Build Spec（2026-11-13 抓取全文）"
-    note: "抓取地址 https://api.openbot.run/v1/skills/openbot-curated-skill-build-spec"
+  - resource: "外部技能市场 · Handoff Spec Writer／Build Spec（2026-11-13 抓取全文）"
+    note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-build-spec"
 description: >
   武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值。
   触发：`/handoff`，或说「交接规格」「开发照着建」「出交付规格」。
@@ -79,5 +79,5 @@ Token
 
 ## 正本
 
-- 方法出处：OpenBot 市场 Handoff Spec Writer／Build Spec（frontmatter `sources` 有全文抓取地址）。
+- 方法出处：外部技能市场 Handoff Spec Writer／Build Spec（frontmatter `sources` 有全文抓取地址）。
 - 设计系统数值与 token 名：以项目仓的 tokens 为准；项目无设计系统时才查 `soft-design-system`。
