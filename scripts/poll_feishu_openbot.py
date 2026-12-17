@@ -23,12 +23,13 @@ import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# 私聊 chat_id 可配置：KAI_FEISHU_CHAT_ID 优先，默认保留历史值。
-# 2026-12-17 实测：默认值 oc_3a8643… 是「可莉」桥（app cli_aa17130…）的私聊；当前 lark-cli
-# 身份是 app cli_ab83082268f89cc7，其 bot 不在该 chat（230002 Bot/User can NOT be out of the chat），
-# 也列不出任何 chat。团长与当前 bot 的私聊 chat_id 需团长提供后设 KAI_FEISHU_CHAT_ID，不猜。
-CHAT_ID = os.environ.get("KAI_FEISHU_CHAT_ID", "oc_3a8643d8ea5bc62d1c668029ae0f1bc2")
-OWNER = "ou_4128a08cada84538014ca2a6f014597e"     # 只接团长本人的消息
+# 私聊 chat_id 可配置：KAI_FEISHU_CHAT_ID 优先，默认是当前 bot（app cli_ab83082268f89cc7）的私聊。
+# 2026-12-17 实测：团长与该 bot 的 p2p 私聊即 oc_95b707…，bot 在群、能读能发；
+# 旧默认 oc_3a8643… 是「可莉」桥（app cli_aa17130…）的私聊，当前 bot 不在该 chat（230002）。
+CHAT_ID = os.environ.get("KAI_FEISHU_CHAT_ID", "oc_95b707f4dcda05b38aa060dcfac29dfc")
+# 只接团长本人：open_id 按 app 分域，当前 bot 下团长是 ou_5b307863…（2026-12-17 聊天记录实测，
+# 12-03 起即有往来）；旧值 ou_4128a08c… 是上一 app（cli_aa17130…）下的团长编号，已弃用。
+OWNER = os.environ.get("KAI_FEISHU_OWNER", "ou_5b3078632a9bf8ec09847003aa30a07b")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATE = Path(os.environ.get("KAI_FEISHU_STATE") or (REPO_ROOT / ".coding" / "feishu-poller" / "state-openbot.json"))
 MAX_LOOKBACK = timedelta(hours=24)                 # 停机再久也不回放超过一天
