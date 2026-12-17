@@ -1,15 +1,16 @@
 // 看进度：从 manual/progress.html 迁入。
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import {Bullets, CodeSample, Faq, KeyValue, PageHeader, Section} from '../ui/blocks';
+import {Bullets, CodeSample, Faq, KeyValue, PageTitle, Section} from '../ui/blocks';
 
-export function ProgressPage() {
+export function ProgressPage({embedded = false}: {embedded?: boolean} = {}) {
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="看进度"
         lede="不要问「做完了吗」。去看三个地方：Issue 说验收，fleet status 说 run 跑到哪，看板把两者画成一张图。"
         meta="维护：kai-mode · 旧页：manual/progress.html"
+        embedded={embedded}
       />
 
       <Section title="三个地方，各看什么">

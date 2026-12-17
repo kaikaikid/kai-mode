@@ -166,7 +166,7 @@ export function DashboardPage() {
       <HStack gap={8} vAlign="end">
         <Stat value={DATA.skills} label="技能" />
         <Stat value={DATA.plugins} label="插件" />
-        <Stat value={DATA.pages} label="导航页" />
+        <Stat value={NAV.reduce((sum, group) => sum + group.items.length, 0)} label="导航页" />
         <Stat value={NAV.length} label="导航分组" />
       </HStack>
 

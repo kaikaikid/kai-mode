@@ -28,6 +28,32 @@ export function PageHeader({
   );
 }
 
+// 合并页里的第二段：同一页承接两件旧页内容时，第二段用二级标题，不再起第二个 H1。
+export function SubHeader({title, lede}: {title: string; lede?: ReactNode}) {
+  return (
+    <VStack gap={1}>
+      <Heading level={2}>{title}</Heading>
+      {lede && <Text color="secondary">{lede}</Text>}
+    </VStack>
+  );
+}
+
+// 页题：独立页用 H1（PageHeader），合并页里的段落用 H2（SubHeader）。
+export function PageTitle({
+  title,
+  lede,
+  meta,
+  embedded = false,
+}: {
+  title: string;
+  lede?: ReactNode;
+  meta?: ReactNode;
+  embedded?: boolean;
+}) {
+  if (embedded) return <SubHeader title={title} lede={lede} />;
+  return <PageHeader title={title} lede={lede} meta={meta} />;
+}
+
 export function Section({
   title,
   description,

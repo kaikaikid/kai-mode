@@ -1,15 +1,16 @@
 // 其他能力：从 manual/others.html 迁入。
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import {Bullets, Faq, MiniTable, Note, PageHeader, Section} from '../ui/blocks';
+import {Bullets, Faq, MiniTable, Note, PageTitle, Section} from '../ui/blocks';
 
-export function OthersPage() {
+export function OthersPage({embedded = false}: {embedded?: boolean} = {}) {
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="其他能力"
         lede="除了开票和创作，还有四件常做的事：记想法、处理事故、写重复操作、写交接。它们都很轻，不改变主线。"
         meta="维护：kai-mode · 旧页：manual/others.html"
+        embedded={embedded}
       />
 
       <Section title="你想做什么，就说哪句话">

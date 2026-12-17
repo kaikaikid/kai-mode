@@ -5,7 +5,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {BOARD_LIVE_URL, useLiveBoard} from '../liveBoard';
-import {Note, PageHeader, Section} from '../ui/blocks';
+import {Note, PageTitle, Section} from '../ui/blocks';
 
 const BOARD_ARTIFACT = 'v2zdgzxzgs57bqa7z75e6pf7da';
 
@@ -20,14 +20,15 @@ function Stat({value, label}: {value: number | string; label: string}) {
   );
 }
 
-export function BoardPage() {
+export function BoardPage({embedded = false}: {embedded?: boolean} = {}) {
   const {live, origin, error} = useLiveBoard();
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="看板"
         lede="每张卡的阶段、负责人和更新时间，一屏看完。"
         meta={`${origin === 'runtime' ? '实时数据' : '构建快照兜底'} · 来源：${live.source || '不可用'} · 由看板服务聚合`}
+        embedded={embedded}
       />
 
       {!live.ok && <Note status="error" title="读不到看板数据">看板服务没在跑，或接口拒绝。打开原看板即可。</Note>}

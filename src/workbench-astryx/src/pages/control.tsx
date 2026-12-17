@@ -3,19 +3,20 @@ import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {useLiveBoard} from '../liveBoard';
-import {KeyValue, MiniTable, Note, PageHeader, Section} from '../ui/blocks';
+import {KeyValue, MiniTable, Note, PageTitle, Section} from '../ui/blocks';
 
 const CONSOLE = 'http://127.0.0.1:8892';
 const LEGACY = 'gbmaawfxm2sxyp4azf353a6u6u';
 
-export function ControlCenterPage() {
+export function ControlCenterPage({embedded = false}: {embedded?: boolean} = {}) {
   const {live, origin, error} = useLiveBoard();
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="中控台"
         lede="看板服务的健康、数据来源和接口入口。"
         meta={`服务：${CONSOLE} · 旧入口已标待退役`}
+        embedded={embedded}
       />
 
       {live.degraded && (

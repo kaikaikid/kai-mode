@@ -10,7 +10,7 @@ import {DATA} from '../data/generated';
 import {ALL_PAGES, isLive} from '../nav';
 import {TroubleshootPage} from './troubleshoot';
 import {MakeAgentPage} from './make-agent';
-import {EntryCard, Note, PageHeader} from '../ui/blocks';
+import {EntryCard, Note, PageHeader, PageTitle} from '../ui/blocks';
 import {StructurePage} from './structure';
 import {DashboardPage} from './dashboard';
 import {InstallPage} from './install';
@@ -51,12 +51,12 @@ function Overview() {
   );
 }
 
-function SkillsPage() {
+function SkillsPage({embedded = false}: {embedded?: boolean} = {}) {
   const [query, setQuery] = useState('');
   const names = DATA.skillNames.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
   return (
     <VStack gap={4}>
-      <PageHeader title="技能速查" lede="按名字筛选，共 44 条。" meta="真源：registry.json" />
+      <PageTitle title="技能速查" lede="按名字筛选，共 44 条。" meta="真源：registry.json" embedded={embedded} />
       <TextInput label="筛选技能" value={query} onChange={setQuery} placeholder="名字或关键词" />
       <Text>
         共 {DATA.skills} 条，显示 {names.length} 条。
@@ -72,13 +72,14 @@ function SkillsPage() {
   );
 }
 
-function PluginPage() {
+function PluginPage({embedded = false}: {embedded?: boolean} = {}) {
   return (
     <VStack gap={4}>
-      <PageHeader
+      <PageTitle
         title="插件与装配"
         lede={`插件 ${DATA.plugins} 个，技能 ${DATA.skills} 条按插件分组。`}
         meta="真源：registry.json"
+        embedded={embedded}
       />
       <Card>
         <VStack gap={1}>
@@ -89,6 +90,47 @@ function PluginPage() {
           ))}
         </VStack>
       </Card>
+    </VStack>
+  );
+}
+
+// 合并页（2026-12-17「一壳多页」10 页口径）：一个导航项一页，旧页作为同页的第二段。
+function UsagePage() {
+  return (
+    <VStack gap={10}>
+      <PageHeader title="使用" lede="开票、施工、看进度合成一页：你的票怎么走完，以及去哪看它走到哪。" meta="合并自 开票与施工 + 看进度（2026-12-17）" />
+      <TicketsPage embedded />
+      <ProgressPage embedded />
+    </VStack>
+  );
+}
+
+function CreationPage() {
+  return (
+    <VStack gap={10}>
+      <PageHeader title="创作与其它" lede="做作品走项目线，日常的记想法、事故、runbook、交接也在这一页。" meta="合并自 创作体系 + 其他能力（2026-12-17）" />
+      <StudioPage embedded />
+      <OthersPage embedded />
+    </VStack>
+  );
+}
+
+function SkillsPluginsPage() {
+  return (
+    <VStack gap={10}>
+      <PageHeader title="技能与插件" lede="全部技能按插件分组，以及每个插件怎么打包安装。" meta="合并自 技能速查 + 插件与装配（2026-12-17）" />
+      <SkillsPage embedded />
+      <PluginPage embedded />
+    </VStack>
+  );
+}
+
+function BoardControlPage() {
+  return (
+    <VStack gap={10}>
+      <PageHeader title="看板与中控" lede="票的阶段和负责人，加上看板服务的健康、数据来源与接口入口。" meta="合并自 看板 + 中控台（2026-12-17）" />
+      <BoardPage embedded />
+      <ControlCenterPage embedded />
     </VStack>
   );
 }
@@ -141,15 +183,15 @@ export const PAGES: Record<string, () => ReactElement> = {
   ...placeholders,
   what: DashboardPage,
   install: InstallPage,
-  tickets: TicketsPage,
-  progress: ProgressPage,
-  studio: StudioPage,
-  others: OthersPage,
+  tickets: UsagePage,
+  progress: UsagePage,
+  studio: CreationPage,
+  others: CreationPage,
   console: MemoryConsolePage,
-  board: BoardPage,
-  'console-center': ControlCenterPage,
-  skills: SkillsPage,
-  plugins: PluginPage,
+  board: BoardControlPage,
+  'console-center': BoardControlPage,
+  skills: SkillsPluginsPage,
+  plugins: SkillsPluginsPage,
   structure: StructurePage,
   troubleshoot: TroubleshootPage,
   'make-agent': MakeAgentPage,

@@ -1,15 +1,16 @@
 // 创作体系：从 manual/studio.html 迁入。
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import {Bullets, CodeSample, Faq, MiniTable, PageHeader, Section, Steps} from '../ui/blocks';
+import {Bullets, CodeSample, Faq, MiniTable, PageTitle, Section, Steps} from '../ui/blocks';
 
-export function StudioPage() {
+export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="创作体系"
         lede="做绘本、文案、动画、海报这类作品，不走「票」，走「项目」：企划立项，三条创作线各管一段，终审独立验收，宣发提前进场。"
         meta="维护：kai-mode · 旧页：manual/studio.html"
+        embedded={embedded}
       />
 
       <Section title="六个岗位">

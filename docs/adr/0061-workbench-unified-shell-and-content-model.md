@@ -50,6 +50,25 @@
 | 中控台 | 入口卡新标签打开 | 按需把区块重写为原生内容 |
 | 看板 | 入口卡新标签打开 | 读 `board.db` 或修复 `board.json` 权限后原生渲染 |
 
+### D4a 页面去重为 10 页（2026-12-17 追加）
+
+按团长过目的线框 v2 与「一壳多页」口径，旧 14 个视图去重为 **10 页 = 9 个导航页 ＋ 1 个顶栏帮助页**：
+
+| 合并后（导航项） | 合并自 | 落点 |
+| --- | --- | --- |
+| 总览 | 这是什么 | `what` → `DashboardPage` |
+| 上手 | 装好它 | `install` → `InstallPage` |
+| 使用 | 开票与施工 ＋ 看进度 | `tickets` → `UsagePage` |
+| 创作与其它 | 创作体系 ＋ 其他能力 | `studio` → `CreationPage` |
+| 技能与插件 | 技能速查 ＋ 插件与装配 | `skills` → `SkillsPluginsPage` |
+| 造 agent | 造 agent 输入卡 | `make-agent-input` → `MakeAgentPage` |
+| 结构 | 结构快照 | `structure` → `StructurePage` |
+| 记忆 | 记忆控制台 | `console` → `MemoryConsolePage` |
+| 看板与中控 | 看板 ＋ 中控台 | `board` → `BoardControlPage` |
+| 遇到问题（顶栏） | 排障 | `troubleshoot` → `TroubleshootPage` |
+
+合并页首段给 H1（合并后的页名），旧页正文作为同页的二级段落（`PageTitle embedded`），不丢内容。旧 id（`progress`、`others`、`plugins`、`console-center`）在 `pages/index.tsx` 里保留别名指向合并页，深链接不死。工作台导航标签在 `src/nav.ts` 覆盖为短名；`ui/pages.json` 仍是手册导航真源，本轮未改其条目结构。
+
 ### D5 信息栏只在有可操作信息时出现
 
 右栏不再重复正文的标题与 artifact 信息；只放来源、注意事项、打开原页、刷新状态这类正文没有的内容，没有就折叠。

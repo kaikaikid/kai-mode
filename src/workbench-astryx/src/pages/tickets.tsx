@@ -1,15 +1,16 @@
 // 开票与施工：从 manual/tickets.html 迁入。
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import {Bullets, Faq, MiniTable, PageHeader, Section, Steps} from '../ui/blocks';
+import {Bullets, Faq, MiniTable, PageTitle, Section, Steps} from '../ui/blocks';
 
-export function TicketsPage() {
+export function TicketsPage({embedded = false}: {embedded?: boolean} = {}) {
   return (
     <VStack gap={6}>
-      <PageHeader
+      <PageTitle
         title="开票与施工"
         lede="开票 → 施工 → 审查 → 发货，一条线走完的最小例子。你通常只需回答几个问题、拍一次板，然后等回报。"
         meta="维护：kai-mode · 旧页：manual/tickets.html"
+        embedded={embedded}
       />
 
       <Section title="完成路径">

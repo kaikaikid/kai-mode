@@ -28,17 +28,40 @@ const sourcePages: NavEntry[] = [
 
 const byId = new Map(sourcePages.map((page) => [page.id, page]));
 
-// 4 组：上手 / 日常 / 能力 / 现场。「遇到问题」不进导航，由顶栏帮助入口进入。
+// 4 组 9 个导航页（加顶栏「遇到问题」共 10 页）：2026-12-17「一壳多页」口径。
+// 合并关系：开票与施工+看进度→使用；创作体系+其他能力→创作与其它；技能速查+插件与装配→技能与插件；看板+中控台→看板与中控。
+// 「遇到问题」不进导航，由顶栏帮助入口进入。
 const GROUP_ORDER: {group: string; ids: string[]}[] = [
   {group: '上手', ids: ['what', 'install']},
-  {group: '日常', ids: ['tickets', 'progress']},
-  {group: '能力', ids: ['studio', 'others', 'skills', 'plugins', 'make-agent-input']},
-  {group: '现场', ids: ['structure', 'console', 'console-center', 'board']},
+  {group: '日常', ids: ['tickets', 'studio']},
+  {group: '能力', ids: ['skills', 'make-agent-input']},
+  {group: '现场', ids: ['structure', 'console', 'board']},
 ];
+
+// 工作台导航用短标签；ui/pages.json 的 label 是给旧手册导航写的，这里只覆盖显示，不改真源。
+const LABEL_OVERRIDES: Record<string, string> = {
+  what: '总览',
+  install: '上手',
+  tickets: '使用',
+  studio: '创作与其它',
+  skills: '技能与插件',
+  'make-agent-input': '造 agent',
+  structure: '结构',
+  console: '记忆',
+  board: '看板与中控',
+};
 
 export const NAV: NavGroupEntry[] = GROUP_ORDER.map(({group, ids}) => ({
   group,
-  items: ids.map((id) => byId.get(id)).filter((page): page is NavEntry => !!page),
+  items: ids
+    .map((id) => byId.get(id))
+    .filter((page): page is NavEntry => !!page)
+    .map((page) => ({
+      ...page,
+      label: LABEL_OVERRIDES[page.id] ?? page.label,
+      // 记忆页已是工作台原生页，旧 artifact 的退役状态不带到导航上。
+      status: page.id === 'console' ? null : page.status,
+    })),
 }));
 
 export const ALL_PAGES: NavEntry[] = NAV.flatMap((group) => group.items);
