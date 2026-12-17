@@ -8,7 +8,7 @@
 
 | 文件 | 回答什么 |
 |---|---|
-| Feishu | 已改用 `agent-autoloop` 的 Feishu 通道（`~/.agent-autoloop`）；本仓不再维护桥实现，旧代码已删除 |
+| Feishu | 飞书取任务已迁入本仓：`scripts/poll_feishu_openbot.py`（OpenBot routine 每 3 分钟调，水位线在 `.coding/feishu-poller/`）；旧 autoloop 中台 2026-12-17 已停用留底，迁移见 set-auto-loop 技能 |
 | [`dingtalk.md`](./dingtalk.md) | 钉钉：自定义机器人单向发送、无按钮回调、链接表单降级与签名 |
 | 本文 | 通道共同的接入前置、共同红线、验收口径 |
 
