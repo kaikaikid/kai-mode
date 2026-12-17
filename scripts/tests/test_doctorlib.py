@@ -78,6 +78,8 @@ EXPECTED_IDS = [
     "goals",
     "goals-ledger",
     "governance-assets",
+    "rule-conflict",
+    "agents-load-audit",
     "skill-spec",
     "command-surface",
     "canon-dup",

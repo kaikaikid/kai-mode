@@ -144,6 +144,110 @@ def chk_governance_registry(root: str, ms=None):
 GOALS_SCRIPT = os.path.join("scripts", "check-goals.py")
 
 
+def _parse_simple_fm(path: str) -> dict:
+    return _parse_fm(path)
+
+
+def chk_rule_conflict(root: str, ms=None):
+    """Phase5 规范冲突静态检查：同 id 重复、同 scope 的 invariant/decision 直接冲突、过期例外。
+
+    只做机器可判的三类；语义冲突交 harness-audit 人工，不冒充确定性门禁。
+    """
+    reg_dir = os.path.join(root, *REG_REL.split(os.sep))
+    rules_path = os.path.join(reg_dir, "rules.json")
+    if not os.path.isfile(rules_path):
+        return "skip", "无 docs/governance/registry/rules.json（未接入 G1/G6，门禁不适用）"
+    try:
+        rules = json.load(open(rules_path, encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return "fail", f"读不出 rules.json：{exc}"
+    problems = []
+    seen = {}
+    for idx, rule in enumerate(rules):
+        if not isinstance(rule, dict):
+            problems.append(f"rules[{idx}] 不是对象")
+            continue
+        rid = str(rule.get("id") or f"rules[{idx}]")
+        if rid in seen:
+            problems.append(f"同 id 重复：{rid}")
+        seen[rid] = rule
+    by_scope = {}
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        key = (rule.get("domain"), str(rule.get("scope") or ""))
+        by_scope.setdefault(key, []).append(rule)
+    for (domain, scope), group in sorted(by_scope.items(), key=lambda kv: str(kv[0])):
+        active = [r for r in group if r.get("status") == "active"]
+        inv = [r.get("id") for r in active if r.get("class") == "invariant"]
+        # invariant + decision 是正常组合（底线 + 默认值/决策），不直接判红；
+        # 只有同一 id 重复、或同一 scope 内两条同 class=decision 且 title 完全相同才算机器可判冲突。
+        titles = {}
+        for r in active:
+            key = (r.get("class"), str(r.get("title") or ""))
+            if key in titles:
+                problems.append(f"同 scope 同 class 同 title 冲突：{domain}/{scope} "
+                                f"{titles[key]} 与 {r.get('id')}")
+            titles[key] = r.get("id")
+    today = date.today().isoformat()
+    exc_dir = os.path.join(root, "exceptions")
+    expired, checked = [], 0
+    if os.path.isdir(exc_dir):
+        for proj in sorted(os.listdir(exc_dir)):
+            pdir = os.path.join(exc_dir, proj)
+            if not os.path.isdir(pdir):
+                continue
+            for name in sorted(os.listdir(pdir)):
+                if not name.endswith(".md"):
+                    continue
+                checked += 1
+                fm = _parse_simple_fm(os.path.join(pdir, name))
+                if not all(fm.get(k) for k in ("rule", "project", "approved_by", "approved", "expires")):
+                    problems.append(f"例外字段不全：exceptions/{proj}/{name}")
+                    continue
+                if fm["expires"] < today:
+                    expired.append(f"exceptions/{proj}/{name}")
+    problems.extend(f"例外已过期：{p}" for p in expired)
+    if problems:
+        return "fail", "；".join(problems[:6]) + (f"（共 {len(problems)} 处）" if len(problems) > 6 else "")
+    return "ok", (f"规则 {len(rules)} 条：同 id 0 重复；同 scope 同 class 同 title 0 冲突；"
+                  f"例外 {checked} 条字段齐、过期 0（语义冲突交 harness-audit 人工）")
+
+
+def chk_agents_load_audit(root: str, ms=None):
+    """Phase5 AGENTS.md 加载审计：常驻入口短、指针有效、不复写技能正文判据。"""
+    budget = 12 * 1024
+    line_cap = 120
+    targets = [("AGENTS.md", "")]
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", "node_modules", ".retired")]
+        if "AGENTS.md" in files:
+            rel = os.path.relpath(dirpath, root).replace(os.sep, "/")
+            if rel != ".":
+                targets.append((os.path.join(dirpath, "AGENTS.md"), rel))
+    targets.sort(key=lambda item: item[1])
+    if not targets:
+        return "skip", "仓内无 AGENTS.md（加载审计不适用）"
+    problems, lines_total = [], 0
+    for path, rel in targets:
+        size = os.path.getsize(path)
+        lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+        lines_total += len(lines)
+        label = rel or "AGENTS.md"
+        if size > budget:
+            problems.append(f"{label} {size} 字节 > {budget} 常驻预算")
+        if len(lines) > line_cap:
+            problems.append(f"{label} {len(lines)} 行 > {line_cap} 行（不是短入口）")
+        for idx, line in enumerate(lines, 1):
+            if re.search(r"一次只问一个问题|2[–-]4 个互斥选项", line):
+                problems.append(f"{label}:{idx} 复写技能正文判据（应指 principles）")
+        # 指针已在 doctor pointer-targets 全仓校验；这里只声明审计面，不重复实现指针解析。
+    if problems:
+        return "fail", "；".join(problems[:6]) + (f"（共 {len(problems)} 处）" if len(problems) > 6 else "")
+    return "ok", (f"加载审计 {len(targets)} 份 AGENTS.md／{lines_total} 行："
+                  f"每份 ≤{line_cap} 行且 ≤{budget // 1024}KB，零技能判据复写；指针有效性由 pointer-targets 覆盖")
+
+
 def chk_goals(root: str, ms=None):
     """G-04 目标本门：调用 scripts/check-goals.py，七项判据全绿才绿。"""
     script = os.path.join(root, *GOALS_SCRIPT.split("/"))

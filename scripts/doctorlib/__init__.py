@@ -89,6 +89,8 @@ from .checks_governance import (
     chk_goals,
     chk_goals_ledger,
     chk_governance_assets,
+    chk_rule_conflict,
+    chk_agents_load_audit,
 )
 from .checks_page import (
     chk_structure_page,
@@ -160,6 +162,8 @@ CHECKS = (
     ("goals", "目标本门（goals.md 七项判据）", chk_goals),
     ("goals-ledger", "底账口径对齐台账（text-debt goals 同源计数）", chk_goals_ledger),
     ("governance-assets", "治理实物（agent 资产/委派链/例外到期/金样例）", chk_governance_assets),
+    ("rule-conflict", "规范冲突静态检查（同 id/同 scope 冲突/过期例外）", chk_rule_conflict),
+    ("agents-load-audit", "AGENTS.md 加载审计（短入口/预算/不复写判据）", chk_agents_load_audit),
     ("skill-spec", "技能格式对齐 Agent Skills 1.2", chk_skill_spec),
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),

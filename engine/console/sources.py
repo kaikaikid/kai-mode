@@ -88,6 +88,8 @@ DOMAIN_OF = {
     "goals": "handoff",
     "goals-ledger": "handoff",
     "governance-assets": "handoff",
+    "rule-conflict": "handoff",
+    "agents-load-audit": "handoff",
     # 记忆
     "memory-quality": "memory",
     # 手册落地页

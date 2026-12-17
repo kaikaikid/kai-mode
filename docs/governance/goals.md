@@ -37,7 +37,7 @@ AIGC:
 | G-07 | 白皮书六份正本立基：单 H1、统一元数据块、版本口径归一 | `next` | 六份 H1 各为 1；元数据块齐全；版本映射表成文 | 先补齐六份元数据块，再收 H1 与章号对照 | — |
 | G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | rules.json 条数等于规则正文份数；ID 错名 0 处 | 先处置五条无正文的 registry 条目 | 0044 |
 | G-09 | 域层扩张为十一域加 shared，四件套全部有实体文件 | `later` | 十一域四件套齐全；examples 与 verify 空目录 0 | 待域扩张时点拍板后按编号索引施工 | — |
-| G-10 | 载体补齐：DESIGN.md 九章、SECURITY、CONTRIBUTING、CLAUDE | `next` | 根目录四件在位；DESIGN.md 九章齐 | 先写 DESIGN.md 九章骨架，再补三件 | 0064 |
+| G-10 | 载体补齐：DESIGN.md 九章、SECURITY、CONTRIBUTING、CLAUDE | `dropped` | 根目录四件在位；DESIGN.md 九章齐 | — | 0064 |
 | G-11 | 门禁加固：doctor 按新增规则扩项，红项清零 | `later` | doctor 退出码 0；handoff-slots 转绿；新增判据逐条登记 | 待域层就位后按域写判据函数 | 0044 |
 | G-12 | 委托榜挂接：每阶段目标按六列格式登记并随进度推进 | `next` | check-entry 正例全绿；ADR 索引与目录一致 | 每段收口即登记，不等阶段末尾补齐 | — |
 | G-13 | 指路牌清算：grill-with-docs 转发壳与旧引用清零 | `next` | `git grep 'grill-with-docs'` 返回 0 行 | 先补判据落点进 `skills/principles`，再删宿主面整目录，最后同批清 5 行入库活引用 | — |
@@ -46,11 +46,9 @@ AIGC:
 
 ## 备注
 
-- G-01、G-02 来自团长既有明确要求（2026-12-09 偏好人设记忆、2026-12-16 仓体精简任务）。
-- G-03、G-04 由本轮规划推得，未逐条核准；团长否掉即改 `dropped` 并写理由。
-- G-05、G-06 由 2026-12-16 定调推得：委托方只交干净条目，正文与台账另住指针件。
+- G-01/G-02 来自团长既有明确要求；G-03/G-04 由本轮规划推得（否掉即改 `dropped`）；G-05/G-06 由 2026-12-16 定调推得：委托方只交干净条目，正文与台账另住指针件。
 - G-07 与 G-01/G-02 语义相邻但互不覆盖：G-01 管项目按规范落地与唯一 home repo，G-02 管中央仓瘦身与 token/仓体下降，G-07 只管六份白皮书正本的元数据、单 H1 与版本口径归一（边界原文见 `docs/design/2026-12-16-框架重设计与端到端重构流程.md:282`）。
-- G-10 的仓根四件（DESIGN.md / SECURITY.md / CONTRIBUTING.md / CLAUDE.md）2026-12-17 施工期间落盘：首轮 `Test-Path` 均不在位，复核四件全在位；但 doctor `handoff-slots` 判红要求仓根不放这些文档，故状态仍为 `next`、待团长确认。清单不含 LICENSE，按 ADR-0064 D1 不建 LICENSE，依赖许可由仓根 `THIRD-PARTY-NOTICES.md` 承接。G-16 本轮白皮书查缺补漏（规则 005/006 改版、工作台令牌源定案、Phase 5 六项门禁映射、diagram-design 收编评估）因 60 行上限未新增，待团长定夺是否扩容后登记。
+- G-10 的仓根四件（DESIGN.md / SECURITY.md / CONTRIBUTING.md / CLAUDE.md）2026-12-17 全部落盘，`package-layout` 与 `handoff-slots` 已登记四件为允许载体并转绿；清单不含 LICENSE，按 ADR-0064 D1 不建 LICENSE，依赖许可由仓根 `THIRD-PARTY-NOTICES.md` 承接。G-16 本轮白皮书查缺补漏（规则 005/006 改版、工作台令牌源定案、Phase 5 六项门禁映射、diagram-design 收编评估）已随 #73/#75 交付，按 60 行上限不再新占一行，留此备注作条目索引。
 
 ## 砍掉的理由
 
