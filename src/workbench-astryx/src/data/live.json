@@ -3,8 +3,8 @@
   "source": "boards\\kai-mode\\board.db",
   "configSource": "boards\\kai-mode\\board.config.json",
   "degraded": "",
-  "total": 58,
-  "openTotal": 35,
+  "total": 61,
+  "openTotal": 38,
   "closedTotal": 23,
   "lanes": [
     {
@@ -284,8 +284,38 @@
     {
       "key": "ready",
       "label": "可领",
-      "count": 6,
+      "count": 9,
       "cards": [
+        {
+          "no": "#75",
+          "title": "diagram-design 收编施工：待 ADR-0069 三处冲突裁决",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T05:24:06Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/75",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#73",
+          "title": "Phase 5 六项：rule-conflict／agents-load-audit 判据＋upgrade-impact 脚本＋门禁映射表",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T04:48:30Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/73",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#74",
+          "title": "委托榜状态同步：G-03／G-04／G-05／G-10 转 dropped＋新增 G-16",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T04:48:30Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/74",
+          "why": "标签：可领",
+          "open": true
+        },
         {
           "no": "#71",
           "title": "handoff fork：kai-handoff 改名 handoff ＋ 新规范落硬约束首条",

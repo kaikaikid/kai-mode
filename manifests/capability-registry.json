@@ -1,7 +1,7 @@
 {
   "schema": "kai-mode-capability-registry/1",
   "version": 1,
-  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（49）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（48，kind=playbook）、core/commands/*.md（8）、scripts/*.py（67）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（49）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（48，kind=playbook）、core/commands/*.md（8）、scripts/*.py（68）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；diagram-design 收编随件 74 份按 ADR-0069 登记；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
   "capabilities": [
     {
       "id": "skill.BOOK",
@@ -2974,6 +2974,1001 @@
       ],
       "not_owns": [
         "不自动合并上游改动"
+      ]
+    },
+    {
+      "id": "script.upgrade-impact",
+      "kind": "script",
+      "path": "scripts/upgrade-impact.py",
+      "job": "按规则 ID 报告受影响的登记关系与文本引用",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "共享规范升级影响面报告"
+      ],
+      "not_owns": [
+        "不自动改文件",
+        "不做语义冲突判断"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.animation",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/animation.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.doctor",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/doctor.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.export_registry",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/export-registry.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.export",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/export.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.import_drawio",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/import-drawio.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.import_excalidraw",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/import-excalidraw.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.import_mermaid",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/import-mermaid.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.import_plantuml",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/import-plantuml.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.layout_budget",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/layout-budget.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.onboarding",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/onboarding.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.output_spec",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/output-spec.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.primitive_annotation",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/primitive-annotation.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.primitive_icons",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/primitive-icons.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.primitive_sketchy",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/primitive-sketchy.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.primitive_terminal",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/primitive-terminal.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.primitives_core",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/primitives-core.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.profiles",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/profiles.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.semantic_patterns",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/semantic-patterns.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.source",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/source.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.style_guide",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/style-guide.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_architecture_delta",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-architecture-delta.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_architecture",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-architecture.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_axonometric_plan",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-axonometric-plan.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_bar",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-bar.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_data_flow",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-data-flow.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_db_schema",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-db-schema.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_dependency",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-dependency.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_deployment",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-deployment.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_dp_integration",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-dp-integration.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_dp_security_matrix",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-dp-security-matrix.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_er",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-er.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_event_modeling",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-event-modeling.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_exploded",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-exploded.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_fishbone",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-fishbone.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_flowchart",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-flowchart.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_gantt",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-gantt.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_git_graph",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-git-graph.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_heatmap",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-heatmap.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_high_level",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-high-level.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_it_state",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-it-state.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_journey",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-journey.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_kanban",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-kanban.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_layers",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-layers.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_line",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-line.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_loop",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-loop.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_medallion",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-medallion.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_nested",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-nested.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_org_chart",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-org-chart.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_packet_structure",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-packet-structure.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_polar",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-polar.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_procedure_chart",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-procedure-chart.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_process",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-process.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_pyramid",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-pyramid.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_quadrant",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-quadrant.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_radar",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-radar.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_requirement_traceability",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-requirement-traceability.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_sankey",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-sankey.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_sbgn",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-sbgn.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_scatter",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-scatter.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_schedule_network",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-schedule-network.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_sequence",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-sequence.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_service_blueprint",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-service-blueprint.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_state",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-state.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_steps",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-steps.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_story_map",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-story-map.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_swimlane",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-swimlane.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_timeline",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-timeline.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_tree",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-tree.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_treemap",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-treemap.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_uml_class",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-uml-class.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_unit_grid",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-unit-grid.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_venn",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-venn.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_wardley",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-wardley.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "ref.diagram-design.type_waterfall",
+      "kind": "playbook",
+      "path": "skills/diagram-design/references/type-waterfall.md",
+      "job": "diagram-design 收编随件参考（保留上游原文，供渲染/风格/图型校验按需读取）",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [],
+      "not_owns": [
+        "不在本仓改写上游语义判据"
+      ]
+    },
+    {
+      "id": "skill.diagram-design",
+      "kind": "skill",
+      "path": "skills/diagram-design/SKILL.md",
+      "job": "按 54 种图型渲染与校验自包含 HTML/SVG/PNG 图；不做证据采集（由 live-diagram-evidence 负责）",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "diagram-design 渲染与几何校验流程",
+        "图型契约与风格 profile 绑定"
+      ],
+      "not_owns": [
+        "不做证据采集与漂移四态",
+        "不维护工作台令牌源"
       ]
     }
   ]

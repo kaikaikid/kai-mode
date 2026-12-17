@@ -542,8 +542,32 @@ def chk_version_readme(root, ms):
     return "ok", f"VERSION={ver} 出现在 README.md"
 
 
-def chk_method_pointers(root, ms):
-    """45 方法指针：上游清单可校验、主表覆盖、无死指针、本仓零拷贝（ADR-0050）。"""
+def _library_skill_names(ms):
+    """中央库当前登记的技能名集合；读不到返回 None（不猜、不当空集）。"""
+    if ms is None:
+        return None
+    try:
+        lib = ms.find_library()
+    except Exception:
+        return None
+    if not lib or not os.path.isdir(lib):
+        return None
+    names = set()
+    for base in (lib, os.path.join(os.path.dirname(lib), "data", "library", "skills")):
+        if not os.path.isdir(base):
+            continue
+        for name in os.listdir(base):
+            if os.path.isfile(os.path.join(base, name, "SKILL.md")):
+                names.add(name)
+    return names or None
+
+
+def chk_fork_drift(root, ms):
+    """45 收编漂移：收编件 source.md 四件齐、清单对齐、本仓与中央库不并存（ADR-0068 D6）。
+
+    零副本判据（ADR-0050 D1）已反转：本仓出现上游同名件不再违规，缺 source.md 才违规。
+    旧仓没有 `forked` 清单时仍 skip，不替未宣告契约的仓编判据。
+    """
     man = os.path.join(root, "manifests", "method-upstream.json")
     doc = os.path.join(root, "docs", "method-pointers.md")
     # 清单不在 ⇒ 旧仓/不适用仓 skip（与 package-layout 同例）；清单在而指针表缺 ⇒ 契约破损必红。
@@ -556,10 +580,11 @@ def chk_method_pointers(root, ms):
             cfg = json.load(f)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return "fail", f"manifests/method-upstream.json 读不出来：{exc!r}"
+    forked = cfg.get("forked")
+    if not isinstance(forked, list) or not forked:
+        return "skip", "manifests/method-upstream.json 没有 forked 清单（未宣告收编契约的仓不适用）"
     cats = cfg.get("categories") or {}
     allnames = {n for v in cats.values() for n in (v or [])}
-    if not allnames:
-        return "fail", "manifests/method-upstream.json 的 categories 是空的"
     try:
         with open(doc, encoding="utf-8") as f:
             text = f.read()
@@ -567,30 +592,27 @@ def chk_method_pointers(root, ms):
         return "fail", f"docs/method-pointers.md 读不出来：{exc!r}"
 
     bad = []
-    # 1 覆盖：须逐条给约束的档与只登记名字的档，件名都要在表里
-    for cat in (cfg.get("constraint_required") or []) + (cfg.get("name_only") or []):
-        miss = [n for n in (cats.get(cat) or []) if "`%s`" % n not in text]
-        if miss:
-            bad.append(f"{cat} 漏登记 {len(miss)} 项：{', '.join(miss[:4])}")
-    # 2 有而不引入的件不得静默消失
+    # 1 清单自洽：forked 只能是上游清单里的件，且不得含「有而不引入」
+    fork_names = []
+    for item in forked:
+        name = item.get("name") if isinstance(item, dict) else item
+        if not isinstance(name, str) or not name:
+            bad.append("forked 清单有条目不是件名字符串")
+            continue
+        fork_names.append(name)
+        if allnames and name not in allnames:
+            bad.append(f"forked 里的 `{name}` 不在上游清单 categories 里（清单漂移）")
+        if name in (cfg.get("not_adopted") or {}):
+            bad.append(f"`{name}` 已登记不引入，却出现在 forked 里（自相矛盾）")
+    # 2 收编件在表里有登记位
+    miss = [n for n in fork_names if "`%s`" % n not in text]
+    if miss:
+        bad.append(f"docs/method-pointers.md 漏登记收编件 {len(miss)} 项：{', '.join(miss[:4])}")
+    # 3 有而不引入的件不得静默消失
     for n in (cfg.get("not_adopted") or {}):
         if "`%s`" % n not in text:
-            bad.append(f"`{n}` 属「有而不引入」，指针表未登记")
-    # 3 死指针：只扫「二、主表」段（自有件一节按设计写本仓件名，不能当上游名判）
-    head, tail = text.find("## 二、主表"), text.find("## 三、")
-    if head < 0 or tail <= head:
-        bad.append("指针表缺「## 二、主表」/「## 三、」分节标记，结构契约漂移（ADR-0050 D3）")
-    else:
-        for line in text[head:tail].splitlines():
-            if not line.startswith("|"):
-                continue
-            cols = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cols) < 3:
-                continue
-            for name in re.findall(r"`([^`]+)`", cols[1]):
-                if name not in allnames:
-                    bad.append(f"死指针 `{name}`：不在上游清单里（改指本仓件或按缺件登记）")
-    # 4 零拷贝：本仓技能目录名不得与上游清单相交
+            bad.append(f"`{n}` 属「有而不引入」，清单表未登记")
+    # 4 已落盘的收编件必须留 source.md 四件
     on_disk = set()
     for base in [root] + [os.path.join(root, d) for d in os.listdir(root)
                           if os.path.isdir(os.path.join(root, d))]:
@@ -600,16 +622,39 @@ def chk_method_pointers(root, ms):
         for name in os.listdir(sk):
             if os.path.isfile(os.path.join(sk, name, "SKILL.md")):
                 on_disk.add(name)
-    dup = sorted(on_disk & allnames)
-    if dup:
-        bad.append(f"上游同名件落进本仓（零拷贝违规）：{', '.join(dup[:5])}")
+    landed = [n for n in fork_names if n in on_disk]
+    for name in landed:
+        src = os.path.join(root, "skills", name, "references", "source.md")
+        if not os.path.isfile(src):
+            bad.append(f"收编件 `{name}` 已落盘但缺 skills/{name}/references/source.md")
+            continue
+        try:
+            with open(src, encoding="utf-8") as f:
+                body = f.read()
+        except (OSError, UnicodeDecodeError) as exc:
+            bad.append(f"`{name}` 的 source.md 读不出来：{exc!r}")
+            continue
+        lacks = [k for k, pat in (("repo", r"repo"), ("commit", r"commit"), ("hash", r"hash"),
+                                   ("差异表", r"差异"), ("对账命令", r"对账"))
+                 if not re.search(pat, body, re.I)]
+        if lacks:
+            bad.append(f"`{name}` 的 source.md 缺四件：{', '.join(lacks)}")
+    # 5 本仓已落盘的收编件不得与中央库同名上游条目并存（零副本判据反转后）
+    lib_names = _library_skill_names(ms)
+    if lib_names is None:
+        dup = []
+        lib_note = "中央库读不到，同名并存未核"
+    else:
+        dup = sorted(set(landed) & lib_names)
+        lib_note = f"中央库 {len(lib_names)} 件已核"
+        if dup:
+            bad.append(f"收编件与中央库同名条目并存（须撤中央库）：{', '.join(dup[:5])}")
 
     if bad:
         return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
-    n_c = sum(len(cats.get(c) or []) for c in (cfg.get("constraint_required") or []))
-    n_n = sum(len(cats.get(c) or []) for c in (cfg.get("name_only") or []))
-    return "ok", (f"上游 {len(allnames)} 项：{n_c} 项逐条给约束、{n_n} 项只登记名字、"
-                  f"{len(cfg.get('not_adopted') or {})} 项登记不引入；无死指针；本仓 {len(on_disk)} 件零拷贝")
+    return "ok", (f"收编清单 {len(fork_names)} 项：已落盘 {len(landed)} 项（source.md 四件齐）、"
+                  f"待落盘 {len(fork_names) - len(landed)} 项；不引入 "
+                  f"{len(cfg.get('not_adopted') or {})} 项；{lib_note}")
 
 def chk_host_root_links(root: str, ms):
     """宿主根入口形态：~/.claude/skills 必须全是软链，防漂移回实体拷贝。

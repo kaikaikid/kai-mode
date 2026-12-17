@@ -416,4 +416,17 @@ kai-mode 不需要变成 Archify，也不需要立即开发自己的 Archify。
 - curator 机制：Agent 标知识缺口，curator 周期去重、合并、标过期，夜间用真实任务结果对照。
 - 记忆专测：过期条目是否仍被召回、同一事实是否多副本、能否写入脏数据、召回是否带正确来源。
 
+## Phase5 门禁映射表（2026-12-17）
+
+路线图 Phase 5 六项与现有 doctor 判据的对应如下；没有实现的如实标缺口，不把文档当实现。
+
+| Phase 5 项 | 现有判据（doctor id） | 状态 |
+|---|---|---|
+| 规则元信息校验 | `governance-registry` | 已实现：读生成物校验字段、重复 ID、悬空引用 |
+| 引用有效性检查 | `broken-link`、`pointer-targets`、`adr-index` | 已实现：悬空与过期引用机器可判 |
+| 规范重复与冲突检查 | `canon-dup`、`keep-fit-ratchet` | 重复已实现；语义冲突无专用判据，交人工审查 |
+| `AGENTS.md` 加载审计 | `payload-budget`（入口字节预算）、`broken-link`、`pointer-targets` | 部分：只有体积与指针有效性，无专用加载审计判据 |
+| Lint / 类型 / Schema / 测试门禁 | `skill-frontmatter`、`frontmatter-yaml`、`skill-spec`、`governance-registry`、`skill-tests` | 已实现；`skill-tests` 默认 skip，加 `--with-tests` 才真跑 |
+| 共享规范升级影响分析 | `scripts/upgrade-impact.py --rule <id>` | 已实现为只读报告工具（relations + 全仓文本命中），不自动改文件 |
+
 

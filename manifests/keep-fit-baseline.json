@@ -10,7 +10,7 @@
     "unique_fingerprints": 486,
     "dup_fingerprints": 4,
     "dup_occurrences": 8,
-    "note": "rules/totals 按 W6 口径剔除 frontmatter 结构行（176 行不进棘轮）；allow 与 doctor 判据同口径"
+    "note": "rules/totals 按 W6 口径剔除 frontmatter 结构行（176 行不进棘轮）；allow 与 doctor 判据同口径；2026-12-17 收编 diagram-design 追加冻结 30 条基线外指纹（见 allow 内 reason），全局判据不变"
   },
   "allow": {
     "13b668d00dbd1773": {
@@ -32,6 +32,186 @@
       "path": "skills/set-kai-mode/SKILL.md",
       "line": 155,
       "count": 2
+    },
+    "00c886d6bf63957e": {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 302,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "0189571d9cbc470c": {
+      "path": "skills/diagram-design/SKILL.md",
+      "line": 96,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "122fd9b020c73d9f": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 149,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "209222daa8cae45c": {
+      "path": "skills/diagram-design/references/type-medallion.md",
+      "line": 167,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "2384bbba042e823a": {
+      "path": "skills/diagram-design/references/type-axonometric-plan.md",
+      "line": 63,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "2bf0c01c16d65f5c": {
+      "path": "skills/diagram-design/references/type-data-flow.md",
+      "line": 281,
+      "count": 6,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "3ef3628bd4468514": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 189,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "5102dc14b89aaa37": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 114,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "52bbe20d8480f161": {
+      "path": "skills/diagram-design/references/presets/graphite.md",
+      "line": 153,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "5358e9b2874751c0": {
+      "path": "skills/diagram-design/references/output-spec.md",
+      "line": 53,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "566dc00db0efdef8": {
+      "path": "skills/diagram-design/references/import-excalidraw.md",
+      "line": 127,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "60b8d112a41f24b4": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 88,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "62b40863d94fb825": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 171,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "69c643aebb11adcb": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 85,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "76ffb7aafafd7523": {
+      "path": "skills/diagram-design/references/type-dp-security-matrix.md",
+      "line": 369,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "87b4b1cdaa4698f6": {
+      "path": "skills/diagram-design/references/type-scatter.md",
+      "line": 85,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "9f4db3cf20aee755": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 228,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "a139bcb4e0a93a78": {
+      "path": "skills/diagram-design/references/animation.md",
+      "line": 79,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "a3fc252da0d260a2": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 43,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "a67188da60c0f2f5": {
+      "path": "skills/diagram-design/references/type-git-graph.md",
+      "line": 137,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "b89a4bbad05e4f4a": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 77,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "b9bb4ac4faa4c6cc": {
+      "path": "skills/diagram-design/references/presets/graphite.md",
+      "line": 181,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "babdabf095b91f3c": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 11,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "be8595510944f66c": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 127,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "c1f32c6a000ab659": {
+      "path": "skills/diagram-design/references/type-dp-integration.md",
+      "line": 73,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "c6d768fe6da8ea32": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 1,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "cc4965dbde04b173": {
+      "path": "skills/diagram-design/references/type-axonometric-plan.md",
+      "line": 9,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "d7d21e7273d6c8d4": {
+      "path": "skills/diagram-design/references/presets/blueprint.md",
+      "line": 101,
+      "count": 4,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "ee3e55f133edfac2": {
+      "path": "skills/diagram-design/references/type-dp-integration.md",
+      "line": 251,
+      "count": 3,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
+    },
+    "fee8e1a535ace6ea": {
+      "path": "skills/diagram-design/references/type-data-flow.md",
+      "line": 85,
+      "count": 2,
+      "reason": "diagram-design 上游原文重复措辞（模板/预设中的固定句式），2026-12-17 团长裁定保留原文并冻结处数；只限本指纹，不放宽基线"
     }
   }
 }

@@ -322,6 +322,7 @@ def chk_host_neutral(root: str, ms):
     """宿主专有 token 不许进 skills/ loops/ agents/：那些细节归 adapters/<宿主>.md。
     需要保留的说明行写 `canon:allow-host`。"""
     hits, scanned = [], 0
+    host_exempt = host_exemptions(root)
     for d in HOST_NEUTRAL_DIRS:
         base = os.path.join(root, d)
         if not os.path.isdir(base):
@@ -333,7 +334,7 @@ def chk_host_neutral(root: str, ms):
                     continue
                 p = os.path.join(b, fn)
                 rel = os.path.relpath(p, root).replace("\\", "/")
-                if rel.startswith(HOST_NEUTRAL_ALLOW):
+                if rel.startswith(HOST_NEUTRAL_ALLOW) or rel.endswith("references/host-exempt.json"):
                     continue
                 try:
                     with open(p, encoding="utf-8") as f:
@@ -346,6 +347,8 @@ def chk_host_neutral(root: str, ms):
                         continue
                     for rx, label in HOST_TOKENS:
                         if rx.search(line):
+                            if (rel, i, label) in host_exempt:
+                                continue
                             hits.append(f"{rel}:{i}:{label}")
     if hits:
         return "fail", ("宿主专有 token 进正本： " + "；".join(hits[:6])
@@ -440,6 +443,19 @@ def chk_pointer_targets(root, ms):
     except (OSError, ValueError):
         return "skip", "canon.json 读不出来"
     exempt = tuple(cfg.get("exempt") or ()) + ("docs/design",)
+    pointer_exempt_path = os.path.join(root, "skills", "diagram-design", "references", "pointer-exempt.json")
+    repo_only = set()
+    if os.path.isfile(pointer_exempt_path):
+        try:
+            with open(pointer_exempt_path, encoding="utf-8") as f:
+                pcfg = json.load(f)
+            for item in pcfg.get("items") or []:
+                tok = str(item.get("path") or "").strip()
+                if (tok and item.get("source") and item.get("reason")
+                        and "/" in tok and not any(c in tok for c in "<>*~$")):
+                    repo_only.add(tok)
+        except (OSError, ValueError):
+            repo_only = set()
     runtime_roots = tuple(cfg.get("runtime_roots") or ())
     files = []
     for rel in cfg.get("scan_roots") or []:
@@ -475,6 +491,15 @@ def chk_pointer_targets(root, ms):
             if (tok in POINTER_ALLOW or tok.startswith("paths.")  # 配置键（paths.state_dir/…），不是仓内文件
                     or "/" not in tok or any(c in tok for c in "<>*~${(")):
                 continue
+            if tok in repo_only and relf.startswith("skills/diagram-design/"):
+                continue
+            if (relf.startswith("skills/diagram-design/references/presets/")
+                    and (tok.startswith("references/") or tok in {"scripts/self_check.py", "scripts/verify-contrast.py"})):
+                # preset 是完整 style-guide 快照，其相对链接按安装根目录写；
+                # 判据的上一级目录基址只到 references/，所以这里按技能根目录再解一次。
+                skill_root = os.path.join(root, "skills", "diagram-design")
+                if os.path.isfile(os.path.join(skill_root, *tok.split("/"))):
+                    continue
             if not POINTER_PATH_RE.match(tok):
                 continue
             if any(tok == r or tok.startswith(r.rstrip("/") + "/") for r in runtime_roots):

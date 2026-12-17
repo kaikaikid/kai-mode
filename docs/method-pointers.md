@@ -1,22 +1,23 @@
-# 方法指针 —— 用中央库原版，不维护拷贝
+﻿# 方法收编清单 —— 收编件以本仓为权威，未收编件按名调用
 
-> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写）：通用方法不 fork、不复制正文、不做 30 天对账。
-> 宿主中央库里的上游原版（`tdd`、`code-review` 等）直接由 AI 按名使用；
-> 本仓只保留「什么时候该用哪个方法、用之前要补哪条本仓特有的约束」。
-> 上游清单与 commit 的机器可读拷贝在 `manifests/method-upstream.json`，本表由 doctor 的 `method-pointers` 项对账。
+> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档上游清单 38 项中，36 项收编为本仓自有件，`teach` 与 `grill-with-docs` 维持不引入。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
+> 本表既是收编件清单，也是「本仓追加约束」的登记处：改过正文的件逐条写约束，未改过的写明与上游一致。
+> 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪；本表口径生效不等于这 36 件已经施工完成。
 
 ## 一、使用口径（四条）
 
-1. **按名调用，零拷贝**：本仓不存任何上游方法的正文。要读原版就读中央库或投影层里的那一份；本仓目录里出现与上游同名的技能目录即违规。
-2. **本表只写判断，不写步骤**：表里那句约束是本仓对上游方法的**追加限制**，不是上游方法的摘要。想知道怎么做，去读原版。
-3. **上游改名/新增不追账**：上游 `in-progress` 与 `misc` 两档变化快，本表只登记名字与用途，不写约束、不承诺跟进；工程档（`engineering`）与效率档（`productivity`）才逐条给约束。
-4. **fork 即脱钩**：上游 skill 若 fork 成本仓自有件，须同时砍掉 Magpie 中央库里同名的上游条目（不再跟上游同步），版本升级由本仓自己管：`registry.json` 登记、本表第五节列为自有件、`manifests/capability-registry.json` 入册。不 fork 的一律按名调用、零拷贝。
+1. **收编优先，按名调用为辅**：ADR-0068 清单里的件以 `skills/<名字>/SKILL.md` 为唯一正文；清单外的通用方法才按名从中央库取。收编件不得再从中央库同名条目取正文。
+2. **本表只写判断，不写步骤**：表里的追加约束不是上游方法摘要；想知道基础做法，读本仓正文或其 `skills/<名字>/references/source.md` 指向的上游基线。
+3. **两档维护**：未改过与改过两档的判据与动作，正本在 `docs/governance/charter.md` §7.4 与 ADR-0068 D2，本表不复述。
+4. **fork 即脱钩**：收编件用 `fork-skills fork` 走流程；Magpie 中央库同名上游条目必须撤除，版本由本仓自管（`registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json`）。
 
-## 二、主表：什么时候用哪个（29 项）
+## 二、收编件清单（36 项，含追加约束）
 
-### 工程档（engineering 21）
+下方两节保留为历史清单：它记录 ADR-0068 前的上游档位与本仓追加约束，不再表示这些件仍从中央库调用。正文落盘状态以 `skills/` 目录和 `manifests/method-upstream.json` 的 `forked` 为准。
 
-| 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
+### 工程档（engineering 21，原上游档案）
+
+| 想干什么 | 收编件（原上游名） | 本仓追加约束 |
 |---|---|---|
 | 不知道该用哪个方法 | `ask-matt` | 先查本表；本表无解再让它路由，路由结果不许覆盖本表已定的口径 |
 | 审查 diff | `code-review` | 上游技能已自中央库删除（执行被 open-code-review 顶替，2026-12-11）；双轴只作输出层：Standards 与 Spec 分开报，执行统一走 open-code-review 的 MCP 服务（工具名以宿主实际暴露的为准），不再手工起两轴子代理，也不直接调 `ocr` 命令行；不代替机器门，不越出票面 AC |
@@ -40,9 +41,9 @@
 | 只有人能干的步骤（凭证 / CI / 三方面板） | `wizard` | 只生成一次性向导；不得写入任何凭据明文 |
 | spec 或任务书已定，要落成分步实施计划 | `writing-plans` | 计划先落票再进施工（`gold` §2）；不替代 `to-tickets` 的拆票草案，也不替票面 AC 做取舍 |
 
-### 效率档（productivity 8）
+### 效率档（productivity 8，原上游档案）
 
-| 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
+| 想干什么 | 收编件（原上游名） | 本仓追加约束 |
 |---|---|---|
 | 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
 | 想压力测试自己的思路 | `grill-me`（上游） | 本仓盘问走第五节自有件；「怎么问」的判据住 `skills/principles/SKILL.md` §拷问一次一问，本表不复述；与 `grill-me` 择一，不连用两轮（`gold` §1 三级校准·第二级） |
@@ -53,9 +54,9 @@
 | 上一条没落地，要重讲 | `wait-what` | 重讲只换说法，不改事实与数字 |
 | 写 SKILL / AGENTS 文档 | `writing-for-agents` | 不替代 `docs/skill-layout.md` 的八字段契约 |
 
-## 三、只登记名字：in-progress（7 项，不写约束）
+## 三、只登记名字：in-progress（7 项，待收编）
 
-上游标注为在制，随时会改名或删件；本仓不跟进、不承诺可用。
+上游标注为在制；按 ADR-0068 在收编范围内，正文落盘时补 `skills/<名字>/references/source.md` 四件。
 
 | 名字 | 上游自述的用途 |
 |---|---|
@@ -67,9 +68,9 @@
 | `writing-fragments` | 从原始碎料里挖可用片段 |
 | `writing-shape` | 把原始素材塑成成稿 |
 
-## 四、只登记名字：misc（4 项，不写约束）
+## 四、只登记名字：misc（4 项，待收编）
 
-多为单一宿主或单一技术栈的接线件，本仓不铺。
+多为单一宿主或单一技术栈的接线件；按 ADR-0068 在收编范围内，正文落盘时补 `skills/<名字>/references/source.md` 四件。
 
 | 名字 | 上游自述的用途 |
 |---|---|
@@ -97,6 +98,7 @@
 | `harness-audit` | 语义审计，量的是本仓门禁与剧本一致性 |
 | `handoff` | 上游 `handoff` 已 fork 为本仓自有件，沿用原名不加前缀；交接件的槽位 / 命名 / frontmatter 契约与「存任务所在仓」规范本仓独有 |
 | `grilling` | 上游 `grilling` 已 fork 为本仓自有件，沿用原名不加前缀；盘问方法微调为宿主默认选项卡口径，行为判据指 `principles`；Magpie 同名上游条目已撤，版本由本仓自管 |
+| `diagram-design` | 上游 `cathrynlavery/diagram-design` 已收编为本仓自有件，沿用原名；渲染/风格/几何校验归它，证据层归 `live-diagram-evidence`；令牌角色沿用上游 11 个、值由仓根 `DESIGN.md` 与 `.diagram-design` profile 绑定；上游判定与差异见 `skills/diagram-design/references/source.md` |
 | `kai-persona-deep` | 深度人设，绑本仓角色与指令分层 |
 | `principles` | 沟通与决策原则，是本仓的行为口径 |
 | `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |
@@ -140,9 +142,9 @@
 
 | 缺什么 | 用哪个替代 | 何时补 |
 |---|---|---|
-| `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，改回按名调用并把本条降级为备注 |
-| `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；若日后确需面向用户逐段教学，再评估引入 |
-| `grill-with-docs`（上游有、本仓决定不引入） | 纯转发壳：正文只有「调 `grilling` 与 `domain-modeling` 两次」，无自有规范；两件按名调用即覆盖同一功能，ADR 判定口径见 `docs/governance/domains/documentation/rules/001-adr-three-gates.md` | 不再补；上游若把转发壳升级成带自有规范的正本，再评估引入 |
+| `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，按 ADR-0068 判断是否收编并更新本条 |
+| `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；ADR-0068 已裁决维持不引入 |
+| `grill-with-docs`（上游有、本仓决定不引入） | 纯转发壳：正文只有「调 `grilling` 与 `domain-modeling` 两次」，无自有规范；两件按名调用即覆盖同一功能，ADR 判定口径见 `docs/governance/domains/documentation/rules/001-adr-three-gates.md` | 不再补；ADR-0068 已裁决维持不引入 |
 
 ## 七、入口双轨（2026-12-05 已收口）
 
@@ -170,12 +172,12 @@
 
 - `docs/skill-sources/sources.json` 的 `adopted` / `deltas` / `next_diff_due` 已退役，仅作历史索引；
   `scripts/source-check.py` 不再进 doctor 门。
-- ADR-0026（fork 通用方法）已被本裁决取代，保留原文作历史记录。
+- ADR-0026（fork 通用方法）与 ADR-0050（零副本指针式接入）已被 ADR-0068 取代，保留原文作历史记录。
 
 ## 九、为什么
 
-维护上游正文的拷贝 + 定期对账，成本高于收益；AI 直接读原版更准、更新更及时。
-本仓的价值在「剧本与方法论」，不在「镜像上游」。
+零副本指针式接入打包不完整、离线不可用、版本不由本仓钉住；全量收编把版本和离线可用性收回本仓。
+代价是维护面扩大，用两档维护与 `fork-drift` 对账控制漂移，不靠人记。
 
 ## 十、中央库其它上游件（非 matt 套件）
 

@@ -30,6 +30,32 @@ def read(path):
 def check(root):
     res = []
 
+    # 收编件按显式清单豁免：只认技能内 references/leaf-exempt.json 与
+    # emoji-exempt.json 的逐路径登记；全局阈值不变，别的技能不受影响。
+    leaf_exempt, emoji_exempt = set(), {}
+    ref_dir = os.path.join(root, "references")
+    for fn, target in (("leaf-exempt.json", leaf_exempt), ("emoji-exempt.json", emoji_exempt)):
+        p = os.path.join(ref_dir, fn)
+        if not os.path.isfile(p):
+            continue
+        try:
+            import json
+            with open(p, encoding="utf-8") as f:
+                cfg = json.load(f)
+            for item in cfg.get("items") or []:
+                path = str(item.get("path") or "")
+                if not path or not item.get("reason"):
+                    continue
+                full = os.path.join(root, *path.split("/"))
+                if not os.path.isfile(full):
+                    continue
+                if target is leaf_exempt:
+                    target.add(path)
+                else:
+                    target[(path, int(item.get("line", 0)))] = item["reason"]
+        except (OSError, ValueError, TypeError):
+            pass
+
     def add(name, ok, note=""):
         res.append((name, ok, note))
 
@@ -51,7 +77,8 @@ def check(root):
         for fn in sorted(os.listdir(d)):
             if fn.endswith(".md"):
                 n = len(read(os.path.join(d, fn)).splitlines())
-                if n > LIMIT_LEAF:
+                rel = "%s/%s" % (sub, fn)
+                if n > LIMIT_LEAF and rel not in leaf_exempt:
                     over.append("%s/%s(%d)" % (sub, fn, n))
     add("叶子文件 ≤%d 行" % LIMIT_LEAF, not over, ", ".join(over) if over else "全通")
 
@@ -64,7 +91,8 @@ def check(root):
             rel = os.path.relpath(p, root)
             for i, line in enumerate(read(p).splitlines(), 1):
                 if EMOJI.search(line):
-                    emoji.append("%s:%d" % (rel, i))
+                    if (rel.replace("\\", "/"), i) not in emoji_exempt:
+                        emoji.append("%s:%d" % (rel, i))
                 if ABS.search(line.strip()):
                     absol.append("%s:%d" % (rel, i))
                 if PLACEHOLDER.search(line) or (fn.endswith(".md") and TODO_MARK.search(line)):

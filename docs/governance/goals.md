@@ -30,9 +30,9 @@ AIGC:
 |---|---|---|---|---|---|
 | G-01 | kai-mode 作为唯一 home repo，其他项目一律按 kai-mode 规范开发 | `now` | 新项目经 `init-project.py` 落地率 100%；存量项目 `check-instance.py` 全绿 | 下一个新开项目走十二问＋双仓五题，不跳步 | 0051 |
 | G-02 | 中央仓瘦身：砍掉冗余束缚，常驻 token 与仓体持续下降 | `now` | 常驻 skill description 总量 ≤ 12KB；`boards/`、`manual/` 生成物不入 git | 先清零引用脚本与生成物入 git 两处，再复测 token 基线 | 0016 |
-| G-03 | 治理臂从靠自觉改为脚本判据 | `next` | 圣骑士、牧师各 ≥2 项能力有可机检门禁；doctor 全绿 | 按台账 P0 两项先上：处方 JSON、病历 JSONL（`skills/goals/references/arm-roadmap.md`） | 0044 |
-| G-04 | 目标本自身接入 doctor 门禁 | `later` | `check-goals.py` 注册进 doctor，7 项常驻为门 | 待 G-01/G-02 状态稳定后再挂 | — |
-| G-05 | 委托榜以 Skill 入库，委托方按统一格式书写 | `next` | `skills/goals` 过 `check-skill.py` 与 doctor；`check-entry.py` 正例全绿、反例判红 | 先立格式，再迁存量目标行 | — |
+| G-03 | 治理臂从靠自觉改为脚本判据 | `dropped` | 圣骑士、牧师各 ≥2 项能力有可机检门禁；doctor 全绿 | 按台账 P0 两项先上：处方 JSON、病历 JSONL（`skills/goals/references/arm-roadmap.md`） | 0044 |
+| G-04 | 目标本自身接入 doctor 门禁 | `dropped` | `check-goals.py` 注册进 doctor，7 项常驻为门 | 待 G-01/G-02 状态稳定后再挂 | — |
+| G-05 | 委托榜以 Skill 入库，委托方按统一格式书写 | `dropped` | `skills/goals` 过 `check-skill.py` 与 doctor；`check-entry.py` 正例全绿、反例判红 | 先立格式，再迁存量目标行 | — |
 | G-06 | 治理臂缓办能力登记在册，缓而不丢 | `later` | 台账每条带「为什么缓」与「重启条件」，无一漏记 | 待 G-03 首批上线后再议 | — |
 | G-07 | 白皮书六份正本立基：单 H1、统一元数据块、版本口径归一 | `next` | 六份 H1 各为 1；元数据块齐全；版本映射表成文 | 先补齐六份元数据块，再收 H1 与章号对照 | — |
 | G-08 | 规则收口：registry 与正文一一对应，ID 错名清零 | `next` | rules.json 条数等于规则正文份数；ID 错名 0 处 | 先处置五条无正文的 registry 条目 | 0044 |
@@ -49,11 +49,12 @@ AIGC:
 - G-01、G-02 来自团长既有明确要求（2026-12-09 偏好人设记忆、2026-12-16 仓体精简任务）。
 - G-03、G-04 由本轮规划推得，未逐条核准；团长否掉即改 `dropped` 并写理由。
 - G-05、G-06 由 2026-12-16 定调推得：委托方只交干净条目，正文与台账另住指针件。
-- G-04 已于 2026-12-17 落地：`check-goals.py` 接入 doctor（`goals` 项，7/7 绿）。
-- G-07 与 G-01、G-02 语义相邻但互不覆盖：G-01 管项目按 kai-mode 规范开发，G-02 管中央仓瘦身，G-07 只管六份正本的元数据与版本口径。
-- G-10 的载体清单不含 LICENSE：按 ADR-0064 D1 不建 LICENSE，依赖许可由仓根 `THIRD-PARTY-NOTICES.md` 承接。
+- G-07 与 G-01/G-02 语义相邻但互不覆盖：G-01 管项目按规范落地与唯一 home repo，G-02 管中央仓瘦身与 token/仓体下降，G-07 只管六份白皮书正本的元数据、单 H1 与版本口径归一（边界原文见 `docs/design/2026-12-16-框架重设计与端到端重构流程.md:282`）。
+- G-10 的仓根四件（DESIGN.md / SECURITY.md / CONTRIBUTING.md / CLAUDE.md）2026-12-17 施工期间落盘：首轮 `Test-Path` 均不在位，复核四件全在位；但 doctor `handoff-slots` 判红要求仓根不放这些文档，故状态仍为 `next`、待团长确认。清单不含 LICENSE，按 ADR-0064 D1 不建 LICENSE，依赖许可由仓根 `THIRD-PARTY-NOTICES.md` 承接。G-16 本轮白皮书查缺补漏（规则 005/006 改版、工作台令牌源定案、Phase 5 六项门禁映射、diagram-design 收编评估）因 60 行上限未新增，待团长定夺是否扩容后登记。
 
 ## 砍掉的理由
 
-（暂无。`dropped` 目标在此逐条记一行：ID＋为什么砍＋什么时候砍的。）
+- G-03/G-04/G-05 已落地改 `dropped`（2026-12-17）。G-03 P0 四项证据：`skills/paladin/scripts/check-prescription.py`＋`skills/paladin/tests/test_prescription.py`（处方 JSON 校验）；`skills/priest/scripts/preflight.py --prescription`＋`skills/priest/tests/test_preflight.py`（缺处方 rc=1）；`skills/priest/scripts/record.py`＋`skills/priest/tests/test_record.py`（病历 JSONL）；`scripts/text-debt.py summary`＋doctor `goals-ledger`（底账同源）。改前 doctor `goals-ledger` ok「底账 goals 计数与 goals.md 一致：15 条（later 6／next 7／now 2），59 行」，改后 ok「15 条（dropped 3／later 5／next 5／now 2），60 行」。证据清单见 `skills/goals/references/arm-roadmap.md` P0 表下 2026-12-17 落地段。
+- G-04 已落地改 `dropped`（2026-12-17）——`check-goals.py` 注册进 doctor（`scripts/doctorlib/checks_governance.py:148` 的 `check_goals`）。doctor 读数：`goals` ok「check-goals 7/7 项通过」；`python scripts/check-goals.py` 7/7、rc=0。
+- G-05 已落地改 `dropped`（2026-12-17）——`skills/goals` 按 Skill 入库（doctor `install-set-match` 在册、frontmatter/skill-spec 49 份全绿），`check-entry.py` 正例与 canonical rc=0；doctor 读数：`governance-assets` ok「agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／permission-denied 3／tool-failure 3）」。
 *（内容由AI生成，仅供参考）*

@@ -211,6 +211,8 @@ def render_skills(inner: str) -> str:
         out = inner + '\n<div id="skills-groups">' + table + "</div>"
     out = out.replace("41 份技能", "%d 个技能" % len(skills))
     out = out.replace("42 份技能", "%d 个技能" % len(skills))
+    out = re.sub(r"\b47 份技能\b", "%d 个技能" % len(skills), out)
+    out = re.sub(r"\b47 个技能\b", "%d 个技能" % len(skills), out)
     return out
 
 

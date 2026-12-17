@@ -8,6 +8,12 @@
 > **取数日期**：2026-12-17（版本号与许可值均为当日实测，未使用任何推断或包名猜测）。
 > 复审触发条件见 ADR-0064「后果」：依赖新增或版本变更、出现对外分发行为、仓内新增 vendored 第三方件。
 
+## 随件第三方技能（索引式登记，D4）
+
+| 件 | 版本 | 许可标识 | 取值出处 |
+|---|---|---|---|
+| `diagram-design`（上游 cathrynlavery/diagram-design，收编在 `skills/diagram-design`） | 2.6 | MIT | 上游 `SKILL.md` frontmatter `license: MIT` 与 `metadata.version: "2.6"`；基线 commit `1b8ff2d6461326b3631ee0aae9398c64b15185a2`（2026-12-17 实测）。随件 LICENSE 留上游原处，不搬运、不改写。 |
+
 ## 依赖清单（16 条，与 requirements.txt 逐条对齐）
 
 | 包名 | 清单版本 | 实装版本 | License 字段 | Classifier 许可分类 | License-File 计数 |

@@ -1,0 +1,110 @@
+{
+  "_note": "逐行表情豁免；只列 path+line；全局规则不变",
+  "items": [
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "line": 373,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "line": 374,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "line": 375,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "line": 376,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "line": 377,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 446,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 447,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 448,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 449,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 450,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 460,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 461,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 462,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "line": 464,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 462,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 463,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 464,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 465,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 466,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 467,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    },
+    {
+      "path": "references/type-process.md",
+      "line": 468,
+      "reason": "上游原文中的勾选标记，保留原文；逐行豁免"
+    }
+  ]
+}

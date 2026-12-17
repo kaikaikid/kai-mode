@@ -454,6 +454,16 @@ window.KAI_SKILLS = [
     "group": "执行内核",
     "plugin": "执行内核",
     "pluginId": "engine",
+    "skill": "diagram-design",
+    "oneLine": "按真实代码或需求画架构、流程、状态、数据、时序、看板等 54 类图，产出单文件 HTML/SVG/PNG；",
+    "trigger": "画图、架构图、架构增量图、流程图、ER、时序、图型选择、导出图片/PDF、导入 Mermaid/drawio、几何校验",
+    "command": "",
+    "version": "2.6.0"
+  },
+  {
+    "group": "执行内核",
+    "plugin": "执行内核",
+    "pluginId": "engine",
     "skill": "fleet",
     "oneLine": "执行内核：一张票一个 run，宿主子代理施工，门点验收。",
     "trigger": "由鲨鱼妹调用；说「开个 run」「跑起来」",

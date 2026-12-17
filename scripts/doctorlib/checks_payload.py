@@ -335,6 +335,23 @@ def chk_payload_budget(root: str, ms=None):
     import glob as _glob
 
     lines, over, total = [], [], 0
+    exempts = {}
+    exempt_path = os.path.join(root, "skills", "diagram-design", "references", "budget-exempt.json")
+    if os.path.isfile(exempt_path):
+        try:
+            with open(exempt_path, encoding="utf-8") as f:
+                cfg = json.load(f)
+            for item in cfg.get("items") or []:
+                rel = str(item.get("path") or "").replace("\\", "/")
+                full = os.path.join(root, *rel.split("/"))
+                if not rel.startswith("skills/diagram-design/") or not os.path.isfile(full):
+                    continue
+                import hashlib
+                digest = hashlib.sha256(open(full, "rb").read()).hexdigest()
+                if digest == item.get("sha256") and item.get("bytes") == os.path.getsize(full):
+                    exempts[rel] = item.get("reason") or "逐文件豁免"
+        except (OSError, ValueError):
+            exempts = {}
     for label, patterns, cap in BUDGETS:
         files = []
         for pat in patterns:
@@ -349,9 +366,14 @@ def chk_payload_budget(root: str, ms=None):
         top = max(sizes, key=sizes.get)
         size = sizes[top]
         rel = os.path.relpath(top, root).replace(os.sep, "/")
-        lines.append(f"{label} ≤{cap // 1024}KB：最大 {rel} {size / 1024:.1f}KB（{size * 100 // cap}%）")
-        if size > cap:
-            over.append(f"{rel} {size / 1024:.1f}KB > {cap // 1024}KB")
+        for fp, fsize in sorted(sizes.items(), key=lambda kv: -kv[1]):
+            fp_rel = os.path.relpath(fp, root).replace(os.sep, "/")
+            if fsize <= cap or fp_rel in exempts:
+                continue
+            over.append(f"{fp_rel} {fsize / 1024:.1f}KB > {cap // 1024}KB")
+            break
+        note = f"；逐文件豁免 {len(exempts)} 件（全局上限不变）" if exempts else ""
+        lines.append(f"{label} ≤{cap // 1024}KB：最大 {rel} {size / 1024:.1f}KB（{size * 100 // cap}%）{note}")
     if not lines:
         return "fail", "五层一层都没量到——量具覆盖为空＝这把尺是瞎的"
     if over:

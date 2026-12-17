@@ -1,0 +1,613 @@
+{
+  "_note": "diagram-design 收编逐行宿主 token 豁免：只列 path+line+token，不整目录放行；理由为上游原文保留。",
+  "items": [
+    {
+      "path": "skills/diagram-design/assets/example-nested-dark.html",
+      "line": 73,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-dark.html",
+      "line": 73,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-dark.html",
+      "line": 86,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-dark.html",
+      "line": 86,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-full.html",
+      "line": 54,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-full.html",
+      "line": 54,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-full.html",
+      "line": 67,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested-full.html",
+      "line": 67,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested.html",
+      "line": 73,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested.html",
+      "line": 73,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested.html",
+      "line": 86,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-nested.html",
+      "line": 86,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-dark.html",
+      "line": 6,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-dark.html",
+      "line": 59,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-dark.html",
+      "line": 62,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-full.html",
+      "line": 6,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-full.html",
+      "line": 37,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree-full.html",
+      "line": 43,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree.html",
+      "line": 6,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree.html",
+      "line": 59,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/assets/example-tree.html",
+      "line": 62,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 38,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 39,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 52,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 52,
+      "tokens": [
+        ".codex/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 87,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 89,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 154,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/doctor.md",
+      "line": 237,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 8,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 24,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 40,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 56,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 72,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 88,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 104,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 112,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 120,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 128,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 136,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 144,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 152,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 160,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 168,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 176,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 184,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 192,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 200,
+      "tokens": [
+        ".codex/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 208,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 216,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 224,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 232,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 240,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 248,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 264,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 272,
+      "tokens": [
+        "OpenCode"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 280,
+      "tokens": [
+        ".opencode/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 288,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 296,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 304,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 320,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 328,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/host-exempt.json",
+      "line": 336,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 225,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 227,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 227,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 228,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 235,
+      "tokens": [
+        "OpenCode"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 237,
+      "tokens": [
+        ".opencode/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 250,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 257,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 258,
+      "tokens": [
+        ".claude/"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/references/onboarding.md",
+      "line": 258,
+      "tokens": [
+        "~/.claude"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/scripts/mcp_server.py",
+      "line": 4,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/scripts/report_issue.py",
+      "line": 432,
+      "tokens": [
+        "Claude Code"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    },
+    {
+      "path": "skills/diagram-design/scripts/report_issue.py",
+      "line": 432,
+      "tokens": [
+        "Codex"
+      ],
+      "reason": "上游原文示例/诊断说明中的宿主名与点目录；收编保留原文，逐行登记，不进本仓 adapters 口径"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "_note": "逐文件叶子行数豁免；只对 diagram-design 生效；全局 80 行不变",
+  "items": [
+    {
+      "path": "references/animation.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/doctor.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/export-registry.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/export.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/import-drawio.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/import-excalidraw.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/import-mermaid.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/import-plantuml.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/layout-budget.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/onboarding.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/output-spec.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/primitive-icons.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/primitives-core.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/profiles.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/semantic-patterns.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/style-guide.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-architecture-delta.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-architecture.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-axonometric-plan.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-bar.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-data-flow.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-dependency.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-dp-integration.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-dp-security-matrix.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-exploded.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-git-graph.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-high-level.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-it-state.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-line.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-loop.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-medallion.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-polar.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-procedure-chart.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-process.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-quadrant.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-radar.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-scatter.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-schedule-network.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-sequence.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-service-blueprint.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-steps.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    },
+    {
+      "path": "references/type-treemap.md",
+      "reason": "上游规格型参考原文，团长 2026-12-17 裁定保留不拆；逐文件豁免，全局 80 行阈值不变"
+    }
+  ]
+}

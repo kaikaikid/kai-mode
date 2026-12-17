@@ -42,3 +42,13 @@
 ## 结论
 
 **可行走 derive，不需要两套并行。** 冲突只有 lilac/accent 一处语义错位，其余皆可映射。下一步（第 1 批迁移前）先落 derive 脚本与映射表，主人拍板 accent 取色后执行。
+
+## 2026-12-17 定案（覆盖上文待拍板项）
+
+现状实测：工作台已经锁定自己的 `--wb-*` 一套，住在 `src/workbench-astryx/src/global.css`，与 `ui/tokens.css` 并存。本节定案如下，不再留两套无口径并行：
+
+1. `ui/tokens.css` 仍是手册、看板与文档面的唯一语义令牌源（规则 `ui-tokens-001` 不变）。
+2. 工作台的 `--wb-*` 登记为**受控派生副本**，只许在 `src/workbench-astryx` 内使用，不向外扩散。派生口径：同语义值必须与 `ui/tokens.css` 逐值一致（实测 paper/card/soft/ink/ink-72/ink-55/ink-42/line/olive/wine/lilac 及字号与间距档均一致）；唯一登记例外是 accent：ui 侧 `--ochre #BE9344` 对比度不足，工作台用加深后的 `#96702A`（`--wb-accent`），`--wb-accent-soft` 由其派生。
+3. 语义角色名对 diagram-design 的 11 个角色（paper/paper-2/ink/ink-strong/muted/soft/rule/rule-solid/accent/accent-tint/link）的映射与暗色值来源，登记在仓根 `DESIGN.md` 的「令牌唯一源」一节；本文件不复制该表。
+4. 机检口径：doctor 的 `ui-single-source`、`ui-dangling-tokens`、`ui-scale`、`board-tokens-sync` 继续守各自面；`--wb-*` 与 `ui/tokens.css` 的逐值比对脚本未落之前，本定案只算登记口径，不宣称已有机检。
+5. 已知不一致（本轮只登记、不改工作台）：`src/workbench-astryx/DESIGN.md` 的令牌表仍写 `#F1F1F1`、薄荷主卡等旧值，与 `src/workbench-astryx/src/global.css` 实测值（`--wb-paper #ffffff`、`--wb-card #f2f2f0`、`--wb-accent #96702a`）不一致，待工作台会话同步该表。

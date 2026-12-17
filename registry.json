@@ -595,6 +595,17 @@
       "plugin": "core",
       "version": "1.0.0",
       "since": "0.58.0"
+    },
+    {
+      "name": "diagram-design",
+      "path": "skills/diagram-design",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "按 54 种图型渲染与校验自包含 HTML/SVG/PNG 图；语义角色沿用上游 11 个，值由本仓 profile 绑定；不采集代码证据。",
+      "plugin": "engine",
+      "version": "2.6.0",
+      "since": "0.8.0"
     }
   ]
 }

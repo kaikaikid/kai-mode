@@ -341,5 +341,12 @@
     "version": "1.0.0",
     "plugin": "core",
     "sha": "0f8d806e71d6"
+  },
+  {
+    "id": "diagram-design",
+    "path": "skills/diagram-design",
+    "version": "2.6.0",
+    "plugin": "engine",
+    "sha": "2cf598cec973"
   }
 ]

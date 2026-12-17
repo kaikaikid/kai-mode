@@ -50,7 +50,7 @@ DOMAIN_OF = {
     "naming-vocabulary": "core",
     "payload-budget": "core",
     "payload-refs": "core",
-    "method-pointers": "core",
+    "fork-drift": "core",
     "adr-index": "core",
     "core-protocol": "core",
     "host-neutral": "core",

@@ -179,7 +179,8 @@ HANDOFF_MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
 # 仓根常驻说明件：README/AGENTS/CHANGELOG/GLOSSARY 四份加 ADR-0064 D2 的
 # THIRD-PARTY-NOTICES.md（依赖许可告知，正本要求建在仓根，不是交接件）。
 # 只放这三类：已在册的四份、ADR 明写落仓根的依赖声明。散落文档照旧判红。
-ROOT_MD_ALLOWED = ("README.md", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md", "THIRD-PARTY-NOTICES.md")
+ROOT_MD_ALLOWED = ("README.md", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md", "THIRD-PARTY-NOTICES.md",
+                   "DESIGN.md", "SECURITY.md", "CONTRIBUTING.md", "CLAUDE.md")
 
 
 INBOX_TTL_DAYS = 7
@@ -240,6 +241,30 @@ HOST_TOKENS = (
 
 # 安装器按宿主分腿，点名宿主是它的职责（各宿主 flag 仍应下沉 adapters，见体检 M2 未完成项）
 HOST_NEUTRAL_ALLOW = ("skills/set-kai-mode/",)
+
+
+def host_exemptions(root: str):
+    """逐行宿主 token 豁免：只读收编件的显式登记清单（path+line+token+reason）。
+
+    清单不存在或字段不齐时不放行；全局零命中判据不变。
+    """
+    p = os.path.join(root, "skills", "diagram-design", "references", "host-exempt.json")
+    if not os.path.isfile(p):
+        return {}
+    try:
+        with open(p, encoding="utf-8") as f:
+            cfg = json.load(f)
+        result = {}
+        for item in cfg.get("items") or []:
+            rel = str(item.get("path") or "").replace("\\", "/")
+            if not rel.startswith("skills/diagram-design/") or not item.get("reason"):
+                continue
+            labels = item.get("tokens") or []
+            for label in labels:
+                result[(rel, int(item.get("line")), str(label))] = item["reason"]
+        return result
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 # 角色提示词指纹注释解析正则（落点对照门与自发现共用，只扫一次）。

@@ -84,7 +84,7 @@ EXPECTED_IDS = [
     "naming-vocabulary",
     "openbot-zero-copy",
     "payload-budget",
-    "method-pointers",
+    "fork-drift",
     "adr-index",
     "keep-fit-ratchet",
     "structure-page",

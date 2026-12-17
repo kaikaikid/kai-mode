@@ -75,9 +75,10 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "91b1d181e3021444e3f8fe87ba57648a56ed8cb17a74c161c3487fb1cc0350e8",
+      "digest": "14fe8f142e68b1e510fef46bc8c28a09d26a447204690d78a236561e32d82f70",
       "skills": {
         "cast-route": "0.1.0",
+        "diagram-design": "2.6.0",
         "fleet": "0.9.1",
         "live-diagram-evidence": "1.2.0",
         "pk": "0.1.2"

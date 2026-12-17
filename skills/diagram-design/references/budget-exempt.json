@@ -1,0 +1,11 @@
+{
+  "_note": "单文件豁免：全局上限仍 65,536 字节，不因本表放宽；只列本文件，逐条可对账。",
+  "items": [
+    {
+      "path": "skills/diagram-design/references/primitive-icons.md",
+      "bytes": 105941,
+      "sha256": "ea768a2b2f169ff3cd98ed41da9ad3a30ed92374bc2da44a8ba83f1f3d453c43",
+      "reason": "上游图标规格原文，团长 2026-12-17 裁定不拆分；逐文件豁免，不对目录放行。"
+    }
+  ]
+}

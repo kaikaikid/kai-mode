@@ -1,8 +1,8 @@
 // 自动生成：node scripts/gen-data.mjs；不要手改。
-// 真源：registry.json（skills 49 / plugins 7）＋ ui/pages.json（13 个导航项）
+// 真源：registry.json（skills 50 / plugins 7）＋ ui/pages.json（13 个导航项）
 export const DATA = {
-  "generatedAt": "2026-12-17T03:28:26.729Z",
-  "skills": 49,
+  "generatedAt": "2026-12-17T05:42:25.016Z",
+  "skills": 50,
   "plugins": 7,
   "tierCounts": {
     "core": 27,
@@ -10,7 +10,7 @@ export const DATA = {
     "intake": 1,
     "ops": 2,
     "studio": 13,
-    "engine": 4,
+    "engine": 5,
     "dna": 1
   },
   "pluginsDetail": [
@@ -33,7 +33,7 @@ export const DATA = {
       "displayName": "执行内核",
       "description": "一个 issue 一个 run：主会话规划与验收，宿主原生子代理执行；含自有方法件 pk、活证据图表；通用方法按名用宿主中央库原版。",
       "version": "0.8.0",
-      "count": 4
+      "count": 5
     },
     {
       "name": "ops",
@@ -258,6 +258,7 @@ export const DATA = {
     "cast-route",
     "design-critique",
     "design-handoff",
+    "diagram-design",
     "director",
     "dna-flywheel",
     "dream",
@@ -310,7 +311,7 @@ export const DATA = {
   ],
   "installProfiles": {
     "core": 19,
-    "full": 44
+    "full": 45
   }
 } as const;
 export type NavGroup = (typeof DATA.nav)[number];

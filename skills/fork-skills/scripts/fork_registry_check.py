@@ -21,7 +21,7 @@ def check(repo: Path, skill: str) -> list[tuple[str, bool, str]]:
     rows.append(("source.md 存在", source.is_file(), str(source)))
     text = source.read_text(encoding="utf-8") if source.is_file() else ""
     for label, pattern in (
-        ("上游 repo+路径", r"mattpocock|kaikaikid|github"),
+        ("上游 repo+路径", r"mattpocock|kaikaikid|cathrynlavery|github|cursor/plugins"),
         ("基线 commit", r"\bcommit\b|[0-9a-f]{40}"),
         ("基线 hash", r"\bhash\b|[0-9a-f]{64}"),
         ("差异表", r"差异|deltas"),

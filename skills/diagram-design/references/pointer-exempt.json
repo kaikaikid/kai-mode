@@ -1,0 +1,320 @@
+{
+  "_note": "repo-only 指针显式豁免：只收 skills/diagram-design 子目录，不收上游 repo 根；逐路径列名。",
+  "items": [
+    {
+      "path": ".claude-plugin/plugin.json",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根插件/CI/宿主配置，不属于收编技能面"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根插件/CI/宿主配置，不属于收编技能面"
+    },
+    {
+      "path": ".pi/settings.json",
+      "source": "references/onboarding.md",
+      "reason": "上游 repo 根插件/CI/宿主配置，不属于收编技能面"
+    },
+    {
+      "path": "commands/doctor.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/export-diagram.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/import-drawio.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/import-excalidraw.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/import-mermaid.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/import-plantuml.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "commands/profile.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/doctor.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/export-diagram.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/import-excalidraw.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/import-mermaid.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/import-plantuml.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "prompts/profile.md",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根宿主命令/提示模板，非技能目录随装件；不收 repo 根机器面"
+    },
+    {
+      "path": "scripts/build-axonometric-plan-examples.py",
+      "source": "references/type-axonometric-plan.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/build-exploded-examples.py",
+      "source": "references/type-exploded.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/build-procedure-chart-examples.py",
+      "source": "references/type-procedure-chart.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/lint-skin-baseline.txt",
+      "source": "references/type-high-level.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/lint-skin.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-arc-diagram.py",
+      "source": "references/type-dependency.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-beeswarm.py",
+      "source": "references/type-scatter.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-box-plot.py",
+      "source": "references/type-scatter.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-bump.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-dumbbell.py",
+      "source": "references/type-bar.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-marimekko.py",
+      "source": "references/type-treemap.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-ridgeline.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-service-blueprint.py",
+      "source": "references/type-service-blueprint.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/test-verify-waterfall.py",
+      "source": "references/type-waterfall.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-arc-diagram.py",
+      "source": "references/type-dependency.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-architecture-containment.py",
+      "source": "references/type-architecture.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-axonometric-plan.py",
+      "source": "references/type-axonometric-plan.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-beeswarm.py",
+      "source": "references/type-scatter.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-block-registry.py",
+      "source": "references/export-registry.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-box-plot.py",
+      "source": "references/type-scatter.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-bubble.py",
+      "source": "references/type-scatter.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-bump.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-contrast.py",
+      "source": "references/style-guide.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-docs-sync.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-drawio-import.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-dumbbell.py",
+      "source": "references/type-bar.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-event-modeling.py",
+      "source": "references/type-event-modeling.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-excalidraw-import.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-exploded.py",
+      "source": "references/animation.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-heatmap.py",
+      "source": "references/type-heatmap.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-marimekko.py",
+      "source": "references/type-treemap.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-mermaid-import.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-motion.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-plantuml-import.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-plugin-package.py",
+      "source": "references/doctor.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-procedure-chart.py",
+      "source": "references/type-procedure-chart.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-requirement-traceability.py",
+      "source": "references/type-requirement-traceability.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-ridgeline.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-sbgn.py",
+      "source": "references/type-sbgn.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-schedule-network.py",
+      "source": "references/type-schedule-network.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-service-blueprint.py",
+      "source": "references/type-service-blueprint.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-skin-polarity.py",
+      "source": "references/type-treemap.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-slopegraph.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-streamgraph.py",
+      "source": "references/type-line.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-treemap.py",
+      "source": "references/type-treemap.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-unit-grid.py",
+      "source": "references/type-unit-grid.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    },
+    {
+      "path": "scripts/verify-waterfall.py",
+      "source": "references/type-waterfall.md",
+      "reason": "上游 repo 根校验器/测试，非技能目录随装件；收编面只含 skills/diagram-design 子目录"
+    }
+  ]
+}
