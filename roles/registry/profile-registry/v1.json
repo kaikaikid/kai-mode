@@ -132,7 +132,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "727339efa6e41685d7d2d526400bc56e7f1a0efa462ab899fde1899d46b72279",
+      "role_instruction_sha256": "0c7ecc40eca63e1083c4a82d55352bc9516816d73c390d027db7581180a2fef8",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -145,7 +145,7 @@
       "skills": [
         "card-output",
         "principles",
-        "kai-handoff",
+        "handoff",
         "lead-artist",
         "lead-writer",
         "director",
@@ -189,7 +189,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "10dd3c7f64a82381f7d7b91becc567a51201cc0f25b21f5d8e39aa0983e5be7f",
+      "role_instruction_sha256": "39892d1f1c3b1f3a57aeff50a765ce31d5952de053395ba8f0c1cabb98bf1294",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
@@ -203,7 +203,7 @@
       "skills": [
         "card-output",
         "principles",
-        "kai-handoff",
+        "handoff",
         "gold",
         "staff",
         "fleet",
@@ -244,7 +244,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "762b003daceea32b09b8ecefaa510ba0d24ec725a35b0a947c0747c52e72a237",
+      "role_instruction_sha256": "2f78cf4aa3eb97981ffeb0859f7a7bedb0561386fe07bc926765b0a8a1a857dc",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -258,7 +258,7 @@
       "skills": [
         "card-output",
         "principles",
-        "kai-handoff",
+        "handoff",
         "gold",
         "staff",
         "fleet",
@@ -301,7 +301,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "0bd8d98ac14ff9a9fb83e342023f45548539b282feb74c439b1b346d1374b7d2",
+      "role_instruction_sha256": "24a7516e1db330e875700e97e861f7bc599378a56c80b6c55c3bed73efec7ca4",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",
@@ -314,7 +314,7 @@
       "skills": [
         "card-output",
         "principles",
-        "kai-handoff",
+        "handoff",
         "BOOK",
         "kai-persona-deep",
         "elite-team-intake",
@@ -361,7 +361,7 @@
       "skills": [
         "card-output",
         "principles",
-        "kai-handoff",
+        "handoff",
         "runbook",
         "incident-response"
       ],

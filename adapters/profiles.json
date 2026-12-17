@@ -34,7 +34,7 @@
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。"
       },
       "skills": [
-        "card-output", "principles", "kai-handoff", "BOOK", "kai-persona-deep",
+        "card-output", "principles", "handoff", "BOOK", "kai-persona-deep",
         "elite-team-intake", "staff", "gold", "board", "kai-boom-idea-log"
       ],
       "memory": {
@@ -66,7 +66,7 @@
         "note": "项目内读写与执行；跨项目操作需明确授权。"
       },
       "skills": [
-        "card-output", "principles", "kai-handoff", "gold", "staff", "fleet",
+        "card-output", "principles", "handoff", "gold", "staff", "fleet",
         "how", "why", "sharpen", "board"
       ],
       "memory": {
@@ -98,7 +98,7 @@
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。"
       },
       "skills": [
-        "card-output", "principles", "kai-handoff", "gold", "staff", "fleet",
+        "card-output", "principles", "handoff", "gold", "staff", "fleet",
         "harness-audit", "set-kai-mode", "upgrade-kai-mode", "kai-mode-sync",
         "how", "why", "sharpen"
       ],
@@ -131,7 +131,7 @@
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。"
       },
       "skills": [
-        "card-output", "principles", "kai-handoff",
+        "card-output", "principles", "handoff",
         "lead-artist", "lead-writer", "director", "producer", "marketing",
         "design-critique", "design-handoff", "prototype-demo", "alt-text",
         "accessibility-audit", "dna-flywheel"
@@ -165,7 +165,7 @@
         "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。"
       },
       "skills": [
-        "card-output", "principles", "kai-handoff", "runbook", "incident-response"
+        "card-output", "principles", "handoff", "runbook", "incident-response"
       ],
       "memory": {
         "read": ["agent-30bc9422"],

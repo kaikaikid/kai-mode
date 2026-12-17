@@ -23,7 +23,7 @@
 | 想清楚模块边界 | `codebase-design` | 深模块词汇只用于讨论；仓内分层口径以 GLOSSARY 为准，不另造契约 |
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
-| 有文档在手要盘问计划 | `grill-with-docs` | 本仓不引入（见第六节缺件登记）；改用 `grilling` 一次一问 ＋ `domain-modeling` 落 ADR 与术语两件 |
+| 有文档在手要盘问计划 | `grill-with-docs` | 本仓不引入（见第六节缺件登记）；改用本仓自有件盘问 ＋ `domain-modeling` 落 ADR 与术语两件 |
 | 有 spec 要落码 | `implement` | 验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
@@ -45,8 +45,8 @@
 | 想干什么 | 按名用哪个上游原版 | 本仓要补的一句约束 |
 |---|---|---|
 | 计划 / 设计要被打穿 | `grill-me` | 盘问前先说清要盘的判断点，不空转对答 |
-| 想压力测试自己的思路 | `grilling` | **一次只问一个问题**，该题必须带 2–4 个互斥候选选项、恰好一个标推荐并排首位，并以宿主原生单选表单弹出（Marvis 走 `ask_user`，Claude Code 走 `AskUserQuestion`），且表单**保留自由文字输入口**（末项「以上都不对，我自己说」或原生 Other，供用户自己补充想法，不许做成纯选项三选一）；能从文件／环境查到的事实自己查，只把真取舍问用户；禁一轮列整个 frontier、禁只发纯文字问题不给选项；与 `grill-me` 择一，不连用两轮（`gold` §1 三级校准·第二级） |
-| 会话要交给下一个 agent | `handoff` | 交接件落 `handoff/10-session`，槽位与命名走 `skills/kai-handoff` |
+| 想压力测试自己的思路 | `grill-me`（上游） | 本仓盘问走第五节自有件；「怎么问」的判据住 `skills/principles/SKILL.md` §拷问一次一问，本表不复述；与 `grill-me` 择一，不连用两轮（`gold` §1 三级校准·第二级） |
+| 会话要交给下一个 agent | 本仓交接件 | 现在指本仓自有件 `skills/handoff`（见第五节）：交接件落**任务所在仓**的 `handoff/`，不在框架仓另存第二份；槽位与命名走该技能 |
 | 确认「我听到的是不是你要的」 | `in-your-own-words` | 复述 2–3 行：目标＋实际问题／预期结果／我看到的理解偏差；默认开，简单任务过了第一级直接进 §2 不访谈（`gold` §1 三级校准·第一级） |
 | 讲个新技能 / 新概念 | `teach` | 本仓不引入（见第五节缺件登记）；要学写技能的用 `writing-for-agents` |
 | 有个决定自己答不了 | `to-questionnaire` | 问卷落 `handoff/50-comms`；问卷不代替裁决 |
@@ -95,7 +95,8 @@
 | `why` | 只读溯源，同上 |
 | `sharpen` | 开工前锐化，同上 |
 | `harness-audit` | 语义审计，量的是本仓门禁与剧本一致性 |
-| `kai-handoff` | 交接件的槽位 / 命名 / frontmatter 契约，本仓独有 |
+| `handoff` | 上游 `handoff` 已 fork 为本仓自有件，沿用原名不加前缀；交接件的槽位 / 命名 / frontmatter 契约与「存任务所在仓」规范本仓独有 |
+| `grilling` | 上游 `grilling` 已 fork 为本仓自有件，沿用原名不加前缀；盘问方法微调为宿主默认选项卡口径，行为判据指 `principles`；Magpie 同名上游条目已撤，版本由本仓自管 |
 | `kai-persona-deep` | 深度人设，绑本仓角色与指令分层 |
 | `principles` | 沟通与决策原则，是本仓的行为口径 |
 | `set-kai-mode` | 初始化与装机入口（含 magpie-sync 正本） |

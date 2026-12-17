@@ -159,7 +159,7 @@
           "command": "/hunter"
         },
         {
-          "skill": "kai-handoff",
+          "skill": "handoff",
           "oneLine": "把当前会话压成一份交接文档，下一棒能接着跑。",
           "trigger": "/handoff；说「写交接」",
           "command": "/handoff"

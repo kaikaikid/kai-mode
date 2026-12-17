@@ -48,7 +48,17 @@ window.KAI_SKILLS = [
     "oneLine": "酒馆自动接单：用户只说需求时，常驻助理在本人职权边界内理解、分诊、读唯一家、按宿主原生能力转接或执行、收口；",
     "trigger": "需求、要做、开工、帮我弄、自己判断、自动接单",
     "command": "",
-    "version": "1.0.1"
+    "version": "1.0.2"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "fork-skills",
+    "oneLine": "把上游 skill 按统一规范 fork 成 kai-mode 自有件，提供只读漂移对账；",
+    "trigger": "「fork 技能」「收编上游技能」「按 fork-skills 收编」「对账 fork 漂移」「检查上游 skill 有没有更新」",
+    "command": "",
+    "version": "0.1.1"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -68,7 +78,27 @@ window.KAI_SKILLS = [
     "oneLine": "鲨鱼妹的方法正文与默认入口：接单、判断、清场、施工、发货、回报。",
     "trigger": "默认入口；/gold；说「开工」「发货」「清理脏文件」",
     "command": "/gold",
-    "version": "0.9.4"
+    "version": "0.9.5"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "grilling",
+    "oneLine": "盘问用户：一次一个问题，用宿主默认选项卡给 2–4 个互斥选项、一个推荐排首位、自由输入口常在；",
+    "trigger": "grill、拷问、盘问、追问到底、帮我把这个想法问清楚",
+    "command": "",
+    "version": "1.0.0"
+  },
+  {
+    "group": "酒馆冒险团与安装",
+    "plugin": "酒馆冒险团与安装",
+    "pluginId": "core",
+    "skill": "handoff",
+    "oneLine": "把当前会话压成一份交接文档，下一棒能接着跑。",
+    "trigger": "/handoff；说「写交接」",
+    "command": "/handoff",
+    "version": "0.3.7"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -99,16 +129,6 @@ window.KAI_SKILLS = [
     "trigger": "—",
     "command": "/hunter",
     "version": "0.2.0"
-  },
-  {
-    "group": "酒馆冒险团与安装",
-    "plugin": "酒馆冒险团与安装",
-    "pluginId": "core",
-    "skill": "kai-handoff",
-    "oneLine": "把当前会话压成一份交接文档，下一棒能接着跑。",
-    "trigger": "/handoff；说「写交接」",
-    "command": "/handoff",
-    "version": "0.3.6"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -148,7 +168,7 @@ window.KAI_SKILLS = [
     "oneLine": "圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。",
     "trigger": "—",
     "command": "/paladin",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   {
     "group": "酒馆冒险团与安装",
@@ -158,14 +178,14 @@ window.KAI_SKILLS = [
     "oneLine": "牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。",
     "trigger": "—",
     "command": "",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   {
     "group": "酒馆冒险团与安装",
     "plugin": "酒馆冒险团与安装",
     "pluginId": "core",
     "skill": "principles",
-    "oneLine": "七条原则合集：一次一问、只问可见与红线、能测就别问、一个语义一个家、缺件登记、仪式随规模、输出挑载体。",
+    "oneLine": "七条沟通与决策原则的正本：怎么提问、该不该问、能测就别问、判据怎么安家、缺件怎么登记。",
     "trigger": "自动带入",
     "command": "",
     "version": "1.2.0"

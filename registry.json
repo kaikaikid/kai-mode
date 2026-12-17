@@ -201,14 +201,14 @@
       "since": "1.4.0"
     },
     {
-      "name": "kai-handoff",
-      "path": "skills/kai-handoff",
+      "name": "handoff",
+      "path": "skills/handoff",
       "kind": "framework",
       "scope": "global",
       "install": "auto",
-      "summary": "kai-handoff",
+      "summary": "handoff",
       "plugin": "core",
-      "version": "1.4.0",
+      "version": "0.3.7",
       "since": "1.4.0"
     },
     {
@@ -232,6 +232,17 @@
       "plugin": "core",
       "version": "1.4.0",
       "since": "1.4.0"
+    },
+    {
+      "name": "grilling",
+      "path": "skills/grilling",
+      "kind": "framework",
+      "scope": "global",
+      "install": "auto",
+      "summary": "盘问：一次一问，用宿主默认选项卡带 2–4 个互斥选项、一个推荐和自由输入口，直到前沿清空；与 grill-me 择一。",
+      "plugin": "core",
+      "version": "1.0.0",
+      "since": "1.0.0"
     },
     {
       "name": "set-kai-mode",
@@ -529,6 +540,17 @@
       "plugin": "dna",
       "version": "0.1.0",
       "since": "0.1.0"
+    },
+    {
+      "name": "fork-skills",
+      "path": "skills/fork-skills",
+      "kind": "framework",
+      "scope": "global",
+      "install": "manual",
+      "summary": "技能收编：把上游 skill 按统一规范 fork 成 kai-mode 自有件，留源记录与差异表，check 只报告不自动合并。",
+      "plugin": "core",
+      "version": "0.1.1",
+      "since": "1.8.0"
     },
     {
       "name": "card-output",

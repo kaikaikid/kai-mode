@@ -16,6 +16,8 @@
 | 写 SKILL／AGENTS 文档 | `writing-for-agents` | `docs/skill-layout.md` |
 | 安全专项 | `security-review`（中央库缺件时登记） | 只读审查与报告契约 |
 
+`grilling` 是历史 dropped 条目里后来明确 fork 的例外：现为本仓自有件 `skills/grilling`，沿用原名；方法步骤读该件，行为判据归 `skills/principles/SKILL.md` §拷问一次一问，上游记录与差异表见 `skills/grilling/references/source.md`。Magpie 同名上游条目已撤，不再按名从中央库调用。
+
 本仓不再携带这些方法的正文，也不再随装 `kai-*` 拷贝；宿主中央库没有就按缺件登记。
 
 ## 历史

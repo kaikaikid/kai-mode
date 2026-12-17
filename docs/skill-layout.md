@@ -89,7 +89,7 @@ updated: <YYYY-MM-DD>
 
 **技能名一律 kebab-case 英文**（规范硬性：小写字母数字 + 连字符，等于目录名）；
 **中文激活词保留在两处**：`description` 的「触发」行 + `metadata.alias`。
-例：`name: kai-handoff` ＋ `alias: 交接文档` ＋ 触发 `/kai-handoff`／「写交接」——口令多了中文入口，目录仍合规。
+例：`name: handoff` ＋ `alias: 交接文档` ＋ 触发 `/handoff`／「写交接」——口令多了中文入口，目录仍合规。
 
 ## 4. 正文风格
 

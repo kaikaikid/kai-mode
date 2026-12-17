@@ -87,7 +87,7 @@ handoff/<槽>/<YYYY-MM>/YYYY-MM-DD-<票号|slug>-<类型>.md
 ## 6. 命令（框架仓自用，不随项目安装）
 
 框架仓里跑的是 `doctor` 的 `handoff-slots` 项与 `scripts/handoff-board.py`；用户项目没有 `doctor`，
-看板脚本用 `kai-handoff` 技能目录下的 `scripts/handoff-board.py`，或按 §2／§3 手写卡片。
+看板脚本用 `handoff` 技能目录下的 `scripts/handoff-board.py`，或按 §2／§3 手写卡片。
 
 ## 7. 门禁覆盖（框架仓 doctor 的 `handoff-slots` 项）
 

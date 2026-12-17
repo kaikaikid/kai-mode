@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "ace9a127bbff"
+    "sha": "bf062e1472b0"
   },
   {
     "id": "warrior",
@@ -81,7 +81,7 @@
     "path": "skills/sharpen",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "7ee993c635e8"
+    "sha": "82f444ef75c5"
   },
   {
     "id": "harness-audit",
@@ -91,11 +91,11 @@
     "sha": "3d48c08fe22e"
   },
   {
-    "id": "kai-handoff",
-    "path": "skills/kai-handoff",
-    "version": "1.4.0",
+    "id": "handoff",
+    "path": "skills/handoff",
+    "version": "0.3.7",
     "plugin": "core",
-    "sha": "3a652d049f57"
+    "sha": "61dc445dba94"
   },
   {
     "id": "kai-persona-deep",
@@ -109,7 +109,14 @@
     "path": "skills/principles",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "7e442da0a2f5"
+    "sha": "6ca96c551a9a"
+  },
+  {
+    "id": "grilling",
+    "path": "skills/grilling",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "bf3562376f17"
   },
   {
     "id": "set-kai-mode",
@@ -123,7 +130,7 @@
     "path": "skills/staff",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "c2154f8d63c7"
+    "sha": "22304b82cefb"
   },
   {
     "id": "upgrade-kai-mode",
@@ -299,6 +306,13 @@
     "version": "0.1.0",
     "plugin": "dna",
     "sha": "0528949e7749"
+  },
+  {
+    "id": "fork-skills",
+    "path": "skills/fork-skills",
+    "version": "0.1.1",
+    "plugin": "core",
+    "sha": "bde5bfb8758d"
   },
   {
     "id": "card-output",

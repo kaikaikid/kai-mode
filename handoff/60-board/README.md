@@ -27,7 +27,7 @@ open/  →  claimed/  →  done/  →  archive/YYYY-MM/
 
 ## 3. 命令（全部走脚本，别手搬文件）
 
-脚本随 `kai-handoff` 技能安装：`python <本技能目录>/scripts/handoff-board.py …`
+脚本随 `handoff` 技能安装：`python <本技能目录>/scripts/handoff-board.py …`
 （框架仓内可走兼容入口 `python scripts/handoff-board.py`）。没有脚本时按 §2 的格式手写卡片。
 
 ```bash

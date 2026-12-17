@@ -2,122 +2,132 @@
   "ok": true,
   "source": "boards\\kai-mode\\board.db",
   "configSource": "boards\\kai-mode\\board.config.json",
-  "degraded": "board.json 解析失败：[Errno 13] Permission denied: 'D:\\\\kaikaikid\\\\tools\\\\kai-mode\\\\boards\\\\kai-mode\\\\board.json'",
-  "total": 32,
-  "openTotal": 12,
-  "closedTotal": 20,
+  "degraded": "",
+  "total": 58,
+  "openTotal": 35,
+  "closedTotal": 23,
   "lanes": [
     {
       "key": "queued",
       "label": "排队",
-      "count": 11,
+      "count": 28,
       "cards": [
         {
-          "no": "（无票号）",
-          "title": "T0 对账登记：3 个已落提交补记来源与结论",
-          "owner": "archivist",
+          "no": "#56",
+          "title": "docs/skill-layout.md 补布局迁移三节（ADR-0066 落地）",
+          "owner": "writer",
           "stage": "排队",
-          "updated": "2026-12-12 01:39",
+          "updated": "2026-12-16 20:04",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#58",
+          "title": "交接件事实认定修正：P-01 建议复位、第四节两处稻草人、读数时序",
+          "owner": "writer",
+          "stage": "排队",
+          "updated": "2026-12-16 20:04",
           "url": "",
           "why": "",
           "open": true
         },
         {
           "no": "（无票号）",
-          "title": "T1 任务看板发布为 magpie artifact",
+          "title": "六份正本按八字段补 frontmatter 元数据块",
           "owner": "engineer",
           "stage": "排队",
-          "updated": "2026-12-12 01:39",
+          "updated": "2026-12-16 15:41",
           "url": "",
           "why": "",
           "open": true
         },
         {
           "no": "（无票号）",
-          "title": "T2 术语表清退：98 行退役标记三分类",
-          "owner": "archivist",
-          "stage": "排队",
-          "updated": "2026-12-12 01:39",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "T3 四域补 AI 行业通用触发词",
-          "owner": "architect",
-          "stage": "排队",
-          "updated": "2026-12-12 01:39",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "T4 七场景落地 roles/scenes",
-          "owner": "architect",
-          "stage": "排队",
-          "updated": "2026-12-12 01:39",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "T5 审查接入 open-code-review MCP",
-          "owner": "reviewer",
-          "stage": "排队",
-          "updated": "2026-12-12 01:39",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "T6 四域命令入口注册",
+          "title": "六份正本多 H1 收敛为单 H1",
           "owner": "engineer",
           "stage": "排队",
-          "updated": "2026-12-12 01:39",
+          "updated": "2026-12-16 15:41",
           "url": "",
           "why": "",
           "open": true
         },
         {
           "no": "（无票号）",
-          "title": "T7 ADR 索引收口与推送",
-          "owner": "coordinator",
-          "stage": "排队",
-          "updated": "2026-12-12 01:39",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "B3-2 handoff 沉淀闸提案：把口头交接强制转成交接件 + 票卡，含落地判据与回滚",
-          "owner": "architect",
-          "stage": "排队",
-          "updated": "2026-12-09 15:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "B3-4 AI 职责边界文档：单一正本，写清 AI 可做/须问/禁做三档，其余技能改指针",
-          "owner": "architect",
-          "stage": "排队",
-          "updated": "2026-12-09 15:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "0056 控制台空闲休眠与按需唤醒收编（计划见 docs/design/2026-12-08-console-idle-wake-integration.md）",
+          "title": "版本口径归一并落映射表",
           "owner": "engineer",
           "stage": "排队",
-          "updated": "2026-12-08 09:43",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "错名对 documentation-adr-gates-001 对齐为 documentation-adr-001",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "两条有正文无登记补登记（md-only）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "五条有登记无正文逐条落处置结论",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "旁支待清项标注 design-ui-tokens-001",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "处置子项目 DESIGN.md 的层级与取值复制",
+          "owner": "designer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "写仓根 DESIGN.md，九章只放决策与指针",
+          "owner": "designer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "写 THIRD-PARTY-NOTICES.md 承接依赖许可声明",
+          "owner": "writer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
           "url": "",
           "why": "",
           "open": true
@@ -145,8 +155,38 @@
     {
       "key": "closed",
       "label": "已收尾",
-      "count": 20,
+      "count": 23,
       "cards": [
+        {
+          "no": "#55",
+          "title": "修 6 处 core/skills 生产死链：checks_roles 守卫与 keep-fit 导入链恢复",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-16 20:47",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "#57",
+          "title": "test_roles.py 288/297 补改与交接件行号清单修正",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-16 20:47",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "#59",
+          "title": "keep-fit 40 项测试处置落地（ADR-0067 D1 拍板后）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-16 20:27",
+          "url": "",
+          "why": "",
+          "open": false
+        },
         {
           "no": "（无票号）",
           "title": "0055 共享层旧称呼统一清理（范围与验收见 2026-12-08-shared-terminology-cleanup.md；本轮不施工）",
@@ -236,41 +276,78 @@
           "url": "",
           "why": "",
           "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "T07 集成验收：六步同批落地 + 门禁收敛三类 + 全仓验证",
-          "owner": "reviewer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 01:53",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "T02 默认入口口径统一：AGENTS/GLOSSARY 改鲨鱼妹唯一、删 primary",
-          "owner": "coordinator",
-          "stage": "已收尾",
-          "updated": "2026-12-07 09:55",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "T01 旧 ADR 补演变注：0042/0036/0034 指向 0053",
-          "owner": "writer",
-          "stage": "已收尾",
-          "updated": "2026-12-07 09:34",
-          "url": "",
-          "why": "",
-          "open": false
         }
       ]
     }
   ],
   "offLanes": [
+    {
+      "key": "ready",
+      "label": "可领",
+      "count": 6,
+      "cards": [
+        {
+          "no": "#71",
+          "title": "handoff fork：kai-handoff 改名 handoff ＋ 新规范落硬约束首条",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:47:22Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/71",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#70",
+          "title": "grilling fork 为自有件（不加前缀）＋撤 Magpie 上游条目",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:47:05Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/70",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#69",
+          "title": "流程去重：复述技能判据处改指针（判据一个家）",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:47:00Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/69",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#68",
+          "title": "全量门禁复跑后 push origin/main（29 笔本地提交）",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:07:56Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/68",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#67",
+          "title": "委托榜：G-07–G-15 迁入 goals.md（G-10 按 ADR-0064 去 LICENSE）",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:07:43Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/67",
+          "why": "标签：可领",
+          "open": true
+        },
+        {
+          "no": "#66",
+          "title": "许可姿态：ADR-0064 转 accepted ＋ THIRD-PARTY-NOTICES.md（16 条依赖）",
+          "owner": "未指派",
+          "stage": "可领",
+          "updated": "2026-12-17T01:07:39Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/66",
+          "why": "标签：可领",
+          "open": true
+        }
+      ]
+    },
     {
       "key": "assigned",
       "label": "已派未动",

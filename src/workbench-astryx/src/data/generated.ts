@@ -1,11 +1,11 @@
 // 自动生成：node scripts/gen-data.mjs；不要手改。
-// 真源：registry.json（skills 47 / plugins 7）＋ ui/pages.json（13 个导航项）
+// 真源：registry.json（skills 49 / plugins 7）＋ ui/pages.json（13 个导航项）
 export const DATA = {
-  "generatedAt": "2026-12-16T06:38:11.525Z",
-  "skills": 47,
+  "generatedAt": "2026-12-17T03:28:26.729Z",
+  "skills": 49,
   "plugins": 7,
   "tierCounts": {
-    "core": 25,
+    "core": 27,
     "board": 1,
     "intake": 1,
     "ops": 2,
@@ -19,7 +19,7 @@ export const DATA = {
       "displayName": "酒馆冒险团与安装",
       "description": "侍从长（鲨鱼妹）与七位可派发角色、装机、升级、交接与原则合集。",
       "version": "1.5.0",
-      "count": 25
+      "count": 27
     },
     {
       "name": "studio",
@@ -265,14 +265,16 @@ export const DATA = {
     "elite-team-intake",
     "final-review",
     "fleet",
+    "fork-skills",
     "goals",
     "gold",
+    "grilling",
+    "handoff",
     "harness-audit",
     "how",
     "hunter",
     "incident-response",
     "kai-boom-idea-log",
-    "kai-handoff",
     "kai-mode-sync",
     "kai-persona-deep",
     "lead-artist",
@@ -308,7 +310,7 @@ export const DATA = {
   ],
   "installProfiles": {
     "core": 19,
-    "full": 43
+    "full": 44
   }
 } as const;
 export type NavGroup = (typeof DATA.nav)[number];

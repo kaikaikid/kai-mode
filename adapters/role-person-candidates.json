@@ -60,7 +60,7 @@
       "proposed_person_role_id": "lorewalker_cho",
       "display_name": "游学者周卓",
       "skill_pack": [
-        "kai-handoff",
+        "handoff",
         "why"
       ],
       "one_line": "知识整理与表达：文档、教程、报告、需求说明、操作手册、决策记录、会议结论、知识整理。",
@@ -74,7 +74,7 @@
       "memory_bank": null,
       "notes": [
         "临时工态：不派单、不建记忆银行、不渲染工牌、不占岗位、不进 roster 统计",
-        "借皮即借技能包：kai-handoff（交接与决策记录）、why（判断理由成文）；技能本身在仓里有正本，可单独顶岗而不必造人",
+        "借皮即借技能包：handoff（交接与决策记录）、why（判断理由成文）；技能本身在仓里有正本，可单独顶岗而不必造人",
         "v8 变更：原 canon_source=roles/canon/writer.md、persona_source=roles/persona/writer.json、skin_names 已随 canon／皮肤退役移除，归档于 C:/tmp/kai-mode-v7-archive/2026-12-07/"
       ]
     },

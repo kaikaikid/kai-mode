@@ -19,7 +19,7 @@
 | 提交与推送分级：本地可 commit，push 等明说 | A、B 两片独立出现，派发里反复写「不推送」 | 已有正本，只指路：[`../../gold/SKILL.md`](../../gold/SKILL.md)「不 push 不算发货」；仓根 README 的权限硬线一节（仓内文档，不链） |
 | 动手前先只读核实；改动先备份；验证不过回滚 | A、B 两片独立出现 | 已有正本，只指路：[`../../upgrade-kai-mode/SKILL.md`](../../upgrade-kai-mode/SKILL.md) 的备份／回写／验收／回滚链 |
 | 只要真实读数：行号、rc、字节数、passed 数，转述不算 | 两片独立出现 | 已有正本，只指路：[`../../principles/SKILL.md`](../../principles/SKILL.md)「能测就别问」 |
-| 跨话题交接写成文档，人拿走去别处办 | A、B 两片独立出现 | 已有正本，只指路：[`../../kai-handoff/SKILL.md`](../../kai-handoff/SKILL.md) |
+| 跨话题交接写成文档，人拿走去别处办 | A、B 两片独立出现 | 已有正本，只指路：[`../../handoff/SKILL.md`](../../handoff/SKILL.md) |
 
 结论：**新叶子 0 条**。四条全部在两片以上复现，但四条全部已有家，按硬规则 3（引用不内联）不立第二处。
 

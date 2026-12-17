@@ -1,7 +1,7 @@
 {
   "schema": "kai-mode-capability-registry/1",
   "version": 1,
-  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（47）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（46，kind=playbook）、core/commands/*.md（8）、scripts/*.py（67）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+  "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（49）、skills/.retired 下退役技能（3，load 记 reference）、skills/*/references/*.md 与退役件 references（48，kind=playbook）、core/commands/*.md（8）、scripts/*.py（67）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册。domain=null 表示通用件；只有四域壳本身、其命令入口、以及正文自述归属某域的件（paladin/references/text-debt.md 明写「归 paladin」）填 warrior/druid/hunter/paladin。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
   "capabilities": [
     {
       "id": "skill.BOOK",
@@ -182,9 +182,9 @@
       ]
     },
     {
-      "id": "skill.kai-handoff",
+      "id": "skill.handoff",
       "kind": "skill",
-      "path": "skills/kai-handoff/SKILL.md",
+      "path": "skills/handoff/SKILL.md",
       "job": "把当前会话压成一份 handoff 交接文档供下一个 agent 续接",
       "domain": null,
       "scene": [],
@@ -344,6 +344,26 @@
       ],
       "not_owns": [
         "不碰具体域的流程步骤"
+      ]
+    },
+    {
+      "id": "skill.grilling",
+      "kind": "skill",
+      "path": "skills/grilling/SKILL.md",
+      "job": "把计划、决定或想法按决策树盘到前沿清空，每轮只取杠杆最高的一题",
+      "domain": null,
+      "scene": [
+        "ask"
+      ],
+      "load": "on-demand",
+      "owns": [
+        "盘问前沿与每轮取题流程",
+        "宿主默认选项卡口径"
+      ],
+      "not_owns": [
+        "不复写一次一问的行为判据",
+        "不钉宿主工具专名",
+        "不代替 domain-modeling 落 ADR"
       ]
     },
     {
@@ -1133,15 +1153,30 @@
       ]
     },
     {
-      "id": "ref.kai-handoff.source",
+      "id": "ref.handoff.source",
       "kind": "playbook",
-      "path": "skills/kai-handoff/references/source.md",
+      "path": "skills/handoff/references/source.md",
       "job": "上游 handoff 源技能的指针与对账入口",
       "domain": null,
       "scene": [],
       "load": "reference",
       "owns": [
         "上游 handoff 源件指针"
+      ],
+      "not_owns": [
+        "不复制源件全文"
+      ]
+    },
+    {
+      "id": "ref.grilling.source",
+      "kind": "playbook",
+      "path": "skills/grilling/references/source.md",
+      "job": "上游 grilling 源件的 repo/path、基线 commit/hash、差异表与对账命令",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "上游 grilling 源件指针与差异表"
       ],
       "not_owns": [
         "不复制源件全文"
@@ -1720,7 +1755,7 @@
       "id": "cmd.handoff",
       "kind": "command",
       "path": "core/commands/handoff.md",
-      "job": "handoff 命令入口：读 kai-handoff/SKILL.md 全文并写交接文档",
+      "job": "handoff 命令入口：读 handoff/SKILL.md 全文并写交接文档",
       "domain": null,
       "scene": [],
       "load": "resident",
@@ -2015,7 +2050,7 @@
       "id": "script.handoff-board",
       "kind": "script",
       "path": "scripts/handoff-board.py",
-      "job": "框架仓兼容入口：实现住 `skills/kai-handoff/scripts/handoff-board.py`（随技能安装）",
+      "job": "框架仓兼容入口：实现住 `skills/handoff/scripts/handoff-board.py`（随技能安装）",
       "domain": null,
       "scene": [],
       "load": "on-demand",
@@ -2890,6 +2925,55 @@
         "不改 Python/JS 逻辑",
         "不新建色值",
         "不写盘于 --check"
+      ]
+    },
+    {
+      "id": "skill.fork-skills",
+      "kind": "skill",
+      "path": "skills/fork-skills/SKILL.md",
+      "job": "把上游 skill 按统一规范 fork 成 kai-mode 自有件并提供只读漂移对账",
+      "domain": null,
+      "scene": [],
+      "load": "on-demand",
+      "owns": [
+        "fork 收编与漂移对账流程",
+        "fork 登记与中央库撤件边界"
+      ],
+      "not_owns": [
+        "不 fork 通用方法当镜像",
+        "不自动合并上游更新",
+        "不手改中央库 JSON"
+      ]
+    },
+    {
+      "id": "ref.fork-skills.fork",
+      "kind": "playbook",
+      "path": "skills/fork-skills/references/fork.md",
+      "job": "fork 子命令的登记、撤中央库同名件与门禁步骤",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "fork 子命令步骤与正反例"
+      ],
+      "not_owns": [
+        "不复述 check 子命令"
+      ]
+    },
+    {
+      "id": "ref.fork-skills.check",
+      "kind": "playbook",
+      "path": "skills/fork-skills/references/check.md",
+      "job": "check 子命令的只读上游漂移对账步骤与四选一出口",
+      "domain": null,
+      "scene": [],
+      "load": "reference",
+      "owns": [
+        "check 子命令只读对账步骤",
+        "四选一出口选项"
+      ],
+      "not_owns": [
+        "不自动合并上游改动"
       ]
     }
   ]
