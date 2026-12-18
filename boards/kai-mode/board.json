@@ -4,16 +4,16 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-18T16:45:38+08:00",
- "run_id": "20261218T084536Z",
+ "generated_at": "2026-12-18T17:10:13+08:00",
+ "run_id": "20261218T091010Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
   "total": 160,
-  "open": 6,
+  "open": 5,
   "by_stage": {
-   "assigned": 3,
-   "closed": 154,
+   "assigned": 2,
+   "closed": 155,
    "queued": 3
   },
   "in_flight": 0,
@@ -23,8 +23,8 @@
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
-  "closed": 154,
-  "open_with_face": 6,
+  "closed": 155,
+  "open_with_face": 5,
   "open_no_face": 0,
   "closed_today": 0,
   "planned": 1,
@@ -44,44 +44,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261218T075225Z",
-   "at": "2026-12-18T15:52:28+08:00",
-   "kpi": {
-    "total": 156,
-    "open": 10,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 0,
-    "queued": 6,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 146,
-    "open_with_face": 10,
-    "open_no_face": 0,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 6
-   },
-   "by_stage": {
-    "assigned": 4,
-    "closed": 146,
-    "queued": 6
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261218T075345Z",
    "at": "2026-12-18T15:53:47+08:00",
@@ -346,6 +308,44 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261218T091010Z",
+   "at": "2026-12-18T17:10:13+08:00",
+   "kpi": {
+    "total": 160,
+    "open": 5,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 0,
+    "queued": 3,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 155,
+    "open_with_face": 5,
+    "open_no_face": 0,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 3
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 155,
+    "queued": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -385,8 +385,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 6,
-   "detail": "6 张票"
+   "rows": 5,
+   "detail": "5 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -558,7 +558,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 21130,
+    "age_min": 21154,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -572,15 +572,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-18T15:40:12+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-18T15:43:16+08:00",
     "runs": 1,
@@ -679,6 +670,15 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-18T17:10:13+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -687,7 +687,7 @@
   {
    "name": "（无里程碑）",
    "total": 160,
-   "done": 154
+   "done": 155
   }
  ],
  "handoffs": [],
@@ -695,6 +695,6 @@
   "flights_total": 0,
   "flights_included": 0,
   "flights_truncated": false,
-  "open_total": 6
+  "open_total": 5
  }
 }
