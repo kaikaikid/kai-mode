@@ -250,20 +250,7 @@ if (-not (Test-Path $SyncScript)) {
 }
 
 Say "  调用 magpie-sync apply（写中央库，动手前已自动留快照）"
-# ADR-0068 收编件（manifests/method-upstream.json 里 landed=true 的 forked 件）
-# 只住本仓、禁止回装中央库（fork-drift）。magpie-sync 本身已按同一清单把它们
-# 排除在装机清单外（#105）；这里显式再传 --skip/--retire 一份，双保险防回装。
-$ForkedSkip = ""
-$UpstreamManifest = Join-Path $Root "manifests\method-upstream.json"
-if (Test-Path $UpstreamManifest) {
-    try {
-        $cfg = Get-Content -Raw -Encoding UTF8 $UpstreamManifest | ConvertFrom-Json
-        $names = @($cfg.forked | Where-Object { $_.landed -and $_.name } | ForEach-Object { $_.name })
-        if ($names.Count -gt 0) { $ForkedSkip = ($names -join ",") }
-    } catch {
-        Say "  警告：读收编件清单失败（$UpstreamManifest），apply 只靠 magpie-sync 内置排除"
-    }
-}
+# ADR-0073：收编件照常同步进中央库（只注册本仓版，上游原版已撤），不再跳过/退役。
 $Python = Resolve-Python
 if (-not $Python) {
     Stop-With "未找到系统 python，无法执行 magpie-sync apply" @(
@@ -274,12 +261,7 @@ if (-not $Python) {
 $prev = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {
-    if ($ForkedSkip) {
-        Say "  收编件跳过名单（$($ForkedSkip.Split(',').Count) 件）：--skip/--retire 同步传递，防回装中央库"
-        & $Python $SyncScript apply --root $Root --skip $ForkedSkip --retire $ForkedSkip
-    } else {
-        & $Python $SyncScript apply --root $Root
-    }
+    & $Python $SyncScript apply --root $Root
     $syncCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = $prev

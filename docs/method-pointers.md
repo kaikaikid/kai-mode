@@ -6,11 +6,11 @@
 
 ## 一、使用口径（四条）
 
-1. **收编优先，按名调用为辅**：ADR-0068 清单里的件以 `skills/<名字>/SKILL.md` 为唯一正文；清单外的通用方法才按名从中央库取。收编件不得再从中央库同名条目取正文。
+1. **收编优先，按名调用为辅**：ADR-0068 清单里的件以 `skills/<名字>/SKILL.md` 为唯一正文；清单外的通用方法才按名从中央库取。收编件不得再从中央库同名上游条目取正文；ADR-0073 起中央库同名条目只许是本仓版投影。
 2. **本表只写判断，不写步骤**：表里的追加约束不是上游方法摘要；想知道基础做法，读本仓正文或其 `skills/<名字>/references/source.md` 指向的上游基线。
 3. **两档维护**：未改过与改过两档的判据与动作，正本在 `docs/governance/charter.md` §7.4 与 ADR-0068 D2，本表不复述。
 5. **票务/派工适配（#111）**：收编件正文不再指向跑上游 setup，改为本仓初始化 （`skills/set-kai-mode/SKILL.md` 写入目标仓 `docs/agents/issue-tracker.md` 与 `docs/agents/triage-labels.md`）与本仓派工（`skills/fleet/SKILL.md`／`skills/cast-route/SKILL.md`）；各件正文只留一句指针，口径以本条为准。
-4. **fork 即脱钩**：收编件用 `fork-skills fork` 走流程；Magpie 中央库同名上游条目必须撤除，版本由本仓自管（`registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json`）。
+4. **fork 即脱钩**：收编件用 `fork-skills fork` 走流程；Magpie 中央库同名上游条目必须撤除，版本由本仓自管（`registry.json`、`manifests/capability-registry.json`、`docs/governance/registry/skills.json`）。撤除后中央库只注册本仓版，由 `magpie-sync` 按 `install:auto` 同步（ADR-0073，2026-12-18）。
 
 ## 二、收编件清单（35 项，含追加约束）
 

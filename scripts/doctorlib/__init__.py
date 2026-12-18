@@ -175,7 +175,7 @@ CHECKS = (
     ("naming-vocabulary", "命名审计（旧词／AI 称团长／宿主私有化）", chk_naming),
     ("openbot-zero-copy", "技能面零实体拷贝（库技能全 junction）", chk_zero_copy),
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
-    ("fork-drift", "收编漂移（source.md 四件／收编清单／中央库不并存）", chk_fork_drift),
+    ("fork-drift", "收编漂移（source.md 四件／收编清单／中央库只认本仓版）", chk_fork_drift),
     ("adr-index", "ADR 索引与目录正文一致", chk_adr_index),
     ("keep-fit-ratchet", "散文棘轮（基线外不新增、基线内不扩散、坏条目判红）", chk_keep_fit_ratchet),
     ("structure-page", "结构页首屏真图（内联 svg／图例／节点数，卡片糊弄判红）", chk_structure_page),

@@ -9,7 +9,7 @@
 3. 微调只做用户明说的几处；每处进所收编技能的源记录差异表（位于该技能 references 下的 source.md），不复写全文。
 4. 所收编技能的源记录四件：上游 repo+路径、基线 commit/hash、差异表、对账命令。
 5. 登记四处：`registry.json`、`manifests/capability-registry.json`、`docs/method-pointers.md` 第五节、`docs/governance/registry/skills.json` 由 `scripts/gen-governance-registry.py` 重生成；plugin 锁用 `scripts/plugin-check.py --bump`。
-6. 撤中央库同名上游件：记录前读数 → `magpie.exe library skill rm <name>` → 记录后读数。不手改 library.json。
+6. 撤中央库同名上游件并注册本仓版（2026-12-18 改口径）：记录前读数 → `magpie.exe library skill rm <name>` 撤上游原版 → 记录后读数 → `magpie-sync.py apply` 按 `install:auto` 注册本仓版（中央库只许本仓版）。不手改 library.json。
 7. 门禁：`doctor`、`check-registry`、`plugin-check`、`gen-governance-registry`、本技能 `check-skill.py`。
 
 ## 正例

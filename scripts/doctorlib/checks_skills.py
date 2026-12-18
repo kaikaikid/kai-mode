@@ -639,16 +639,38 @@ def chk_fork_drift(root, ms):
                  if not re.search(pat, body, re.I)]
         if lacks:
             bad.append(f"`{name}` 的 source.md 缺四件：{', '.join(lacks)}")
-    # 5 本仓已落盘的收编件不得与中央库同名上游条目并存（零副本判据反转后）
-    lib_names = _library_skill_names(ms)
-    if lib_names is None:
-        dup = []
-        lib_note = "中央库读不到，同名并存未核"
+    # 5 ADR-0073：已落盘收编件必须注册进中央库，且条目须为本仓版
+    # （source.repo=kaikaikid/kai-mode）；上游原版条目（来源非本仓）判红，
+    # 须先走 magpie.exe library skill rm 撤原版，再由 magpie-sync 注册本仓版。
+    lib_entries = None
+    if ms is not None:
+        try:
+            libdir = ms.find_library()
+            reg_fn = getattr(ms, "registry_path", None)
+            reg_path = reg_fn(libdir) if (libdir and callable(reg_fn)) else None
+            if reg_path and os.path.isfile(reg_path):
+                with open(reg_path, encoding="utf-8") as f:
+                    libdata = json.load(f)
+                lib_entries = {s.get("name"): s for s in (libdata.get("skills") or [])
+                               if isinstance(s, dict)}
+        except Exception:
+            lib_entries = None
+    if lib_entries is None:
+        lib_note = "中央库注册档读不到，收编件注册面未核"
     else:
-        dup = sorted(set(landed) & lib_names)
-        lib_note = f"中央库 {len(lib_names)} 件已核"
-        if dup:
-            bad.append(f"收编件与中央库同名条目并存（须撤中央库）：{', '.join(dup[:5])}")
+        missing = [n for n in landed if n not in lib_entries]
+        wrong = []
+        for n in landed:
+            entry = lib_entries.get(n)
+            if entry:
+                src = entry.get("source") or {}
+                if not isinstance(src, dict) or src.get("repo") != "kaikaikid/kai-mode":
+                    wrong.append(n)
+        if missing:
+            bad.append(f"收编件未注册进中央库（须由 magpie-sync 注册本仓版）：{', '.join(missing[:5])}")
+        if wrong:
+            bad.append(f"中央库同名条目不是本仓版（须先撤上游原版、再注册本仓版）：{', '.join(wrong[:5])}")
+        lib_note = (f"中央库注册档已核：收编件 {len(landed) - len(missing) - len(wrong)} 件为本仓版")
 
     if bad:
         return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")

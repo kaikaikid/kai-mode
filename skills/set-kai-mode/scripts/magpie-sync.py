@@ -390,10 +390,10 @@ def registry_entry_problems(data: dict) -> list:
 def forked_landed(root: str) -> list:
     """已收编落盘的件名（manifests/method-upstream.json 的 forked[].landed）。
 
-    这些件的唯一家在本仓 skills/，中央库同名上游条目已撤除，
-    且 fork-drift 门禁禁止同名并存。所以装机清单不收它们（repo-only）：
-    check 不再把「库内无此条」判给它们，apply/发版也不会把它们回装中央库
-    （#105）。清单缺失/读不出（老仓）⇒ 空名单，行为与从前一致。"""
+    2026-12-18 起改口径：收编件的唯一家仍在本仓 skills/，
+    但中央库只注册本仓版（上游原版先撤、再由本同步回装本仓件），
+    故装机清单照常收它们，不再按 repo-only 排除。清单缺失/读不出
+    （老仓）⇒ 空名单，行为与从前一致。"""
     path = os.path.join(root, "manifests", "method-upstream.json")
     try:
         with open(path, encoding="utf-8-sig") as f:
@@ -433,8 +433,6 @@ def install_plan(root: str, profile: str | None = None) -> dict:
         if unknown:
             raise SystemExit(f"安装档位 {profile} 引用了非 install:auto 条目：{'、'.join(unknown)}")
         plan = {name: plan[name] for name in plan if name in set(names)}
-    for name in forked_landed(root):
-        plan.pop(name, None)
     return plan
 
 
@@ -1837,10 +1835,10 @@ def main() -> int:
         rows, drifted, nfaces = check(root, library, plan=plan)
         n_manual = len([n for n in manual_plan(root) if n not in plan])
         n_roster = len(plan) + n_manual
-        n_repo_only = len([n for n in forked_landed(root) if n not in plan])
+        n_forked = len([n for n in forked_landed(root) if n in plan])
         n_warn = len([r for r in rows if r[4] == "warn"])
         cover = (f"覆盖面：内容面 {n_roster} 枚（档位 {len(plan)}＋名册外手动 {n_manual}"
-                 f"＋仓内收编件 {n_repo_only} 件只住本仓、不进中央库）"
+                 f"＋收编件 {n_forked} 件在档位内、中央库只注册本仓版（2026-12-18 改口径））"
                  f"｜落点面 {nfaces} 家（装了 anchor 的消费端）" + ("＝未校验" if not nfaces else ""))
         if a.json:
             conflicts = conflict_rows(rows, plan)
@@ -1848,7 +1846,7 @@ def main() -> int:
                 "root": root, "library": library, "profile": profile or "full",
                 "faces": nfaces, "drifted": drifted,
                 "coverage": {"roster": n_roster, "auto": len(plan), "manual": n_manual,
-                             "repo_only_forked": n_repo_only,
+                             "repo_only_forked": 0, "forked_in_plan": n_forked,
                              "faces": nfaces, "faces_covered": bool(nfaces)},
                 "conflicts": conflicts,
                 "rows": [{"name": r[0], "status": r[1], "detail": r[2], "kind": r[4]}
