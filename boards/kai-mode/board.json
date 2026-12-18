@@ -4,43 +4,43 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-18T10:28:19+08:00",
- "run_id": "20261218T022816Z",
+ "generated_at": "2026-12-18T10:36:28+08:00",
+ "run_id": "20261218T023626Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
   "total": 75,
-  "open": 47,
+  "open": 44,
   "by_stage": {
    "assigned": 1,
-   "closed": 28,
+   "closed": 31,
    "queued": 28,
-   "ready": 18
+   "ready": 15
   },
   "in_flight": 0,
   "to_ship": 0,
-  "ready": 18,
+  "ready": 15,
   "queued": 28,
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
-  "closed": 28,
-  "open_with_face": 18,
+  "closed": 31,
+  "open_with_face": 15,
   "open_no_face": 29,
   "closed_today": 0,
   "planned": 1,
-  "ready_plus_queued": 46
+  "ready_plus_queued": 43
  },
  "flights": [
   {
-   "ticket": "#79",
-   "title": "[大脑升级 A0] ADR-0072：pstack 方法吸收与提示词收缩",
+   "ticket": "#95",
+   "title": "[大脑升级 B1r] correct 去重：并入 gold/change-completeness 唯一家（撤销新技能）",
    "stage": "ready",
    "stage_label": "可领",
    "next_label": "可领 · 等认领",
    "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T02:27:01Z",
+   "updated_at": "2026-12-18T02:36:02Z",
    "milestone": ""
   },
   {
@@ -51,7 +51,128 @@
    "next_label": "可领 · 等认领",
    "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T02:26:40Z",
+   "updated_at": "2026-12-18T02:35:58Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#93",
+   "title": "[大脑升级 B4] perf-playbooks：写进 hunter/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:55Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#92",
+   "title": "[大脑升级 B3] decision-trail：写进 staff/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:52Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#91",
+   "title": "[大脑升级 B2] benchmark-checklist：写进 warrior/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:47Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#90",
+   "title": "[大脑升级 A9] sharpen：加「借邻近领域术语」一行",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:43Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#89",
+   "title": "[大脑升级 A8] druid：设计验收引用真实界面/产物对照",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "designer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:40Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#88",
+   "title": "[大脑升级 A7] hunter：安全暂停与工作树安全清理指针",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:36Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#87",
+   "title": "[大脑升级 A6] verification-skill 模板：功能图、实跑证据、维护环",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:32Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#86",
+   "title": "[大脑升级 A5] staff：多阶段规划表＋续跑不重做＋决策账本指针",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:28Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#85",
+   "title": "[大脑升级 A4] cast-route：按需借兵，不默认赛马",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:24Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#84",
+   "title": "[大脑升级 A3] gold/fleet：验收前数字先解释限制条件",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:21Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#83",
+   "title": "[大脑升级 A2] harness-audit：轻量评测门（预注册断言＋可机检事实）",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:35:19Z",
    "milestone": ""
   },
   {
@@ -62,29 +183,7 @@
    "next_label": "可领 · 等认领",
    "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T02:26:21Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#80",
-   "title": "[大脑升级 A0b] 基线三指标：提问数、返工轮数、单任务输入 token",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "researcher",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:25:58Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#81",
-   "title": "[大脑升级 A0c] 票务同步：issue 与本地看板同步开票/更新/关票",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:24:12Z",
+   "updated_at": "2026-12-18T02:33:56Z",
    "milestone": ""
   },
   {
@@ -96,138 +195,6 @@
    "owner": "engineer",
    "why": "标签：可领",
    "updated_at": "2026-12-18T02:21:21Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#95",
-   "title": "[大脑升级 B1r] correct 去重：并入 gold/change-completeness 唯一家（撤销新技能）",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:21:08Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#93",
-   "title": "[大脑升级 B4] perf-playbooks：写进 hunter/references",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:12:40Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#92",
-   "title": "[大脑升级 B3] decision-trail：写进 staff/references",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:12:25Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#91",
-   "title": "[大脑升级 B2] benchmark-checklist：写进 warrior/references",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:12:04Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#90",
-   "title": "[大脑升级 A9] sharpen：加「借邻近领域术语」一行",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:11:33Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#89",
-   "title": "[大脑升级 A8] druid：设计验收引用真实界面/产物对照",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "designer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:10:58Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#88",
-   "title": "[大脑升级 A7] hunter：安全暂停与工作树安全清理指针",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:10:38Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#87",
-   "title": "[大脑升级 A6] verification-skill 模板：功能图、实跑证据、维护环",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:10:14Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#86",
-   "title": "[大脑升级 A5] staff：多阶段规划表＋续跑不重做＋决策账本指针",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:09:59Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#85",
-   "title": "[大脑升级 A4] cast-route：按需借兵，不默认赛马",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:09:37Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#84",
-   "title": "[大脑升级 A3] gold/fleet：验收前数字先解释限制条件",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:09:21Z",
-   "milestone": ""
-  },
-  {
-   "ticket": "#83",
-   "title": "[大脑升级 A2] harness-audit：轻量评测门（预注册断言＋可机检事实）",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-18T02:09:03Z",
    "milestone": ""
   }
  ],
@@ -244,45 +211,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261217T202415Z",
-   "at": "2026-12-18T04:24:17+08:00",
-   "kpi": {
-    "total": 60,
-    "open": 32,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 1,
-    "queued": 30,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 28,
-    "open_with_face": 3,
-    "open_no_face": 29,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 31
-   },
-   "by_stage": {
-    "assigned": 1,
-    "closed": 28,
-    "queued": 30,
-    "ready": 1
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261217T212415Z",
    "at": "2026-12-18T05:24:17+08:00",
@@ -554,6 +482,45 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261218T023626Z",
+   "at": "2026-12-18T10:36:28+08:00",
+   "kpi": {
+    "total": 75,
+    "open": 44,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 15,
+    "queued": 28,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 31,
+    "open_with_face": 15,
+    "open_no_face": 29,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 43
+   },
+   "by_stage": {
+    "assigned": 1,
+    "closed": 31,
+    "queued": 28,
+    "ready": 15
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -593,8 +560,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 18,
-   "detail": "18 张票"
+   "rows": 15,
+   "detail": "15 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -766,7 +733,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 20752,
+    "age_min": 20760,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -780,15 +747,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-18T01:00:24+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-18T01:25:49+08:00",
     "runs": 1,
@@ -887,6 +845,15 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-18T10:36:28+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -895,14 +862,14 @@
   {
    "name": "（无里程碑）",
    "total": 75,
-   "done": 28
+   "done": 31
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 18,
-  "flights_included": 18,
+  "flights_total": 15,
+  "flights_included": 15,
   "flights_truncated": false,
-  "open_total": 47
+  "open_total": 44
  }
 }
