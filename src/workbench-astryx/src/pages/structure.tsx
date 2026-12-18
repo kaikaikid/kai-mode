@@ -563,6 +563,13 @@ export function StructurePage() {
   const activeProfiles = ROUTE_DATA.profiles as {profileId: string; role: string; tier: string; entry: string; skills: string[]}[];
   const activeRoles = ROUTE_DATA.roles as {id: string; name: string; defaultEntry: boolean; topRouter: boolean; projectLead: string; status: string}[];
   const skillDomains = ROUTE_DATA.skillDomains as Record<string, string[]>;
+  const packageLayout = ROUTE_DATA.packageLayout as {repoOnly: string[]; scaffoldKeys: string[]; hostPayloadKeys: string[]; adapters: string[]};
+  const fleetCore = ROUTE_DATA.fleetCore as {consts: {key: string; label: string; value: string; src: string}[]; subcommands: string[]};
+  const memoryLayers = ROUTE_DATA.memoryLayers as {layer: string; bank: string; include: string; exclude: string}[];
+  const sourceLedger = ROUTE_DATA.sourceLedger as {path: string; mtime: string; sha1: string}[];
+  const scenesFull = ROUTE_DATA.scenesFull as {name: string; display: string; call: string; when: string; prefer: string[]; task: string; after: string; absorbs: string; isDefault: boolean}[];
+  const roleLayer = ROUTE_DATA.roleLayer as {protocolFiles: {name: string; chars: number; sha1: string}[]; roleInstructions: string[]; contracts: string[]; overrides: string[]};
+  const presetsData = ROUTE_DATA.presets as {name: string; description: string; mode: string; roles: string; lead: string; tier: string; budget: string; permissions: string; posture: string; expires: string; skills: string}[];
   const alignmentText = !alignment
     ? '暂无记录（提交后由钩子生成 logs/sync-alignment.json）'
     : alignment.red
@@ -578,6 +585,7 @@ export function StructurePage() {
     ...scenarios.map((item) => ({key: `scenario-${item.id}`, kind: '情景卡', title: item.title, snippet: item.lead, haystack: [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills].join(' '), run: () => jumpToCard(item.id)})),
     ...activeRoles.map((role) => ({key: `role-${role.id}`, kind: '在岗角色', title: role.name, snippet: role.projectLead || (role.defaultEntry ? '默认入口' : ''), haystack: [role.name, role.id, role.projectLead].join(' '), run: () => jump('roles')})),
     ...DATA.pluginsDetail.map((plugin) => ({key: `plugin-${plugin.name}`, kind: '插件', title: `${plugin.displayName}（${plugin.name}）`, snippet: `${plugin.count} 个技能 · v${plugin.version}`, haystack: [plugin.name, plugin.displayName, plugin.description].join(' '), run: () => jump('sources')})),
+    ...scenesFull.map((scene) => ({key: `scene-${scene.name}`, kind: '场景正本', title: `${scene.display || scene.name}（${scene.name}）`, snippet: scene.when, haystack: [scene.name, scene.display, scene.call, scene.when, scene.task, ...scene.prefer].join(' '), run: () => jump('scenes')})),
   ];
   const globalKeyword = globalQuery.trim().toLowerCase();
   const searchHits = globalKeyword
@@ -684,8 +692,31 @@ export function StructurePage() {
         )}
       </Section>
 
+      <Section title="场景全量表：roles/scenes 现场读" description="构建期从场景正本 frontmatter 生成；标「默认」的场景是没点名任务时的兜底。" id="structure-scenes">
+        <MiniTable
+          head={['场景', '派给谁', '什么时候用', '自带技能', '这一轮做什么', '做完之后', '并入的旧职业']}
+          rows={scenesFull.map((scene) => [
+            `${scene.display || scene.name}${scene.isDefault ? '（默认）' : ''}`,
+            scene.call,
+            scene.when,
+            scene.prefer.join('、'),
+            scene.task,
+            scene.after,
+            scene.absorbs,
+          ])}
+        />
+      </Section>
+
       <Section title="任务怎么走" description="一张票的状态机：主轨五阶段，审查可返工，完成是主终态，中止是异常终态。术语见上方术语表。" id="structure-flow">
         <Figure label="任务闭环状态机"><FlowFigure /></Figure>
+      </Section>
+
+      <Section title="fleet 内核常量与命令面" description="常量与状态值取自 engine/coding 源码现场解析，带文件行号；命令面现场解析 cli.py。" id="structure-fleet">
+        <MiniTable
+          head={['常量', '含义', '取值', '出处']}
+          rows={fleetCore.consts.map((item) => [item.key, item.label, item.value, item.src])}
+        />
+        <Text color="secondary">命令面（{fleetCore.subcommands.length} 个子命令）：{fleetCore.subcommands.join(' · ')}</Text>
       </Section>
 
       <Section title="规范分层 L0–L3" description="这是约束层级，不是流程；别和四域、场景/角色/工具/执行四层混用。" id="structure-layers">
@@ -708,6 +739,13 @@ export function StructurePage() {
         <Text color="secondary">借兵四域只用于派活路由，不是角色层级；牧师不在成员域里。</Text>
       </Section>
 
+      <Section title="记忆四层" description="一条记忆只进一个库；判据正本在 roles/memory-bank-policy.md。" id="structure-memory-layers">
+        <MiniTable
+          head={['层', 'bank_id', '收什么', '不收什么']}
+          rows={memoryLayers.map((layer) => [layer.layer, layer.bank, layer.include, layer.exclude])}
+        />
+      </Section>
+
       <Section title="在岗角色与授权技能" description="只列正本里状态为在岗的角色与配置；入口、职责字段与授权技能都从正本构建期读入。" id="structure-roles">
         <MiniTable
           head={['角色', '入口 / 职责', '已授权技能']}
@@ -724,6 +762,30 @@ export function StructurePage() {
         <Text color="secondary">已退役角色不列；换角色或改授权时，下次构建自动更新。</Text>
       </Section>
 
+      <Section title="角色层、团队层与装配" description="核心协议逐字共用、角色指令按人一份；preset 决定谁持有、什么权限、带什么工具。" id="structure-rolelayer">
+        <KeyValue
+          rows={[
+            {label: '核心协议', value: roleLayer.protocolFiles.map((file) => `${file.name} · ${file.chars} 字符 · sha1 ${file.sha1}`).join('；') || '未读取到'},
+            {label: '角色指令', value: `${roleLayer.roleInstructions.length} 份：${roleLayer.roleInstructions.map((name) => name.replace(/\.md$/, '')).join('、')}`},
+            {label: '共享契约', value: roleLayer.contracts.join('、')},
+            {label: '输出覆盖层', value: `${roleLayer.overrides.length} 份：${roleLayer.overrides.join('、')}`},
+          ]}
+        />
+        <MiniTable
+          head={['preset', 'roles / lead', '档位', '预算', '权限', '姿态', '到期', '自带技能']}
+          rows={presetsData.map((preset) => [
+            `${preset.name}${preset.description ? `（${preset.description}）` : ''}`,
+            `${preset.roles} / ${preset.lead}`,
+            preset.tier,
+            preset.budget,
+            preset.permissions,
+            preset.posture,
+            preset.expires,
+            preset.skills,
+          ])}
+        />
+      </Section>
+
       <Section title="能力登记册按域登记" description="只列在 capability-registry 里显式填了 domain 的技能；多数通用技能 domain 为空，按需调用。">
         <MiniTable
           head={['域', '已显式登记技能', '说明']}
@@ -732,6 +794,17 @@ export function StructurePage() {
             names.join(' · '),
             key === 'paladin' ? '含圣骑士与治理执行臂牧师等' : '其余多数技能为通用件，不绑定单一域',
           ])}
+        />
+      </Section>
+
+      <Section title="打包边界与宿主适配" description="清单正本在 manifests/package-layout.json，构建期现场读。" id="structure-package">
+        <KeyValue
+          rows={[
+            {label: 'repo_only（仓内自有）', value: `${packageLayout.repoOnly.length} 项（前 12）：${packageLayout.repoOnly.slice(0, 12).join('、')}${packageLayout.repoOnly.length > 12 ? '…' : ''}`},
+            {label: 'project_scaffold 键', value: packageLayout.scaffoldKeys.filter((key) => !key.startsWith('_')).join('、')},
+            {label: 'host_payload 键', value: packageLayout.hostPayloadKeys.join('、')},
+            {label: '宿主适配', value: packageLayout.adapters.join('、')},
+          ]}
         />
       </Section>
 
@@ -760,6 +833,13 @@ export function StructurePage() {
             <button key={plugin.name} type="button" className="wb-link-btn" onClick={() => openPlugin(plugin)}>查看技能</button>,
           ])}
         />
+        <Text weight="semibold">源文件台账</Text>
+        <Text color="secondary">构建期现场读，sha1 取前 8 位用于核对变动；提交后的实时核验看上方「提交后对齐」行（真源指纹与回执）。</Text>
+        <MiniTable
+          head={['源文件', '修改时间', 'sha1']}
+          rows={sourceLedger.map((row) => [row.path, row.mtime, row.sha1])}
+        />
+        <button type="button" className="wb-link-btn" onClick={() => window.location.reload()}>重新读取最新状态</button>
       </Section>
 
       {detail && <DetailDialog detail={detail} onClose={close} />}

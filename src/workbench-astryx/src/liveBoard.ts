@@ -6,7 +6,7 @@ import snapshot from './data/live.json';
 export const BOARD_API = 'http://127.0.0.1:8892/api/board';
 export const BOARD_LIVE_URL = 'http://127.0.0.1:8791/';
 
-export interface LiveCard {no: string; title: string; owner: string; stage: string; updated: string; url: string; why: string; open: boolean}
+export interface LiveCard {uid: string; no: string; title: string; owner: string; persona: string; milestone: string; labels: string; stage: string; updated: string; url: string; why: string; open: boolean}
 export interface LiveLane {key: string; label: string; count: number; cards: LiveCard[]}
 export interface LiveBoard {
   ok: boolean; source: string; configSource: string; degraded: string;
@@ -16,13 +16,15 @@ export interface LiveBoard {
 
 function compactCard(card: any): LiveCard {
   return {
-    no: card.no ?? '', title: card.title ?? '', owner: card.owner ?? '',
+    uid: card.uid ?? '', no: card.no ?? '', title: card.title ?? '', owner: card.owner ?? '',
+    persona: card.persona ?? '', milestone: card.milestone ?? '',
+    labels: Array.isArray(card.labels) ? card.labels.join(',') : card.labels ?? '',
     stage: card.stage_label ?? '', updated: card.updated_at ?? '',
     url: card.url ?? '', why: card.why ?? '', open: !!card.open,
   };
 }
 function compactLane(lane: any): LiveLane {
-  const cards = (lane.cards ?? []).slice(0, 12).map(compactCard);
+  const cards = (lane.cards ?? []).map(compactCard);
   return {key: lane.key ?? '', label: lane.label ?? '', count: lane.count ?? cards.length, cards};
 }
 export function compactBoard(payload: any): LiveBoard {
@@ -41,7 +43,8 @@ export function compactBoard(payload: any): LiveBoard {
 }
 
 export type LiveOrigin = 'runtime' | 'snapshot';
-export function useLiveBoard(): {live: LiveBoard; origin: LiveOrigin; error: string} {
+export function useLiveBoard(): {live: LiveBoard; origin: LiveOrigin; error: string; refetch: () => void} {
+  const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<{live: LiveBoard; origin: LiveOrigin; error: string}>({
     live: snapshot as LiveBoard, origin: 'snapshot', error: '',
   });
@@ -59,6 +62,6 @@ export function useLiveBoard(): {live: LiveBoard; origin: LiveOrigin; error: str
         if (alive) setState((s) => ({...s, error: String(e?.message ?? e)}));
       });
     return () => { alive = false; };
-  }, []);
-  return state;
+  }, [nonce]);
+  return {...state, refetch: () => setNonce((n) => n + 1)};
 }

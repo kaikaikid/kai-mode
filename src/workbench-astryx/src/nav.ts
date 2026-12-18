@@ -19,10 +19,7 @@ export interface NavGroupEntry {
 
 const sourcePages: NavEntry[] = [
   ...DATA.nav.flatMap((group) =>
-    group.items
-      // 已并入其他工作台页的旧入口不进导航（如独立「结构快照」artifact）。
-      .filter((item) => item.status !== 'retired')
-      .map((item) => ({id: item.id, label: item.label, artifact: item.artifact, file: item.file, status: item.status})),
+    group.items.map((item) => ({id: item.id, label: item.label, artifact: item.artifact, file: item.file, status: item.status})),
   ),
   ...DATA.entries
     .filter((entry) => entry.artifact && !DATA.nav.some((group) => group.items.some((item) => item.id === entry.id)))

@@ -35,9 +35,6 @@ const pluginsDetail = plugins
   }))
   .sort((a, b) => b.count - a.count);
 
-// 旧「结构快照」入口（独立 artifact）的内容已并入工作台自己的「结构」页；
-// 生成期打 retired 标记，nav.ts 不再把它渲染成第二个“结构”入口。真源不改。
-const RETIRED_NAV_IDS = new Set(['structure']);
 const nav = (pages.nav ?? []).map((group) => ({
   group: group.group,
   items: (group.items ?? []).map((item) => ({
@@ -45,7 +42,7 @@ const nav = (pages.nav ?? []).map((group) => ({
     label: item.label,
     artifact: item.artifact ?? null,
     file: item.file ?? null,
-    status: RETIRED_NAV_IDS.has(item.id) ? 'retired' : item.status ?? null,
+    status: item.status ?? null,
   })),
 }));
 

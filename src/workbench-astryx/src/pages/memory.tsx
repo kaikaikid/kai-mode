@@ -1,5 +1,6 @@
-// 记忆控制台（只读摘要）：读本机 8891 的 /api/status，做实时状态卡。
-// 为什么只读：写操作 /api/action 要 X-Kai-Token，令牌只注入原页同源响应，工作台拿不到。
+// 记忆控制台：读本机 8891 的状态/模型/记忆库做原生只读摘要；写操作保留完整控制台内嵌区。
+// 为什么写操作不原生化（C2 明确保留）：启停/换模型的 /api/action 要 X-Kai-Token，
+// 令牌只注入原页同源响应，是控制台有意的安全边界；工作台不绕过、不提取令牌。
 // 浏览器跨源策略：页面在 magpie 沙箱里（origin=null）时控制台放行；普通标签页会被拦，此时给兜底入口。
 import {useEffect, useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
@@ -23,6 +24,7 @@ interface Service {
 
 interface Status {
   ts: string;
+  autostart?: boolean;
   services: Service[];
   gpu: {name: string; used_mb: number; total_mb: number; util_pct: number; pct: number};
   active_embed_model?: {file?: string};
@@ -51,6 +53,21 @@ type State =
   | {kind: 'ok'; data: Status; models: ModelRow[]}
   | {kind: 'error'; reason: string};
 
+type BanksState =
+  | {kind: 'loading'}
+  | {kind: 'ok'; count: number | null; names: string[]}
+  | {kind: 'error'; reason: string};
+
+function bankLabel(item: unknown): string {
+  if (typeof item === 'string') return item;
+  if (item && typeof item === 'object') {
+    const record = item as Record<string, unknown>;
+    const value = record.name ?? record.bank_id ?? record.id;
+    if (typeof value === 'string' && value) return value;
+  }
+  return JSON.stringify(item).slice(0, 80);
+}
+
 function Dot({up}: {up: boolean}) {
   return <span className={`wb-dot ${up ? 'wb-dot--up' : 'wb-dot--down'}`} aria-hidden="true" />;
 }
@@ -65,6 +82,29 @@ export function MemoryConsolePage() {
     const timer = window.setInterval(() => setNonce((n) => n + 1), 15000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const [banks, setBanks] = useState<BanksState>({kind: 'loading'});
+  useEffect(() => {
+    let alive = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    fetch(`${CONSOLE}/api/banks`, {cache: 'no-store', signal: controller.signal})
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<{count?: number | null; banks?: unknown[]}>;
+      })
+      .then((data) => {
+        if (alive) setBanks({kind: 'ok', count: data.count ?? null, names: (data.banks ?? []).map(bankLabel)});
+      })
+      .catch((error: unknown) => {
+        if (alive) setBanks({kind: 'error', reason: error instanceof Error ? error.message : String(error)});
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      alive = false;
+      controller.abort();
+    };
+  }, [nonce]);
 
   useEffect(() => {
     let alive = true;
@@ -148,6 +188,8 @@ export function MemoryConsolePage() {
                 {label: '嵌入出口', value: `${state.data.health?.proxy?.dim ?? state.data.proxy_dim ?? '?'} 维 · ${state.data.health?.proxy?.status ?? '?'}`},
                 {label: '记忆 API', value: `${state.data.health?.api?.status ?? '?'} · 数据库 ${state.data.health?.api?.database ?? '?'}`},
                 {label: '任务', value: state.data.job?.running ? state.data.job.label : '空闲'},
+                {label: '空闲休眠', value: state.data.idle ? `${state.data.idle.asleep ? '已休眠' : '活跃'} · 累计请求 ${state.data.idle.requests ?? '?'} · 在途 ${state.data.idle.inflight ?? '?'}` : '?'},
+                {label: '自启动', value: state.data.autostart === undefined ? '?' : state.data.autostart ? '开' : '关（需在完整控制台开启）'},
               ]}
             />
           </Section>
@@ -184,9 +226,33 @@ export function MemoryConsolePage() {
         </>
       )}
 
+      <Section title="记忆库（只读）" description="本机记忆服务实际开着的库；四层口径见结构页「记忆四层」。">
+        {banks.kind === 'loading' && <Text color="secondary">正在读取记忆库…</Text>}
+        {banks.kind === 'error' && (
+          <Note status="warning" title="读不到记忆库清单">
+            {`记忆服务 ${CONSOLE}/api/banks 取不到（${banks.reason}）。服务状态见上方「服务」段。`}
+          </Note>
+        )}
+        {banks.kind === 'ok' && (
+          <>
+            <Text color="secondary">
+              共 {banks.count ?? banks.names.length} 个库{banks.count !== null && banks.count !== banks.names.length ? `（清单返回 ${banks.names.length} 条）` : ''}。
+            </Text>
+            <div className="wb-tile-grid">
+              {banks.names.map((name) => (
+                <Card key={name}>
+                  <Text weight="semibold">{name}</Text>
+                </Card>
+              ))}
+            </div>
+            {banks.names.length === 0 && <Text color="secondary">清单为空（服务刚启动或库还没建）。</Text>}
+          </>
+        )}
+      </Section>
+
       <Section
-        title="完整控制台（可操作）"
-        description="启停服务、换模型、加载或卸载都在原页里；默认收起，需要时展开。"
+        title="完整控制台（可操作 · 过渡保留）"
+        description="启停服务、换模型等写操作需要控制台令牌，只在原页下发；工作台不绕过该边界，原生按钮待令牌机制另行评估。本区内嵌原页完成操作。"
       >
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Button

@@ -290,15 +290,15 @@
     }
   },
   "alignment": {
-    "head": "d4e4702",
+    "head": "fa83952",
     "digest": "429d9acdc42a6ae3bfbcbadd1206b5395fba97c162ca4772f9f9122135bde429",
-    "at": "2026-12-18T04:30:55.564570+00:00",
+    "at": "2026-12-18T05:05:27.622266+00:00",
     "red": 0,
     "checks": [
       {
         "name": "magpie-receipt",
         "status": "ok",
-        "detail": "commit=d4e4702e12d0 skills=45"
+        "detail": "commit=fa839520c01f skills=45"
       },
       {
         "name": "openbot-agents",
@@ -316,5 +316,505 @@
         "detail": "落点面 3 家中文副本正文一致（.workbuddy, .claude, .codex, .cursor）"
       }
     ]
-  }
+  },
+  "scenesFull": [
+    {
+      "name": "ask",
+      "display": "询问",
+      "seq": 1,
+      "call": "gold",
+      "when": "只要答案、证据或出处，不动文件时",
+      "prefer": [
+        "how",
+        "why"
+      ],
+      "task": "回答提问、给出处、标不确定处；不产生改动、不开票",
+      "after": "结论直接交回侍从长，不留 side effect",
+      "absorbs": "ranger（外部调查、资料与证据搜集）",
+      "isDefault": true
+    },
+    {
+      "name": "plan",
+      "display": "规划",
+      "seq": 2,
+      "call": "staff",
+      "when": "方向未定、改动跨 3 文件以上、或要先出拆票草案时",
+      "prefer": [
+        "staff",
+        "why",
+        "to-spec",
+        "to-tickets",
+        "writing-plans"
+      ],
+      "task": "拷问定稿 → 拆票草案 → 规划表；定判据与验收口径，不写实现",
+      "after": "规划表交侍从长，由侍从长开票并决定是否开 run",
+      "absorbs": "大法师（深度分析、根因推演、技术比较、架构权衡与实施路线）",
+      "isDefault": false
+    },
+    {
+      "name": "work",
+      "display": "施工",
+      "seq": 3,
+      "call": "warrior",
+      "when": "有票要落地、要出可跑代码或 diff 时",
+      "prefer": [
+        "warrior",
+        "principles",
+        "how",
+        "tdd"
+      ],
+      "task": "看懂再改 → 小步施工 → 自检贴输出 → 交独立终审",
+      "after": "判词 accept｜return｜defer 由 final-review 出，施工者不自己判",
+      "absorbs": "artisan（实现、修复、工具接入、测试、重构与性能优化）",
+      "isDefault": false
+    },
+    {
+      "name": "design",
+      "display": "设计",
+      "seq": 4,
+      "call": "druid",
+      "when": "出稿面产物——文字、视觉、分镜、页面、原型时",
+      "prefer": [
+        "druid",
+        "lead-writer",
+        "lead-artist"
+      ],
+      "task": "先定形态（文字／视觉／分镜／原型）再动手；出稿不出码",
+      "after": "稿交侍从长，要改业务码转 work 场景",
+      "absorbs": "imaginist（创意联想、叙事构思、概念探索、可能性扩展）",
+      "isDefault": false
+    },
+    {
+      "name": "ops",
+      "display": "运维",
+      "seq": 5,
+      "call": "hunter",
+      "when": "线上异常、要巡检读数、要补 runbook 时",
+      "prefer": [
+        "hunter",
+        "incident-response",
+        "runbook"
+      ],
+      "task": "先止血再找因：判影响面 → 给恢复动作 → 事后补手册",
+      "after": "恢复结论与读数交侍从长；要改产品码转 work 场景",
+      "absorbs": "watchman（按时只读巡检、周度磁盘巡检、授权范围内批量推送）",
+      "isDefault": false
+    },
+    {
+      "name": "govern",
+      "display": "治理",
+      "seq": 6,
+      "call": "paladin",
+      "when": "要盘点底账、分档、对账、清退、记技术债时",
+      "prefer": [
+        "paladin",
+        "harness-audit",
+        "principles"
+      ],
+      "task": "出候选清单 ＋ 实测证据 ＋ 评分卡；只出候选不动刀",
+      "after": "候选交侍从长，动刀另开票走 work 场景",
+      "absorbs": "shaman（长期记忆整理、去重、冲突、来源、版本与回滚）",
+      "isDefault": false
+    },
+    {
+      "name": "review",
+      "display": "审查",
+      "seq": 7,
+      "call": "paladin",
+      "when": "要出判词、要审 diff／提交／产物、要核对报告与出处时",
+      "prefer": [
+        "open-code-review",
+        "final-review",
+        "security-review-desk"
+      ],
+      "task": "只读审，给 accept｜return｜defer 判词 ＋ 证据定位；不改被审对象",
+      "after": "判词交侍从长；return 项回 work 场景返工",
+      "absorbs": "scholar（文档、报告、知识整理与对外表达）",
+      "isDefault": false
+    }
+  ],
+  "roleLayer": {
+    "protocolFiles": [
+      {
+        "name": "agent-core-protocol.md",
+        "chars": 5375,
+        "sha1": "8aa1e6f9"
+      }
+    ],
+    "roleInstructions": [
+      "ellen_joe.md",
+      "koichi_araki.md",
+      "kona.md",
+      "machao.md",
+      "reinhardt.md",
+      "snow.md"
+    ],
+    "contracts": [
+      "envelope-header.md",
+      "input-contract.md",
+      "memory-bank-policy.md",
+      "output-contract.md",
+      "output-routing.md",
+      "output-voice.md",
+      "relationship-card.md",
+      "summary-convention.md"
+    ],
+    "overrides": [
+      "ellen_joe",
+      "koichi_araki",
+      "kona",
+      "reinhardt",
+      "snow",
+      "tirion",
+      "wrathion"
+    ]
+  },
+  "presets": [
+    {
+      "name": "content-small",
+      "description": "小内容任务：设计 + 写作同会话，审查由内核另起上下文",
+      "mode": "one-session",
+      "roles": "designer、writer",
+      "lead": "designer",
+      "tier": "light",
+      "budget": "60000 tokens · 30 分钟",
+      "permissions": "read/write",
+      "posture": "build",
+      "holder": "koichi_araki",
+      "expires": "2027-01-03",
+      "target": "kai-mode",
+      "skills": "lead-writer、card-output"
+    },
+    {
+      "name": "deep-build",
+      "description": "先定结构再施工：架构 + 工程同会话，审查独立",
+      "mode": "one-session",
+      "roles": "architect、engineer",
+      "lead": "engineer",
+      "tier": "careful",
+      "budget": "180000 tokens · 90 分钟",
+      "permissions": "read/write/exec",
+      "posture": "build",
+      "holder": "reinhardt",
+      "expires": "2027-01-03",
+      "target": "kai-mode",
+      "skills": "staff、principles"
+    },
+    {
+      "name": "review-only",
+      "description": "纯验收任务：没有施工，只对既有 diff / 证据出判词",
+      "mode": "one-session",
+      "roles": "reviewer",
+      "lead": "reviewer",
+      "tier": "medium",
+      "budget": "50000 tokens · 30 分钟",
+      "permissions": "read",
+      "posture": "review",
+      "holder": "snow",
+      "expires": "2027-01-03",
+      "target": "kai-mode",
+      "skills": "final-review、security-review-desk"
+    }
+  ],
+  "packageLayout": {
+    "repoOnly": [
+      ".claude-plugin/",
+      ".github/",
+      ".gitattributes",
+      ".gitignore",
+      "AGENTS.md",
+      "DESIGN.md",
+      "SECURITY.md",
+      "CONTRIBUTING.md",
+      "CLAUDE.md",
+      ".diagram-design",
+      "CHANGELOG.md",
+      "VERSION",
+      "README.md",
+      "GLOSSARY.md",
+      "core/",
+      "board/",
+      "boards/",
+      "board.config.json",
+      "intake/",
+      "ops/",
+      "docs/",
+      "handoff/",
+      "scripts/",
+      "adapters/",
+      "roles/",
+      "manifests/",
+      "studio/",
+      "dna/",
+      "keepfit/",
+      "engine/",
+      "schemas/",
+      "templates/",
+      "jobs/",
+      "workflows/",
+      "manual/",
+      "ui/",
+      "registry.json",
+      "conftest.py",
+      "pyproject.toml",
+      "doctor.allowlist.json",
+      "kai-mode-manual.html",
+      "kai-mode-personal-lightweight-plan.html",
+      "console/",
+      "output/",
+      "workbench/",
+      "src/",
+      "skills/",
+      "projects/",
+      "exceptions/",
+      "THIRD-PARTY-NOTICES.md",
+      "docs/governance/",
+      "archive/"
+    ],
+    "scaffoldKeys": [
+      "_note",
+      "config",
+      "glossary",
+      "push_policy",
+      "dual_repo",
+      "norms",
+      "handoff",
+      "adr_dir",
+      "placeholder"
+    ],
+    "hostPayloadKeys": [
+      "_note",
+      "source",
+      "exclude_dirs",
+      "exclude_suffixes"
+    ],
+    "adapters": [
+      "channels",
+      "marvis",
+      "openbot"
+    ]
+  },
+  "fleetCore": {
+    "consts": [
+      {
+        "key": "TERMINAL_PHASES",
+        "label": "run 终态",
+        "value": "{\"done\", \"cancelled\", \"failed\"}",
+        "src": "engine/coding/state.py:22"
+      },
+      {
+        "key": "ACTIVE_PHASES",
+        "label": "run 进行态",
+        "value": "{\"planning\", \"design\", \"delegating\", \"reviewing\", \"closing\"}",
+        "src": "engine/coding/state.py:23"
+      },
+      {
+        "key": "SESSION_MODES",
+        "label": "会话模式",
+        "value": "(\"native\",)",
+        "src": "engine/coding/state.py:27"
+      },
+      {
+        "key": "PER_RUN_SESSIONS",
+        "label": "每 run 会话数",
+        "value": "1",
+        "src": "engine/coding/scheduler.py:10"
+      },
+      {
+        "key": "FLEET_MAX_SHIPS",
+        "label": "ship 上限",
+        "value": "3",
+        "src": "engine/coding/scheduler.py:11"
+      },
+      {
+        "key": "FLEET_MAX_CREW",
+        "label": "crew 上限",
+        "value": "5",
+        "src": "engine/coding/scheduler.py:12"
+      },
+      {
+        "key": "TASK_TERMINAL",
+        "label": "task 终态",
+        "value": "{\"accepted\", \"abandoned\"}",
+        "src": "engine/coding/scheduler.py:14"
+      },
+      {
+        "key": "TASK_INFLIGHT",
+        "label": "task 在途",
+        "value": "{\"ready\", \"running\", \"review\", \"returned\"}",
+        "src": "engine/coding/scheduler.py:15"
+      },
+      {
+        "key": "BRANCH_PREFIX",
+        "label": "分支前缀",
+        "value": "\"run-\"",
+        "src": "engine/coding/worktree.py:33"
+      },
+      {
+        "key": "SCHEMA_VERSION",
+        "label": "run schema",
+        "value": "3",
+        "src": "engine/coding/__init__.py:7"
+      },
+      {
+        "key": "TASK_SCHEMA_VERSION",
+        "label": "task schema",
+        "value": "1",
+        "src": "engine/coding/__init__.py:8"
+      },
+      {
+        "key": "TASK_MAX_WORKERS",
+        "label": "task 并发上限",
+        "value": "8",
+        "src": "engine/coding/__init__.py:20"
+      }
+    ],
+    "subcommands": [
+      "run",
+      "adopt",
+      "dirty",
+      "park",
+      "unpark",
+      "plan",
+      "gate",
+      "next",
+      "claim",
+      "release",
+      "block",
+      "report",
+      "review",
+      "verdict",
+      "accept",
+      "return",
+      "reopen",
+      "stop",
+      "confirm",
+      "resume",
+      "status",
+      "gc",
+      "doctor",
+      "context",
+      "usage",
+      "warp",
+      "auto",
+      "emit",
+      "tick",
+      "assimilate",
+      "rush",
+      "jump"
+    ]
+  },
+  "memoryLayers": [
+    {
+      "layer": "团队层",
+      "bank": "agent-30bc9422",
+      "include": "跨项目、全员共享：团队宪章、流程规范、协作约定、角色定义、通用技术口径",
+      "exclude": "单个项目的施工细节、某人的私事"
+    },
+    {
+      "layer": "项目层",
+      "bank": "kai-mode、kai-studio（项目 id 即 bank_id）",
+      "include": "项目上下文：架构决策、施工单进展、代码位置、项目内约定、踩坑与修复",
+      "exclude": "跨项目通用规范（升 团队层）、对某人的关系与性格"
+    },
+    {
+      "layer": "人物仓库层",
+      "bank": "assistant:<person_role_id>",
+      "include": "只放\"关于这个人\"：关系、性格、沟通习惯、对某人的约定",
+      "exclude": "任何项目事实（这是项目库被掏空的主因）"
+    },
+    {
+      "layer": "用户层",
+      "bank": "personal",
+      "include": "团长本人的偏好、口径、表达要求、身份背景",
+      "exclude": "具体项目事实、其他成员私事"
+    }
+  ],
+  "sourceLedger": [
+    {
+      "path": "registry.json",
+      "mtime": "2026-12-17 13:03:26",
+      "sha1": "3adc913f"
+    },
+    {
+      "path": "ui/pages.json",
+      "mtime": "2026-12-16 01:32:40",
+      "sha1": "bee7a77e"
+    },
+    {
+      "path": "manifests/install-profiles.json",
+      "mtime": "2026-12-17 13:03:26",
+      "sha1": "422c3268"
+    },
+    {
+      "path": "manifests/capability-registry.json",
+      "mtime": "2026-12-18 02:37:29",
+      "sha1": "b25f94e1"
+    },
+    {
+      "path": "manifests/package-layout.json",
+      "mtime": "2026-12-17 13:30:42",
+      "sha1": "5498dda5"
+    },
+    {
+      "path": "adapters/profiles.json",
+      "mtime": "2026-12-17 17:57:28",
+      "sha1": "a274cdf1"
+    },
+    {
+      "path": "adapters/role-person-ids.json",
+      "mtime": "2026-12-14 16:31:31",
+      "sha1": "614ac297"
+    },
+    {
+      "path": "skills/cast-route/references/members.json",
+      "mtime": "2026-12-11 03:31:59",
+      "sha1": "73ecb95d"
+    },
+    {
+      "path": "skills/warrior/SKILL.md",
+      "mtime": "2026-12-18 02:36:58",
+      "sha1": "859416d5"
+    },
+    {
+      "path": "skills/druid/SKILL.md",
+      "mtime": "2026-12-18 02:36:47",
+      "sha1": "1eeba867"
+    },
+    {
+      "path": "skills/hunter/SKILL.md",
+      "mtime": "2026-12-18 02:36:59",
+      "sha1": "4964b3b7"
+    },
+    {
+      "path": "skills/paladin/SKILL.md",
+      "mtime": "2026-12-18 02:36:59",
+      "sha1": "8a7c90aa"
+    },
+    {
+      "path": "skills/priest/SKILL.md",
+      "mtime": "2026-12-18 02:36:59",
+      "sha1": "100fb089"
+    },
+    {
+      "path": "skills/gold/SKILL.md",
+      "mtime": "2026-12-18 02:36:40",
+      "sha1": "f969f404"
+    },
+    {
+      "path": "skills/staff/SKILL.md",
+      "mtime": "2026-12-18 02:36:46",
+      "sha1": "d6f41655"
+    },
+    {
+      "path": "roles/memory-bank-policy.md",
+      "mtime": "2026-12-11 09:56:05",
+      "sha1": "03d84709"
+    },
+    {
+      "path": "scripts/downstream-sync.py",
+      "mtime": "2026-12-18 04:01:45",
+      "sha1": "2dfb5587"
+    }
+  ]
 }

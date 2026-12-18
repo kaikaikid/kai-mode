@@ -164,7 +164,7 @@ export const DATA = {
           "label": "结构快照",
           "artifact": "dz7lr27xqsanj2vpmwoje7g6fi",
           "file": "ui/dist/structure-entry.html",
-          "status": "retired"
+          "status": null
         },
         {
           "id": "console",

@@ -12,9 +12,13 @@ const out = join(project, 'src', 'data', 'live.json');
 const API = process.env.BOARD_API ?? 'http://127.0.0.1:8892/api/board';
 
 const compactCard = (card) => ({
+  uid: card.uid ?? '',
   no: card.no ?? '',
   title: card.title ?? '',
   owner: card.owner ?? '',
+  persona: card.persona ?? '',
+  milestone: card.milestone ?? '',
+  labels: Array.isArray(card.labels) ? card.labels.join(',') : card.labels ?? '',
   stage: card.stage_label ?? '',
   updated: card.updated_at ?? '',
   url: card.url ?? '',
@@ -26,7 +30,7 @@ const compactLane = (lane) => ({
   key: lane.key ?? '',
   label: lane.label ?? '',
   count: lane.count ?? (lane.cards ?? []).length,
-  cards: (lane.cards ?? []).slice(0, 12).map(compactCard),
+  cards: (lane.cards ?? []).slice(0, 200).map(compactCard),
 });
 
 try {
