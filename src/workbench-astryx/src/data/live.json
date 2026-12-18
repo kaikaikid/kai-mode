@@ -3,85 +3,15 @@
   "source": "boards\\kai-mode\\board.db",
   "configSource": "boards\\kai-mode\\board.config.json",
   "degraded": "",
-  "total": 58,
-  "openTotal": 35,
-  "closedTotal": 23,
+  "total": 57,
+  "openTotal": 27,
+  "closedTotal": 30,
   "lanes": [
     {
       "key": "queued",
       "label": "排队",
-      "count": 33,
+      "count": 26,
       "cards": [
-        {
-          "no": "（无票号）",
-          "title": "迁飞书取任务脚本到 kai-mode 并并行验证新链路（见 docs/design/2026-12-17 迁移方案）",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-17 16:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "dispatch 触发器切换并建 /set-auto-loop 初始化技能",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-17 16:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "停旧 autoloop 中台并归档留底（依赖前两张）",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-17 16:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "任务看板接入仪表盘：一份 board.json 多展示层活数据",
-          "owner": "designer",
-          "stage": "排队",
-          "updated": "2026-12-17 16:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "工作台重构上线准备：workbench-astryx 构建发布与数据链验收",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-17 16:10",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "#56",
-          "title": "docs/skill-layout.md 补布局迁移三节（ADR-0066 落地）",
-          "owner": "writer",
-          "stage": "排队",
-          "updated": "2026-12-16 20:04",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "#58",
-          "title": "交接件事实认定修正：P-01 建议复位、第四节两处稻草人、读数时序",
-          "owner": "writer",
-          "stage": "排队",
-          "updated": "2026-12-16 20:04",
-          "url": "",
-          "why": "",
-          "open": true
-        },
         {
           "no": "（无票号）",
           "title": "六份正本按八字段补 frontmatter 元数据块",
@@ -131,6 +61,76 @@
           "url": "",
           "why": "",
           "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "五条有登记无正文逐条落处置结论",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "旁支待清项标注 design-ui-tokens-001",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "处置子项目 DESIGN.md 的层级与取值复制",
+          "owner": "designer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "写仓根 DESIGN.md，九章只放决策与指针",
+          "owner": "designer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "写 THIRD-PARTY-NOTICES.md 承接依赖许可声明",
+          "owner": "writer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "判据落点：把两条判据写进 skills/principles/SKILL.md",
+          "owner": "researcher",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "（无票号）",
+          "title": "修两处无源指认（sources.json 与 method-pointers）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-16 15:41",
+          "url": "",
+          "why": "",
+          "open": true
         }
       ]
     },
@@ -155,8 +155,78 @@
     {
       "key": "closed",
       "label": "已收尾",
-      "count": 23,
+      "count": 30,
       "cards": [
+        {
+          "no": "#56",
+          "title": "docs/skill-layout.md 补布局迁移三节（ADR-0066 落地）",
+          "owner": "writer",
+          "stage": "已收尾",
+          "updated": "2026-12-18 10:36",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "#58",
+          "title": "交接件事实认定修正：P-01 建议复位、第四节两处稻草人、读数时序",
+          "owner": "writer",
+          "stage": "已收尾",
+          "updated": "2026-12-18 10:36",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "迁飞书取任务脚本到 kai-mode 并并行验证新链路（见 docs/design/2026-12-17 迁移方案）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-17 17:14",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "停旧 autoloop 中台并归档留底（依赖前两张）",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-17 17:04",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "dispatch 触发器切换并建 /set-auto-loop 初始化技能",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-17 16:57",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "任务看板接入仪表盘：一份 board.json 多展示层活数据",
+          "owner": "designer",
+          "stage": "已收尾",
+          "updated": "2026-12-17 16:57",
+          "url": "",
+          "why": "",
+          "open": false
+        },
+        {
+          "no": "（无票号）",
+          "title": "工作台重构上线准备：workbench-astryx 构建发布与数据链验收",
+          "owner": "engineer",
+          "stage": "已收尾",
+          "updated": "2026-12-17 16:57",
+          "url": "",
+          "why": "",
+          "open": false
+        },
         {
           "no": "#55",
           "title": "修 6 处 core/skills 生产死链：checks_roles 守卫与 keep-fit 导入链恢复",
@@ -206,98 +276,11 @@
           "url": "",
           "why": "",
           "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "0054-B 称呼翻转：AI 侧团长改队长、用户侧会长改团长（T2-T3，依赖 A）",
-          "owner": "engineer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 02:48",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "0054-C 团队记忆层与副本翻面（T4-T5，依赖 B）",
-          "owner": "engineer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 02:48",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "0054-D 装备层旧口径与输出契约泛用化（T6-T7，依赖 B）",
-          "owner": "engineer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 02:48",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "0054-E 宿主私有化与脚本门禁（T8-T9，依赖 C-D）",
-          "owner": "engineer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 02:48",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "0054-F 投影重装与发布验收（T10，依赖 A-E）",
-          "owner": "reviewer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 02:48",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "T04 工服技能映射落表：补三缺口 + tool 白名单门禁",
-          "owner": "architect",
-          "stage": "已收尾",
-          "updated": "2026-12-08 01:53",
-          "url": "",
-          "why": "",
-          "open": false
-        },
-        {
-          "no": "（无票号）",
-          "title": "T06 组装收层：11 层改三层 + 指纹生成化 + 编制撤销",
-          "owner": "engineer",
-          "stage": "已收尾",
-          "updated": "2026-12-08 01:53",
-          "url": "",
-          "why": "",
-          "open": false
         }
       ]
     }
   ],
   "offLanes": [
-    {
-      "key": "ready",
-      "label": "可领",
-      "count": 1,
-      "cards": [
-        {
-          "no": "#68",
-          "title": "全量门禁复跑后 push origin/main（29 笔本地提交）",
-          "owner": "未指派",
-          "stage": "可领",
-          "updated": "2026-12-17T01:07:56Z",
-          "url": "https://github.com/kaikaikid/kai-mode/issues/68",
-          "why": "标签：可领",
-          "open": true
-        }
-      ]
-    },
     {
       "key": "assigned",
       "label": "已派未动",

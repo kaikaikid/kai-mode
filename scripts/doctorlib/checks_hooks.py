@@ -10,6 +10,8 @@ foreign 不判红（别人的钩子不动），stale/absent 判红并给重装�
 
 from __future__ import annotations
 
+import importlib.util
+import json
 import os
 import subprocess
 
@@ -91,3 +93,44 @@ def chk_git_hooks(root: str, ms=None):
     if foreign:
         detail += f"；别人的钩子不动：{','.join(foreign)}"
     return "ok", detail
+
+
+def _load_downstream_sync(root: str):
+    path = os.path.join(root, "scripts", "downstream-sync.py")
+    spec = importlib.util.spec_from_file_location("kai_downstream_sync", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def chk_sync_alignment(root: str, ms=None):
+    """提交后哈希对齐状态：logs/sync-alignment.json 的 digest 与现行真源一致，
+    且三项核验（中央库回执／OpenBot 投影／工作台生成数据）无红。
+
+    状态文件是本机运行物（不进版本管理）：没有就跳过、不判红；
+    有但 digest 对不上，说明真源在上次同步后又变了（未提交或钩子没跑完），判红并给修法。
+    """
+    state_path = os.path.join(root, "logs", "sync-alignment.json")
+    if not os.path.isfile(state_path):
+        return "skip", "本机暂无对齐状态（提交后由 post-commit 钩子生成）"
+    try:
+        state = json.loads(open(state_path, encoding="utf-8").read())
+    except (OSError, ValueError) as exc:
+        return "fail", f"对齐状态不可读：{exc!r}。修法：python scripts/downstream-sync.py"
+    try:
+        ds = _load_downstream_sync(root)
+        current = ds.canonical_digest(root)
+    except Exception as exc:  # 算不出指纹就是修不了的红，交给人看
+        return "fail", f"对齐指纹计算失败：{exc!r}"
+    recorded = str(state.get("digest") or "")
+    digest12 = recorded[:12] or "none"
+    if recorded != current:
+        return "fail", (f"对齐指纹漂移（记录 {digest12}… ≠ 现行 {current[:12]}…）："
+                        "真源在上次同步后有改动。修法：python scripts/downstream-sync.py")
+    bad = [c for c in (state.get("checks") or []) if c.get("status") == "fail"]
+    if bad or state.get("red"):
+        detail = "；".join(f"{c.get('name')}: {c.get('detail')}" for c in bad) or f"red={state.get('red')}"
+        return "fail", f"对齐有红项（head={state.get('head')}）：{detail}。修法：python scripts/downstream-sync.py"
+    ok_names = [c.get("name") for c in (state.get("checks") or []) if c.get("status") == "ok"]
+    return "ok", f"对齐 {digest12}…（head={state.get('head')}，过 {len(ok_names)} 项：{','.join(ok_names)}）"
+

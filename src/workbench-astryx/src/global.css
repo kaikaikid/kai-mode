@@ -269,6 +269,18 @@ body {
   stroke-width: 1;
 }
 
+.wb-fig-record--primary {
+  fill: var(--wb-card);
+  stroke: var(--wb-accent);
+  stroke-width: 1.2;
+}
+
+.wb-fig-record--muted {
+  fill: none;
+  stroke: var(--wb-rule);
+  stroke-dasharray: 4 3;
+}
+
 .wb-fig-record-title {
   font-size: var(--wb-fs-body);
   font-weight: 600;
@@ -291,6 +303,159 @@ body {
 .wb-meter__fill {
   height: 100%;
   background: var(--wb-accent);
+}
+
+/* 结构页可点卡片与二级详情弹窗：沿用同一套令牌，不引新色。 */
+.wb-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--wb-sp-3);
+}
+
+.wb-quick-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wb-sp-2);
+  padding: var(--wb-sp-2) 0;
+  background: var(--wb-paper);
+  border-block-end: 1px solid var(--wb-rule);
+}
+
+.wb-quick-nav button {
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-pill);
+  background: var(--wb-card);
+  color: var(--wb-ink-2);
+  font: inherit;
+  font-size: var(--wb-fs-meta);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.wb-quick-nav button:hover,
+.wb-quick-nav button:focus-visible {
+  border-color: var(--wb-accent);
+  color: var(--wb-ink);
+  outline: none;
+}
+
+.wb-filter-input {
+  width: min(420px, 100%);
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-input);
+  background: var(--wb-surface);
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: var(--wb-fs-body);
+  padding: 8px 12px;
+}
+
+.wb-filter-input:focus-visible {
+  border-color: var(--wb-accent);
+  outline: none;
+}
+
+.wb-domain-extras {
+  margin-block-start: var(--wb-sp-3);
+  padding-block-start: var(--wb-sp-3);
+  border-block-start: 1px dashed var(--wb-rule);
+}
+
+.wb-domain-extras .wb-detail-card {
+  max-width: 320px;
+}
+
+.wb-evidence-chip {
+  font-family: var(--wb-font-mono);
+  font-size: var(--wb-fs-micro);
+}
+
+.wb-detail-card {
+  cursor: pointer;
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.wb-detail-card:hover,
+.wb-detail-card:focus-visible {
+  border-color: var(--wb-accent);
+  box-shadow: var(--wb-shadow-pop);
+  outline: none;
+}
+
+.wb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wb-sp-4);
+  background: rgba(20, 19, 16, 0.32);
+}
+
+.wb-modal {
+  width: min(720px, 100%);
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: var(--wb-sp-6);
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-card);
+  background: var(--wb-paper);
+  box-shadow: var(--wb-shadow-float);
+}
+
+.wb-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wb-sp-4);
+  margin-block-end: var(--wb-sp-3);
+}
+
+.wb-modal-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-pill);
+  background: var(--wb-card);
+  color: var(--wb-ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wb-link-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--wb-accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wb-link-btn:hover,
+.wb-link-btn:focus-visible {
+  color: var(--wb-ink);
+  outline: none;
+}
+
+.wb-modal-close:hover,
+.wb-modal-close:focus-visible {
+  border-color: var(--wb-accent);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .wb-modal {
+    padding: var(--wb-sp-4);
+    max-height: 90vh;
+  }
 }
 
 /* 数据表：与结构页同一套（12px 正文、11px 表头、发丝线）。 */

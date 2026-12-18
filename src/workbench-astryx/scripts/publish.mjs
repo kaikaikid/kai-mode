@@ -33,6 +33,7 @@ function sourceCommit() {
 
 console.log('[1/4] 构建');
 run('node', ['scripts/gen-data.mjs']);
+run('node', ['scripts/gen-structure.mjs']);
 run('node', ['scripts/gen-live.mjs']);
 run('node', ['node_modules/vite/bin/vite.js', 'build']);
 

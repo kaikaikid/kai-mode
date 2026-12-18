@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "data": "node scripts/gen-data.mjs && node scripts/gen-live.mjs",
-    "dev": "node scripts/gen-data.mjs && node scripts/gen-live.mjs && vite",
-    "build": "node scripts/gen-data.mjs && node scripts/gen-live.mjs && vite build",
+    "data": "node scripts/gen-data.mjs && node scripts/gen-structure.mjs && node scripts/gen-live.mjs",
+    "dev": "node scripts/gen-data.mjs && node scripts/gen-structure.mjs && node scripts/gen-live.mjs && vite",
+    "build": "node scripts/gen-data.mjs && node scripts/gen-structure.mjs && node scripts/gen-live.mjs && vite build",
     "build:publish": "node scripts/publish.mjs",
     "refresh:watch": "node scripts/refresh-watch.mjs"
   },

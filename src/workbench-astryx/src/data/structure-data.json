@@ -1,0 +1,292 @@
+{
+  "source": "skills/cast-route/references/members.json",
+  "observedAt": "2026-12-11",
+  "installed": [
+    "codex",
+    "opencode",
+    "hermes",
+    "openclaw",
+    "dsh"
+  ],
+  "domains": {
+    "warrior": {
+      "why": "写码、修 bug、重构、加测试",
+      "scenes": [
+        "plan",
+        "work"
+      ],
+      "members": [
+        "codex",
+        "opencode"
+      ]
+    },
+    "druid": {
+      "why": "界面、文案、分镜、原型的第二意见",
+      "scenes": [
+        "plan",
+        "check"
+      ],
+      "members": [
+        "opencode",
+        "dsh"
+      ]
+    },
+    "hunter": {
+      "why": "救火判断、发布回滚、运维手册对照",
+      "scenes": [
+        "check"
+      ],
+      "members": [
+        "hermes",
+        "codex"
+      ]
+    },
+    "paladin": {
+      "why": "治理收敛、术语对账、文本债务复核",
+      "scenes": [
+        "check",
+        "review"
+      ],
+      "members": [
+        "openclaw",
+        "codex"
+      ]
+    }
+  },
+  "profiles": [
+    {
+      "profileId": "shark",
+      "role": "ellen_joe",
+      "tier": "T0",
+      "entry": "primary",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "BOOK",
+        "kai-persona-deep",
+        "elite-team-intake",
+        "staff",
+        "gold",
+        "board",
+        "kai-boom-idea-log"
+      ]
+    },
+    {
+      "profileId": "kona",
+      "role": "kona",
+      "tier": "T1",
+      "entry": "project",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ]
+    },
+    {
+      "profileId": "reinhardt",
+      "role": "reinhardt",
+      "tier": "T1",
+      "entry": "project",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "harness-audit",
+        "set-kai-mode",
+        "upgrade-kai-mode",
+        "kai-mode-sync",
+        "how",
+        "why",
+        "sharpen"
+      ]
+    },
+    {
+      "profileId": "araki",
+      "role": "koichi_araki",
+      "tier": "T1",
+      "entry": "project",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "lead-artist",
+        "lead-writer",
+        "director",
+        "producer",
+        "marketing",
+        "design-critique",
+        "design-handoff",
+        "prototype-demo",
+        "alt-text",
+        "accessibility-audit",
+        "dna-flywheel"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "ellen_joe",
+      "name": "艾莲·乔",
+      "defaultEntry": true,
+      "topRouter": true,
+      "projectLead": "",
+      "status": "active"
+    },
+    {
+      "id": "kona",
+      "name": "康娜",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "工程与主线项目",
+      "status": "active"
+    },
+    {
+      "id": "reinhardt",
+      "name": "莱恩·逐星",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "框架与单仓正本项目",
+      "status": "active"
+    },
+    {
+      "id": "koichi_araki",
+      "name": "岸边露伴",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "创作域",
+      "status": "active"
+    }
+  ],
+  "skillDomains": {
+    "druid": [
+      "druid"
+    ],
+    "hunter": [
+      "hunter"
+    ],
+    "paladin": [
+      "goals",
+      "paladin",
+      "priest"
+    ],
+    "warrior": [
+      "warrior"
+    ]
+  },
+  "evidence": {
+    "warrior": {
+      "path": "skills/warrior/SKILL.md",
+      "version": "0.2.0",
+      "updated": "2026-12-11",
+      "sha256": "36416622c72597d3d59c2fae1426ca81d8622d62acdf00d1c74086f40edce2ec",
+      "lead": "战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。产物是可跑的代码或 diff。",
+      "triggers": [
+        "下副本、抡刀、刷怪、砍了这个 bug",
+        "（通用）写代码、修 bug、实现、重构、加测试、code、fix、implement、build",
+        "（行业）coding agent、agent 工具链、改 pipeline、自动化脚本、LLM 应用接入、代码生成、补测试用例。"
+      ],
+      "not": [
+        "不出稿、不发版、不自己判自己。"
+      ]
+    },
+    "druid": {
+      "path": "skills/druid/SKILL.md",
+      "version": "0.2.0",
+      "updated": "2026-12-11",
+      "sha256": "1587a1e85b21fa3d9234b2f0f5bfd3951a42a6cd8f008a5d512bbf3adf13bd76",
+      "lead": "德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。",
+      "triggers": [
+        "出稿、变形、画一张、写一段、开个镜头",
+        "（通用）设计、文案、视觉、分镜、原型、界面、配色、design、copy、visual、mock",
+        "（行业）agent 交互稿、prompt 文案、RAG 结果页版式、模型对比图、AI 产品落地页、多模态稿。"
+      ],
+      "not": [
+        "不改业务代码、不定归属、不自己验收。"
+      ]
+    },
+    "hunter": {
+      "path": "skills/hunter/SKILL.md",
+      "version": "0.2.0",
+      "updated": "2026-12-11",
+      "sha256": "d8cb4f5f2d8162e8e3a5e0206ad7e5759842bb7d42d358c26cfb5b3f24040215",
+      "lead": "猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。产物是恢复、步骤或读数。",
+      "triggers": [
+        "出事了、止血、追痕迹、设个陷阱",
+        "（通用）救火、线上挂了、巡检、上线、回滚、运维手册、incident、runbook、health、alert",
+        "（行业）模型服务挂了、agent 跑飞、token 超限、评测红、pipeline 卡死、MCP 连不上、推理变慢。"
+      ],
+      "not": [
+        "事故中改产品代码、猜根因。"
+      ]
+    },
+    "paladin": {
+      "path": "skills/paladin/SKILL.md",
+      "version": "0.2.1",
+      "updated": "2026-12-17",
+      "sha256": "d6cc60f2933132f1fde78b34e0c257b615b9dac7b4a3cb0f86032d010acc0c08",
+      "lead": "圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。",
+      "triggers": [
+        "守誓、查律、清点行囊、验一验规矩",
+        "（通用）治理、体检、收敛、对账、文本债务、查重、audit、govern、cleanup、debt",
+        "（行业）agent 产出审查、hallucination 风险、评测口径、技术债盘点、harness 审计、MCP 权限边界",
+        "（散文治理，承 keep-fit 退役遗产）散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、减肥、keep-fit。"
+      ],
+      "not": [
+        "删正文、改正本、自己签字放行。"
+      ]
+    },
+    "priest": {
+      "path": "skills/priest/SKILL.md",
+      "version": "0.1.1",
+      "updated": "2026-12-17",
+      "sha256": "efb249ee33ccadf6d4ffb73d3e4c2a5207279e2810a3e89cc9a054b5007babc2",
+      "lead": "牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。",
+      "triggers": [
+        "净化、治疗、执行判决、落地治理、照单清创",
+        "（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup",
+        "（行业）技能退役落地、registry 同步、死指针清理、重复正文删除、孤儿文件回收、门禁修复。"
+      ],
+      "not": [
+        "不自己出诊断、不自己签字、不留样就上手、不超出处方范围。"
+      ]
+    },
+    "gold": {
+      "path": "skills/gold/SKILL.md",
+      "version": "0.9.5",
+      "updated": "2026-12-18",
+      "sha256": "d4de6b0e2253d39d35719dcaf2551830939e9a9a6bfc0cae09dc79027fc89524",
+      "lead": "通用工程流程：接单 → 判断 → 开票 → 清场 → 施工（开团／速推）→ 审查 → 发货 → 收尾（知识对齐）→ 白话回报。 身份无关——谁加载同一套流程，角色层（默认鲨鱼妹）只影响输出风味与专属记忆，不改这里的步骤。 金币（gold）是驱动这套流程的代价（把 Token 想成金币口粮），故名。 听懂一句话 → 判断是直接开票还是先问清楚 → 清场（分类并安全处置脏文件）→ 施工（可触发 开团／速推，工程别名 `/warp`、`/rush`）→ 发货（合并、push、关票）→ 用白话回报。 不写产品代码、不替用户做产品取舍；红线先问。速推开工前先出预检卡一次问完；常见取舍按团队默认表自决。",
+      "triggers": [
+        "`/gold`、 开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
+        "`开团-N-任务`、`速推-N-任务` 简写也认）",
+        "中文「开工」「发货」「清理脏文件」也认",
+        "用户没显式点名其它技能时默认走这里。这是全局入口、不绑角色",
+        "金币（gold）招募冒险者干活即本流程的隐喻。 alias: 舰桥 # canon:allow-retired"
+      ],
+      "not": []
+    },
+    "staff": {
+      "path": "skills/staff/SKILL.md",
+      "version": "4.2.1",
+      "updated": "2026-11-27",
+      "sha256": "a1c75d3d4e7a33c7e88111928c76e956109d4447617a80894e0e68509d77ea3f",
+      "lead": "参谋部：把一句模糊需求收敛成能开工的规划表与拆票草案。由队长在需求大、方向未定时调用， 不再是对外入口，也不执行施工。",
+      "triggers": [
+        "队长判断需要先规划",
+        "用户说「先规划」「别急着做」「想清楚再做」。 alias: 参谋部"
+      ],
+      "not": []
+    }
+  }
+}

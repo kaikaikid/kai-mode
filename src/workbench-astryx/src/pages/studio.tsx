@@ -13,15 +13,15 @@ export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
         embedded={embedded}
       />
 
-      <Section title="六个岗位">
+      <Section title="创作技能与职责（六个旧岗位口径已退役）">
         <MiniTable
-          head={['岗位', '只负责', '绝不做']}
+          head={['创作技能', '只负责', '绝不做']}
           rows={[
             ['企划', '立项、排期、预算、跨部门协调、指派项目负责人', '替部门做创作决定'],
             ['主笔', '故事骨架、剧本、台词、文案、字幕', '排版、定色、改视觉风格'],
             ['主美', '风格板、角色、色彩、版面、成稿', '改故事结构、改节奏'],
             ['导演', '分镜、动态分镜、节奏、声音、成片', '改文字定稿、改视觉风格'],
-            ['终审', '独立验收、逐条证据、出 pass/fail', '修稿、改判据'],
+            ['独立终审', '独立验收、逐条证据、出通过 / 返工判词', '修稿、改判据'],
             ['宣发', '物料、渠道、投放排期、数据回收', '改作品内容、替部门定风格'],
           ]}
         />
@@ -34,7 +34,7 @@ export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
             {title: 'G1 方向 · 主创自决', body: '一句话承诺、参考、情绪。'},
             {title: 'G2 风格 / 语感 · 你拍板', body: '一页能约束全项目的风格板或语感指南。宣发从这之后就可以进场做物料。'},
             {title: 'G3 草案 · 你拍板', body: '草图、初稿或动态分镜，要能看出成品方向。'},
-            {title: 'G4 终审 · 终审自决', body: '新上下文，逐条对 brief 和各线清单，出 verdict=pass|fail 与证据。'},
+            {title: 'G4 终审 · 终审自决', body: '新上下文，逐条对 brief 和各线清单，出 判词＝通过 / 返工 与证据。'},
             {title: 'G5 上线 · 你拍板', body: '格式、尺寸、字幕、命名、归档、投放。企划与宣发一起收口。'},
           ]}
         />
@@ -53,7 +53,7 @@ export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
 
       <Section title="给技术同事">
         <Faq question="协议与记录面">
-          <Text>正本 studio/PLAYBOOK.md；六个武器技能只写各自的执行清单与产出规格。派活规则住 engine/skills/fleet/SKILL.md，取舍裁决住本技能集自带的裁决角色，不各写一份。</Text>
+          <Text>现行插件显示名仍叫「武器集」；面向用户请说「创作与评审技能集」。正本 studio/PLAYBOOK.md；各技能只写执行清单与产出规格。派活规则住 engine/skills/fleet/SKILL.md，取舍裁决住本技能集自带的裁决角色，不各写一份。</Text>
         </Faq>
         <Faq question="记录面在哪">
           <Text>项目内 studio/（首次立项时创建）：brief.md（企划）、decisions.md（拍板与代决）、delivery.md（交付规格）、各线记录（visual/、text/、time/）、review/。</Text>

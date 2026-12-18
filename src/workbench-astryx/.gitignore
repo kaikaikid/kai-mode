@@ -4,3 +4,5 @@ refresh-watch.log
 refresh-watch.lock
 refresh-watch.state.json
 refresh-watch.pause
+refresh-watch.heartbeat
+src/data/daemon-status.json

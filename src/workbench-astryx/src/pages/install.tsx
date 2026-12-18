@@ -63,15 +63,15 @@ export function InstallPage() {
       <Section title="两个档位">
         <KeyValue
           rows={[
-            {label: `core（${DATA.installProfiles.core ?? '?'} 件）`, value: '最小闭环：入口、安装、协议、六个岗位、交接。第一次用，先跑通。'},
-            {label: `full（${DATA.installProfiles.full ?? '?'} 件）`, value: 'core 加原则合集、想法池、事故与运维、武器集、看板、DNA 飞轮等。确认要长期用再装。'},
+            {label: `core（${DATA.installProfiles.core ?? '?'} 件）`, value: '最小闭环：入口、安装、协议、核心域壳、交接。第一次用，先跑通。'},
+            {label: `full（${DATA.installProfiles.full ?? '?'} 件）`, value: 'core 加原则合集、想法池、事故与运维、创作与评审技能、看板、DNA 飞轮等。确认要长期用再装。'},
             {label: '手动', value: 'harness-audit 语义体检，不进自动档；发版前或月度体检时单独装。'},
           ]}
         />
       </Section>
 
       <Section title="默认入口是侍从长（鲨鱼妹）">
-        <Text>安装器会在项目的 CLAUDE.md / AGENTS.md 写一段「默认入口＝侍从长（鲨鱼妹）」。用户按需起会话，施工由 fleet jump 起子会话；不再有定时唤醒或轮巡。</Text>
+        <Text>安装器会在项目的 CLAUDE.md / AGENTS.md 写一段「默认入口＝侍从长（鲨鱼妹）」。用户按需起会话，施工由执行内核起子会话；不再有定时唤醒或轮巡。</Text>
       </Section>
 
       <Section title="给技术同事">

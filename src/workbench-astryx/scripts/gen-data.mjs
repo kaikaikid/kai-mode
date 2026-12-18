@@ -2,7 +2,7 @@
 // 真源 -> src/data/generated.ts
 // 读 ../../registry.json（技能/插件/档位）与 ../../ui/pages.json（导航/挂载入口），
 // 生成页面只许引用这里的常量，不许手写数字。
-import {readFileSync, writeFileSync, mkdirSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync, mkdirSync, statSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -18,9 +18,11 @@ const skills = registry.skills ?? [];
 const plugins = registry.plugins ?? [];
 
 const tierCounts = {};
+const skillsByPlugin = {};
 for (const skill of skills) {
   const key = skill.plugin ?? 'unknown';
   tierCounts[key] = (tierCounts[key] ?? 0) + 1;
+  (skillsByPlugin[key] ??= []).push({name: skill.name, summary: skill.summary ?? ''});
 }
 
 const pluginsDetail = plugins
@@ -71,6 +73,7 @@ const data = {
   nav,
   entries,
   skillNames: skills.map((skill) => skill.name).sort(),
+  skillsByPlugin,
   pluginNames: plugins.map((plugin) => plugin.name),
   installProfiles: Object.fromEntries(
     Object.entries(profiles.profiles ?? {}).map(([name, profile]) => [name, profile.skills?.length ?? 0]),
@@ -91,3 +94,15 @@ export type NavItem = NavGroup['items'][number];
 );
 
 console.log(`gen-data: skills=${data.skills} plugins=${data.plugins} pages=${data.pages} -> ${out}`);
+
+// daemon-status.json 是本机运行状态（不入仓，见 .gitignore），但 structure.tsx 构建期 import 它：
+// 新机/新克隆缺文件时写一份未启动骨架，refresh-watch 启动后接管真实值。
+const daemonPath = join(project, 'src', 'data', 'daemon-status.json');
+if (!existsSync(daemonPath)) {
+  writeFileSync(
+    daemonPath,
+    JSON.stringify({alive: false, pid: null, lastHash: '', lastBuiltAt: '', watched: [], checkAt: '', note: 'not started (skeleton by gen-data)'}, null, 2) + '\n',
+    'utf8',
+  );
+  console.log(`gen-data: wrote skeleton daemon-status.json -> ${daemonPath}`);
+}

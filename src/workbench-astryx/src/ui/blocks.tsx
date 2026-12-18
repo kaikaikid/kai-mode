@@ -58,13 +58,15 @@ export function Section({
   title,
   description,
   children,
+  id,
 }: {
   title: string;
   description?: ReactNode;
   children: ReactNode;
+  id?: string;
 }) {
   return (
-    <section className="wb-section">
+    <section className="wb-section" id={id}>
       <VStack gap={2}>
         <Heading level={2}>{title}</Heading>
         {description && <Text color="secondary">{description}</Text>}

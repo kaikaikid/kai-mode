@@ -51,6 +51,7 @@ def quiet(ds, tmp_path: Path, monkeypatch, root: Path | None = None) -> Path:
     log = tmp_path / "logs" / "downstream-sync.log"
     monkeypatch.setattr(ds, "ROOT", str(root or tmp_path))
     monkeypatch.setattr(ds, "LOG", str(log))
+    monkeypatch.setattr(ds, "ALIGN_STATE", str(tmp_path / "logs" / "sync-alignment.json"))
     monkeypatch.delenv(ds.NO_SYNC_ENV, raising=False)
     monkeypatch.delenv(ds.SKIP_ENV, raising=False)
     return log
@@ -237,3 +238,88 @@ def test_installed_hooks_are_lf_even_if_source_has_crlf(tmp_path, monkeypatch):
     for n in ih.HOOKS:
         data = (Path(ih.hooks_dir()) / n).read_bytes()
         assert b"\r" not in data, f"{n} 装出来带了 CR"
+
+
+# ── ⑤ 哈希对齐 ──────────────────────────────────────────────────────────────
+def fake_kai_root(tmp_path: Path) -> Path:
+    """最小 kai-mode 根：只放对齐指纹需要的真源文件。"""
+    r = tmp_path / "kai"
+    r.mkdir()
+    for rel in ("registry.json", "ui/pages.json"):
+        p = r / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("{}\n", encoding="utf-8")
+    for name in ("warrior", "druid"):
+        p = r / "skills" / name / "SKILL.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"# {name}\n", encoding="utf-8")
+    return r
+
+
+def test_canonical_digest_stable_then_changes_with_source(tmp_path):
+    ds = load("downstream-sync.py")
+    r = fake_kai_root(tmp_path)
+    first = ds.canonical_digest(str(r))
+    assert first == ds.canonical_digest(str(r)), "同样真源必须算出同样指纹"
+    assert len(first) == 64
+    (r / "registry.json").write_text('{"skills": []}\n', encoding="utf-8")
+    assert ds.canonical_digest(str(r)) != first, "真源一变指纹必须变（这就是对齐判据）"
+
+
+def test_align_flags_stale_magpie_receipt_and_writes_state(tmp_path, monkeypatch):
+    ds = load("downstream-sync.py")
+    r = fake_kai_root(tmp_path)
+    quiet(ds, tmp_path, monkeypatch, root=r)
+    magpie = tmp_path / "magpie"
+    receipt_dir = magpie / "data" / "library"
+    receipt_dir.mkdir(parents=True)
+    (receipt_dir / ".kai-mode-source.json").write_text(
+        '{"source_commit": "deadbeef", "root": "x", "skills": 45}\n', encoding="utf-8")
+    monkeypatch.setattr(ds, "MAGPIE_ROOT", str(magpie))
+    checks, red = ds.align_checks("abc123")
+    by_name = {c["name"]: c for c in checks}
+    assert by_name["magpie-receipt"]["status"] == "fail", checks
+    assert red >= 1, checks  # 假根里 OpenBot 源文件缺失也会红，计数随环境走
+    ds.write_align_state("abc1234", "abc123", "post-commit", checks, red)
+    state_path = tmp_path / "logs" / "sync-alignment.json"
+    assert state_path.exists(), "对齐状态必须落盘"
+    import json as _json
+    state = _json.loads(state_path.read_text(encoding="utf-8"))
+    assert state["digest"] == ds.canonical_digest(str(r))
+    assert state["red"] == red
+
+
+def test_align_skips_non_kai_root_without_red(tmp_path, monkeypatch):
+    ds = load("downstream-sync.py")
+    quiet(ds, tmp_path, monkeypatch)  # ROOT=tmp_path，无 registry.json
+    checks, red = ds.align_checks("abc123")
+    assert red == 0, checks  # 假根只跳过，不许把测试仓的红记到真状态上
+
+
+def test_doctor_sync_alignment_ok_then_stale(tmp_path):
+    """doctor sync-alignment：状态在＝对齐；真源再变＝判红并给修法。"""
+    import json as _json
+    sys_path = REPO / "scripts"
+    import sys as _sys
+    if str(sys_path) not in _sys.path:
+        _sys.path.insert(0, str(sys_path))
+    from doctorlib.checks_hooks import chk_sync_alignment
+    ds = load("downstream-sync.py")
+    r = fake_kai_root(tmp_path)
+    # 假根的 downstream-sync 模块从真仓加载（函数按 root 参数算），路径布局要对齐
+    (r / "scripts").mkdir(parents=True)
+    (r / "scripts" / "downstream-sync.py").write_bytes((SCRIPTS / "downstream-sync.py").read_bytes())
+    logs = r / "logs"
+    logs.mkdir()
+    state = {"head": "abc1234", "digest": ds.canonical_digest(str(r)),
+             "checks": [{"name": "magpie-receipt", "status": "ok", "detail": "x"}], "red": 0}
+    (logs / "sync-alignment.json").write_text(_json.dumps(state), encoding="utf-8")
+    status, _detail = chk_sync_alignment(str(r))
+    assert status == "ok", _detail
+    (r / "registry.json").write_text('{"changed": true}\n', encoding="utf-8")
+    status, detail = chk_sync_alignment(str(r))
+    assert status == "fail" and "downstream-sync.py" in detail, detail
+    (logs / "sync-alignment.json").unlink()
+    status, _detail = chk_sync_alignment(str(r))
+    assert status == "skip", _detail  # 没状态文件的新机跳过，不判红
+

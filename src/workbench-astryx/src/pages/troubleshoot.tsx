@@ -48,7 +48,7 @@ export function TroubleshootPage() {
       </Section>
 
       <Section title="没有自动轮巡">
-        <Text>这是设计如此：不再有定时轮巡，也没有 60 分钟唤醒定时器。用户按需起会话；施工由 fleet jump 起子会话。</Text>
+        <Text>这是设计如此：不再有定时轮巡，也没有 60 分钟唤醒定时器。用户按需起会话；施工由执行内核起子会话。</Text>
         <Text>门卫会先判断：上一轮还在跑、或者没活，就直接跳过，零模型调用。</Text>
         <Note status="info" title="「没动静」可能是没活">
           要看进度，直接问侍从长或跑 fleet status；不要自己改宿主定时任务。

@@ -83,6 +83,7 @@ from .checks_trails import (
 )
 from .checks_hooks import (
     chk_git_hooks,
+    chk_sync_alignment,
 )
 from .checks_governance import (
     chk_governance_registry,
@@ -158,6 +159,7 @@ CHECKS = (
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
     ("trails-integrity", "trails 账本结构（列数/日期/符号/`x` 签核）", chk_trails),
     ("git-hooks", "已安装钩子与 scripts/hooks 源一致", chk_git_hooks),
+    ("sync-alignment", "提交对齐状态（真源哈希＋下游回执）", chk_sync_alignment),
     ("governance-registry", "G1/G6 Registry 生成物一致（禁手改）", chk_governance_registry),
     ("capability-registry", "能力登记册（ADR-0059 六项校验：path/id/owns/domain/load/双向）", chk_capability_registry),
     ("goals", "目标本门（goals.md 七项判据）", chk_goals),

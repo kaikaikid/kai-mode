@@ -1,109 +1,659 @@
-// 结构概览：框架内的原生图，不再整页内嵌结构快照应用。
-// 四层口径来自 kai-mode 的四层架构（场景 → 角色 → 工具 → 执行，记录层贯穿）。
+// 结构概览：工作台原生静态图 + 可点卡片。主图只给地图，细节走弹窗。
+// 真源：generated.ts（registry.json / pages.json / install-profiles）、structure-data.json（cast-route/members.json）。
+// 域与场景文案是按各 SKILL.md 做的编辑性整理，正本仍以对应 SKILL.md 为准。
+import {useEffect, useRef, useState} from 'react';
+import type {ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {DATA} from '../data/generated';
-import {Figure, KeyValue, PageHeader, Section} from '../ui/blocks';
+import DAEMON from '../data/daemon-status.json';
+import ROUTE_DATA from '../data/structure-data.json';
+import {Figure, KeyValue, MiniTable, PageHeader, Section} from '../ui/blocks';
 
 const SNAPSHOT_ID = 'dz7lr27xqsanj2vpmwoje7g6fi';
+const FONT = 'var(--wb-font-sans)';
+const MONO = 'var(--wb-font-mono)';
 
-function StructureFigure() {
-  const stages = [
-    {x: 20, num: '01', title: '场景', sub: '要什么结果'},
-    {x: 260, num: '02', title: '角色', sub: '谁来说这句话'},
-    {x: 500, num: '03', title: '工具', sub: `插件 ${DATA.plugins} · 技能 ${DATA.skills}`},
-    {x: 740, num: '04', title: '执行', sub: 'fleet 内核'},
+type Evidence = {
+  path: string;
+  version: string;
+  updated: string;
+  sha256: string;
+  lead: string;
+  triggers: string[];
+  not: string[];
+};
+
+type Detail = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  what: string;
+  when: string[];
+  skills: string[];
+  not: string[];
+  output: string;
+  canon: string;
+  evidence?: Evidence;
+};
+
+function withEvidence(details: Detail[]): Detail[] {
+  const map = ROUTE_DATA.evidence as Record<string, Evidence>;
+  return details.map((item) => (map[item.id] ? {...item, evidence: map[item.id]} : item));
+}
+
+// 中文优先口径：页面正文以中文为主，术语表在「中文优先术语表」段落展示；英文/工程名只作辅助。
+
+const domains: Detail[] = withEvidence([
+  {
+    id: 'warrior',
+    eyebrow: '战士 · 编程域',
+    title: '写代码，出补丁',
+    lead: '接票就上铁砧：规划、施工、自检、交判词。',
+    what: '把票面要求变成可跑的代码或补丁。跨三文件以上或方向未定先过参谋部；看懂再改，小步可回滚，最后跑测试并把命令原样贴进票。',
+    when: ['写代码、修 bug、重构、加测试', '技术方案与实现计划', '下副本、抡刀、砍了这个 bug'],
+    skills: ['参谋部（规划）', '怎么解释 / 为什么溯源', '执行内核（并行施工）', '独立终审'],
+    not: ['不出稿、不定视觉、不写宣发', '不自己验收自己', '不碰未提交内容的删除'],
+    output: '代码或 diff + 测试命令与输出 + 判词；要发货还要走门点与复卷。',
+    canon: 'skills/warrior/SKILL.md · skills/gold/SKILL.md §定域表',
+  },
+  {
+    id: 'druid',
+    eyebrow: '德鲁伊 · 设计域',
+    title: '出稿，不出码',
+    lead: '一个身子四种形态：文字、画面、分镜、原型。',
+    what: '先定阶段：大活用 producer 出阶段表，小活按产物形态直接选技能。成稿要带风格与语感指南以及逐条证据；要落地成代码时转战士。',
+    when: ['文案、骨架、台词、字幕', '视觉、风格板、角色、版面', '分镜、动态分镜、可点原型', '界面评审、交付规格、无障碍'],
+    skills: ['lead-writer / lead-artist / director', 'producer（阶段表）', 'prototype-demo / design-critique / design-handoff', 'alt-text / accessibility-audit / marketing'],
+    not: ['不改业务代码、不碰数据库、不发版', '不定项目归属、不排人力', '不自己给自己判通过'],
+    output: '成稿 + 风格与语感指南 + 逐条对应要求的证据；终审走独立终审。',
+    canon: 'skills/druid/SKILL.md · studio/PLAYBOOK.md（创作与评审技能集）',
+  },
+  {
+    id: 'hunter',
+    eyebrow: '猎人 · 运维域',
+    title: '先止血，再布陷阱',
+    lead: '现在着火了就救火；例行要读数就出三行结论。',
+    what: '事故先分级止损、记时间线，再出复盘与后续票；例行要能照跑的步骤写 runbook，每一步带预期结果与失败分支。修代码的活全部转战士。',
+    when: ['线上挂了、救火、止血、追痕迹', '上线、回滚、巡检', '写 runbook', 'DNA 校验与知识回流'],
+    skills: ['incident-response（止损与时间线）', 'runbook（步骤与失败分支）', 'dna-flywheel（validate/evaluate/reflux）'],
+    not: ['事故中不改业务代码、不顺手重构', '不猜根因，证据不足写未定位', '不写没有验证办法的步骤'],
+    output: '恢复动作与时间线 / 三行巡检结论 / runbook / 后续票。',
+    canon: 'skills/hunter/SKILL.md · skills/incident-response/SKILL.md',
+  },
+  {
+    id: 'paladin',
+    eyebrow: '圣骑士 · 治理诊断域',
+    title: '只出候选，不动刀',
+    lead: '记的是账，不是刀；动刀必须团长签字。',
+    what: '把文档与技能登记成底账，做四档分类，能机检的转门禁；出处方写目标、动作、依据、回滚与禁改，破坏性动作交宿主确认卡。',
+    when: ['体检、收敛、对账、查重', '术语统一、文本债务', 'harness 审计、技能/插件/ADR 质量', '规则重复、文档瘦身'],
+    skills: ['harness-audit（质量与重叠）', 'principles（一个语义一个家）', 'references/text-debt.md（底账与四档）', 'check-prescription.py（处方校验）'],
+    not: ['不删正文、不改正本、不替团长签字', '不做硬门禁终裁、不修代码不开票', '面板只落 db，不提供点按钮改仓'],
+    output: '评分卡 / 零打开清单 / 删除台账 / 失败模式转 test。',
+    canon: 'skills/paladin/SKILL.md · docs/canon.json',
+  },
+  {
+    id: 'priest',
+    eyebrow: '牧师 · 治理执行臂',
+    title: '照方治疗，不自己诊断',
+    lead: '圣骑士出诊断、团长签字，牧师才下手；它不是战士，也不是设计能力。',
+    what: '牧师只执行已签字的治理处方：术前跑检查、非 git 目标先留样，再按处方逐条清创、换药、清残留。每条一提交一病历，治完跑对应门禁复查，红了就回滚，结案交独立终审或团长。',
+    when: ['照已签字的诊断清单清理残留、批量改名、改配置', '技能退役落地、registry 同步、死指针清理', '重复正文删除、孤儿文件回收、门禁修复'],
+    skills: ['圣骑士（上游诊断，不是牧师自己出）', '术前检查脚本（preflight）', '病历记录脚本（record）', '独立终审 / 团长（结案判词）'],
+    not: ['不自己出诊断、不替团长签字', '不留样就上手、不超出处方范围', '不碰高风险破坏动作、不给自己判通过'],
+    output: '按处方完成的可回滚改动 + 逐条病历 + 复查门禁结果；战果由圣骑士记台账。',
+    canon: 'skills/priest/SKILL.md · skills/paladin/SKILL.md',
+  },
+]);
+
+const scenarios: Detail[] = withEvidence([
+  {
+    id: 'code',
+    eyebrow: '情景 · 写代码',
+    title: '「帮我修这个 bug」',
+    lead: '默认走通用工程流程判断，再交战士施工。',
+    what: '一句话先做理解校验；简单任务直接开票，方向未定先由参谋部拷问再开票。票写清目标、逐条可机检的验收标准、允许改动、禁止改动、验证命令、依赖与红线。开团停在验收门，速推在预授权满足时自动发货。',
+    when: ['修 bug、实现功能、重构、加测试', '跨模块或动数据权限', '已有票要断点续跑'],
+    skills: ['通用工程流程（判断与开票）', '参谋部（大活规划）', '战士（施工）', '执行内核：开团 / 速推（执行）'],
+    not: ['不替用户做产品取舍', '施工子会话不推送、不合并', '红线命中只停当前运行实例并问人'],
+    output: '票 + 运行实例 + 独立审查判词 + 合并推送与关票（发货后）。',
+    canon: 'skills/gold/SKILL.md §1–§7',
+  },
+  {
+    id: 'design',
+    eyebrow: '情景 · 创作与评审',
+    title: '「画一张、写一段、出个原型」',
+    lead: '德鲁伊按产物形态切换创作与评审技能。',
+    what: '先判断产物是文字、视觉、成片还是可点原型，再点对应技能；要评审用设计评审，要交开发用交付规格，要合规用无障碍技能。观感取舍归团长。',
+    when: ['文案、视觉、分镜、原型', '界面评审、交付规格', '无障碍、安全审查、宣发'],
+    skills: ['文字写作 / 视觉成稿 / 分镜成片', '可选原型', '设计评审 / 交付规格', '无障碍 / 安全审查 / 物料投放'],
+    not: ['不写业务代码', '不自己判 accept', '新建 React 页面才用 astryx-ui'],
+    output: '稿面产物 + 证据 + 终审判词。',
+    canon: 'skills/druid/SKILL.md',
+  },
+  {
+    id: 'incident',
+    eyebrow: '情景 · 救火',
+    title: '「线上出事了」',
+    lead: '猎人先止损，不猜根因。',
+    what: '先分级、划影响面、记录止损动作和时间线；证据不足写未定位。事故中不改产品代码，修复走正常票。例行巡检给三行结论：结论、证据、下一步。',
+    when: ['线上异常、告警、回滚', '巡检读数', '重复操作固化为手册'],
+    skills: ['incident-response', 'runbook', 'dna-flywheel'],
+    not: ['不猜根因', '不接监控就不编造指标', '事故中不改产品代码'],
+    output: '恢复与时间线 / 巡检读数 / runbook / 后续票。',
+    canon: 'skills/hunter/SKILL.md · skills/incident-response/SKILL.md',
+  },
+  {
+    id: 'govern',
+    eyebrow: '情景 · 治理体检与执行',
+    title: '「看看规矩有没有重复」',
+    lead: '圣骑士出诊断，团长签字，牧师才动手。',
+    what: '先由圣骑士盘技能、插件、ADR、协议的质量重叠与过期引用，出评分卡与候选处方；团长在处方上签字后，牧师按方清理残留、改配置、同步登记，跑门禁复查并留病历。诊断和执行不许合体。',
+    when: ['体检、审计、收敛、对账、查重', '术语统一、文本债务、文档瘦身', '已签字的删除、改名、registry 同步、死指针清理'],
+    skills: ['圣骑士（诊断与候选处方）', '团长签字', '牧师（照方执行与病历）', '独立终审 / 门禁复查'],
+    not: ['圣骑士不删正文、不改正本、不替团长签字', '牧师不自己诊断、不超范围、不给自己判通过', '没有签字与留样就不动手'],
+    output: '圣骑士出评分卡与处方；牧师出可回滚改动、逐条病历、复查结果。',
+    canon: 'skills/paladin/SKILL.md · skills/priest/SKILL.md',
+  },
+  {
+    id: 'borrow',
+    eyebrow: '情景 · 借另一个模型',
+    title: '「让别的模型也看一眼」',
+    lead: '跨模型派活路由只换执行者，不换流程。',
+    what: '主会话先判要不要借：方向未定要独立方案、方案写好要挑事实、边界清楚要并行。按四域选本机已装成员，用场景卡把任务包成一票，拿回来逐条核实，再交回通用工程流程与执行内核。',
+    when: ['独立出方案、对照看方案、审改动', '边界清楚的一页活要并行'],
+    skills: ['跨模型派活路由（四域→成员→场景）', '出方案 / 对方案 / 干活 / 审查 / 提问场景卡', '执行内核（票、门、判词仍归它）'],
+    not: ['不钉具体模型，默认不指定模型', '派活深度固定 1 层', '同成员同任务失败两次换人或自己做'],
+    output: '可进票面的方案 / 改动 / 判词线索，主会话决定采纳与否。',
+    canon: 'skills/cast-route/SKILL.md · skills/cast-route/references/members.json',
+  },
+  {
+    id: 'idea',
+    eyebrow: '情景 · 记想法 / 运维',
+    title: '「先记下来」「写个 runbook」「写交接」',
+    lead: '轻能力不改变主线。',
+    what: '想法全文落想法池，一天一份，不会自动变成票；runbook 把重复操作写成带预期结果与失败分支的步骤；handoff 把当前会话压成可续接的交接文档。',
+    when: ['想法还没成形', '重复运维步骤', '换 agent 续接会话'],
+    skills: ['想法池（只收不做）', '运维手册', '会话交接', '任务看板'],
+    not: ['想法池不开票、不改代码', 'runbook 不写没验证办法的步骤', '交接不当长期账本'],
+    output: '想法记录 / 可跑步骤 / 交接文档。',
+    canon: 'skills/kai-boom-idea-log · skills/runbook · skills/handoff',
+  },
+]);
+
+function DetailDialog({detail, onClose}: {detail: Detail; onClose: () => void}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    dialogRef.current?.focus();
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  const rows: {label: string; value: ReactNode}[] = [{label: '这是什么', value: detail.what}];
+  if (detail.when.length) {
+    rows.push({label: '什么时候用', value: <VStack gap={0.5}>{detail.when.map((line) => <Text key={line}>{line}</Text>)}</VStack>});
+  }
+  if (detail.skills.length) {
+    rows.push({label: detail.id.startsWith('plugin-') ? '包含技能' : '会调用什么', value: <VStack gap={0.5}>{detail.skills.map((line) => <Text key={line}>{line}</Text>)}</VStack>});
+  }
+  if (detail.not.length) {
+    rows.push({label: '不该做什么', value: <VStack gap={0.5}>{detail.not.map((line) => <Text key={line}>{line}</Text>)}</VStack>});
+  }
+  rows.push({label: '产出', value: detail.output});
+  rows.push({label: '正本指针', value: <Text color="secondary">{detail.canon}</Text>});
+  if (detail.evidence) {
+    const ev = detail.evidence;
+    rows.push({
+      label: '活证据',
+      value: (
+        <VStack gap={0.5}>
+          <Text color="secondary">{ev.path} · v{ev.version} · 更新于 {ev.updated}</Text>
+          <details>
+            <summary>核对摘要</summary>
+            <Text color="secondary">sha256:{ev.sha256}（构建期冻结；正本变动后自动重生）</Text>
+          </details>
+          <Text>{ev.lead}</Text>
+          {!!ev.triggers.length && <Text color="secondary">触发：{ev.triggers.join(' / ')}</Text>}
+          {!!ev.not.length && <Text color="secondary">正本不做：{ev.not.join(' / ')}</Text>}
+        </VStack>
+      ),
+    });
+  }
+
+  return (
+    <div className="wb-modal-backdrop" onClick={onClose}>
+      <div className="wb-modal" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`wb-detail-${detail.id}`} tabIndex={-1} onClick={(event) => event.stopPropagation()}>
+        <div className="wb-modal-head">
+          <VStack gap={0.5}>
+            <Text color="secondary">{detail.eyebrow} · 编辑性整理，以 SKILL.md 为准</Text>
+            <Text weight="semibold" id={`wb-detail-${detail.id}`}>{detail.title}</Text>
+          </VStack>
+          <button ref={closeRef} type="button" className="wb-modal-close" onClick={onClose} aria-label="关闭详情">×</button>
+        </div>
+        <Text color="secondary">{detail.lead}</Text>
+        <KeyValue rows={rows} />
+      </div>
+    </div>
+  );
+}
+
+function DetailCard({detail, onOpen}: {detail: Detail; onOpen: (detail: Detail, opener: HTMLElement) => void}) {
+  return (
+    <Card
+      className="wb-detail-card"
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(detail)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onOpen(detail);
+        }
+      }}
+      aria-label={`查看 ${detail.title} 的详情`}
+    >
+      <VStack gap={1}>
+        <Text color="secondary">{detail.eyebrow}</Text>
+        <Text weight="semibold">{detail.title}</Text>
+        <Text color="secondary">{detail.lead}</Text>
+        {detail.evidence && (
+          <Text color="secondary" className="wb-evidence-chip">活证据 · v{detail.evidence.version} · 更新于 {detail.evidence.updated}</Text>
+        )}
+        <Text color="accent">点开看细节 →</Text>
+      </VStack>
+    </Card>
+  );
+}
+
+// 图 1：总览地图 —— 五站脊柱，点击节点跳到对应段落。
+function MapFigure({onJump}: {onJump: (id: string) => void}) {
+  const stations = [
+    {x: 20, num: '01', title: '入口', sub: '侍从长 / 通用流程', target: 'domains'},
+    {x: 216, num: '02', title: '定域', sub: '四域壳', target: 'domains'},
+    {x: 412, num: '03', title: '能力', sub: `${DATA.plugins} 插件 · ${DATA.skills} 技能`, target: 'sources'},
+    {x: 608, num: '04', title: '执行', sub: '执行内核', target: 'flow'},
+    {x: 804, num: '05', title: '记录', sub: '文档与状态落盘', target: 'sources'},
   ];
   return (
-    <svg
-      className="wb-fig-svg"
-      viewBox="0 0 960 280"
-      role="img"
-      aria-labelledby="wb-structure-title wb-structure-desc"
-    >
-      <title id="wb-structure-title">kai-mode 结构概览</title>
-      <desc id="wb-structure-desc">场景、角色、工具、执行四层依次相连，记录层横向贯穿。</desc>
+    <svg className="wb-fig-svg" viewBox="0 0 960 200" role="img" aria-labelledby="wb-map-title wb-map-desc">
+      <title id="wb-map-title">kai-mode 总览地图</title>
+      <desc id="wb-map-desc">入口、定域、能力、执行、记录五站由左至右相连，点击节点可跳到页面对应段落。</desc>
       <defs>
-        <marker id="wb-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 Z" fill="var(--wb-ink-3)" />
+        <marker id="wb-map-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--wb-ink-4)" />
+        </marker>
+      </defs>
+      {stations.map((station, index) => (
+        <g
+          key={station.title}
+          onClick={() => onJump(station.target)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onJump(station.target);
+            }
+          }}
+          style={{cursor: 'pointer'}}
+          role="link"
+          tabIndex={0}
+          aria-label={`跳到${station.title}`}
+        >
+          <rect x={station.x} y="32" width="160" height="88" rx="6" className={index === 1 ? 'wb-fig-node wb-fig-node--accent' : 'wb-fig-node'} />
+          <text x={station.x + 12} y="56" fontFamily={MONO} fontSize="10" fill="var(--wb-ink-3)">{station.num}</text>
+          <text x={station.x + 12} y="82" fontFamily={FONT} fontSize="14" fontWeight="600" fill="var(--wb-ink)">{station.title}</text>
+          <text x={station.x + 12} y="104" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-2)">{station.sub}</text>
+          {index < stations.length - 1 && (
+            <line x1={station.x + 160} y1="76" x2={station.x + 196} y2="76" className="wb-fig-arrow" markerEnd="url(#wb-map-arrow)" />
+          )}
+        </g>
+      ))}
+      <text x="24" y="156" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-3)">点节点跳到下文；四域、场景和正本指针在各段落卡片里展开。</text>
+    </svg>
+  );
+}
+
+// 图 2：L0–L3 规范分层（治理语义，不是四域，也不是场景/角色/工具/执行四层）。
+function LayersFigure() {
+  const layers = [
+    {tag: 'L3', name: '任务契约', scope: '当前票 / Issue · 目标 · AC · 验证命令'},
+    {tag: 'L2', name: '项目规范', scope: '项目仓 · 技术栈 · 设计系统 · 例外'},
+    {tag: 'L1', name: '共享专业规范', scope: 'kai-mode · UI / 前端 / 架构 / 测试'},
+    {tag: 'L0', name: '全局基础规则', scope: 'kai-mode · 安全 · 权限 · 真实性 · 底线'},
+  ];
+  return (
+    <svg className="wb-fig-svg" viewBox="0 0 960 320" role="img" aria-labelledby="wb-layers-title wb-layers-desc">
+      <title id="wb-layers-title">规范分层 L0 到 L3</title>
+      <desc id="wb-layers-desc">四层规范自上而下是任务契约、项目规范、共享专业规范、全局基础规则；这是约束层级，不是流程。</desc>
+      <text x="24" y="292" fontFamily={FONT} fontSize="10" fill="var(--wb-ink-3)">适用性先于加载 · 项目可覆盖共享默认值，不可取消不可违反底线</text>
+      {layers.map((layer, index) => {
+        const y = 16 + index * 64;
+        return (
+          <g key={layer.tag}>
+            <rect x={index === 3 ? 16 : 24} y={y} width={index === 3 ? 928 : 912} height="56" rx="6" className={index === 3 ? 'wb-fig-record' : 'wb-fig-node'} />
+            <text x={index === 3 ? 32 : 40} y={y + 26} fontFamily={MONO} fontSize="12" fontWeight="600" fill="var(--wb-accent)">{layer.tag}</text>
+            <text x={index === 3 ? 88 : 96} y={y + 26} fontFamily={FONT} fontSize="14" fontWeight="600" fill="var(--wb-ink)">{layer.name}</text>
+            <text x={index === 3 ? 260 : 268} y={y + 26} fontFamily={FONT} fontSize="12" fill="var(--wb-ink-2)">{layer.scope}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// 图 3：任务闭环状态机 —— 五阶段主轨 + 返工带 + 终态带。
+function FlowFigure() {
+  const stages = [
+    {x: 20, title: '立项 / 开票', sub: '目标 · 验收标准 · 边界'},
+    {x: 200, title: '规划 / 运行', sub: '任务图 · 独立工作树'},
+    {x: 380, title: '施工', sub: '施工单元改 + 自检'},
+    {x: 560, title: '审查', sub: '通过 / 返工'},
+    {x: 740, title: '发货 / 收尾', sub: '合并 → 推送 → 关票'},
+  ];
+  return (
+    <svg className="wb-fig-svg" viewBox="0 0 960 260" role="img" aria-labelledby="wb-flow-title wb-flow-desc">
+      <title id="wb-flow-title">任务闭环状态机</title>
+      <desc id="wb-flow-desc">一张票从立项开票经规划、施工、审查到发货收尾；审查可打回施工，完成或中止是终态。</desc>
+      <defs>
+        <marker id="wb-flow-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--wb-ink-4)" />
         </marker>
       </defs>
       {stages.map((stage, index) => (
         <g key={stage.title}>
-          <rect
-            className={index === 2 ? 'wb-fig-node wb-fig-node--accent' : 'wb-fig-node'}
-            x={stage.x}
-            y={36}
-            width={200}
-            height={96}
-            rx={6}
-          />
-          <text className="wb-fig-num" x={stage.x + 18} y={64}>
-            {stage.num}
-          </text>
-          <text className="wb-fig-stage" x={stage.x + 18} y={92}>
-            {stage.title}
-          </text>
-          <text className="wb-fig-sub" x={stage.x + 18} y={114}>
-            {stage.sub}
-          </text>
+          <rect x={stage.x} y="32" width="160" height="76" rx="6" className={index === 3 ? 'wb-fig-node wb-fig-node--accent' : 'wb-fig-node'} />
+          <text x={stage.x + 12} y="58" fontFamily={FONT} fontSize="13" fontWeight="600" fill="var(--wb-ink)">{stage.title}</text>
+          <text x={stage.x + 12} y="80" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-2)">{stage.sub}</text>
           {index < stages.length - 1 && (
-            <line
-              className="wb-fig-arrow"
-              x1={stage.x + 204}
-              y1={84}
-              x2={stage.x + 252}
-              y2={84}
-              markerEnd="url(#wb-arrow)"
-            />
+            <line x1={stage.x + 160} y1="70" x2={stage.x + 200} y2="70" className="wb-fig-arrow" markerEnd="url(#wb-flow-arrow)" />
           )}
         </g>
       ))}
-      <line className="wb-fig-arrow" x1={120} y1={132} x2={120} y2={184} />
-      <line className="wb-fig-arrow" x1={340} y1={132} x2={340} y2={184} />
-      <line className="wb-fig-arrow" x1={580} y1={132} x2={580} y2={184} />
-      <line className="wb-fig-arrow" x1={820} y1={132} x2={820} y2={184} />
-      <rect className="wb-fig-record" x={20} y={186} width={920} height={64} rx={6} />
-      <text className="wb-fig-record-title" x={40} y={214}>
-        记录层
-      </text>
-      <text className="wb-fig-sub" x={40} y={234}>
-        跑前读记忆 · 跑完记账 · 胜负与收支都落在这里；装配（preset）是开跑前的特票，权限与预算也在这层留底。
-      </text>
+      {/* 返工带：审查 → 施工，明确带判词回退 */}
+      <path d="M 640,108 V 142 H 460 V 112" className="wb-fig-arrow" strokeDasharray="4,3" markerEnd="url(#wb-flow-arrow)" />
+      <text x="494" y="136" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-2)">return · 带判词回到施工</text>
+      {/* 终态带：完成是主终态，中止是弱化异常终态 */}
+      <rect x="20" y="168" width="448" height="48" rx="6" className="wb-fig-record wb-fig-record--primary" />
+      <text x="36" y="198" fontFamily={FONT} fontSize="12" fill="var(--wb-ink-2)">完成终态：关票并写入冒险日志（成功 / 失败 / 取消都留记录）</text>
+      <rect x="492" y="168" width="448" height="48" rx="6" className="wb-fig-record wb-fig-record--muted" />
+      <text x="508" y="198" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-3)">异常中止：红线 / 缺输入 / 连续失败 → 保留产出并报人</text>
+    </svg>
+  );
+}
+
+// 图 4：跨模型借兵流程。
+function BorrowFigure() {
+  const steps = [
+    {x: 20, title: '判要不要借', sub: '不中就自己做'},
+    {x: 188, title: '按域选成员', sub: '只取已装'},
+    {x: 356, title: '选场景卡', sub: 'plan/check/work/review/ask'},
+    {x: 524, title: '包票派活', sub: 'work 用干净副本'},
+    {x: 692, title: '核实交回', sub: '主会话拍板'},
+  ];
+  return (
+    <svg className="wb-fig-svg" viewBox="0 0 960 220" role="img" aria-labelledby="wb-borrow-title wb-borrow-desc">
+      <title id="wb-borrow-title">跨模型借兵流程</title>
+      <desc id="wb-borrow-desc">主会话判要不要借、按四域选已装成员、用场景卡包票、在干净副本派活、逐条核实后交回流程。</desc>
+      <defs>
+        <marker id="wb-borrow-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--wb-ink-4)" />
+        </marker>
+      </defs>
+      {steps.map((step, index) => (
+        <g key={step.title}>
+          <rect x={step.x} y="32" width="148" height="80" rx="6" className={index === 4 ? 'wb-fig-node wb-fig-node--accent' : 'wb-fig-node'} />
+          <text x={step.x + 12} y="58" fontFamily={FONT} fontSize="12" fontWeight="600" fill="var(--wb-ink)">{step.title}</text>
+          <text x={step.x + 12} y="80" fontFamily={FONT} fontSize="10" fill="var(--wb-ink-2)">{step.sub}</text>
+          {index < steps.length - 1 && (
+            <line x1={step.x + 148} y1="72" x2={step.x + 188} y2="72" className="wb-fig-arrow" markerEnd="url(#wb-borrow-arrow)" />
+          )}
+        </g>
+      ))}
+      <text x="24" y="148" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-3)">借兵只换执行者不换流程；票、运行实例、门、判词仍归执行内核。成员表从派活成员正本读取，不在页面写死模型。</text>
+      <text x="24" y="172" fontFamily={FONT} fontSize="11" fill="var(--wb-ink-3)">护栏：主会话拍板 + 派活深度固定 1 层；不钉模型，仅团长点名才指定模型且先查清单。</text>
     </svg>
   );
 }
 
 export function StructurePage() {
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [query, setQuery] = useState('');
+  const openerRef = useRef<HTMLElement | null>(null);
+  const open = (item: Detail, opener?: HTMLElement | null) => {
+    openerRef.current = opener ?? (document.activeElement as HTMLElement | null);
+    setDetail(item);
+  };
+  const close = () => {
+    setDetail(null);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    requestAnimationFrame(() => opener?.focus?.());
+  };
+  const jump = (id: string) => document.getElementById(`structure-${id}`)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const keyword = query.trim().toLowerCase();
+  const filteredScenarios = keyword
+    ? scenarios.filter((item) =>
+        [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills, ...item.not, item.output, item.canon]
+          .join(' ')
+          .toLowerCase()
+          .includes(keyword),
+      )
+    : scenarios;
+
+  const routeDomains = ROUTE_DATA.domains as Record<string, {why: string; scenes: string[]; members: string[]}>;
+  const activeProfiles = ROUTE_DATA.profiles as {profileId: string; role: string; tier: string; entry: string; skills: string[]}[];
+  const activeRoles = ROUTE_DATA.roles as {id: string; name: string; defaultEntry: boolean; topRouter: boolean; projectLead: string; status: string}[];
+  const skillDomains = ROUTE_DATA.skillDomains as Record<string, string[]>;
+  const openPlugin = (plugin: (typeof DATA.pluginsDetail)[number]) => {
+    const list = (DATA.skillsByPlugin as Record<string, {name: string; summary: string}[]>)[plugin.name] ?? [];
+    setDetail({
+      id: `plugin-${plugin.name}`,
+      eyebrow: `插件 · ${plugin.name}`,
+      title: plugin.displayName,
+      lead: plugin.description,
+      what: `版本 ${plugin.version}，共 ${plugin.count} 个技能。下面是从 registry.json 构建期读到的技能清单。`,
+      when: [],
+      skills: list.map((skill) => `${skill.name}：${skill.summary}`),
+      not: [],
+      output: `共 ${plugin.count} 个技能；明细以 registry.json 与各 SKILL.md 为准。`,
+      canon: 'registry.json → DATA.skillsByPlugin',
+    });
+  };
+
   return (
     <VStack gap={6}>
       <PageHeader
         title="结构概览"
-        lede="四层怎么连起来：场景 → 角色 → 工具 → 执行，记录层横向贯穿。"
-        meta="图是框架内原生的；完整结构快照在下面的链接里。"
+        lede="从总览图进，按四域、场景、流程和路由一层层点开。每张卡片都能看细节与正本指针。"
+        meta="数字来自 registry.json / ui/pages.json；域与场景是按 SKILL.md 做的编辑性整理，正本以 SKILL.md 为准。"
       />
 
-      <Figure label="kai-mode 四层结构图">
-        <StructureFigure />
-      </Figure>
+      <nav className="wb-quick-nav" aria-label="结构页快捷目录">
+        {[
+          ['术语', 'glossary'],
+          ['地图', 'map'],
+          ['角色域', 'domains'],
+          ['情景', 'scenarios'],
+          ['流程', 'flow'],
+          ['分层', 'layers'],
+          ['路由', 'routes'],
+          ['角色', 'roles'],
+          ['正本', 'sources'],
+        ].map(([label, target]) => (
+          <button key={target} type="button" onClick={() => jump(target)}>{label}</button>
+        ))}
+      </nav>
 
-      <Section title="数字从哪来">
+      <Section title="中文优先术语表" description="中文是主说法，英文和工程名只作辅助；工作台后续统一按这张表措辞。" id="structure-glossary">
+        <MiniTable
+          head={['主说法（中文）', '辅助名 / 工程名', '一句话']}
+          rows={[
+            ['战士 · 编程域', 'warrior', '改代码、补测试、出补丁，不碰出稿与发版。'],
+            ['德鲁伊 · 设计域', 'druid', '文字、视觉、分镜、原型，出稿不出码。'],
+            ['猎人 · 运维域', 'hunter', '先止损再复盘，不猜根因。'],
+            ['圣骑士 · 治理诊断域', 'paladin', '出诊断与候选处方，不动刀、不签字。'],
+            ['借兵四域', 'warrior / druid / hunter / paladin（仅派活，非角色层级）', '跨模型派活时只从这四域选已装成员；牧师不在借兵域里。'],
+            ['牧师 · 治理执行臂', 'priest', '照签字处方清理与改名，留样、病历、复查；四域收活之外，不接新诊断。'],
+            ['通用工程流程', 'gold', '一句话需求判断、开票、施工、审查、发货。'],
+            ['参谋部', 'staff', '需求大或方向未定时拷问、定稿、拆票草案。'],
+            ['执行内核', 'fleet', '一个票一个运行实例，管任务图、工作树、门与发货。'],
+            ['跨模型派活路由', 'cast-route', '按借兵四域借另一个模型独立做一轮，主会话仍拍板。'],
+            ['票', 'ticket / Issue', '一张可执行任务，写清目标、验收标准、允许与禁止。'],
+            ['运行实例', 'run', '一张票的一次执行，记任务图、工作树与断点。'],
+            ['门', 'gate', '发货前必须过的检查点，过了才能合并推送。'],
+            ['判词', 'accept / return / defer', '审查者给的结果：接受、打回或暂缓。'],
+            ['发货 / 收尾', 'merge → push → close', '合并、推送、关票，把结果写回记录面。'],
+            ['创作与评审技能集', 'studio / 武器集（旧叫法，注册表中仍作插件显示名）', '立项、文案、视觉、分镜、原型、评审、交付规格、无障碍、终审、投放。'],
+            ['共享默认值 / 不可违反底线', 'Default / Invariant', '前者项目可有理由覆盖，后者谁都不能取消。'],
+          ]}
+        />
+      </Section>
+
+      <Section title="先看地图" description="五站脊柱：入口 → 定域 → 能力 → 执行 → 记录。点节点跳到下文。" id="structure-map">
+        <Figure label="kai-mode 总览地图"><MapFigure onJump={jump} /></Figure>
+      </Section>
+
+      <Section title="按产物形态收活的四域壳＋治理执行臂：我该把活交给谁" description="四个域壳按产物形态收活；牧师是非域的治理执行臂，只执行已签字的处方，不是战士，也不是设计能力。点卡片看细节。" id="structure-domains">
+        <div className="wb-detail-grid">
+          {domains.filter((item) => item.id !== 'priest').map((item) => <DetailCard key={item.id} detail={item} onOpen={open} />)}
+        </div>
+        <Text color="secondary">四域收活；牧师只执行已签字的治理处方，不自己诊断。</Text>
+        <div className="wb-domain-extras">
+          {domains.filter((item) => item.id === 'priest').map((item) => (
+            <DetailCard key={item.id} detail={{...item, eyebrow: `非域 · ${item.eyebrow}`}} onOpen={open} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="场景手册：我说一句话会发生什么" description="每张卡只讲一种情景；点开看步骤、技能和边界。" id="structure-scenarios">
+        <input
+          type="search"
+          className="wb-filter-input"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="筛选情景：修 bug、救火、借模型、runbook…"
+          aria-label="筛选情景"
+        />
+        <Text color="secondary">显示 {filteredScenarios.length} / {scenarios.length} 张情景卡</Text>
+        {filteredScenarios.length ? (
+          <div className="wb-detail-grid">
+            {filteredScenarios.map((item) => <DetailCard key={item.id} detail={item} onOpen={open} />)}
+          </div>
+        ) : (
+          <Text color="secondary">没有匹配的情景，换个词试试，比如“修 bug”“救火”“治理”“借模型”。</Text>
+        )}
+      </Section>
+
+      <Section title="任务怎么走" description="一张票的状态机：主轨五阶段，审查可返工，完成是主终态，中止是异常终态。术语见上方术语表。" id="structure-flow">
+        <Figure label="任务闭环状态机"><FlowFigure /></Figure>
+      </Section>
+
+      <Section title="规范分层 L0–L3" description="这是约束层级，不是流程；别和四域、场景/角色/工具/执行四层混用。" id="structure-layers">
+        <Figure label="规范分层 L0 到 L3"><LayersFigure /></Figure>
+      </Section>
+
+      <Section title="路由：谁接、借谁来干" description="入口分诊与借兵四域派活是两件事，拆成表和图。提交后同步另在「数字与正本」。" id="structure-routes">
+        <MiniTable
+          head={['路由', '怎么走', '落点']}
+          rows={[
+            ['入口分诊', '用户一句话 → 前台分诊（侍从长）判域 → 项目负责人 / 无归属自己上手', '通用流程判断 → 四域 / 执行内核'],
+            ['跨模型借兵', '主会话判要不要借 → 借兵四域选已装成员 → 场景卡包票 → 核实后交回', '跨模型派活路由 → 执行内核票与门'],
+          ]}
+        />
+        <Figure label="跨模型借兵流程"><BorrowFigure /></Figure>
+        <MiniTable
+          head={['域', '什么时候借', '首选场景', '本机已装成员']}
+          rows={Object.entries(routeDomains).map(([key, value]) => [key, value.why, value.scenes.join(' / '), value.members.join(' · ')])}
+        />
+        <Text color="secondary">借兵四域只用于派活路由，不是角色层级；牧师不在成员域里。</Text>
+      </Section>
+
+      <Section title="在岗角色与授权技能" description="只列正本里状态为在岗的角色与配置；入口、职责字段与授权技能都从正本构建期读入。" id="structure-roles">
+        <MiniTable
+          head={['角色', '入口 / 职责', '已授权技能']}
+          rows={activeRoles.map((role) => {
+            const profile = activeProfiles.find((item) => item.role === role.id);
+            const entry = role.defaultEntry && role.topRouter ? '默认入口 · 顶层路由' : role.projectLead ? `项目线队长 · ${role.projectLead}` : role.projectLead || '—';
+            return [
+              role.name,
+              entry,
+              profile ? `${profile.skills.length} 项：${profile.skills.join(' · ')}` : '未登记配置',
+            ];
+          })}
+        />
+        <Text color="secondary">已退役角色不列；换角色或改授权时，下次构建自动更新。</Text>
+      </Section>
+
+      <Section title="能力登记册按域登记" description="只列在 capability-registry 里显式填了 domain 的技能；多数通用技能 domain 为空，按需调用。">
+        <MiniTable
+          head={['域', '已显式登记技能', '说明']}
+          rows={Object.entries(skillDomains).map(([key, names]) => [
+            key,
+            names.join(' · '),
+            key === 'paladin' ? '含圣骑士与治理执行臂牧师等' : '其余多数技能为通用件，不绑定单一域',
+          ])}
+        />
+      </Section>
+
+      <Section title="数字与正本" description="计数构建期取真源；结构和流程文字是编辑性整理，不取代正本。" id="structure-sources">
         <KeyValue
           rows={[
             {label: '技能', value: `${DATA.skills} 条，按插件分组`},
             {label: '插件', value: `${DATA.plugins} 个`},
             {label: '导航', value: `${DATA.pages} 项`},
-            {label: '真源', value: 'registry.json ＋ ui/pages.json（构建期读入，页面不手写）'},
+            {label: '数据时间', value: `真源最后修改 ${DATA.generatedAt}；派活成员观测于 ${ROUTE_DATA.observedAt}`},
+            {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ skills/cast-route/references/members.json'},
+            {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
+            {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执与生成数据，状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
+            {label: '守护状态', value: `刷新守护 ${DAEMON.alive ? '在跑' : '未运行'}（pid ${DAEMON.pid ?? '-'}，检查于 ${DAEMON.checkAt ?? '-'}）`},
           ]}
+        />
+        <MiniTable
+          head={['插件', '中文名', '职责', '技能数', '版本', '明细']}
+          rows={DATA.pluginsDetail.map((plugin) => [
+            plugin.name,
+            plugin.displayName,
+            plugin.description,
+            `${plugin.count}`,
+            plugin.version,
+            <button key={plugin.name} type="button" className="wb-link-btn" onClick={() => openPlugin(plugin)}>查看技能</button>,
+          ])}
         />
       </Section>
 
       <Section title="完整结构快照">
         <Card>
           <VStack gap={1}>
-            <Text>逐文件、逐节点、带出处的完整快照是另一个现场应用，数据实时变化。</Text>
+            <Text>逐文件、逐节点、带出处的现场快照是另一个应用，数据实时变化。</Text>
             <Text color="secondary">需要本机进程在跑（magpie 3425）。</Text>
             <Link href={`/a/${SNAPSHOT_ID}/`} target="_blank" rel="noopener">
               在新标签打开完整结构快照
@@ -111,6 +661,8 @@ export function StructurePage() {
           </VStack>
         </Card>
       </Section>
+
+      {detail && <DetailDialog detail={detail} onClose={close} />}
     </VStack>
   );
 }
