@@ -175,6 +175,9 @@ def chk_package_layout(root: str, ms):
         dr = spec.get("dual_repo")
         if not (isinstance(dr, dict) and dr.get("from") and dr.get("to")):
             problems.append("缺 project_scaffold.dual_repo（初始化必铺双仓库开发规范）")
+        nm = spec.get("norms")
+        if not (isinstance(nm, dict) and isinstance(nm.get("files"), dict) and nm["files"]):
+            problems.append("缺 project_scaffold.norms.files（初始化必铺项目规范三件）")
     # 安装面实量：payload 不得含被排除的开发件（防安装器与清单脱钩）
     reg, reg_err = registry(root, ms) if ms is not None else (None, "magpie-sync 读不出来")
     if reg is None:
@@ -202,6 +205,8 @@ def chk_package_layout(root: str, ms):
     gloss = spec.get("glossary") if isinstance(spec.get("glossary"), dict) else {}
     ppol = spec.get("push_policy") if isinstance(spec.get("push_policy"), dict) else {}
     drep = spec.get("dual_repo") if isinstance(spec.get("dual_repo"), dict) else {}
+    nrm = spec.get("norms") if isinstance(spec.get("norms"), dict) else {}
+    nfiles = nrm.get("files") if isinstance(nrm.get("files"), dict) else {}
     hand = spec.get("handoff") if isinstance(spec.get("handoff"), dict) else {}
     sources = []
     for label, item in (("config", cfg), ("glossary", gloss),
@@ -213,6 +218,13 @@ def chk_package_layout(root: str, ms):
         sources.append(frm)
         if not os.path.isfile(os.path.join(root, *frm.split("/"))):
             problems.append(f"{label} 源件不存在：{frm}")
+    for frm, to in nfiles.items():
+        if not isinstance(to, str) or not _safe_rel(to):
+            problems.append(f"project_scaffold.norms 落点不合法：{to!r}")
+            continue
+        sources.append(frm)
+        if not os.path.isfile(os.path.join(root, *frm.split("/"))):
+            problems.append(f"norms 源件不存在：{frm}")
     hand_files = hand.get("files") if isinstance(hand.get("files"), dict) else {}
     if not hand_files:
         problems.append("project_scaffold.handoff.files 必须是非空映射")
@@ -311,6 +323,7 @@ def chk_package_layout(root: str, ms):
         expected = {cfg["to"], gloss["to"], ppol["to"], f"{spec['adr_dir']}/{placeholder}"}
         if drep.get("to"):
             expected.add(drep["to"])
+        expected |= set(nfiles.values())
         expected |= set(hand_files.values())
         for slot in slots:
             subs = board_children if slot == board_slot else [month]

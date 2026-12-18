@@ -27,6 +27,7 @@ compatibility: Host-agnostic; 需要 gold 已装
    - 要合规 → `accessibility-audit`／`alt-text`；要安全 → `security-review-desk`
    - 要往外推 → `marketing`
 3. **收口**：成稿＋风格与语感指南＋逐条证据（哪句话对应哪条要求）。
+   - 设计验收按需与真实界面/真实产物并排对照（尺寸、状态、空/错/长文本），差异列清单，不只看稿面。
 4. **转施工**：要落地成代码交 `warrior`，规格走 `design-handoff`，不自己动手写业务码。
 5. **终审**：发货口一律 `final-review`，带四类镜头（文字／视觉／影音／跨角色协作）。
 

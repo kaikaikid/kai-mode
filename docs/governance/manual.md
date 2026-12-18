@@ -126,12 +126,15 @@ kai-mode 将其制度化为“文本债务治理”：
 5. 只有稳定、跨任务、必须常驻的规则才进入 [AGENTS.md](http://AGENTS.md)。
 6. 定期做文本审计、消融测试和回归验证。
 
+pstack 插件（[cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack)，MIT，2026-12-18 核，ref `21fd23b`）是同一作者的更大方法库：22 个 playbook、24 条工程原则。kai-mode 只借通用方法：调查只读、修复追运行时证据、假设树、预注册评测、先解释数字、把重复纠正转成门禁或测试、验证功能图、性能与取证剧本、安全暂停、决策留痕。宿主专属件（setup-pstack、benny、make-bot-ui、poteto-agent 定义等）不吞；默认多模型赛马、重复盲测流水线和跨模型裁判不纳入，重验证只在团长点名或大改时触发，默认轻量。角色域按五个角色域各取所需，核心仓不写宿主专名，宿主差异只走 `adapters/`。
+
 来源说明：[poteto.fyi](http://poteto.fyi) 是对 Lauren 原始公开帖子和提示词的整理 / 翻译页面，不是正式行业标准。引用时保留其来源性质，不将其包装成规范组织发布的标准。
 
 参考：
 
 - [Lauren Tan：Start with nothing and let rules grow out of failures](https://poteto.fyi/en/prompts/start-with-nothing-and-let-rules-grow-out-of-failures/)
 - [poteto.fyi：Fix an agent failure](https://poteto.fyi/en/fix/)
+- [cursor/plugins：pstack](https://github.com/cursor/plugins/tree/main/pstack)（MIT；2026-12-18 核，ref `21fd23b`）
 
 
 ---

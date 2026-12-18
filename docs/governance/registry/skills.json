@@ -4,42 +4,42 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "f70b15ee3e01"
+    "sha": "d4de6b0e2253"
   },
   {
     "id": "warrior",
     "path": "skills/warrior",
     "version": "0.2.0",
     "plugin": "core",
-    "sha": "cde3f6c2a4c9"
+    "sha": "36416622c725"
   },
   {
     "id": "druid",
     "path": "skills/druid",
     "version": "0.2.0",
     "plugin": "core",
-    "sha": "1e5309ad9c3c"
+    "sha": "1587a1e85b21"
   },
   {
     "id": "hunter",
     "path": "skills/hunter",
     "version": "0.2.0",
     "plugin": "core",
-    "sha": "5107348917bd"
+    "sha": "d8cb4f5f2d81"
   },
   {
     "id": "paladin",
     "path": "skills/paladin",
     "version": "0.2.0",
     "plugin": "core",
-    "sha": "aa1b1e7c1464"
+    "sha": "d6cc60f29331"
   },
   {
     "id": "priest",
     "path": "skills/priest",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "0aaa142f08ce"
+    "sha": "efb249ee33cc"
   },
   {
     "id": "goals",
@@ -81,14 +81,14 @@
     "path": "skills/sharpen",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "82f444ef75c5"
+    "sha": "eacc3be27ee9"
   },
   {
     "id": "harness-audit",
     "path": "skills/harness-audit",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "3d48c08fe22e"
+    "sha": "ec2637944aaa"
   },
   {
     "id": "handoff",
@@ -109,7 +109,7 @@
     "path": "skills/principles",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "2a83051337a2"
+    "sha": "ea051664a9ff"
   },
   {
     "id": "grilling",
@@ -130,7 +130,7 @@
     "path": "skills/staff",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "22304b82cefb"
+    "sha": "a1c75d3d4e7a"
   },
   {
     "id": "upgrade-kai-mode",
@@ -277,14 +277,14 @@
     "path": "skills/fleet",
     "version": "0.6.0",
     "plugin": "engine",
-    "sha": "d3d7edf61ba6"
+    "sha": "f31caf85bacb"
   },
   {
     "id": "cast-route",
     "path": "skills/cast-route",
     "version": "0.1.0",
     "plugin": "engine",
-    "sha": "f48d93e17725"
+    "sha": "fe78a74a7be1"
   },
   {
     "id": "pk",

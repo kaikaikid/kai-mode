@@ -115,7 +115,7 @@ compatibility: Host-agnostic; host must be able to spawn subagents
 
 解析失败＝视为 `partial`，主会话读 diff 自判。
 
-**报告永远让位于 diff。** 子代理会把自己的工作说得很完整；仓库里的事实只有 diff 与测试读数。
+**报告永远让位于 diff。** 子代理会把自己的工作说得很完整；仓库里的事实只有 diff 与测试读数。报告出现数字时，先解释单位、次数、限制因素、是否真实发生；未说明的数字不作结论。
 
 ## 信封契约（Receipt / Envelope，面向机器的交付信封）
 

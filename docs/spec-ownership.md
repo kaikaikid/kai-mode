@@ -67,6 +67,7 @@
 | `templates/GLOSSARY.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/GLOSSARY.md` |
 | `templates/dual-repo.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/.ai/dual-repo.md` |
 | `templates/push-policy.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/.ai/push-policy.md` |
+| `templates/agents/*.md` | 公共 | ADR-0016 D1 | 源；生成 `<项目>/docs/agents/` 三件（票源、分诊标签、领域文档） |
 | `templates/README-template.md` | 公共 | ADR-0016 D1 | 源；项目攻略 README 起草模板 |
 | `templates/skill/` | 公共 | ADR-0016 D1 | 源；技能骨架模板 |
 | `handoff/README.md`、`handoff/60-board/README.md`、`handoff/templates/HANDOFF-template.md`、`handoff/templates/COMMS-template.md` | 公共 | ADR-0016 D1 | 源；同址复制进项目骨架（`handoff.files` 四件） |
@@ -82,6 +83,7 @@
 | `<项目>/.ai/README.md` | 项目内 | ADR-0016 D1 | 项目人读说明 |
 | `<项目>/GLOSSARY.md` | 项目内 | ADR-0016 D1 | 项目词表，从模板复制后随项目走 |
 | `<项目>/docs/adr/` | 项目内 | ADR-0016 D1 | 项目自己的决策正本 |
+| `<项目>/docs/agents/` | 项目内 | ADR-0016 D1 | 项目侧 agent 规范：票源、分诊标签、领域文档（实例派生视图） |
 | `<项目>/handoff/` | 项目内 | ADR-0016 D1 | 交接记录槽与看板工单 |
 
 ## 五、实现与派生件（公共）

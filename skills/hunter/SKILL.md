@@ -22,6 +22,9 @@ compatibility: Host-agnostic; 需要 gold 已装
 3. **例行**：要能照着跑的步骤 → `runbook`（每步带预期结果与失败分支）；要存量与巡检读数 → 直接出三行结论（结论／证据／下一步）。
 4. **数据工程**：跑 DNA 校验与知识回流 → `dna-flywheel`（v1 只 validate／evaluate／reflux 三个纯文件子命令）。
 5. **转票**：修代码的活全部转 `warrior`，本壳只出票不施工。
+6. **安全暂停**：长任务需停时，先落断点与已完成清单再停；恢复先读断点，不重做。细节见 `references/perf-playbooks.md`。
+7. **工作树清理**：只清已确认可丢弃的生成物与残留；未提交内容不删，拿不准交团长确认。
+8. **性能与取证**：基线、运行时症状与 trace 产物分析按 `references/perf-playbooks.md`；不做持续刷指标。
 
 ## 不做
 

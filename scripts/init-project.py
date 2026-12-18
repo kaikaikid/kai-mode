@@ -3,7 +3,7 @@
 """kai-mode 装到别的项目：QA 初始化
 ==================================
 一串问答 → 生成 `<目标仓>/.ai/kai-mode.project.json`（schema 5 实例）＋ 铺组件
-（`handoff/` 交接与角色沟通面、`docs/` 长期正本面；角色层提示词不在这里渲染，只调
+（`handoff/` 交接与角色沟通面、`docs/` 长期正本面、`docs/agents/` 项目规范三件；角色层提示词不在这里渲染，只调
 `render-roles.py` 那条唯一渲染口，本脚本不写第二份渲染逻辑）。
 
 用法：
@@ -423,6 +423,49 @@ def gen_docs(repo: str, ans: dict, layout: dict) -> list:
     return done
 
 
+def norms_values(ans: dict) -> dict:
+    """规范件的占位值：全部来自问答答案，不读环境、不猜。"""
+    platform = "none" if ans.get("ticket_source") == "none" else "github"
+    slug = str(ans.get("repo_slug") or "").strip()
+    if platform == "none":
+        repo = "未接（platform=none）"
+    else:
+        repo = slug or TBD
+    return {
+        "{{PROJECT}}": str(ans.get("project") or "未命名项目"),
+        "{{PLATFORM}}": platform,
+        "{{REPO}}": repo,
+        "{{ADR_DIR}}": ans.get("adr_dir") or "docs/adr",
+        "{{RULES_DIR}}": ans.get("rules_dir") or ".ai/rules",
+        "{{HANDOFF_DIR}}": ans.get("handoff_dir") or "handoff",
+    }
+
+
+def gen_norms(repo: str, ans: dict, layout: dict) -> list:
+    """铺项目侧 agent 规范：票源、分诊标签、领域文档三件。
+
+    路径沿用上游方法的读取契约（`docs/agents/*.md`），内容由本仓配置实例派生：
+    实例是唯一事实源，这三件是派生视图；已有不覆盖（用户改过的结论不许被重跑抹掉）。
+    """
+    spec = layout["project_scaffold"].get("norms") or {}
+    files = spec.get("files") or {}
+    values = norms_values(ans)
+    done = []
+    for src_rel, dst_rel in files.items():
+        src = os.path.join(ROOT, *src_rel.split("/"))
+        dst = os.path.join(repo, *dst_rel.split("/"))
+        if not os.path.isfile(src) or os.path.exists(dst):
+            continue
+        with open(src, encoding="utf-8") as f:
+            text = f.read()
+        for token, value in values.items():
+            text = text.replace(token, value)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        write_atomic(dst, text)
+        done.append(dst_rel)
+    return done
+
+
 def gen_roles(repo: str, ans: dict, dry_run: bool = False) -> list:
     """角色层腿一（v8）：校验「核心协议＋角色指令＋Profile」三层，报 Profile 清单。
 
@@ -479,11 +522,13 @@ def main() -> int:
         return 2
     policy_spec = spec.get("push_policy") or {}
     dual_spec = spec.get("dual_repo") or {}
+    norms_spec = (spec.get("norms") or {}).get("files") or {}
     scaffold_sources = [
         cfg_src_rel,
         spec["glossary"]["from"],
         policy_spec.get("from") or "",
         dual_spec.get("from") or "",
+        *norms_spec,
         *spec["handoff"]["files"],
     ]
     missing_src = [rel for rel in scaffold_sources
@@ -532,6 +577,11 @@ def main() -> int:
     else:
         print(f"  handoff {len(h_spec['slots'])} 槽（{h_spec['board_slot']} 用子目录；其余按月）")
     print(f"  {adr_rel}/（{adr_state}）+ {spec['glossary']['to']}（已存在则不覆盖）")
+    if norms_spec:
+        print(f"  docs/agents 规范 {len(norms_spec)} 件：")
+        for dst_rel in norms_spec.values():
+            exists = os.path.isfile(os.path.join(repo, *dst_rel.split("/")))
+            print(f"    {dst_rel}（{'已有，不覆盖' if exists else '将生成'}）")
     print("\n== 关键取值 ==")
     for k in ("project",):
         print(f"  {k} = {cfg.get(k)}")
@@ -555,6 +605,7 @@ def main() -> int:
     files = (
         gen_push_policy(repo, ans, layout)
         + gen_dual_repo(repo, ans, layout)
+        + gen_norms(repo, ans, layout)
         + gen_handoff(repo, ans, layout)
         + gen_docs(repo, ans, layout)
         + gen_roles(repo, ans)

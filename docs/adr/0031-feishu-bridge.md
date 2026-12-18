@@ -2,6 +2,8 @@
 
 ## Status
 
+**retired（2026-12-18，ADR-0071 合订）** —— 不再作为施工依据；接任正本：0038 D5（飞书走 agent-autoloop 通道，不恢复本仓旧桥）。以下原状态与正文保留不改，仅供追溯。
+
 **accepted** —— 2026-11-01 用户拍板「按照这个方案做，机器人建群的事留给安装的 agent 自己装，
 你只写方案，通过 set-kai-mode 初始化新设置」。
 设计正本：[`docs/design/2026-11-01-feishu-bridge.md`](../design/2026-11-01-feishu-bridge.md)。

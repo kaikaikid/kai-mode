@@ -43,5 +43,6 @@ compatibility: Host-agnostic; 需要 gold 与 paladin 已装
 
 - 上限 60 行；步骤只写技能名与脚本名，不抄正文。
 - 破坏性动作交宿主原生确认卡，由团长自己勾，不代点。
+- 本批新增方法只经 paladin 诊断与团长签字进入处方；priest 不承接五域施工票，不超处方范围。
 - 治疗战果交 `paladin` 记台账并进评分卡，双家记账以 `paladin` 为准。
 - 事故态转 `hunter`，修业务代码转 `warrior`，出稿转 `druid`。

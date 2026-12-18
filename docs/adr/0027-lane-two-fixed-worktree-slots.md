@@ -2,6 +2,8 @@
 
 ## Status
 
+**retired（2026-12-18，ADR-0071 合订）** —— 不再作为施工依据；接任正本：0028 D4（车道体系下线）。以下原状态与正文保留不改，仅供追溯。
+
 **accepted** —— 2026-10-30 用户拍板「先三道 × 2 槽」并批准按本 ADR 改框架侧。
 起草＝框架仓会话。数值正本仍只住 `airport/skills/loop/references/loop-protocol.md` §一，
 本 ADR 不另立第二份判据（写法同 [0024](0024-worker-budget-five-per-lane.md)）。

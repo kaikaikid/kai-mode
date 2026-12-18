@@ -24,6 +24,7 @@ compatibility: Host-agnostic; 需要 gold 已装
 5. **出评分卡**：第 4 步四件产物（评分卡／零打开清单／删除台账／失败模式转 test）。
 6. **审计与查重**：要判技能、插件、ADR、协议的质量与重叠 → `harness-audit`；要判「一个语义几个家」→ `principles`。
 7. **出处方**：诊断清单结构化按 `references/prescription.md`（目标／动作／依据／回滚／禁改＋团长签字），`scripts/check-prescription.py` 校验；只出候选不动刀。
+8. **只读调查与纠错指针**：调查先列证据面与未知，不动文件；同类纠错第二次转门禁的唯一家见 `../gold/references/change-completeness.md`，轻量评测走 `harness-audit`。
 
 ## 不做
 

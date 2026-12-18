@@ -94,6 +94,14 @@
       "from": "templates/dual-repo.md",
       "to": ".ai/dual-repo.md"
     },
+    "norms": {
+      "_note": "项目侧 agent 规范三件：票源、分诊标签、领域文档。路径沿用上游方法（to-spec／to-tickets／triage）的读取契约 docs/agents/*.md，内容由配置实例派生，已有不覆盖。",
+      "files": {
+        "templates/agents/issue-tracker.md": "docs/agents/issue-tracker.md",
+        "templates/agents/triage-labels.md": "docs/agents/triage-labels.md",
+        "templates/agents/domain.md": "docs/agents/domain.md"
+      }
+    },
     "handoff": {
       "slots": [
         "00-inbox",

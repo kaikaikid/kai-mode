@@ -15,7 +15,8 @@ sources:
 description: >
   kai-mode 的初始化安装入口（不是日常施工）：先看缺什么、列出推荐清单跟用户确认，再只装缺的。
   覆盖：装酒馆冒险团与执行内核、设默认 bot／人格（鲨鱼妹）、worktree 环境自检、项目配置实例生成/校验/迁移、
-  开票归属守卫、缺件如实登记。触发：新 agent 接手装配、换宿主、修技能落点、迁旧配置实例、
+  项目结构与规范初始化（票源、分诊标签、领域文档三件）、开票归属守卫、缺件如实登记。
+  触发：新 agent 接手装配、换宿主、修技能落点、迁旧配置实例、新项目登记进酒馆、
   问「这套东西都住在哪」。不做日常施工。
 version: 7.0.0
 updated: 2026-11-08
@@ -78,6 +79,11 @@ python scripts/init-project.py --repo <目标仓> --answers a.json   # 机器填
 [`references/setup-qa.md`](references/setup-qa.md)。角色层腿一以**第 8 问宿主拍了板**为前提，
 v8 不落角色件，初始化只跑 `validate`／`profiles` 报读数。
 取法与验收在 `references/default-entry.md`「角色层激活」。
+
+初始化同时铺项目侧规范三件：`docs/agents/issue-tracker.md`（票源与命令）、`docs/agents/triage-labels.md`
+（五标签映射）、`docs/agents/domain.md`（词表／ADR／规则落点）。内容是配置实例的派生视图，
+路径沿用上游方法的读取契约，**别手改**；要改先改实例再重跑（已有文件不覆盖）。
+**登记完整的判据**：实例、骨架、规范三件都在，才算这个副本登记进酒馆；缺一件按缺件登记，不谎报已装。
 
 ## 九步（每步一个可判的验收）
 

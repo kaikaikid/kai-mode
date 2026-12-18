@@ -1363,6 +1363,78 @@
    ]
   },
   {
+   "id": "ref.hunter.perf-playbooks",
+   "kind": "playbook",
+   "path": "skills/hunter/references/perf-playbooks.md",
+   "job": "性能基线、运行时取证、trace 分析、安全暂停与清理短剧本",
+   "domain": "hunter",
+   "scene": [
+    "ops"
+   ],
+   "load": "reference",
+   "owns": [
+    "性能基线与取证短剧本索引"
+   ],
+   "not_owns": [
+    "不做持续性能刷分",
+    "不新增后台常驻进程"
+   ]
+  },
+  {
+   "id": "ref.principles.engineering-principles",
+   "kind": "playbook",
+   "path": "skills/principles/references/engineering-principles.md",
+   "job": "工程判断十条原则的一句判据表（按需加载）",
+   "domain": null,
+   "scene": [
+    "work"
+   ],
+   "load": "reference",
+   "owns": [
+    "工程原则按需参考表"
+   ],
+   "not_owns": [
+    "不迁移现有沟通判据",
+    "不进常驻上下文"
+   ]
+  },
+  {
+   "id": "ref.staff.decision-trail",
+   "kind": "playbook",
+   "path": "skills/staff/references/decision-trail.md",
+   "job": "长任务关键决策的追加式 TSV 账本格式与填法",
+   "domain": null,
+   "scene": [
+    "plan"
+   ],
+   "load": "reference",
+   "owns": [
+    "关键决策账本格式"
+   ],
+   "not_owns": [
+    "不记录每一步操作",
+    "不强制跨模型审查"
+   ]
+  },
+  {
+   "id": "ref.warrior.benchmark-checklist",
+   "kind": "playbook",
+   "path": "skills/warrior/references/benchmark-checklist.md",
+   "job": "性能数字七项体检表与结论格式",
+   "domain": "warrior",
+   "scene": [
+    "work"
+   ],
+   "load": "reference",
+   "owns": [
+    "性能数字体检七项表"
+   ],
+   "not_owns": [
+    "不默认多轮压测",
+    "不把估算写成结论"
+   ]
+  },
+  {
    "id": "ref.set-kai-mode.config-schema",
    "kind": "playbook",
    "path": "skills/set-kai-mode/references/config-schema.md",
