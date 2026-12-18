@@ -34,4 +34,4 @@
 
 - 只追加，不回改历史行；写错了追加一行更正并指向旧行。
 - 不借强制跨模型审查；需要独立意见时走 `cast-route` 按需借兵，结论仍归主会话。
-- 与基线指标配合：账本是决策留痕，不是指标采集器；返工轮数从 `state.json` 的 review spans 读，任务级 token 靠宿主收尾回传 `fleet usage <run> '<json>'`（累计到 `usage_log[]` 与 `budget.used_tokens`），无回传写「不可得」，不估算；提问数无采集路径，保持不可得。
+- 与基线指标配合：账本是决策留痕，不是指标采集器；返工轮数从 `state.json` 的 review spans 读，任务级 token 靠宿主收尾回传 `fleet usage <run> '<json>'`（累计到 `usage_log[]` 与 `budget.used_tokens`），无回传写「不可得」，不估算；提问数无采集路径，保持不可得。机采入口：`python scripts/brain-metrics.py --root <仓根>`（只读，输出 JSON）。

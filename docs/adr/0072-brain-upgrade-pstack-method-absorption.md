@@ -77,3 +77,8 @@
 - `python scripts/gen-adr-index.py --check` rc=0（见任务表验收）。
 - `python scripts/doctor.py --json` rc=0；`git diff --check` 通过。
 - 每张子票收口时 GitHub 与本地看板同步（认领/评论/关票走 `handoff-board.py`）。
+
+## 补注（2026-12-18，#109/#110 复核，不改上文判据）
+
+- `host-neutral` 的证明范围以 `scripts/doctorlib/checks_paths.py` 的扫描面声明为准：只覆盖 HOST_NEUTRAL_DIRS 内 TEXT_EXT 文件对 HOST_TOKENS 的零命中（含 canon:allow-host 行内豁免与 host-exempt.json 登记豁免）；README、模型名等不在扫描面。D1 后续引用此门时不得放大为全仓宿主中立证明。
+- `fact-sync` 为何没拦下 README 旧技能数：其 FACT_PATTERNS 只核对手册两页（manual/index.html、manual/skills.html）的三条正则，从不读 README，README 的 43 技能旧数因此不在它的比较对象里。修法（#109）：README 不再写死技能数、改指 registry.json 与 plugin-check 计数，盲区以「不写死数字」消除；是否把 README 纳入 fact-sync 扫描另案，不在本补注范围。

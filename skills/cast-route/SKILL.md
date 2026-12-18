@@ -51,13 +51,13 @@ metadata:
 
 | 域 | 什么时候借 | 首选场景 | 成员顺序 |
 |---|---|---|---|
-| warrior | 写码、修 bug、重构、加测试的方案与实施 | plan（出方案）／work（派活） | 见配置文件 |
+| warrior | 写码、修 bug、重构、加测试的方案与实施 | plan（借场景卡定技术方案，不产规划表）／work（派活） | 见配置文件 |
 | druid | 界面、文案、分镜、原型的第二意见 | plan／check | 见配置文件 |
 | hunter | 救火判断、发布回滚、运维手册的对照 | check（看方案） | 见配置文件 |
 | paladin | 治理收敛、术语对账、文本债务的复核 | check／review | 见配置文件 |
 
 场景卡与用法：正文本在仓内 `roles/scenes/<scene>.task.md`（元数据卡是同目录 `<scene>.md`，宪章文本，随仓不随技能安装）。命令、参数与失败码：见下节「验证」里的 `--help`。
-`plan` 场景的口径冲突：元数据卡 `roles/scenes/plan.md` 写 `call: staff`，而本技能按域派活时会派给 warrior 等域；命令行照执行，dry-run 会出提示。借用 `plan` 场景时以命令行域为准，冲突原因写进任务正文，不改场景卡。
+`plan` 场景两义定案在唯一家 `roles/scenes/plan.md`「归属定案」段：规划表／拆票归 staff（场景卡 `call: staff`），warrior 出技术方案借同一场景卡的定判据部分、成员域以命令行定。因此 dry-run 的 call 不一致提示是预期行为，写进任务正文即可，不改场景卡、也不改场景 schema。
 
 ## 硬规则
 

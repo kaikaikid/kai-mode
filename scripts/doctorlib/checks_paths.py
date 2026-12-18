@@ -320,7 +320,15 @@ def chk_gitattributes(root, ms):
 
 def chk_host_neutral(root: str, ms):
     """宿主专有 token 不许进 skills/ loops/ agents/：那些细节归 adapters/<宿主>.md。
-    需要保留的说明行写 `canon:allow-host`。"""
+    需要保留的说明行写 `canon:allow-host`。
+
+    扫描面声明（#109，2026-12-18）：只扫 HOST_NEUTRAL_DIRS 下 TEXT_EXT 文本文件
+    （commands/ 豁免、HOST_NEUTRAL_ALLOW 目录豁免、逐行 canon:allow-host 豁免、
+    diagram-design 的 references/host-exempt.json 登记豁免）；token 清单见
+    doctorlib/common.py 的 HOST_TOKENS（环境变量与路径形态 + 大小写敏感的
+    自然语言宿主专名）。README、模型名（如 GPT）等不在此门扫描面内——GPT 靠
+    cast-route 行内 canon:allow-host 豁免，不是被扫后放行。本门绿只证明扫描面
+    内零命中，不得读成「全仓已证宿主中立」（ADR-0072 D1 的证明范围以此为准）。"""
     hits, scanned = [], 0
     host_exempt = host_exemptions(root)
     for d in HOST_NEUTRAL_DIRS:

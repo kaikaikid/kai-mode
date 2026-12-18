@@ -88,7 +88,7 @@
     "path": "skills/harness-audit",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "ec2637944aaa"
+    "sha": "1ec693cb0be7"
   },
   {
     "id": "handoff",
@@ -284,7 +284,7 @@
     "path": "skills/cast-route",
     "version": "0.1.0",
     "plugin": "engine",
-    "sha": "8a5cfd88a89d"
+    "sha": "5d03dc7de827"
   },
   {
     "id": "pk",

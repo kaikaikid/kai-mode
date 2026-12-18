@@ -2641,6 +2641,24 @@
    ]
   },
   {
+   "id": "script.brain-metrics",
+   "kind": "script",
+   "path": "scripts/brain-metrics.py",
+   "job": "大脑升级三指标只读采集：返工轮数机采 + token 回传核对（#107）",
+   "domain": null,
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "返工轮数按任务机采",
+    "token 回传有无核对"
+   ],
+   "not_owns": [
+    "不写任何文件",
+    "不估算任务级 token",
+    "不采集团长提问数"
+   ]
+  },
+  {
    "id": "script.board_live",
    "kind": "script",
    "path": "scripts/board_live.py",
