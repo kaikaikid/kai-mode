@@ -105,8 +105,11 @@ ARGS = {
     # 显式点名消费端，不铺 claude：宿主根（~/.claude/skills）按
     # docs/method-pointers.md 第七节只放指向中央库的软链，铺中文实体件会
     # 立刻让 host-root-links 判据报红（下次 commit 同步即复发）。
+    # codex 实体拷贝同样进自动铺面（#101，2026-12-18 团长定）：实测 codex 家
+    # 20 份中文拷贝曾落后中央库，靠手动重铺才收敛；align 的 host-faces 已按
+    # 拷贝一致性核对 codex，自动铺面让「核出漂移」与「修好漂移」同一步完成。
     "build-skills-zh": ["--apply", "--no-manual",
-                        "--target", "workbuddy", "--target", "cursor"],
+                        "--target", "workbuddy", "--target", "cursor", "--target", "codex"],
     "render-openbot": ["--apply"],
 }
 

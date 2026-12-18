@@ -387,6 +387,23 @@ def registry_entry_problems(data: dict) -> list:
     return problems
 
 
+def forked_landed(root: str) -> list:
+    """ADR-0068 已收编落盘的件名（manifests/method-upstream.json 的 forked[].landed）。
+
+    这些件的唯一家在本仓 skills/，中央库同名上游条目已按 ADR-0068 D3 撤除，
+    且 fork-drift 门禁禁止同名并存。所以装机清单不收它们（repo-only）：
+    check 不再把「库内无此条」判给它们，apply/发版也不会把它们回装中央库
+    （#105）。清单缺失/读不出（老仓）⇒ 空名单，行为与从前一致。"""
+    path = os.path.join(root, "manifests", "method-upstream.json")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [x["name"] for x in cfg.get("forked") or []
+            if isinstance(x, dict) and x.get("landed") and x.get("name")]
+
+
 def install_plan(root: str, profile: str | None = None) -> dict:
     """装机清单（name -> {"source", "path"}）：取注册表 `install == "auto"` 的条目；
     没有 registry.json（老根目录）⇒ 回落内置 FAMILIES，照旧工作，不报错退出。
@@ -410,13 +427,15 @@ def install_plan(root: str, profile: str | None = None) -> dict:
                 "source": entry.get("source") or default_source(name, root),
                 "path": entry.get("path") or os.path.join("skills", name),
             }
-    if not profile:
-        return plan
-    names = profile_skill_names(root, profile)
-    unknown = sorted(set(names) - set(plan))
-    if unknown:
-        raise SystemExit(f"安装档位 {profile} 引用了非 install:auto 条目：{'、'.join(unknown)}")
-    return {name: plan[name] for name in plan if name in set(names)}
+    if profile:
+        names = profile_skill_names(root, profile)
+        unknown = sorted(set(names) - set(plan))
+        if unknown:
+            raise SystemExit(f"安装档位 {profile} 引用了非 install:auto 条目：{'、'.join(unknown)}")
+        plan = {name: plan[name] for name in plan if name in set(names)}
+    for name in forked_landed(root):
+        plan.pop(name, None)
+    return plan
 
 
 def family_candidates(name: str, plan: dict | None = None, root: str | None = None) -> list:
@@ -1818,8 +1837,10 @@ def main() -> int:
         rows, drifted, nfaces = check(root, library, plan=plan)
         n_manual = len([n for n in manual_plan(root) if n not in plan])
         n_roster = len(plan) + n_manual
+        n_repo_only = len([n for n in forked_landed(root) if n not in plan])
         n_warn = len([r for r in rows if r[4] == "warn"])
-        cover = (f"覆盖面：内容面 {n_roster} 枚（档位 {len(plan)}＋名册外手动 {n_manual}）"
+        cover = (f"覆盖面：内容面 {n_roster} 枚（档位 {len(plan)}＋名册外手动 {n_manual}"
+                 f"＋仓内收编件 {n_repo_only} 件只住本仓、不进中央库）"
                  f"｜落点面 {nfaces} 家（装了 anchor 的消费端）" + ("＝未校验" if not nfaces else ""))
         if a.json:
             conflicts = conflict_rows(rows, plan)
@@ -1827,6 +1848,7 @@ def main() -> int:
                 "root": root, "library": library, "profile": profile or "full",
                 "faces": nfaces, "drifted": drifted,
                 "coverage": {"roster": n_roster, "auto": len(plan), "manual": n_manual,
+                             "repo_only_forked": n_repo_only,
                              "faces": nfaces, "faces_covered": bool(nfaces)},
                 "conflicts": conflicts,
                 "rows": [{"name": r[0], "status": r[1], "detail": r[2], "kind": r[4]}
