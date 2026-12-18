@@ -58,6 +58,7 @@ UI_SCRIPT = os.path.join(HINDSIGHT_DIR, "ui-server.py")
 # Persisted panel settings (idle-sleep policy + which extras to load + which model to wake with).
 SETTINGS_FILE = os.path.join(os.path.dirname(LOG_DIR), "console-settings.json")
 DEFAULT_SETTINGS = {
+    "schema": "kai-console-settings/1",
     "idle_minutes": 30,
     "auto_wake": True,
     "load_mmproj": False,
@@ -424,6 +425,12 @@ def _spawn(args, cwd, log_name):
 def start_embed_backend(model_file: str | None = None):
     if port_open(EMBED_PORT):
         return False, "嵌入后端已在 %d 运行" % EMBED_PORT
+    if not model_file:
+        # wake/start with no explicit pick must reuse the remembered model, not
+        # whichever embed GGUF happens to sort first in the models directory
+        remembered = load_settings().get("active_model")
+        if remembered and os.path.isfile(os.path.join(MODELS_DIR, _basename(remembered))):
+            model_file = remembered
     model_file = model_file or _default_embed_model()
     if not model_file:
         return False, "models 目录下没有可用的嵌入模型"
@@ -596,6 +603,7 @@ def load_settings() -> dict:
         s["idle_minutes"] = max(0, min(1440, int(s.get("idle_minutes", 30))))
     except Exception:  # noqa: BLE001
         s["idle_minutes"] = 30
+    s["schema"] = s.get("schema") or "kai-console-settings/1"
     s["auto_wake"] = bool(s.get("auto_wake", True))
     s["load_mmproj"] = bool(s.get("load_mmproj", False))
     am = s.get("active_model")
@@ -621,9 +629,14 @@ def save_settings(patch: dict) -> dict:
     s["idle_minutes"] = max(0, min(1440, int(s["idle_minutes"])))
     s["chat_ctx"] = max(1024, min(131072, int(s["chat_ctx"])))
     s["chat_mmproj"] = bool(s["chat_mmproj"])
+    s["schema"] = s.get("schema") or "kai-console-settings/1"
     os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
-    with open(SETTINGS_FILE, "w", encoding="utf-8") as fh:
+    # atomic: temp file in the same directory + os.replace, so a crash mid-write
+    # can never leave a half-written settings file behind
+    tmp_path = SETTINGS_FILE + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(s, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, SETTINGS_FILE)
     return s
 
 
@@ -722,16 +735,32 @@ def stop_ui():
     return True, ["审阅 UI 已停止"]
 
 
+def idle_should_stop(minutes, idle_sec, inflight, backend_up, proxy_up) -> bool:
+    """Watchdog unload decision (design §4 invariants): only after the idle
+    limit, with backend+proxy both up, and never while a request is in flight.
+    minutes=0 disables sleeping entirely; idle_sec None means the proxy has
+    not reported activity yet, so there is nothing safe to unload on."""
+    if not minutes:
+        return False
+    if not backend_up or not proxy_up:
+        return False
+    if idle_sec is None:
+        return False
+    if int(inflight or 0) > 0:
+        return False
+    return float(idle_sec) >= float(minutes) * 60
+
+
 def _idle_watchdog():
     """Unload the embedding model after N idle minutes; the first request afterwards wakes it."""
     time.sleep(20)
     while True:
         try:
-            limit = load_settings()["idle_minutes"] * 60
-            if limit and port_open(EMBED_PORT) and port_open(PROXY_PORT):
-                idle = proxy_activity().get("idle")
-                if idle is not None and float(idle) >= limit:
-                    stop_port(EMBED_PORT)
+            minutes = load_settings()["idle_minutes"]
+            act = proxy_activity()
+            if idle_should_stop(minutes, act.get("idle"), act.get("inflight", 0),
+                                port_open(EMBED_PORT), port_open(PROXY_PORT)):
+                stop_port(EMBED_PORT)
         except Exception:  # noqa: BLE001 - a watchdog must never take the panel down
             pass
         time.sleep(15)

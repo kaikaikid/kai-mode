@@ -114,6 +114,39 @@ def backend_up(timeout: float = 0.8) -> bool:
         return False
 
 
+def _console_token() -> str:
+    """Write-action token for POST /api/action, resolved exactly like the console:
+    KAI_CONSOLE_TOKEN env wins, else the local token file. The wake call is a
+    write action, so without this header the console answers 401 and the wake
+    silently never happens. Empty string when no token is available."""
+    env = os.environ.get("KAI_CONSOLE_TOKEN", "").strip()
+    if env:
+        return env
+    token_file = os.environ.get("KAI_CONSOLE_TOKEN_FILE") or os.path.join(
+        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "kai-mode", "console-token.txt")
+    try:
+        with open(token_file, encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+def _auto_wake_allowed() -> bool:
+    """Console idle policy: auto_wake=false means a sleeping backend stays asleep
+    and the first request gets a 503 instead of a wake (design §4 invariant).
+    Only consulted on the asleep path; any fetch failure proceeds to the wake
+    attempt (a down console cannot wake anything either way)."""
+    try:
+        with urllib.request.urlopen(CONSOLE_URL + "/api/status", timeout=2.0) as resp:
+            body = json.loads(resp.read().decode("utf-8", "replace"))
+        idle = body.get("idle") if isinstance(body, dict) else None
+        if isinstance(idle, dict) and "auto_wake" in idle:
+            return bool(idle["auto_wake"])
+    except Exception:
+        pass
+    return True
+
+
 def wake_backend() -> bool:
     """Backend asleep or down: ask the console to reload it, then wait.
 
@@ -139,11 +172,17 @@ def wake_backend() -> bool:
     ok = False
     try:
         _STATE["wake_last"] = time.time()
+        if not _auto_wake_allowed():
+            return False
         try:
+            headers = {"Content-Type": "application/json"}
+            tok = _console_token()
+            if tok:
+                headers["X-Kai-Token"] = tok
             req = urllib.request.Request(
                 CONSOLE_URL + "/api/action",
                 data=json.dumps({"action": "wake-embed"}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers=headers,
                 method="POST",
             )
             urllib.request.urlopen(req, timeout=WAKE_WAIT + 20).read()
@@ -188,6 +227,7 @@ async def _activity():
         "backend": _STATE["backend"],
         "backend_ts": _STATE["backend_ts"],
         "inflight": _STATE["inflight"],
+        "active": _STATE["inflight"],
         "waking": _STATE["waking"],
     }
 
