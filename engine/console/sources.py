@@ -84,6 +84,7 @@ DOMAIN_OF = {
     "handoff-slots": "handoff",
     "trails-integrity": "handoff",
     "git-hooks": "handoff",
+    "sync-alignment": "handoff",
     "governance-registry": "handoff",
     "goals": "handoff",
     "goals-ledger": "handoff",
