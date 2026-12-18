@@ -134,19 +134,34 @@ def _run_cli(*args: str):
 
 
 def _repo_snapshot() -> set:
-    """全仓文件指纹（大小＋mtime）。渲染器若偷写盘，指纹必然变。"""
+    """渲染器输入面指纹（大小＋mtime）。渲染器若偷写盘，指纹必然变。
+
+    范围只含渲染器实际读面（roles/ ＋ adapters/ ＋ core/ ＋ 两个脚本本身）：
+    旧实现快照全仓，窗口期（含 node_modules 扫描耗时）内后台守护
+    （看板收口／refresh-watch／提交钩子）或并行 agent 改任何文件都会误报，
+    全量跑时偶发红、单跑绿。收敛后仍覆盖渲染器可能写盘的路径面。
+    """
     import os
-    skip = {".git", ".worktrees", ".claude", "__pycache__", ".pytest_cache"}
+    skip = {"__pycache__"}
     snap = set()
-    for dirpath, dirnames, filenames in os.walk(REPO):
-        dirnames[:] = [d for d in dirnames if d not in skip]
-        for name in filenames:
-            p = Path(dirpath) / name
-            try:
-                st = p.stat()
-            except OSError:
-                continue
-            snap.add((str(p.relative_to(REPO)), st.st_size, st.st_mtime_ns))
+
+    def _add(p: Path):
+        try:
+            st = p.stat()
+        except OSError:
+            return
+        snap.add((str(p.relative_to(REPO)), st.st_size, st.st_mtime_ns))
+
+    for root in (REPO / "roles", REPO / "adapters", REPO / "core"):
+        if not root.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in skip]
+            for name in filenames:
+                _add(Path(dirpath) / name)
+    for f in (REPO / "scripts" / "render-roles.py", REPO / "scripts" / "rolelib.py"):
+        if f.is_file():
+            _add(f)
     return snap
 
 
