@@ -570,6 +570,20 @@ body {
   background: var(--wb-wine);
 }
 
+/* B3（#144）新版本提示条：被动检测只提示、不重载，点更新按钮才刷新。 */
+.wb-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wb-sp-3);
+  flex-wrap: wrap;
+  background: var(--wb-soft);
+  border: 1px solid var(--wb-accent);
+  border-radius: var(--wb-r-chip);
+  padding: var(--wb-sp-2) var(--wb-sp-3);
+  margin-bottom: var(--wb-sp-3);
+}
+
 /* 任务看板泳道（2026-12-18 布局优化后）：横向一排列、每列内部滚动，长列不再把页面拉长。 */
 .wb-board-toolbar {
   display: flex;

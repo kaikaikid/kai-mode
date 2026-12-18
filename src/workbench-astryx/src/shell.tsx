@@ -53,11 +53,13 @@ function initialPage(): PageId {
 
 export function Shell() {
   const [page, setPage] = useState<PageId>(initialPage);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
   const [monitorOpen, setMonitorOpen] = useState<boolean>(
     () => store.get(MONITOR_OPEN_KEY) !== '0',
   );
 
-  useEffect(() => startPassiveRefresh(), []);
+  // B3（#144）：检测到新版本只亮提示条，不自动 reload；点提示条才更新，手动刷新按钮不变。
+  useEffect(() => startPassiveRefresh(() => setUpdateAvailable(true)), []);
 
   // 挂载时若 hash 是别名页，把地址栏改成规范页（replaceState 不触发 hashchange、不留重复历史项）；
   // 之后每次 hash 变化（含后退/前进）都按 resolvePageId 收敛后切页。
@@ -159,6 +161,12 @@ export function Shell() {
         <HStack gap={0} height="100%" minHeight={0}>
           <div style={{flex: 1, minWidth: 320, overflow: 'auto', padding: 24}} id="wb-main" tabIndex={-1}>
             <div style={{maxWidth: 1100}}>
+              {updateAvailable && (
+                <div className="wb-update-banner" role="status">
+                  <Text>有新版本，点此更新：刷新页面即可拿到新内容；不点也不会打断你正在填的内容。</Text>
+                  <Button size="sm" variant="secondary" label="点此更新" onClick={() => window.location.reload()} />
+                </div>
+              )}
               <Page />
             </div>
           </div>
