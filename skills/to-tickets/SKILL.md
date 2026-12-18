@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc and label vocabulary should have been provided to you.
+Local adaptation: ticket target and label vocabulary come from the init-written tracker doc (`docs/agents/issue-tracker.md`); canonical note in `docs/method-pointers.md`. The tracker doc and label vocabulary should have been provided to you.
 
 ## Process
 

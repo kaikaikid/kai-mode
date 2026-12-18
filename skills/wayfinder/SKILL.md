@@ -30,7 +30,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc should have been provided to you. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
+**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Local adaptation: map and ticket storage follow this repo's tracker doc (`docs/agents/issue-tracker.md`, from `skills/set-kai-mode/SKILL.md`), including its wayfinding section when present. The tracker doc should have been provided to you. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
 
 ### The map body
 

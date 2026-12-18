@@ -388,9 +388,9 @@ def registry_entry_problems(data: dict) -> list:
 
 
 def forked_landed(root: str) -> list:
-    """ADR-0068 已收编落盘的件名（manifests/method-upstream.json 的 forked[].landed）。
+    """已收编落盘的件名（manifests/method-upstream.json 的 forked[].landed）。
 
-    这些件的唯一家在本仓 skills/，中央库同名上游条目已按 ADR-0068 D3 撤除，
+    这些件的唯一家在本仓 skills/，中央库同名上游条目已撤除，
     且 fork-drift 门禁禁止同名并存。所以装机清单不收它们（repo-only）：
     check 不再把「库内无此条」判给它们，apply/发版也不会把它们回装中央库
     （#105）。清单缺失/读不出（老仓）⇒ 空名单，行为与从前一致。"""

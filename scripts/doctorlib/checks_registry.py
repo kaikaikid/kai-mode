@@ -98,7 +98,10 @@ def chk_install_receipt(root: str, ms):
 
 
 def chk_install_set(root, ms):
-    """10 magpie-sync 派生的装机集合 == 注册表里 install:auto 的集合（import 那个模块比，不复制逻辑）。"""
+    """10 magpie-sync 派生的装机集合 == 注册表 install:auto 减去仓内收编件（repo-only）
+    的集合（import 那个模块比，不复制逻辑）。收编件只住本仓、禁止进中央库，
+    故从期望装机集合里按 manifests/method-upstream.json 的 forked.landed 名单扣除，
+    名单外任何增减仍判红（#105）。"""
     if ms is None:
         return "fail", "magpie-sync 读不出来"
     data, err = registry(root, ms)
@@ -107,15 +110,24 @@ def chk_install_set(root, ms):
     auto = [e.get("name") for e in data.get("skills") or []
             if isinstance(e, dict) and e.get("install") == "auto"]
     auto_set = set(auto)
+    repo_only = set()
+    forked_fn = getattr(ms, "forked_landed", None)
+    if callable(forked_fn):
+        try:
+            repo_only = {n for n in forked_fn(root) if n in auto_set}
+        except Exception:
+            repo_only = set()
+    expected = auto_set - repo_only
     try:
         plan = ms.install_plan(root)
     except SystemExit as exc:
         return "fail", f"magpie-sync 拒绝这份注册表：{exc}"
     derived = set(plan)
-    if derived != auto_set:
-        return "fail", (f"不一致：注册表 auto={sorted(x for x in auto_set if x)}，"
+    if derived != expected:
+        return "fail", (f"不一致：期望装机（注册表 auto 减仓内收编件 {len(repo_only)} 件）={sorted(x for x in expected if x)}，"
                         f"magpie-sync 派生={sorted(derived)}")
-    return "ok", f"一致：{len(auto_set)} 条（{'、'.join(sorted(x for x in auto_set if x))}）"
+    return "ok", (f"一致：{len(expected)} 条进中央库＋{len(repo_only)} 件收编件只住本仓"
+                  f"（{'、'.join(sorted(x for x in expected if x))}）")
 
 
 def chk_missing_path(root, ms):

@@ -74,3 +74,13 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 - 脚本侧**不能**建并行话题（`/v1/agents/{id}/threads` 返回 404）；并行话题只能从界面建。
 - 同一 agent 同一时刻只有一个**活动**话题；话题之间不共享上下文。
 - 跨宿主：Codex 等「一次调用＝一个会话」的宿主不需要清场，直接新调用即可；不要把 OpenBot 的清场动作套过去。
+
+## 8. Workflow 绑定（kai-mode 全面同步画布，#106）
+
+中立定义在 `workflows/kai-mode-sync.md`（对表技能 `skills/kai-mode-sync/SKILL.md` §0–§8），本节只写 OpenBot 画布怎么绑，不复制判据。
+
+- **节点映射（role_id）**：§0–§5、§7–§8 的执行节点绑 `reinhardt`（kai-mode 正本负责人，技能岗位边界）；拍板点 A/B 是 approval 节点（团长确认）；门点 G1/G2 不单独建条件节点冒充判据——判据在正本脚本退出码，节点只发起执行并读回执，红则停在该节点回报、不自动跳步。画布只建 manual 触发（默认不自动跑），无 schedule。
+- **手动触发**：OpenBot 界面打开 workflow 画布点运行，或 agent 调用 run_workflow（only 指定只读节点时只跑该节点）。触发即从 §0 现场核对开始，不从中间跳跑。
+- **重建步骤**（画布丢了按此重建，不入仓存快照）：新建 workflow → 按 workflows/kai-mode-sync.md 对表顺序加节点：manual trigger → agent(reinhardt)「§0 现场＋§1 门禁（只读验证）」→ approval「拍板点 A 改动面确认」→ agent(reinhardt)「§2 提交推送＋§3 拉起」→ approval「拍板点 B 发布写入确认」→ agent(reinhardt)「§4–§7 同步」→ agent(reinhardt)「§8 回执」→ output(notify)。节点任务文本只写节号指针与本轮改动面，不粘判据原文。现行画布（2026-12-18 #106 建，manual 触发、默认不自动跑）与此重建步骤一致，read_workflow 回读 8 节点边序无误。
+- **失败停点**：任一节点回报门禁红/远端分叉/落点漂 → 停在该节点出回执（缺件三格：缺什么/卡在哪步/要谁看），不自动重试、不跳步；approval 不通过即停，tag/release 不执行。
+- **降级**：画布不可用时按 workflows/kai-mode-sync.md 的降级腿手工跑 §0–§8，流程不依赖画布存在。

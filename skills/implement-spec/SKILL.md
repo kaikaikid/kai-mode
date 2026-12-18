@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc should have been provided to you.
+Local adaptation: tracker setup comes from this repo's initializer (`skills/set-kai-mode/SKILL.md` → `docs/agents/issue-tracker.md`), not the upstream setup skill; dispatch mapping follows below. The tracker doc should have been provided to you.
 
 The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
 

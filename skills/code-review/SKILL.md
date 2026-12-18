@@ -20,7 +20,7 @@ Local adaptation (kai-mode): the two axes run in isolated fresh contexts dispatc
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc should have been provided to you.
+Local adaptation: spec-source lookup follows this repo's tracker doc (`docs/agents/issue-tracker.md`, from `skills/set-kai-mode/SKILL.md`); canonical note in `docs/method-pointers.md`. The tracker doc should have been provided to you.
 
 ## Process
 

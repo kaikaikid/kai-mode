@@ -368,7 +368,7 @@
     "path": "skills/code-review",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "607b1916f417"
+    "sha": "1a1e2f9df839"
   },
   {
     "id": "implement",
@@ -403,7 +403,7 @@
     "path": "skills/implement-spec",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "2a9f53ee0389"
+    "sha": "b88388262e85"
   },
   {
     "id": "improve-codebase-architecture",
@@ -459,28 +459,28 @@
     "path": "skills/to-spec",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "fc3573885f46"
+    "sha": "e94e424e76d9"
   },
   {
     "id": "to-tickets",
     "path": "skills/to-tickets",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "f1777b2a25a6"
+    "sha": "1d47c2f7f659"
   },
   {
     "id": "triage",
     "path": "skills/triage",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "4e18d98b5008"
+    "sha": "b3197d68f636"
   },
   {
     "id": "wayfinder",
     "path": "skills/wayfinder",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "32fccab8fa28"
+    "sha": "d21152401de4"
   },
   {
     "id": "wizard",
