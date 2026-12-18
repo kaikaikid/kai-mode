@@ -7,6 +7,11 @@ handoff 看板（handoff/60-board/）操作脚本 —— 纯结构化、AI 读�
 移动是原子动作，天然防两个 agent 抢同一张活。任务**不依赖 GitHub issue**：开票的写
 `ticket: "#12"`，没开票的热修/杂活写 `ticket: "-"`，靠 `id` 兜底追踪。
 
+GitHub 同步（2026-12-18 补充规范）：项目配置实例 `issue.platform=github` 且 `issue.repo`
+有值（框架仓自身取 `boards/*/board.config.json` 的 `repo`）时，`new` 自动 `gh issue create`
+并回写 `ticket: "#N"`，`claim` 同步 `--add-assignee @me`，`close` 同步评论并关 issue；
+`issue.platform=none`（或无 GitHub）只用本地看板，不调 gh。远端失败即停，不写单边状态。
+
 用法：
   python <本技能目录>/scripts/handoff-board.py new  --title "一句话" [--ticket "#12"] [--type task]
                                        [--role engineer] [--persona worker]
@@ -14,6 +19,7 @@ handoff 看板（handoff/60-board/）操作脚本 —— 纯结构化、AI 读�
   python <本技能目录>/scripts/handoff-board.py show <id>
   python <本技能目录>/scripts/handoff-board.py claim <id> [--by engineer]
   python <本技能目录>/scripts/handoff-board.py close <id> --outcome "一句话结果"
+  python <本技能目录>/scripts/handoff-board.py reconcile [--limit 20]
   python <本技能目录>/scripts/handoff-board.py archive [--month YYYY-MM]
 
 仓根解析：`KAI_REPO_ROOT` → 当前目录的 git 根；都没有就报缺件（不猜一个目录写卡片）。
@@ -30,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import glob
 import json
 import os
 import re
@@ -78,6 +85,103 @@ TYPES = ("task", "hotfix", "dispatch", "claim", "blocked")
 # frontmatter 字段固定顺序（机器读，别乱序）
 FIELDS = ("id", "slot", "type", "ticket", "title", "state", "role", "persona",
           "created_at", "claimed_by", "claimed_at", "closed_at", "outcome")
+
+
+class SyncError(Exception):
+    """GitHub 同步失败：远端不成功就不改本地状态，避免单边假同步。"""
+
+
+def _project_instance(root) -> dict:
+    cfg = os.path.join(root, ".ai", "kai-mode.project.json")
+    try:
+        with open(cfg, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _sync_repo(root) -> str:
+    """返回 GitHub 仓 slug；空串＝本地看板管理（未挂 GitHub 或显式 none）。"""
+    if not root:
+        return ""
+    mode = (os.environ.get("KAI_BOARD_SYNC") or "").strip().lower()
+    if mode in ("0", "off", "false", "no", "none", "local"):
+        return ""
+    cfg = _project_instance(root)
+    issue = cfg.get("issue") if isinstance(cfg.get("issue"), dict) else {}
+    platform = str(issue.get("platform") or "").strip().lower()
+    if platform == "none":
+        return ""
+    if platform and platform != "github":
+        # 规则只覆盖 GitHub；其它票源不猜，按本地看板管理
+        return ""
+    if platform == "github" and str(issue.get("repo") or "").strip():
+        return str(issue["repo"]).strip()
+    # 框架仓自身没有 .ai 实例：取板配置 repo（boards/*/board.config.json）
+    for p in sorted(glob.glob(os.path.join(root, "boards", "*", "board.config.json"))):
+        try:
+            with open(p, encoding="utf-8") as f:
+                data = json.load(f)
+            repo = str(data.get("repo") or "").strip()
+            if repo:
+                return repo
+        except (OSError, ValueError):
+            continue
+    # 最后兜底：origin 是 github 才启用
+    try:
+        p = subprocess.run(["git", "-C", root, "remote", "get-url", "origin"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=10)
+        if p.returncode == 0:
+            m = re.search(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?\s*$",
+                          p.stdout.strip())
+            if m:
+                return m.group(1)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return ""
+
+
+def _ticket_number(ticket):
+    """'#12' / '12' / 'issue:12' → '12'；'-' 或空 → None。"""
+    m = re.search(r"(\d+)", str(ticket or ""))
+    return m.group(1) if m else None
+
+
+def _gh(args, cwd, timeout: int = 60):
+    exe = os.environ.get("KAI_GH_BIN") or "gh"
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    try:
+        r = subprocess.run([exe] + list(args), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout,
+                           cwd=cwd, check=False, creationflags=flags)
+        return r.returncode, r.stdout or "", r.stderr or ""
+    except FileNotFoundError:
+        return 127, "", "gh 不在 PATH"
+    except subprocess.TimeoutExpired:
+        return 124, "", f"gh 超时（{timeout}s）"
+    except OSError as e:
+        return 1, "", f"gh 起不来：{e}"
+
+
+def _gh_or_raise(args, cwd, what: str) -> str:
+    rc, out, err = _gh(args, cwd)
+    if rc != 0:
+        detail = " ".join(((err or out) or "").split())[:300]
+        raise SyncError(f"GitHub {what}失败（rc={rc}）：{detail}")
+    return out
+
+
+def _create_issue(repo, title, card_id, typ, role, persona, cwd) -> str:
+    body = ("由 kai-mode 看板同步开票。\n\n"
+            f"- 卡片：{card_id}\n- 类型：{typ}\n- 角色：{role}\n- 人格：{persona}\n")
+    out = _gh_or_raise(["issue", "create", "--repo", repo, "--title", title,
+                        "--body", body], cwd, "开票")
+    m = re.search(r"/issues/(\d+)", out) or re.search(r"#?(\d+)\s*$", out.strip())
+    if not m:
+        raise SyncError("GitHub 开票成功但解析不到 issue 号：" + out.strip()[:200])
+    return m.group(1)
 
 
 # ── frontmatter 读写 ────────────────────────────────────────────────────────
@@ -181,8 +285,15 @@ def cmd_new(a):
         return f"没有看板目录：{os.path.relpath(BOARD, ROOT)}"
     today, cid = dt.date.today(), None
     cid = next_id(today)
+    ticket = a.ticket
+    synced = ""
+    repo = _sync_repo(ROOT)
+    if repo and not _ticket_number(ticket):
+        no = _create_issue(repo, a.title, cid, a.type, a.role, a.persona, ROOT)
+        ticket = f"#{no}"
+        synced = f"（GitHub #{no} 已同步开票）"
     fields = {
-        "id": cid, "slot": "60-board", "type": a.type, "ticket": a.ticket,
+        "id": cid, "slot": "60-board", "type": a.type, "ticket": ticket,
         "title": a.title, "state": "open", "role": a.role, "persona": a.persona,
         "created_at": now(), "claimed_by": "-", "claimed_at": "-",
         "closed_at": "-", "outcome": "-",
@@ -192,7 +303,7 @@ def cmd_new(a):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         f.write(fm_write(fields))
-    return f"新建卡片 {cid} → {os.path.relpath(p, ROOT)}"
+    return f"新建卡片 {cid} → {os.path.relpath(p, ROOT)}{synced}"
 
 
 def cmd_list(a):
@@ -220,9 +331,22 @@ def cmd_claim(a):
         return f"找不到卡片 {a.id}"
     if st != "open":
         return f"卡片 {a.id} 当前在 {st}/，只有 open/ 的能认领"
-    dst = move(p, os.path.join(BOARD, "claimed"),
-               state="claimed", claimed_by=a.by, claimed_at=now())
-    return f"已认领 {a.id}（认领人 {a.by}）→ {os.path.relpath(dst, ROOT)}"
+    updates = {"state": "claimed", "claimed_by": a.by, "claimed_at": now()}
+    synced = ""
+    repo = _sync_repo(ROOT)
+    if repo:
+        no = _ticket_number(fm.get("ticket"))
+        if not no:
+            no = _create_issue(repo, fm.get("title") or a.id, fm.get("id") or a.id,
+                               fm.get("type") or "task", fm.get("role") or "-",
+                               fm.get("persona") or "-", ROOT)
+            updates["ticket"] = f"#{no}"
+            synced += f"；GitHub #{no} 已补开票"
+        _gh_or_raise(["issue", "edit", no, "--repo", repo,
+                      "--add-assignee", "@me"], ROOT, "认领同步")
+        synced += f"；GitHub #{no} 已同步认领"
+    dst = move(p, os.path.join(BOARD, "claimed"), **updates)
+    return f"已认领 {a.id}（认领人 {a.by}）→ {os.path.relpath(dst, ROOT)}{synced}"
 
 
 def cmd_close(a):
@@ -231,9 +355,103 @@ def cmd_close(a):
         return f"找不到卡片 {a.id}"
     if st != "claimed":
         return f"卡片 {a.id} 当前在 {st}/，只有 claimed/ 的能完成"
+    synced = ""
+    repo = _sync_repo(ROOT)
+    if repo:
+        no = _ticket_number(fm.get("ticket"))
+        if not no:
+            raise SyncError(f"卡片 {a.id} 没有 GitHub 票号，无法同步关票；请先补票号")
+        body = f"{a.outcome}\n\n看板卡：{fm.get('id', a.id)}"
+        _gh_or_raise(["issue", "comment", no, "--repo", repo, "--body", body],
+                     ROOT, "关票评论")
+        _gh_or_raise(["issue", "close", no, "--repo", repo], ROOT, "关票")
+        synced = f"；GitHub #{no} 已同步关票"
     dst = move(p, os.path.join(BOARD, "done"),
                state="done", closed_at=now(), outcome=a.outcome)
-    return f"已完成 {a.id} → {os.path.relpath(dst, ROOT)}"
+    return f"已完成 {a.id} → {os.path.relpath(dst, ROOT)}{synced}"
+
+
+def _all_cards():
+    """open/claimed/done ＋ archive 下全部卡片（对账用，不含 templates）。"""
+    out = list(cards("all"))
+    arch = os.path.join(BOARD, "archive")
+    if os.path.isdir(arch):
+        for base, _dirs, files in os.walk(arch):
+            for fn in sorted(files):
+                if fn.endswith(".md"):
+                    p = os.path.join(base, fn)
+                    fm = fm_read(p)
+                    if fm.get("id"):
+                        out.append(("archive", p, fm))
+    return out
+
+
+def cmd_reconcile(a):
+    """只读对账：issue 有卡无 / 卡有 issue 无 / 状态不一致。不改任何文件。"""
+    repo = _sync_repo(ROOT)
+    if not repo:
+        return "未挂 GitHub（issue.platform=none 或无 GitHub 仓）：只用本地看板，无需远端票对账"
+    out = _gh_or_raise(["issue", "list", "--repo", repo, "--state", "all",
+                        "--limit", "1000", "--json", "number,title,state"],
+                       ROOT, "读票对账")
+    try:
+        issues = json.loads(out or "[]")
+    except ValueError as e:
+        raise SyncError(f"gh 输出不是 JSON：{e}")
+    issue_by_no = {str(it.get("number")): it for it in issues if it.get("number") is not None}
+    rows = _all_cards()
+    by_ticket = {}
+    for st, p, fm in rows:
+        no = _ticket_number(fm.get("ticket"))
+        if no:
+            by_ticket.setdefault(no, []).append((st, p, fm))
+
+    missing_cards, mismatches = [], []
+    for no in sorted(issue_by_no, key=lambda x: int(x)):
+        it = issue_by_no[no]
+        got = by_ticket.get(no, [])
+        if not got:
+            missing_cards.append((no, it))
+            continue
+        issue_open = str(it.get("state") or "").upper() == "OPEN"
+        for st, p, fm in got:
+            if (st in ("open", "claimed")) != issue_open:
+                mismatches.append((no, st, it.get("state"), fm.get("id")))
+    card_no_issue = []
+    for no in sorted(by_ticket, key=lambda x: int(x)):
+        if no not in issue_by_no:
+            for st, p, fm in by_ticket[no]:
+                card_no_issue.append((fm.get("id"), fm.get("ticket"), st))
+    unticketed = [(fm.get("id"), st, fm.get("title", ""))
+                  for st, p, fm in rows
+                  if not _ticket_number(fm.get("ticket")) and st in ("open", "claimed")]
+
+    open_missing = sum(1 for _no, it in missing_cards
+                       if str(it.get("state") or "").upper() == "OPEN")
+    closed_missing = len(missing_cards) - open_missing
+    lim = max(0, int(a.limit))
+    lines = [f"对账 repo={repo}：本地卡片 {len(rows)} 张（含归档），GitHub issue {len(issue_by_no)} 张",
+             f"issue 有卡无：{len(missing_cards)} 张（open {open_missing} / closed {closed_missing}）"]
+    for no, it in missing_cards[:lim]:
+        lines.append(f"  - #{no} [{it.get('state','?')}] {(it.get('title') or '')[:70]}")
+    if len(missing_cards) > lim:
+        lines.append(f"  … 其余 {len(missing_cards) - lim} 张省略（--limit 调大）")
+    lines.append(f"卡有 issue 无：{len(card_no_issue)} 张")
+    for cid, ticket, st in card_no_issue[:lim]:
+        lines.append(f"  - 卡片 {cid} ticket={ticket} state={st}")
+    if len(card_no_issue) > lim:
+        lines.append(f"  … 其余 {len(card_no_issue) - lim} 张省略（--limit 调大）")
+    lines.append(f"状态不一致：{len(mismatches)} 张")
+    for no, st, ist, cid in mismatches[:lim]:
+        lines.append(f"  - #{no} 卡片 {cid} 在 {st}/，issue 是 {ist}")
+    if len(mismatches) > lim:
+        lines.append(f"  … 其余 {len(mismatches) - lim} 张省略（--limit 调大）")
+    lines.append(f"未开票的本地卡（ticket=-，open/claimed）：{len(unticketed)} 张")
+    for cid, st, title in unticketed[:lim]:
+        lines.append(f"  - 卡片 {cid} [{st}] {title[:60]}")
+    if len(unticketed) > lim:
+        lines.append(f"  … 其余 {len(unticketed) - lim} 张省略（--limit 调大）")
+    return "\n".join(lines)
 
 
 def cmd_archive(a):
@@ -302,6 +520,10 @@ def main() -> int:
     p.add_argument("--outcome", required=True)
     p.set_defaults(fn=cmd_close)
 
+    p = sub.add_parser("reconcile", help="只读对账 GitHub issue 与本地卡片（不改文件）")
+    p.add_argument("--limit", type=int, default=20, help="每类最多列多少条明细（默认 20）")
+    p.set_defaults(fn=cmd_reconcile)
+
     p = sub.add_parser("archive", help="归档 done→archive/YYYY-MM 并生成月度索引")
     p.add_argument("--month", default=None, help="YYYY-MM，默认全部按 closed_at 归月")
     p.set_defaults(fn=cmd_archive)
@@ -310,7 +532,11 @@ def main() -> int:
     if not ROOT or not BOARD:
         print("找不到项目仓：请在 git 仓内运行，或设 KAI_REPO_ROOT 指向仓根", file=sys.stderr)
         return 2
-    print(a.fn(a))
+    try:
+        print(a.fn(a))
+    except SyncError as e:
+        print(str(e), file=sys.stderr)
+        return 1
     return 0
 
 

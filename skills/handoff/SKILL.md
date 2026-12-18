@@ -13,7 +13,7 @@ description: >
   不做：不复制 issue/ADR/spec/diff 内容（只给路径）、不写机器绝对路径、不当长期账本（框架仓按 14 天 TTL 归档）。
   触发：「写交接」「handoff」「交接文档」「下一棒」。（「派活」是 loop 的子代理语义、「认领」是看板卡片语义，都不归本技能）
 version: 0.3.7
-updated: 2026-12-17
+updated: 2026-12-18
 allowed-tools: Read Write Edit Bash(python:*)
 compatibility: Requires python3
 ---
@@ -51,10 +51,9 @@ compatibility: Requires python3
 
 ## 跨 agent 派活（看板）
 
-不写文档，**走脚本**：`python <本技能目录>/scripts/handoff-board.py new|list|show|claim|close|archive`。
+不写文档，**走脚本**：`python <本技能目录>/scripts/handoff-board.py new|list|show|claim|close|reconcile|archive`。
 脚本随本技能安装（框架仓内另有兼容入口 `python scripts/handoff-board.py`）。
-无票热修 / 杂活写 `ticket: "-"`，靠 `id` 追踪。
-**看板不是任务状态正本**（正本＝票源 Issue）。
+**状态正本按票源分档**：挂了 GitHub 的仓（`issue.platform=github`），issue 是正本、本地卡是一一对应的镜像——`new` 自动开票写 `ticket: "#N"`，`claim` 同步认领，`close` 同步评论并关票；未挂 GitHub（`issue.platform=none`）只用本地看板，无票卡写 `ticket: "-"` 靠 `id` 追踪。完整映射见 `handoff/60-board/README.md` §8。
 
 ## 角色沟通（50-comms）
 
@@ -62,7 +61,7 @@ compatibility: Requires python3
 照项目内 `handoff/templates/COMMS-template.md`；框架仓判红六字段 ＋ `to_role`。
 
 判据（项目内 `handoff/README.md` §2.1）：一个件只谈一件事、同一话题往返追加不新开、
-**要有人干活就走看板**、状态正本仍是票源。
+**要有人干活就走看板**、状态正本按票源分档（GitHub 仓＝Issue，未挂 GitHub 仓＝本地卡）。
 
 ## 对账上游
 
@@ -78,7 +77,7 @@ compatibility: Requires python3
 | 类型词不在槽位表 | 改用已登记类型词；确需新增要先在框架仓登记两处（槽位表与门禁），否则按已登记类型词改 |
 | 框架仓 `handoff-slots` 红 | 照红字改命名／槽位／frontmatter；门禁绿才算写完 |
 | 框架仓内容寿命超过 14 天 | 提炼进 `docs/`（ADR／契约），handoff 原件留一行指针 |
-| 要交代的是票的完整状态 | 不抄正文，只给票号；状态正本是票源 |
+| 要交代的是票的完整状态 | 不抄正文，只给票号；状态正本按票源分档（GitHub 仓＝Issue，未挂 GitHub 仓＝本地卡） |
 
 ## 验证命令
 

@@ -18,7 +18,7 @@ description: >
   `开团-N-任务`、`速推-N-任务` 简写也认）；中文「开工」「发货」「清理脏文件」也认；
   用户没显式点名其它技能时默认走这里。这是全局入口、不绑角色；金币（gold）招募冒险者干活即本流程的隐喻。
 version: 0.9.5
-updated: 2026-12-17
+updated: 2026-12-18
 allowed-tools: Read Grep Bash
 compatibility: Requires git, gh CLI, python3
 metadata:
@@ -154,6 +154,7 @@ metadata:
 
 **开票六件套**（缺一件不开工）：目标一句话、AC 逐条可机检、允许修改、禁止修改、验证命令、依赖与红线。
 票开在项目仓，命令必须显式带 `--repo <owner/name>`，不靠当前目录推断。
+GitHub 仓开票后立刻用 `handoff-board.py` 建本地镜像卡（自动回写 `ticket: "#N"`）；认领、关票也走它同步两端，契约见 `handoff/60-board/README.md` §8。
 
 **暗卷（开票时一并留）**：除票面 AC 外，再自留 2–3 条执行者看不见的抽查——换一条入口还成不成、边界值怎么错、同一事实别处有没有改全。
 暗卷只留在会话侧（或本票的 scratchpad），**不进票面、不进任务书、不告诉 worker**；验收时按 §5 复卷用。

@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "e9103875a421"
+    "sha": "f70b15ee3e01"
   },
   {
     "id": "warrior",
@@ -95,7 +95,7 @@
     "path": "skills/handoff",
     "version": "0.3.7",
     "plugin": "core",
-    "sha": "61dc445dba94"
+    "sha": "d9f1934d5f18"
   },
   {
     "id": "kai-persona-deep",
