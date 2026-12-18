@@ -32,13 +32,13 @@ function Say([string]$m) { Write-Host "[pre-apply] $m" }
 function Invoke-Git([string[]]$GitArgs) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    # $LASTEXITCODE 是全局残留量：命令根本没跑起来（git 不在 PATH）时它保留上一次的值，
-    # 直接读就会把上一次的 0 当成本次成功。所以每次调用前清零，调用后立刻取值并判空。
-    $LASTEXITCODE = $null
+    # $LASTEXITCODE 是全局量：函数内写 $LASTEXITCODE=$null 会建局部变量遮蔽全局，
+    # 之后读到的永远是局部 null（2026-12-18 v0.59.0 发版实测 rc=-1 误判）。
+    # 改为执行后显式读 $global:LASTEXITCODE；命令跑不起来走 catch 置 $null 判 -1。
     $raw = @()
     try {
         $raw = & git -C $Root @GitArgs 2>&1
-        $code = $LASTEXITCODE
+        $code = $global:LASTEXITCODE
     } catch {
         # 命令找不到是语句级终止错误，不接住会整脚本中止、后面的项一个都不查
         $raw = @("$($_.Exception.Message)")
@@ -112,12 +112,11 @@ if (-not (Test-Path $trailsPy)) {
 } else {
     $prevErr = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    # 同 Invoke-Git：清零再调用，调用后立刻取值，取不到就判失败（不能沿用上一次的 rc）
-    $LASTEXITCODE = $null
+    # 同 Invoke-Git：执行后显式读 $global:LASTEXITCODE（局部赋值会遮蔽全局），取不到判失败
     $gateOut = @()
     try {
         $gateOut = & python $trailsPy gate --target $TrailTarget 2>&1
-        $gateCodeRaw = $LASTEXITCODE
+        $gateCodeRaw = $global:LASTEXITCODE
     } catch {
         # python 不在 PATH 时是语句级终止错误：接住并如实报「跑不起来」，不许中止了事
         $gateOut = @("$($_.Exception.Message)")
