@@ -1,5 +1,7 @@
-// 唯一外壳：AppShell + 三栏（左导航 / 中工作区 / 右监视器）。
-// 三栏规范见 docs/governance/domains/design-ui/rules/006-workbench-three-column-layout.md。
+// 唯一外壳：AppShell + 两栏（左导航 / 中工作区）。
+// B2（#143）收口：原右栏补充信息栏（Monitor）已随 pageInfo 恒空一并移除，
+// 顶栏不再有永不出现的「展开补充信息」开关；外壳定型两栏。
+// 布局规范见 docs/governance/domains/design-ui/rules/006-workbench-three-column-layout.md（已同步收口口径）。
 import {useEffect, useState} from 'react';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {SideNav, SideNavHeading, SideNavItem} from '@astryxdesign/core/SideNav';
@@ -7,32 +9,11 @@ import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {LayoutContent, HStack} from '@astryxdesign/core/Layout';
 import {Button} from '@astryxdesign/core/Button';
 import {Text} from '@astryxdesign/core/Text';
-import {NAV, ALL_PAGES, HELP_PAGE, pageInfo, resolvePageId, type PageId} from './nav';
+import {NAV, ALL_PAGES, HELP_PAGE, resolvePageId, type PageId} from './nav';
 import {DATA} from './data/generated';
-import {Monitor} from './monitor';
 import {startPassiveRefresh, refreshNow} from './refresh';
 import {PAGES} from './pages';
 
-const MONITOR_OPEN_KEY = 'wb.monitor.open';
-
-// magpie 的查看器把页面放在不带 allow-same-origin 的沙箱 iframe 里，
-// 此时访问 localStorage 会抛 SecurityError，必须容错，否则整页白屏。
-const store = {
-  get(key: string): string | null {
-    try {
-      return window.localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  set(key: string, value: string): void {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch {
-      // 沙箱里没有存储，本次会话内用默认值即可。
-    }
-  },
-};
 
 // B1（#142）：URL hash 是路由真源——#page-<id> 决定当前页，点导航改 hash，
 // 刷新保持本页，浏览器后退/前进靠 hashchange 回到上一页。非 page- 前缀的 hash
@@ -54,9 +35,6 @@ function initialPage(): PageId {
 export function Shell() {
   const [page, setPage] = useState<PageId>(initialPage);
   const [updateAvailable, setUpdateAvailable] = useState(false);
-  const [monitorOpen, setMonitorOpen] = useState<boolean>(
-    () => store.get(MONITOR_OPEN_KEY) !== '0',
-  );
 
   // B3（#144）：检测到新版本只亮提示条，不自动 reload；点提示条才更新，手动刷新按钮不变。
   useEffect(() => startPassiveRefresh(() => setUpdateAvailable(true)), []);
@@ -91,15 +69,7 @@ export function Shell() {
     if (hashPageId() === canonical) setPage(canonical);
   };
 
-  useEffect(() => {
-    store.set(MONITOR_OPEN_KEY, monitorOpen ? '1' : '0');
-  }, [monitorOpen]);
-
   const Page = PAGES[page] ?? PAGES.missing;
-  const current =
-    ALL_PAGES.find((item) => item.id === page) ?? (page === HELP_PAGE.id ? HELP_PAGE : null);
-  const hasInfo = pageInfo(current).length > 0;
-  const monitorHasContent = monitorOpen && hasInfo;
 
   return (
     <AppShell
@@ -118,14 +88,6 @@ export function Shell() {
               <Button size="sm" variant="ghost" label="手动刷新" onClick={() => void refreshNow()}>
                 手动刷新
               </Button>
-              {hasInfo && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  label={monitorHasContent ? '收起补充信息' : '展开补充信息'}
-                  onClick={() => setMonitorOpen((open) => !open)}
-                />
-              )}
             </HStack>
           }
         />
@@ -159,7 +121,7 @@ export function Shell() {
     >
       <LayoutContent>
         <HStack gap={0} height="100%" minHeight={0}>
-          <div style={{flex: 1, minWidth: 320, overflow: 'auto', padding: 24}} id="wb-main" tabIndex={-1}>
+          <div className="wb-main" id="wb-main" tabIndex={-1}>
             <div style={{maxWidth: 1100}}>
               {updateAvailable && (
                 <div className="wb-update-banner" role="status">
@@ -170,7 +132,6 @@ export function Shell() {
               <Page />
             </div>
           </div>
-          {monitorHasContent && <Monitor page={current} />}
         </HStack>
       </LayoutContent>
     </AppShell>

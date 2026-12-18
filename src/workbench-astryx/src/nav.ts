@@ -86,21 +86,6 @@ export function resolvePageId(rawId: string | null | undefined): string | null {
   return null;
 }
 
-// 现场页：在主区用 iframe 打开的实时视图，也在左导航里。
-export const LIVE_IDS = new Set(['structure', 'console', 'console-center', 'board']);
-
-export const LIVE_PAGES: NavEntry[] = ALL_PAGES.filter(
-  (page) => LIVE_IDS.has(page.id) && page.artifact,
-);
-
-export function isLive(page: NavEntry | null | undefined): boolean {
-  return !!page && LIVE_IDS.has(page.id) && !!page.artifact;
-}
-
-// 页面补充信息：监视器只显示这些，没有就折叠。
-export function pageInfo(page: NavEntry | null): {label: string; value: string}[] {
-  if (!page) return [];
-  // 记忆控制台（2026-12-18）与看板与中控（2026-12-18 布局审核后）都已是工作台原生页，
-  // 正文即本体，信息栏不再重复旧 artifact 信息；目前没有页面需要信息栏。
-  return [];
-}
+// B2（#143）外壳收口：原补充信息栏（Monitor/pageInfo）与 LIVE_* 残留已移除——
+// 现场页（结构/记忆/看板与中控）都已是工作台原生页，没有页面需要右栏补充信息，
+// 外壳定型两栏（左导航 / 中工作区）。

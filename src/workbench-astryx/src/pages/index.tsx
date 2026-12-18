@@ -7,10 +7,10 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {useState} from 'react';
 import {DATA} from '../data/generated';
-import {ALL_PAGES, isLive} from '../nav';
+import {ALL_PAGES} from '../nav';
 import {TroubleshootPage} from './troubleshoot';
 import {MakeAgentPage} from './make-agent';
-import {EntryCard, Note, PageHeader, PageTitle} from '../ui/blocks';
+import {PageHeader, PageTitle} from '../ui/blocks';
 import {StructurePage} from './structure';
 import {DashboardPage} from './dashboard';
 import {InstallPage} from './install';
@@ -138,48 +138,13 @@ function BoardControlPage() {
   );
 }
 
-// 现场页不再整页内嵌：先给入口卡，新标签打开原页；后续按 plan 逐页接成原生内容。
-function LivePage({
-  title,
-  artifact,
-  note,
-  status,
-}: {
-  title: string;
-  artifact: string;
-  note: string;
-  status?: string | null;
-}) {
-  return (
-    <VStack gap={4}>
-      <PageHeader title={title} lede={note} meta="现场应用，数据实时变化" />
-      {status === 'retired' && (
-        <Note status="warning" title="旧入口，待退役">
-          这一页的内容已经并入工作台。确认不再需要后可以删掉这个 artifact；删之前先在这里核对替代入口。
-        </Note>
-      )}
-      <EntryCard
-        title="在新标签打开"
-        description="原应用保留全部交互；工作台只给它一个入口，不把它整页套进来。"
-        href={`/a/${artifact}/`}
-      />
-    </VStack>
-  );
-}
-
+// B2（#143）：现场页（结构/记忆/看板与中控）已全部原生进工作台，LivePage 入口卡
+// 分支随 isLive/LIVE_* 一并移除；导航页未在下面 PAGES 显式注册的才走占位兜底。
 const placeholders: Record<string, () => ReactElement> = {};
 for (const page of ALL_PAGES) {
-  placeholders[page.id] = () =>
-    isLive(page) ? (
-      <LivePage
-        title={page.label}
-        artifact={page.artifact!}
-        note="现场页：需要本机进程在跑；没有数据时先看「遇到问题」。"
-        status={page.status}
-      />
-    ) : (
-      <Placeholder title={page.label} note={`「${page.label}」的正文在批1 迁入；本页先占位。`} />
-    );
+  placeholders[page.id] = () => (
+    <Placeholder title={page.label} note={`「${page.label}」的正文在批1 迁入；本页先占位。`} />
+  );
 }
 
 // B1（#142）：旧 id（progress/others/plugins/console-center/make-agent）在这里只作

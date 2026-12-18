@@ -115,15 +115,18 @@ body {
   box-shadow: inset 3px 0 0 var(--wb-accent);
 }
 
-/* 右信息栏：只放正文没有的可操作信息，无内容即折叠。 */
-.wb-monitor {
-  min-width: 280px;
-  height: 100%;
-  background: var(--wb-paper);
-  border-inline-start: 1px solid var(--wb-rule);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+/* B2（#143）主区响应式：窄屏收小 padding、min-width 归零，让中区不溢出（900px 及以下可读）。 */
+.wb-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--wb-sp-6);
+}
+
+@media (max-width: 720px) {
+  .wb-main {
+    padding: var(--wb-sp-3);
+  }
 }
 
 /* 页面骨架：所有页共用，页面自己不再写间距。 */
