@@ -77,6 +77,7 @@ from .checks_contracts import (
 )
 from .checks_handoff import (
     chk_handoff,
+    chk_board_reconcile,
 )
 from .checks_trails import (
     chk_trails,
@@ -157,6 +158,7 @@ CHECKS = (
     ("emoji-derived", "表情派生（表情归皮肤：同皮内部自洽，两皮各留各的主题）", chk_emoji_derivation),
     ("memory-quality", "记忆质量（bank↔layer 双射 / canon bank_id 恒 null / 四节口径）", chk_memory_quality),
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
+    ("board-reconcile", "看板票卡对账（GitHub issue 与本地卡一致；gh 不可达 skip）", chk_board_reconcile),
     ("trails-integrity", "trails 账本结构（列数/日期/符号/`x` 签核）", chk_trails),
     ("git-hooks", "已安装钩子与 scripts/hooks 源一致", chk_git_hooks),
     ("sync-alignment", "提交对齐状态（真源哈希＋下游回执）", chk_sync_alignment),

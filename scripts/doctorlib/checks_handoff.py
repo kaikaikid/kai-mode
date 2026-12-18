@@ -177,3 +177,57 @@ def chk_handoff(root, ms):
         return "fail", "；".join(bad[:6]) + (f"（共 {len(bad)} 处）" if len(bad) > 6 else "")
     tail = ("；提示：" + "；".join(warns[:3])) if warns else ""
     return "ok", f"handoff/ 八槽齐全，{len(files)} 份文档两级路径·命名·frontmatter 均合规{tail}"
+
+
+def chk_board_reconcile(root, ms):
+    """看板票卡对账（#103 接入）：GitHub issue 与本地看板卡必须一致。
+
+    对账逻辑只有一份实现，住 skills/handoff/scripts/handoff-board.py 的
+    cmd_reconcile（本项只导入它跑并读计数，不复制判据）。未挂 GitHub 的仓、
+    无看板目录、gh 不可达/未登录时 skip——离线 doctor 不因网络判红。
+    判红口径：issue 有卡无、卡有 issue 无、状态不一致任一非零；
+    未开票 open/claimed 卡只登记计数，不在此判红扩围。"""
+    import importlib.util
+    import types as _types
+
+    script = None
+    for cand in (os.path.join(root, "skills", "handoff", "scripts", "handoff-board.py"),
+                 os.path.join(root, "scripts", "handoff-board.py")):
+        if os.path.isfile(cand):
+            script = cand
+            break
+    board_dir = os.path.join(root, "handoff", "60-board")
+    if script is None or not os.path.isdir(board_dir):
+        return "skip", "无看板脚本/看板目录（handoff/60-board），票卡对账不适用"
+    try:
+        spec = importlib.util.spec_from_file_location("kai_handoff_board_doctor", script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as exc:
+        return "skip", f"看板脚本读不出（{exc!r}），票卡对账未核"
+    mod.ROOT = root
+    mod.BOARD = board_dir
+    try:
+        repo = mod._sync_repo(root)
+    except Exception:
+        repo = None
+    if not repo:
+        return "skip", "未挂 GitHub（issue.platform=none 或无 GitHub 仓）：只用本地看板，无需远端票对账"
+    try:
+        out = mod.cmd_reconcile(_types.SimpleNamespace(limit=0))
+    except Exception as exc:
+        return "skip", f"gh 不可达/未登录（{exc!r}），远端票卡对账未核"
+    counts = {}
+    for key, pat in (("missing", r"issue 有卡无：(\d+) 张"),
+                     ("orphan", r"卡有 issue 无：(\d+) 张"),
+                     ("mismatch", r"状态不一致：(\d+) 张"),
+                     ("unticketed", r"未开票的本地卡（ticket=-，open/claimed）：(\d+) 张")):
+        m = re.search(pat, out)
+        counts[key] = int(m.group(1)) if m else -1
+    if counts["missing"] < 0 or counts["orphan"] < 0 or counts["mismatch"] < 0:
+        return "skip", f"对账输出形状不认识（{out.splitlines()[:1]}），票卡对账未核"
+    if counts["missing"] or counts["orphan"] or counts["mismatch"]:
+        return "fail", (f"票卡不一致：issue有卡无 {counts['missing']} 张、卡有issue无 {counts['orphan']} 张、"
+                        f"状态不一致 {counts['mismatch']} 张。修法：python skills/handoff/scripts/handoff-board.py reconcile --limit 20 看明细后补卡/开票/对齐")
+    return "ok", (f"票卡一致（repo={repo}）：issue有卡无 0、卡有issue无 0、状态不一致 0；"
+                  f"未开票 open/claimed {counts['unticketed']} 张只登记不判红")

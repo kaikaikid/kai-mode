@@ -82,6 +82,7 @@ DOMAIN_OF = {
     "skill-tests": "skills",
     # 交接件与台账
     "handoff-slots": "handoff",
+    "board-reconcile": "handoff",
     "trails-integrity": "handoff",
     "git-hooks": "handoff",
     "sync-alignment": "handoff",

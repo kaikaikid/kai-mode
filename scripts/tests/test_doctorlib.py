@@ -71,6 +71,7 @@ EXPECTED_IDS = [
     "emoji-derived",
     "memory-quality",
     "handoff-slots",
+    "board-reconcile",
     "trails-integrity",
     "git-hooks",
     "sync-alignment",

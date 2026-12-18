@@ -43,18 +43,18 @@ doctor 是聚合门禁，Phase 5 六项的现有判据映射见 `docs/governance
 
 语义角色名沿用 diagram-design 的 11 个角色，值以本仓工作台为准。工作台取值正本是 `src/workbench-astryx/src/global.css` 的 `:root`（变量名 `--wb-*` 本轮不改），设计说明指针在 `src/workbench-astryx/DESIGN.md`；手册与看板的令牌源仍是 `ui/tokens.css`，两源按面分工、不得再新增第三套。规则：`docs/governance/domains/design-ui/rules/001-tokens-single-source.md`、`docs/governance/domains/design-ui/rules/005-astryx-default-flow.md`、`docs/governance/domains/design-ui/rules/006-workbench-three-column-layout.md`。
 
-| diagram-design 角色 | 本仓工作台变量（light 实测值） | 暗色值来源 |
+| diagram-design 角色 | 本仓工作台变量（light） | 暗色值来源 |
 |---|---|---|
-| paper | `--wb-paper` `#ffffff` | `ui/tokens.css` 暗色 `--paper` `#0B0A09` |
-| paper-2 | `--wb-card` `#f2f2f0` | `ui/tokens.css` 暗色 `--card` `#141310` |
-| ink | `--wb-ink` `#141310` | `ui/tokens.css` 暗色 `--ink` `#F2F0EC` |
-| ink-strong | `#111111`（工作台无对应变量，沿用上游角色值） | `#111111` |
-| muted | `--wb-ink-2` `rgba(20,19,16,0.72)` | `ui/tokens.css` 暗色 `--ink-72` |
-| soft | `--wb-ink-3` `rgba(20,19,16,0.55)` | `ui/tokens.css` 暗色 `--ink-55` |
-| rule | `--wb-rule` `rgba(20,19,16,0.10)` | `ui/tokens.css` 暗色 `--line` |
-| rule-solid | 无独立变量，取 `--wb-ink-4` `rgba(20,19,16,0.42)` | 同左暗色下限形态 |
-| accent | `--wb-accent` `#96702a` | 不随主题变（`ui/tokens.css` 暗色节明示） |
-| accent-tint | `--wb-accent-soft` `rgba(150,112,42,0.14)` | 同上 |
+| paper | `--wb-paper` | `ui/tokens.css` 暗色 `--paper` |
+| paper-2 | `--wb-card` | `ui/tokens.css` 暗色 `--card` |
+| ink | `--wb-ink` | `ui/tokens.css` 暗色 `--ink` |
+| ink-strong | 工作台无对应变量，沿用上游角色值 | 同左 |
+| muted | `--wb-ink-2` | `ui/tokens.css` 暗色 `--ink-72` |
+| soft | `--wb-ink-3` | `ui/tokens.css` 暗色 `--ink-55` |
+| rule | `--wb-rule` | `ui/tokens.css` 暗色 `--line` |
+| rule-solid | 无独立变量，取 `--wb-ink-4` | 同左暗色下限形态 |
+| accent | `--wb-accent` | 不随主题变（`ui/tokens.css` 暗色节明示） |
+| accent-tint | `--wb-accent-soft` | 同上 |
 | link | 无独立变量，当前用 `--wb-accent` | 同 accent |
 
 对比度门禁沿用 diagram-design 的契约：正文文本 4.5:1、大字与非文字要素 3:1。已机检：doctor 项 `diagram-contrast` 跑收编入库的 `skills/diagram-design/scripts/verify-contrast.py`，对仓内 style-guide 与本仓 kai-mode profile 双面核验；profile 不在本机的机器只检 style-guide 并在读数里明说子项跳过。
