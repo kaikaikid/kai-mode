@@ -4,6 +4,14 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
+## 0.59.0 — 2026-12-18
+
+- **大脑升级落地（ADR-0070/0071/0072）**：项目规范三件并入 `set-kai-mode` 初始化（票源／分诊标签／领域文档派生视图）；ADR 合订与有效性表；pstack 方法吸收——`principles` 工程原则参考件、`warrior` benchmark-checklist、`staff` decision-trail、`hunter` perf-playbooks 四份参考件，`correct` 并入 `gold/references/change-completeness.md` 唯一家，五域接线，零新增技能（仍 86），#78–#95 全关，ADR-0072 转 accepted。
+- **工作台结构页手册迭代＋提交后哈希对齐**：结构页改中文优先（四域壳／牧师非域分组／状态机／活证据），refresh-watch 独占锁；`downstream-sync` 第五环哈希对齐（真源指纹核中央库回执、OpenBot 投影、工作台数据、宿主落点面四项），doctor 新增 `sync-alignment` 项。
+- **票务同步**：`handoff-board.py` 接入 GitHub 同步开票（自动回写 `ticket`）／认领／关票与只读 `reconcile` 对账；`kai-studio` 切到 GitHub 同步并补齐规范三件；`move()` 保留卡片正文与 `--allow-open` 历史对齐关卡。
+- **修复**：`sync-alignment` 登记进控制台域表与 doctor 锁定清单；`test_contracts_v8` 零写盘快照收敛到渲染器输入面（全量 pytest 939 passed）。
+- **发版备注**：0.57.0／0.58.0 为 2026-12-10 已落盘版本（未单独打 tag），本次统一以 v0.59.0 发布。
+
 ## 0.58.0 — 2026-12-10
 
 - **嵌入链路纳入本仓治理（ADR-0056 新起并 accepted）**：新增 `docs/adr/0056-embed-backend-and-media-ingest.md`，把此前只活在会话记忆与本机脚本注释里的嵌入链路升格为机械判据，六条 D1–D5 钉住：计算面外置（8899 由仓外 `D:\kaikaikid\tools\llama.cpp\llama-server.exe` 承担，CUDA `b13043-6606b17dd`，非 git 仓，约 8,674 MB，按 ADR-0016 D1 归 tools/ 区一级目录，启动件 `start-embed.bat` 参数作为契约写进正文）、唯一入口（8890 `llama_embed_proxy.py` 是**全库唯一**嵌入入口，调用方不得直连 8899；512 维＝模型 768 维按 MRL 截断后 L2 归一化，对外模型名 `eg2-512`，维度不足直接 400）、多模态入参归一（str／旧式字符串数组／content 对象三类收口、其他类型 400；语义前缀只注入 `type=="text"` 段，**纯媒体段原样透传**；图像 `image_url`、音频 `input_audio`（`audio_url`／`audio` 一律 400）、视频不承诺原生块统一抽帧转 `image_url`）、媒体入库走 hindsight 原生 content 块（`PUT` 建库／`POST …/memories` 的 `items[].content` 收 `text`／`image`／`file`，媒体以附件留存后由 retain 侧转写为文本事实再嵌入；**不写 pg0 向量窄路**）、控制台与 single-flight 唤醒归属、失败语义（8899 挂时 8890 回 503，绝不静默出零向量）。附带「Alternatives」记否决四案（保留 torch 版 eg2 主力／各调用方自截断／直连 pg0／把 llama.cpp 纳入本仓 git）与「未确认」三条（原生视频未验通、`-ub 2048` 未做满载显存压测、改造前后纯文本向量逐位 md5 未比对）。

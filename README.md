@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.58.0（2026-12-10 嵌入链路纳入本仓治理——ADR-0056 钉住计算面外置（仓外 llama.cpp `b13043-6606b17dd` 承担 8899，按 tools/ 区登记进 `docs/projects-index.md`）、8890 为全库唯一嵌入入口（MRL 截 512 维＋L2 归一化，对外 `eg2-512`，维度不足 400）、多模态入参按 content 块收口（文本／图像／音频已验证，视频只承诺抽帧）、媒体入库走 hindsight 原生 `items[].content` 不写 pg0 窄路；`hindsight` README 补四节口径；keep-fit S3–S7 基线冻结与 `keep-fit-ratchet` 项同前；7 插件 43 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.59.0（2026-12-18 大脑升级落地——ADR-0070 项目规范并入 set-kai-mode、ADR-0071 ADR 有效性合订、ADR-0072 pstack 方法吸收 accepted：principles/warrior/staff/hunter 参考件、correct 并入 gold 唯一家、五域接线，技能数保持 86；工作台结构页手册迭代与提交后哈希对齐（doctor `sync-alignment` 四项核验）；票务同步 GitHub issue 正本＋本地看板镜像（handoff-board 自动开票/认领/关票＋只读 reconcile）；7 插件 86 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
