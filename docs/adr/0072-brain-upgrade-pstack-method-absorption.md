@@ -8,7 +8,7 @@
 
 - 方案正本：`handoff/20-plan/2026-12/2026-12-18-tavern-brain-pstack-plan.md` v2（2026-12-18）。
 - 上游参考：`cursor/plugins` 的 `pstack`（@ `21fd23b`，MIT）；本 ADR 只吸收框架无关方法，宿主专属件、默认赛马与完整 eval 流水线不入核心仓（方案 §5.3）。
-- 现状读数（2026-12-18 实测）：HEAD `f95e520`；`registry.json` 7 插件、86 技能；ADR 71 份（accepted 54 ｜ proposed 5 ｜ retired 12，含 ADR-0071）。
+- 现状读数（2026-12-18 落盘时实测，作为当时快照不改写）：HEAD `f95e520`；`registry.json` 7 插件、86 技能；ADR 71 份（accepted 54 ｜ proposed 5 ｜ retired 12，含 ADR-0071）。后续读数以 `doctor --json` 的 fact-sync 为准。
 - 独立复核结论（2026-12-18）：原 `correct` 新技能与 `skills/gold/references/change-completeness.md:21-33` 重复，撤销改并入唯一家（#95）；零新增技能、零默认赛马写入本案边界。
 - 票务同步：#78–#95 与本地看板卡片一一对应，GitHub 为正本、本地为镜像（同步契约见 `handoff/60-board/README.md` §8，#81 落地）。
 
@@ -28,7 +28,7 @@
 
 - 默认零新增模型调用，不做默认多模型赛马、同题反复盲跑、三臂三重复盲测、跨模型裁判常驻。
 - 允许：一次性性能数字体检、长任务关键决策留痕、团长点名的大改动轻量评测（最多一次）。
-- 完成判据用三个基线指标：团长提问数、返工轮数、单任务输入 token（#80 取基线）。指标不升（token 超 20% 须解释为一次性评测成本）。
+- 完成判据用三个基线指标：团长提问数、返工轮数、单任务输入 token（#80 取基线）。2026-12-18 只读核实：仅返工轮数可机采（`.coding/runs/*/state.json` 的 review spans，2026-12-03 起），另两项当前不可得、不估算；token 超 20% 的判定在任务级 token 不可得期间挂起。
 
 ### D4 分批与依赖（任务表）
 
@@ -41,18 +41,18 @@
 | 第一批 | #83 | harness-audit：轻量评测门 | #79 |
 | 第一批 | #84 | gold/fleet：数字先解释限制条件 | #79 |
 | 第一批 | #85 | cast-route：按需借兵，不默认赛马 | #79 |
-| 第一批 | #86 | staff：多阶段清单＋续跑不重做＋指针 | #79、#92 |
+| 第一批 | #86 | staff：多阶段清单＋续跑不重做＋指针 | #79、#92（指针目标须存在） |
 | 第一批 | #87 | verification 模板：功能图、实跑证据、维护环 | #79 |
-| 第一批 | #88 | hunter：安全暂停与清理指针 | #79、#93 |
+| 第一批 | #88 | hunter：安全暂停与清理指针 | #79、#93（指针目标须存在） |
 | 第一批 | #89 | druid：真实界面/产物对照 | #79 |
 | 第一批 | #90 | sharpen：借邻近领域术语 | #79 |
 | 第一批 | #95 | correct 去重：并入 gold 唯一家 | #79 |
 | 第二批 | #91 | warrior `benchmark-checklist` 参考件 | #79 |
-| 第二批 | #92 | staff `decision-trail` 参考件 | #79、#86 |
-| 第二批 | #93 | hunter `perf-playbooks` 参考件 | #79、#88 |
+| 第二批 | #92 | staff `decision-trail` 参考件 | #79 |
+| 第二批 | #93 | hunter `perf-playbooks` 参考件 | #79 |
 | 第三批 | #94 | 五域剧本接线（不新增主控） | #79、#95、第一批、第二批 |
 
-每批验收口径：`doctor --json`（必要时 `--with-tests`）rc=0、`gen-adr-index.py --check` rc=0（涉及 ADR 时）、- `plugin-check` 不新增红项、`git diff --check` 通过；改技能正文后重跑 `gen-governance-registry.py`。验收附真实命令与关键读数，只写「全绿」视为未完成。
+每批验收口径：`doctor --json`（必要时 `--with-tests`）rc=0、`gen-adr-index.py --check` rc=0（涉及 ADR 时）、`plugin-check` 不新增红项、`git diff --check` 通过；改技能正文后重跑 `gen-governance-registry.py`。验收附真实命令与关键读数，只写「全绿」视为未完成。
 
 ### D5 不引入第二套大脑
 

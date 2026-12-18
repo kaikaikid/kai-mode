@@ -111,7 +111,7 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "06f18a80795553de525518ec63c2016df1c372944f73eedba2e2903709cad05b",
+      "digest": "d7f8c1a1026e5443280b71b73ead4910083fb804693bb52cf5e738b70248000b",
       "skills": {
         "cast-route": "0.1.0",
         "diagram-design": "2.6.0",
