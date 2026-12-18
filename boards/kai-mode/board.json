@@ -4,8 +4,8 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-18T13:10:54+08:00",
- "run_id": "20261218T051051Z",
+ "generated_at": "2026-12-18T13:13:03+08:00",
+ "run_id": "20261218T051301Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
@@ -44,44 +44,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261218T041848Z",
-   "at": "2026-12-18T12:18:50+08:00",
-   "kpi": {
-    "total": 65,
-    "open": 35,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 0,
-    "queued": 33,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 30,
-    "open_with_face": 8,
-    "open_no_face": 27,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 33
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 30,
-    "queued": 33
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261218T042046Z",
    "at": "2026-12-18T12:20:48+08:00",
@@ -347,6 +309,44 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261218T051301Z",
+   "at": "2026-12-18T13:13:03+08:00",
+   "kpi": {
+    "total": 66,
+    "open": 33,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 0,
+    "queued": 31,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 33,
+    "open_with_face": 6,
+    "open_no_face": 27,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 31
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 33,
+    "queued": 31
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -559,7 +559,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 20915,
+    "age_min": 20917,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -573,15 +573,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-18T11:01:10+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-18T11:25:01+08:00",
     "runs": 1,
@@ -674,6 +665,15 @@
    },
    {
     "at": "2026-12-18T13:10:54+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T13:13:03+08:00",
     "runs": 1,
     "blocked": 0,
     "gate_pending": 0,
