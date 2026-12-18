@@ -4,32 +4,32 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-18T13:33:21+08:00",
- "run_id": "20261218T053318Z",
+ "generated_at": "2026-12-18T14:29:56+08:00",
+ "run_id": "20261218T062954Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
-  "total": 72,
-  "open": 38,
+  "total": 73,
+  "open": 39,
   "by_stage": {
-   "assigned": 1,
+   "assigned": 8,
    "closed": 34,
-   "queued": 32,
+   "queued": 26,
    "ready": 5
   },
   "in_flight": 0,
   "to_ship": 0,
   "ready": 5,
-  "queued": 32,
+  "queued": 26,
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
   "closed": 34,
-  "open_with_face": 11,
+  "open_with_face": 12,
   "open_no_face": 27,
   "closed_today": 0,
   "planned": 1,
-  "ready_plus_queued": 37
+  "ready_plus_queued": 31
  },
  "flights": [
   {
@@ -38,9 +38,9 @@
    "stage": "ready",
    "stage_label": "可领",
    "next_label": "可领 · 等认领",
-   "owner": "",
+   "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T05:31:05Z",
+   "updated_at": "2026-12-18T06:25:24Z",
    "milestone": ""
   },
   {
@@ -51,7 +51,7 @@
    "next_label": "可领 · 等认领",
    "owner": "reviewer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T05:28:26Z",
+   "updated_at": "2026-12-18T06:25:22Z",
    "milestone": ""
   },
   {
@@ -62,7 +62,7 @@
    "next_label": "可领 · 等认领",
    "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T05:28:25Z",
+   "updated_at": "2026-12-18T06:25:18Z",
    "milestone": ""
   },
   {
@@ -73,7 +73,7 @@
    "next_label": "可领 · 等认领",
    "owner": "architect",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T05:28:23Z",
+   "updated_at": "2026-12-18T06:25:13Z",
    "milestone": ""
   },
   {
@@ -84,7 +84,7 @@
    "next_label": "可领 · 等认领",
    "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-18T05:28:09Z",
+   "updated_at": "2026-12-18T06:25:10Z",
    "milestone": ""
   }
  ],
@@ -101,82 +101,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261218T043055Z",
-   "at": "2026-12-18T12:30:57+08:00",
-   "kpi": {
-    "total": 66,
-    "open": 34,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 0,
-    "queued": 32,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 32,
-    "open_with_face": 7,
-    "open_no_face": 27,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 32
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 32,
-    "queued": 32
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
-  {
-   "run_id": "20261218T043538Z",
-   "at": "2026-12-18T12:35:41+08:00",
-   "kpi": {
-    "total": 66,
-    "open": 33,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 0,
-    "queued": 32,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 33,
-    "open_with_face": 6,
-    "open_no_face": 27,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 32
-   },
-   "by_stage": {
-    "assigned": 1,
-    "closed": 33,
-    "queued": 32
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261218T044707Z",
    "at": "2026-12-18T12:47:09+08:00",
@@ -405,6 +329,84 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261218T062415Z",
+   "at": "2026-12-18T14:24:18+08:00",
+   "kpi": {
+    "total": 73,
+    "open": 39,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 5,
+    "queued": 32,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 34,
+    "open_with_face": 12,
+    "open_no_face": 27,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 37
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 34,
+    "queued": 32,
+    "ready": 5
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261218T062954Z",
+   "at": "2026-12-18T14:29:56+08:00",
+   "kpi": {
+    "total": 73,
+    "open": 39,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 5,
+    "queued": 26,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 34,
+    "open_with_face": 12,
+    "open_no_face": 27,
+    "closed_today": 0,
+    "planned": 1,
+    "ready_plus_queued": 31
+   },
+   "by_stage": {
+    "assigned": 8,
+    "closed": 34,
+    "queued": 26,
+    "ready": 5
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -419,8 +421,8 @@
  "sources": {
   "cards": {
    "status": "ok",
-   "rows": 70,
-   "detail": "70 张卡片（1 张读不动已跳过）"
+   "rows": 72,
+   "detail": "72 张卡片（1 张读不动已跳过）"
   },
   "coding": {
    "status": "ok",
@@ -444,8 +446,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 11,
-   "detail": "11 张票"
+   "rows": 12,
+   "detail": "12 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -617,7 +619,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 20937,
+    "age_min": 20994,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -631,24 +633,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-18T11:27:29+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-18T12:03:18+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-18T12:18:50+08:00",
     "runs": 1,
@@ -738,6 +722,24 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-18T14:24:18+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T14:29:56+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -745,7 +747,7 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 72,
+   "total": 73,
    "done": 34
   }
  ],
@@ -754,6 +756,6 @@
   "flights_total": 5,
   "flights_included": 5,
   "flights_truncated": false,
-  "open_total": 38
+  "open_total": 39
  }
 }
