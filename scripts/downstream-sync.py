@@ -18,7 +18,9 @@ Downstream list (the only home; README and AGENTS point here):
                          the canonical sources, then verify the downstream
                          receipts against it: magpie source-receipt commit,
                          OpenBot projection fingerprints, workbench
-                         generated data (regenerated first if stale).
+                         generated data (regenerated first if stale), and
+                         host landing faces (every installed face must be
+                         link/copy-ok; run build-skills-zh.py for drift).
                          Result lands in logs/sync-alignment.json; doctor's
                          ``sync-alignment`` check re-verifies the digest.
 
@@ -260,6 +262,44 @@ def _align_workbench_data() -> tuple[str, str]:
     return "ok", "generated data already matches canonical sources"
 
 
+def _align_host_faces() -> tuple[str, str]:
+    """落点面对账：凡被认作 kai-mode 消费端的宿主，每条技能落点必须是
+    link（指回库）或 copy-ok（中文铺面与库归一后一致）。
+
+    这是补上 Codex 那类“改了技能但中文副本没重铺”的口子：magpie-sync 的
+    check 早就能报它，但同步链以前没把它算进对齐结论。
+    """
+    script = os.path.join(MAGPIE_ROOT, "scripts", "build-skills-zh.py")
+    if not os.path.isfile(script):
+        return "skip", f"build-skills-zh.py missing at {script}"
+    # run() 只回传 stdout 或 stderr 中较短的一路；--check 的报告走 stdout，
+    # 所以直接跑一次并合流，避免为了日志省事而漏掉消费端表。
+    try:
+        p = subprocess.run([sys.executable, script, "--check"], cwd=ROOT, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=900)
+        rc, text = p.returncode, (p.stdout or "") + "\n" + (p.stderr or "")
+    except Exception as exc:
+        return "fail", f"build-skills-zh --check 执行失败: {exc!r}"
+    text = text.replace("\r", "")
+    # --check 的 rc=2 常由中文名缺项／手册过期等非漂移事项引起，不能作为漂移判据。
+    # 只读「四个消费端」表：副本 N/N + 正文一致 N/N 才算对齐；旧软链是另一种合法形态。
+    section = text.split("## 四个消费端", 1)[-1].split("## ", 1)[0]
+    rows = re.findall(r"\|\s*(\.\S+)\s*\|\s*(\d+)/(\d+)\s*\|\s*(\d+)\s*\|\s*(\d+)/(\d+)\s*\|", section)
+    if not rows:
+        return "fail", f"build-skills-zh --check 缺少消费端表 rc={rc}: {text[-300:]}"
+    bad = []
+    checked = 0
+    for face, copies, copies_total, _links, consistent, consistent_total in rows:
+        if copies == "0" and _links != "0":
+            continue  # 纯软链宿主：库本身即真源，没有副本可漂
+        checked += 1
+        if copies != copies_total or consistent != consistent_total:
+            bad.append(f"{face}: 正文一致 {consistent}/{consistent_total}，副本 {copies}/{copies_total}")
+    if bad:
+        return "fail", "；".join(bad) + "（跑 build-skills-zh.py --apply --no-manual 重铺）"
+    return "ok", f"落点面 {checked} 家中文副本正文一致（{', '.join(r[0] for r in rows if r[2] != '0')}）"
+
+
 def align_checks(head_full: str) -> tuple[list[dict], int]:
     """Run the alignment verifications; returns (checks, red count).
 
@@ -273,6 +313,7 @@ def align_checks(head_full: str) -> tuple[list[dict], int]:
         ("magpie-receipt", lambda: _align_magpie_receipt(head_full)),
         ("openbot-agents", _align_openbot_agents),
         ("workbench-data", _align_workbench_data),
+        ("host-faces", _align_host_faces),
     ):
         try:
             status, detail = fn()

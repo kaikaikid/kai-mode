@@ -633,7 +633,7 @@ export function StructurePage() {
             {label: '数据时间', value: `真源最后修改 ${DATA.generatedAt}；派活成员观测于 ${ROUTE_DATA.observedAt}`},
             {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ skills/cast-route/references/members.json'},
             {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
-            {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执与生成数据，状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
+            {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执提交号、OpenBot 投影、生成数据与宿主落点面；状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
             {label: '守护状态', value: `刷新守护 ${DAEMON.alive ? '在跑' : '未运行'}（pid ${DAEMON.pid ?? '-'}，检查于 ${DAEMON.checkAt ?? '-'}）`},
           ]}
         />

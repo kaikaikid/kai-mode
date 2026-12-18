@@ -105,7 +105,7 @@ def _load_downstream_sync(root: str):
 
 def chk_sync_alignment(root: str, ms=None):
     """提交后哈希对齐状态：logs/sync-alignment.json 的 digest 与现行真源一致，
-    且三项核验（中央库回执／OpenBot 投影／工作台生成数据）无红。
+    且四项核验（中央库回执／OpenBot 投影／工作台生成数据／宿主落点面）无红。
 
     状态文件是本机运行物（不进版本管理）：没有就跳过、不判红；
     有但 digest 对不上，说明真源在上次同步后又变了（未提交或钩子没跑完），判红并给修法。

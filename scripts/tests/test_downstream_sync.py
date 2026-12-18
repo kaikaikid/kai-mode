@@ -289,6 +289,51 @@ def test_align_flags_stale_magpie_receipt_and_writes_state(tmp_path, monkeypatch
     assert state["red"] == red
 
 
+def test_align_host_faces_flags_stale_copies_and_accepts_clean(tmp_path, monkeypatch):
+    """落点面：中文副本正文不一致就红；纯软链宿主与 rc=2 的非漂移提示不误伤。"""
+    ds = load("downstream-sync.py")
+    table = """
+## 四个消费端
+
+| 消费端 | 副本 | 旧软链 | 正文一致 |
+|---|---|---|---|
+| .workbuddy | 125/125 | 0 | 125/125 |
+| .claude | 0/125 | 125 | 0/0 |
+| .codex | 125/125 | 0 | 123/125 |
+| .cursor | 125/125 | 0 | 125/125 |
+
+## 结论
+
+⚠️ 发现 3 处需要关注：手册可能过期、对照表孤儿等（rc=2 非漂移）
+"""
+    clean = table.replace("| .codex | 125/125 | 0 | 123/125 |", "| .codex | 125/125 | 0 | 125/125 |")
+    monkeypatch.setattr(ds, "MAGPIE_ROOT", str(tmp_path / "magpie"))
+    (tmp_path / "magpie").mkdir(exist_ok=True)
+    (tmp_path / "magpie" / "scripts").mkdir(exist_ok=True)
+    script = tmp_path / "magpie" / "scripts" / "build-skills-zh.py"
+    script.write_text("", encoding="utf-8")
+    import subprocess as _sp
+
+    class _Done:
+        returncode = 2
+        stdout = ""
+        stderr = ""
+
+    calls = iter([_Done(), _Done()])
+    reports = iter([table, clean])
+
+    def fake_run(cmd, **kwargs):
+        out = calls.__next__()
+        out.stdout = reports.__next__()
+        return out
+
+    monkeypatch.setattr(ds.subprocess, "run", fake_run)
+    status, detail = ds._align_host_faces()
+    assert status == "fail" and ".codex" in detail and "123/125" in detail, (status, detail)
+    status, detail = ds._align_host_faces()
+    assert status == "ok" and "3 家" in detail, (status, detail)
+
+
 def test_align_skips_non_kai_root_without_red(tmp_path, monkeypatch):
     ds = load("downstream-sync.py")
     quiet(ds, tmp_path, monkeypatch)  # ROOT=tmp_path，无 registry.json
