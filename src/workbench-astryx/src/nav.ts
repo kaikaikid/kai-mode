@@ -83,13 +83,7 @@ export function isLive(page: NavEntry | null | undefined): boolean {
 // 页面补充信息：监视器只显示这些，没有就折叠。
 export function pageInfo(page: NavEntry | null): {label: string; value: string}[] {
   if (!page) return [];
-  // 现场页已在正文里给出入口或原生内容，信息栏不再重复；只给仍靠入口卡的页。
-  if (!['console', 'console-center', 'board'].includes(page.id)) return [];
-  const entry = DATA.entries.find((item) => item.id === page.id);
-  const rows: {label: string; value: string}[] = [{label: '页面', value: `${page.label}（${page.id}）`}];
-  if (page.artifact) rows.push({label: 'Artifact', value: page.artifact});
-  if (entry?.note) rows.push({label: '说明', value: entry.note});
-  if (entry?.href) rows.push({label: '地址', value: entry.href});
-  if (isLive(page)) rows.push({label: '提示', value: '现场页：需要本机进程在跑（magpie 3425 / 记忆 8891）。'});
-  return rows.length > 1 ? rows : [];
+  // 记忆控制台（2026-12-18）与看板与中控（2026-12-18 布局审核后）都已是工作台原生页，
+  // 正文即本体，信息栏不再重复旧 artifact 信息；目前没有页面需要信息栏。
+  return [];
 }

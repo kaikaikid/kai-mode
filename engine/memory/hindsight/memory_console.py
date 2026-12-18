@@ -6,6 +6,7 @@ console window. Serves one embedded page plus a small JSON API.
   GET  /              control panel (self-contained HTML/CSS/JS, no CDN, no build step)
   GET  /api/status    ports / health / GPU / active models
   GET  /api/models    *.gguf inventory under the llama.cpp models dir
+  GET  /api/action-token  write token for the native workbench page (allowlisted origins only)
   POST /api/action    {"action": "...", "model": "<file.gguf>"}
 
 Actions: start-embed | stop-embed | restart-embed | set-model | memory-start | memory-stop
@@ -1102,10 +1103,53 @@ class Handler(BaseHTTPRequestHandler):
         count = len(items) if isinstance(items, list) else None
         return 200, json.dumps({"ok": True, "count": count, "banks": items}, ensure_ascii=False)
 
+    def _token_endpoint_ok(self):
+        """取令牌口的放行判据：只认既有白名单 Origin（沙箱 null / 本机 8891 / magpie 3425）。
+
+        无 Origin 是本机命令行进程（curl/脚本），它本来就能直接读令牌文件，不构成额外暴露；
+        浏览器页面一定带 Origin，白名单外站点（如 https://evil.example）一律拒绝且不给 CORS。
+        通配（KAI_CONSOLE_ALLOWED_ORIGINS=*）时也不放行任意站点取令牌，只认本机三类 Origin。
+        """
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        own = (
+            "null",
+            "http://127.0.0.1:%d" % CONSOLE_PORT,
+            "http://localhost:%d" % CONSOLE_PORT,
+            "http://127.0.0.1:3425",
+            "http://localhost:3425",
+        )
+        return origin in own
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             self._send(200, page_html(), "text/html; charset=utf-8")
+        elif path == "/api/action-token":
+            # 工作台原生页（magpie 沙箱，Origin: null）取写动作令牌的唯一入口（2026-12-18 完整迁移）。
+            # HTML 页的注入方式只服务控制台自身同源页；工作台页面拿不到注入，只能走这条。
+            # 白名单外 Origin 拒绝且不回令牌；响应不缓存（_send 已带 no-store）。
+            if not self._token_endpoint_ok():
+                self._send(
+                    403,
+                    json.dumps(
+                        {"ok": False, "error": "该 Origin 不允许取写动作令牌"},
+                        ensure_ascii=False,
+                    ),
+                )
+                return
+            token = console_token()
+            if not token:
+                self._send(
+                    503,
+                    json.dumps(
+                        {"ok": False, "error": "写动作令牌不可用（%s 读写失败）" % CONSOLE_TOKEN_FILE},
+                        ensure_ascii=False,
+                    ),
+                )
+                return
+            self._send(200, json.dumps({"ok": True, "token": token}, ensure_ascii=False))
         elif path == "/api/banks":
             self._send(*self._banks_payload())
         elif path == "/api/status":
