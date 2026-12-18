@@ -56,7 +56,7 @@ function SkillsPage({embedded = false}: {embedded?: boolean} = {}) {
   const names = DATA.skillNames.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
   return (
     <VStack gap={4}>
-      <PageTitle title="技能速查" lede="按名字筛选，共 44 条。" meta="真源：registry.json" embedded={embedded} />
+      <PageTitle title="技能速查" lede={`按名字筛选，共 ${DATA.skills} 条；插件分组与技能明细见「结构」页的插件表。`} meta="真源：registry.json" embedded={embedded} />
       <TextInput label="筛选技能" value={query} onChange={setQuery} placeholder="名字或关键词" />
       <Text>
         共 {DATA.skills} 条，显示 {names.length} 条。
@@ -98,7 +98,7 @@ function PluginPage({embedded = false}: {embedded?: boolean} = {}) {
 function UsagePage() {
   return (
     <VStack gap={10}>
-      <PageHeader title="使用" lede="开票、施工、看进度合成一页：你的票怎么走完，以及去哪看它走到哪。" meta="合并自 开票与施工 + 看进度（2026-12-17）" />
+      <PageHeader title="使用" lede="开票、施工、看进度合成一页：你的票怎么走完，以及去哪看它走到哪。这里讲用户怎么走；状态机、fleet 常量与源码口径在「结构」页。" meta="合并自 开票与施工 + 看进度（2026-12-17）" />
       <TicketsPage embedded />
       <ProgressPage embedded />
     </VStack>
@@ -108,7 +108,7 @@ function UsagePage() {
 function CreationPage() {
   return (
     <VStack gap={10}>
-      <PageHeader title="创作与其它" lede="做作品走项目线，日常的记想法、事故、runbook、交接也在这一页。" meta="合并自 创作体系 + 其他能力（2026-12-17）" />
+      <PageHeader title="创作与其它" lede="做作品走项目线，日常的记想法、事故、runbook、交接也在这一页。这里讲怎么做；域与场景全量口径在「结构」页。" meta="合并自 创作体系 + 其他能力（2026-12-17）" />
       <StudioPage embedded />
       <OthersPage embedded />
     </VStack>

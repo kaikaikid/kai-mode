@@ -611,8 +611,8 @@ export function StructurePage() {
     <VStack gap={6}>
       <PageHeader
         title="结构概览"
-        lede="从总览图进，按四域、场景、流程和路由一层层点开。每张卡片都能看细节与正本指针。"
-        meta="数字来自 registry.json / ui/pages.json；域与场景是按 SKILL.md 做的编辑性整理，正本以 SKILL.md 为准。"
+        lede="从总览图进，按四域、场景、流程和路由一层层点开。每张卡片都能看细节与正本指针。只想看当前数字，回左栏「总览」。"
+        meta="数字来自 registry.json / ui/pages.json；域与场景是按 SKILL.md 做的编辑性整理，正本以 SKILL.md 为准。真实看板与记忆状态在「看板与中控」「记忆」页。"
       />
 
       <nav className="wb-quick-nav" aria-label="结构页快捷目录">

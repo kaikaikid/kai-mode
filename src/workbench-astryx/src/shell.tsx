@@ -64,7 +64,7 @@ export function Shell() {
             <HStack gap={2} vAlign="center">
               <Button size="sm" variant="ghost" label="遇到问题" onClick={() => setPage(HELP_PAGE.id)} />
               <Text type="supporting">
-                技能 {DATA.skills} · 插件 {DATA.plugins} · 页 {ALL_PAGES.length + 1}
+                技能 {DATA.skills} · 插件 {DATA.plugins} · 导航 {ALL_PAGES.length + 1} 页（工作台内部页）
               </Text>
               <Button size="sm" variant="ghost" label="手动刷新" onClick={() => void refreshNow()}>
                 手动刷新

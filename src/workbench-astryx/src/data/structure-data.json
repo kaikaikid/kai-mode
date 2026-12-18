@@ -290,15 +290,15 @@
     }
   },
   "alignment": {
-    "head": "fa83952",
+    "head": "a044712",
     "digest": "429d9acdc42a6ae3bfbcbadd1206b5395fba97c162ca4772f9f9122135bde429",
-    "at": "2026-12-18T05:05:27.622266+00:00",
+    "at": "2026-12-18T05:13:01.442041+00:00",
     "red": 0,
     "checks": [
       {
         "name": "magpie-receipt",
         "status": "ok",
-        "detail": "commit=fa839520c01f skills=45"
+        "detail": "commit=a04471274988 skills=45"
       },
       {
         "name": "openbot-agents",

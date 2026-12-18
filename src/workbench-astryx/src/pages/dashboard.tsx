@@ -160,8 +160,8 @@ export function DashboardPage() {
     <VStack gap={6}>
       <PageHeader
         title="kai-mode 工作台"
-        lede="一屏看现状：技能怎么分布、插件有几个、现场在跑什么。"
-        meta="数字来自 registry.json 与 ui/pages.json，每次构建重算。"
+        lede="一屏看现状：技能怎么分布、插件有几个、现场在跑什么。想知道每个域干什么、流程怎么走，去左栏「结构」页。"
+        meta="数字来自 registry.json 与 ui/pages.json，每次构建重算。这里是快照，完整台账与口径在「结构」页。"
       />
 
       <HStack gap={8} vAlign="end">
