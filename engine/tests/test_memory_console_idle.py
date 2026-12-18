@@ -166,6 +166,76 @@ def test_wake_embed_falls_back_when_remembered_model_missing(console, monkeypatc
     assert any(str(models_dir / "default.gguf") in a for a in spawned["argv"]), spawned
 
 
+# ---------------------------------------------------------------- mmproj trial
+
+class _FakeProc:
+    def __init__(self, exit_code=None):
+        self._exit = exit_code
+
+    def poll(self):
+        return self._exit
+
+
+def _setup_mmproj_world(console, monkeypatch, tmp_path):
+    models_dir = tmp_path / "models"
+    models_dir.mkdir()
+    (models_dir / "embed.gguf").write_bytes(b"x")
+    (models_dir / "mmproj-embed.gguf").write_bytes(b"x")
+    monkeypatch.setattr(console, "MODELS_DIR", str(models_dir))
+    exe = tmp_path / "llama-server.exe"
+    exe.write_bytes(b"x")
+    monkeypatch.setattr(console, "LLAMA_EXE", str(exe))
+    console.save_settings({"active_model": "embed.gguf", "load_mmproj": True})
+    monkeypatch.setattr(console.time, "sleep", lambda _s: None)
+    return models_dir
+
+
+def test_mmproj_slow_start_keeps_setting_and_single_spawn(console, monkeypatch, tmp_path):
+    _setup_mmproj_world(console, monkeypatch, tmp_path)
+    spawned = []
+    calls = {"port": 0}
+
+    def fake_port_open(port):
+        calls["port"] += 1
+        return calls["port"] > 40  # slow load: port opens only after many polls
+
+    def fake_spawn(argv, cwd, log_name):
+        spawned.append(list(argv))
+        return _FakeProc(exit_code=None)  # still loading, never exits
+
+    monkeypatch.setattr(console, "port_open", fake_port_open)
+    monkeypatch.setattr(console, "_spawn", fake_spawn)
+    ok, msg = console.do_action("wake-embed", None)
+    assert ok, msg
+    assert len(spawned) == 1, spawned  # no rival plain spawn while mmproj still loading
+    assert "--mmproj" in spawned[0]
+    assert console.load_settings()["load_mmproj"] is True  # user setting not silently flipped
+
+
+def test_mmproj_unsupported_exits_fast_then_plain_with_flip(console, monkeypatch, tmp_path):
+    _setup_mmproj_world(console, monkeypatch, tmp_path)
+    spawned = []
+    state = {"up": False}
+
+    def fake_port_open(port):
+        return state["up"] if port == console.EMBED_PORT else False
+
+    def fake_spawn(argv, cwd, log_name):
+        spawned.append(list(argv))
+        if "--mmproj" in argv:
+            return _FakeProc(exit_code=1)  # build rejects the flag at once
+        state["up"] = True
+        return _FakeProc(exit_code=None)
+
+    monkeypatch.setattr(console, "port_open", fake_port_open)
+    monkeypatch.setattr(console, "_spawn", fake_spawn)
+    ok, msg = console.do_action("wake-embed", None)
+    assert ok, msg
+    assert len(spawned) == 2
+    assert "--mmproj" in spawned[0] and "--mmproj" not in spawned[1]
+    assert console.load_settings()["load_mmproj"] is False
+
+
 # ---------------------------------------------------------------- CORS (real server)
 
 @pytest.fixture()

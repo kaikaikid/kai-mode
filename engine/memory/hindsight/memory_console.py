@@ -462,17 +462,36 @@ def start_embed_backend(model_file: str | None = None):
     if mmproj:
         with_mm = list(args)
         with_mm[2:2] = ["--mmproj", mmproj]
-        plan.append((with_mm, 24, "，含多模态投影"))
-    plan.append((args, 240, ""))
-    for idx, (argv, tries, tag) in enumerate(plan):
-        _spawn(argv, LLAMA_DIR, "llama-embed")
+        plan.append((with_mm, "，含多模态投影"))
+    plan.append((args, ""))
+
+    def _await_port(proc, tries):
         for _ in range(tries):
             if port_open(EMBED_PORT):
+                return True
+            if proc is not None and proc.poll() is not None:
+                return False
+            time.sleep(0.5)
+        return port_open(EMBED_PORT)
+
+    def _proc_exited(proc):
+        return proc is not None and proc.poll() is not None
+
+    for idx, (argv, tag) in enumerate(plan):
+        proc = _spawn(argv, LLAMA_DIR, "llama-embed")
+        if _await_port(proc, 240):
+            save_settings({"active_model": _basename(model_path)})
+            return True, "嵌入后端已启动 (%s%s)" % (_basename(model_path), tag)
+        if idx == 0 and not _proc_exited(proc):
+            # mmproj variant is still loading (slow start, not a rejected flag):
+            # keep waiting on the SAME process instead of spawning a rival for
+            # the same port, and do not silently flip the user's setting off.
+            if _await_port(proc, 240):
                 save_settings({"active_model": _basename(model_path)})
                 return True, "嵌入后端已启动 (%s%s)" % (_basename(model_path), tag)
-            time.sleep(0.5)
-        if idx == 0:
-            # this llama-server build does not know --mmproj: remember and retry plainly
+        if idx == 0 and _proc_exited(proc):
+            # this llama-server build rejected --mmproj (exited at once):
+            # remember that and retry plainly
             save_settings({"load_mmproj": False})
     return False, "启动超时，见 %s\\llama-embed.err.log" % LOG_DIR
 

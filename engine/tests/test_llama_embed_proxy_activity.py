@@ -141,14 +141,27 @@ def test_wake_backend_auto_wake_false_never_posts(proxy, monkeypatch):
     assert posts == []
 
 
-def test_auto_wake_allowed_reads_console_status(proxy, monkeypatch):
+def test_refresh_auto_wake_cache_from_console_status(proxy, monkeypatch):
     def fake_urlopen(req, timeout=None):
         url = req.full_url if hasattr(req, "full_url") else str(req)
         assert "/api/status" in url
         return _FakeResp(json.dumps({"idle": {"auto_wake": False}}).encode())
 
     monkeypatch.setattr(proxy.urllib.request, "urlopen", fake_urlopen)
+    proxy._STATE["auto_wake"] = True
+    proxy._refresh_auto_wake_cache()
+    assert proxy._STATE["auto_wake"] is False
     assert proxy._auto_wake_allowed() is False
+
+
+def test_refresh_auto_wake_cache_keeps_last_on_failure(proxy, monkeypatch):
+    def boom(req, timeout=None):
+        raise OSError("console down")
+
+    monkeypatch.setattr(proxy.urllib.request, "urlopen", boom)
+    proxy._STATE["auto_wake"] = False
+    proxy._refresh_auto_wake_cache()
+    assert proxy._STATE["auto_wake"] is False  # last known policy survives a failed refresh
 
 
 def test_wake_backend_single_flight_under_concurrency(proxy, monkeypatch):
@@ -158,9 +171,11 @@ def test_wake_backend_single_flight_under_concurrency(proxy, monkeypatch):
     monkeypatch.setattr(proxy, "_auto_wake_allowed", lambda: True)
 
     def slow_urlopen(req, timeout=None):
-        posts.append(req)
-        time.sleep(0.3)
-        state["up"] = True
+        url = req.full_url if hasattr(req, "full_url") else str(req)
+        if url.endswith("/api/action"):
+            posts.append(req)
+            time.sleep(0.3)
+            state["up"] = True
         return _FakeResp()
 
     monkeypatch.setattr(proxy.urllib.request, "urlopen", slow_urlopen)

@@ -95,6 +95,7 @@ _STATE = {
     "backend_ts": 0.0,
     "inflight": 0,      # live embedding requests
     "waking": False,    # a wake is in progress (single-flight)
+    "auto_wake": True,  # cached console idle policy, refreshed by _probe_loop
 }
 _WAKE_LOCK = threading.Lock()
 _WAKE = {"evt": None}   # single-flight gate so N concurrent requests wake the backend once
@@ -131,20 +132,29 @@ def _console_token() -> str:
         return ""
 
 
-def _auto_wake_allowed() -> bool:
-    """Console idle policy: auto_wake=false means a sleeping backend stays asleep
-    and the first request gets a 503 instead of a wake (design §4 invariant).
-    Only consulted on the asleep path; any fetch failure proceeds to the wake
-    attempt (a down console cannot wake anything either way)."""
+def _refresh_auto_wake_cache() -> None:
+    """Refresh the cached console idle policy (auto_wake) from /api/status.
+
+    /api/status takes ~2.5 s to build (it probes every service), so fetching it
+    inside the wake path with a short timeout always fell back to 'allowed' and
+    auto_wake=false was silently ignored (live-found 2026-12-18). The probe loop
+    refreshes the cache every cycle instead; a failed refresh keeps the last
+    known value. Staleness is bounded by one probe cycle (~8 s)."""
     try:
-        with urllib.request.urlopen(CONSOLE_URL + "/api/status", timeout=2.0) as resp:
+        with urllib.request.urlopen(CONSOLE_URL + "/api/status", timeout=10.0) as resp:
             body = json.loads(resp.read().decode("utf-8", "replace"))
         idle = body.get("idle") if isinstance(body, dict) else None
         if isinstance(idle, dict) and "auto_wake" in idle:
-            return bool(idle["auto_wake"])
+            _STATE["auto_wake"] = bool(idle["auto_wake"])
     except Exception:
         pass
-    return True
+
+
+def _auto_wake_allowed() -> bool:
+    """Console idle policy: auto_wake=false means a sleeping backend stays asleep
+    and the first request gets a 503 instead of a wake (design §4 invariant).
+    Reads the probe-loop cache; defaults to allowed before the first refresh."""
+    return bool(_STATE.get("auto_wake", True))
 
 
 def wake_backend() -> bool:
@@ -202,7 +212,9 @@ def wake_backend() -> bool:
 
 
 def _probe_loop() -> None:
-    """Keep backend liveness cached - probing inline made /_activity slow (0.8-7.5 s)."""
+    """Keep backend liveness and the console auto_wake policy cached - probing
+    inline made /_activity slow (0.8-7.5 s) and the status fetch too slow to
+    gate a wake on."""
     global _STATE
     while True:
         try:
@@ -210,6 +222,7 @@ def _probe_loop() -> None:
             _STATE["backend_ts"] = time.time()
         except Exception:  # noqa: BLE001
             pass
+        _refresh_auto_wake_cache()
         time.sleep(8.0)
 
 
