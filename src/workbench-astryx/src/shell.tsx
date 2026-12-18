@@ -7,7 +7,7 @@ import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {LayoutContent, HStack} from '@astryxdesign/core/Layout';
 import {Button} from '@astryxdesign/core/Button';
 import {Text} from '@astryxdesign/core/Text';
-import {NAV, ALL_PAGES, HELP_PAGE, pageInfo, type PageId} from './nav';
+import {NAV, ALL_PAGES, HELP_PAGE, pageInfo, resolvePageId, type PageId} from './nav';
 import {DATA} from './data/generated';
 import {Monitor} from './monitor';
 import {startPassiveRefresh, refreshNow} from './refresh';
@@ -34,13 +34,60 @@ const store = {
   },
 };
 
+// B1（#142）：URL hash 是路由真源——#page-<id> 决定当前页，点导航改 hash，
+// 刷新保持本页，浏览器后退/前进靠 hashchange 回到上一页。非 page- 前缀的 hash
+// 是结构页内部锚点（#structure-*、卡片 id），外壳不认、不抢。
+function hashPageId(): string | null {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#page-')) return null;
+  return hash.slice('#page-'.length) || null;
+}
+
+function initialPage(): PageId {
+  try {
+    return resolvePageId(hashPageId()) ?? ALL_PAGES[0]?.id ?? 'what';
+  } catch {
+    return ALL_PAGES[0]?.id ?? 'what';
+  }
+}
+
 export function Shell() {
-  const [page, setPage] = useState<PageId>(ALL_PAGES[0]?.id ?? 'what');
+  const [page, setPage] = useState<PageId>(initialPage);
   const [monitorOpen, setMonitorOpen] = useState<boolean>(
     () => store.get(MONITOR_OPEN_KEY) !== '0',
   );
 
   useEffect(() => startPassiveRefresh(), []);
+
+  // 挂载时若 hash 是别名页，把地址栏改成规范页（replaceState 不触发 hashchange、不留重复历史项）；
+  // 之后每次 hash 变化（含后退/前进）都按 resolvePageId 收敛后切页。
+  useEffect(() => {
+    const syncFromHash = () => {
+      const raw = hashPageId();
+      if (raw === null) return;
+      const canonical = resolvePageId(raw);
+      if (!canonical) return;
+      if (raw !== canonical) {
+        try { window.history.replaceState(null, '', `#page-${canonical}`); } catch { /* 沙箱不可写时只切页 */ }
+      }
+      setPage(canonical);
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const navigate = (id: string) => {
+    const canonical = resolvePageId(id) ?? id;
+    const target = `#page-${canonical}`;
+    if (window.location.hash === target) {
+      setPage(canonical);
+      return;
+    }
+    // 改 hash 后由 hashchange 统一切页（单一真源）；沙箱里 hash 不变时兜底直切。
+    window.location.hash = target;
+    if (hashPageId() === canonical) setPage(canonical);
+  };
 
   useEffect(() => {
     store.set(MONITOR_OPEN_KEY, monitorOpen ? '1' : '0');
@@ -62,7 +109,7 @@ export function Shell() {
           label="kai-mode 工作台顶栏"
           endContent={
             <HStack gap={2} vAlign="center">
-              <Button size="sm" variant="ghost" label="遇到问题" onClick={() => setPage(HELP_PAGE.id)} />
+              <Button size="sm" variant="ghost" label="遇到问题" onClick={() => navigate(HELP_PAGE.id)} />
               <Text type="supporting">
                 技能 {DATA.skills} · 插件 {DATA.plugins} · 导航 {ALL_PAGES.length + 1} 页（工作台内部页）
               </Text>
@@ -99,7 +146,7 @@ export function Shell() {
                   endContent={item.status === 'retired' ? <Text type="supporting">待退役</Text> : undefined}
                   onClick={(event) => {
                     event.preventDefault();
-                    setPage(item.id);
+                    navigate(item.id);
                   }}
                 />
               ))}

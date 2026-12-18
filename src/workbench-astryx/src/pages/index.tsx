@@ -182,6 +182,9 @@ for (const page of ALL_PAGES) {
     );
 }
 
+// B1（#142）：旧 id（progress/others/plugins/console-center/make-agent）在这里只作
+// 注册表兜底——路由层先用 nav.PAGE_ALIASES 把它们收敛为重定向到规范页并改写地址栏
+// hash，正常路径不经这里的别名键；仅当某处直调 PAGES[旧id] 时兜底不白屏。
 export const PAGES: Record<string, () => ReactElement> = {
   ...placeholders,
   what: DashboardPage,

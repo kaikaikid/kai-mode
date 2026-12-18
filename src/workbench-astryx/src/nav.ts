@@ -69,6 +69,23 @@ export const ALL_PAGES: NavEntry[] = NAV.flatMap((group) => group.items);
 export const HELP_PAGE: NavEntry =
   byId.get('troubleshoot') ?? {id: 'troubleshoot', label: '遇到问题', artifact: null, file: null};
 
+// B1（#142）：旧页 id → 合并页的别名重定向表。URL 是路由真源：#page-<id> 的 <id>
+// 先在这里收敛到规范页，再进 PAGES 注册；别名不再产生第二个入口（地址栏顺手改规范页）。
+export const PAGE_ALIASES: Record<string, string> = {
+  progress: 'tickets',
+  others: 'studio',
+  plugins: 'skills',
+  'console-center': 'board',
+  'make-agent': 'make-agent-input',
+};
+
+export function resolvePageId(rawId: string | null | undefined): string | null {
+  if (!rawId) return null;
+  const canonical = PAGE_ALIASES[rawId] ?? rawId;
+  if (ALL_PAGES.some((page) => page.id === canonical) || canonical === HELP_PAGE.id) return canonical;
+  return null;
+}
+
 // 现场页：在主区用 iframe 打开的实时视图，也在左导航里。
 export const LIVE_IDS = new Set(['structure', 'console', 'console-center', 'board']);
 
