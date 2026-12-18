@@ -131,10 +131,24 @@ function writeDaemonStatus(aliveFlag, pid, note = '') {
 
 function worker() {
   // refresh-watch.lock 只能有一个持有者；抢锁失败就退出，避免多个 worker 同时重建发布。
-  let lockFd;
-  try {
-    lockFd = openSync(lock, 'wx');
-  } catch {
+  // A3（#141）：锁文件在但 PID 已死 = 上任 worker 异常退出留下的死锁，摘掉重抢；
+  // PID 还活着才是真占用，后启动者干净退出，watchdog 不会被双 worker 来回拉起。
+  let lockFd = null;
+  for (let attempt = 0; attempt < 2 && lockFd === null; attempt++) {
+    try {
+      lockFd = openSync(lock, 'wx');
+    } catch {
+      const holder = readLockPid();
+      if (attempt === 0 && holder && !alive(holder)) {
+        stamp(`worker: stealing stale lock from dead pid=${holder}`);
+        try { unlinkSync(lock); } catch { /* 摘锁失败就走下面的退出分支。 */ }
+        continue;
+      }
+      stamp(`worker exit: lock held by another worker pid=${holder || 'unknown'}`);
+      process.exit(0);
+    }
+  }
+  if (lockFd === null) {
     stamp(`worker exit: lock held by another worker pid=${readLockPid() || 'unknown'}`);
     process.exit(0);
   }
@@ -155,7 +169,12 @@ function worker() {
   const beat = () => writeHeartbeat();
   setInterval(beat, HEARTBEAT_MS);
 
-  const tick = () => {
+  // A3（#141）：interval、debounce、queued 三路触发共用一把串行闸。
+  // tick 本体是同步构建（占满事件循环），真正的重入风险在闸外：publish.mjs 会
+  // 重新构建一遍、耗时数秒，期间的触发必须合并成至多一次补跑，而不是排队连发。
+  let tickBusy = false;
+  let tickAgain = false;
+  const doTick = () => {
     if (existsSync(pause)) {
       stamp('paused (refresh-watch.pause)');
       beat();
@@ -166,26 +185,57 @@ function worker() {
       execFileSync('node', ['scripts/gen-structure.mjs'], {cwd: project, stdio: 'pipe'});
       execFileSync('node', ['scripts/gen-live.mjs'], {cwd: project, stdio: 'pipe'});
       execFileSync('node', ['node_modules/vite/bin/vite.js', 'build'], {cwd: project, stdio: 'pipe'});
-      const hash = createHash('sha256').update(readFileSync(join(project, 'dist', 'index.html'))).digest('hex');
+      const hashOfDist = () =>
+        createHash('sha256').update(readFileSync(join(project, 'dist', 'index.html'))).digest('hex');
+      // 发布前二次核对：重读一遍刚构建的产物哈希，和跳过判据用的哈希对上才发布。
+      const hash = hashOfDist();
       if (hash === lastHash()) {
         stamp('no change, skip');
         beat();
         return;
       }
       execFileSync('node', ['scripts/publish.mjs'], {cwd: project, stdio: 'pipe'});
-      writeFileSync(state, JSON.stringify({hash, at: new Date().toISOString()}, null, 2));
-      stamp(`published ${hash.slice(0, 16)}`);
+      // publish.mjs 内部会再构建一次，实际发出去的是它那次构建的产物。
+      // 状态文件必须记发布后复算的哈希（真正上线那份），否则下一轮拿发布前哈希
+      // 对比必不相等，同内容连发第二轮。复算后若已是已记录哈希，说明无新内容。
+      const publishedHash = hashOfDist();
+      if (publishedHash === lastHash()) {
+        stamp(`no change after publish rebuild, skip state update ${publishedHash.slice(0, 16)}`);
+        beat();
+        return;
+      }
+      writeFileSync(state, JSON.stringify({hash: publishedHash, at: new Date().toISOString()}, null, 2));
+      stamp(`published ${publishedHash.slice(0, 16)}${publishedHash !== hash ? ' (post-publish rebuild differed from pre-hash)' : ''}`);
       beat();
     } catch (error) {
+      // 失败留痕：日志记失败原因（截断保留），状态文件不更新，下轮 interval 重试。
       stamp(`failed: ${String(error.message ?? error).slice(0, 300)}`);
       beat();
     }
   };
 
+  const tick = (reason = 'interval') => {
+    if (tickBusy) {
+      tickAgain = true;
+      stamp(`tick coalesced (${reason}): a tick is already running, will rerun at most once`);
+      return;
+    }
+    tickBusy = true;
+    try {
+      doTick();
+    } finally {
+      tickBusy = false;
+      if (tickAgain) {
+        tickAgain = false;
+        tick('queued');
+      }
+    }
+  };
+
   stamp(`worker start interval=${INTERVAL_MS}ms pid=${process.pid}`);
   writeDaemonStatus(true, process.pid);
-  tick();
-  setInterval(tick, INTERVAL_MS);
+  tick('startup');
+  setInterval(() => tick('interval'), INTERVAL_MS);
 
   let pending = null;
   const schedule = (reason) => {
@@ -193,7 +243,7 @@ function worker() {
     pending = setTimeout(() => {
       pending = null;
       stamp(`source changed: ${reason}`);
-      tick();
+      tick(`watch:${reason}`);
     }, 1500);
   };
   const kaiMode = resolve(project, '..', '..');
