@@ -28,7 +28,7 @@ export function OthersPage({embedded = false}: {embedded?: boolean} = {}) {
 
       <Section title="想法池：只收，不做">
         <Text>想法会全文落在项目配置的 ideas_dir 里，一天一份文件；汇总票只贴一句简述，不把长文堆进 Issue。</Text>
-        <Text>它不会自动变成票。要不要做，交给康娜分流。</Text>
+        <Text>它不会自动变成票。要不要做，交给侍从长（鲨鱼妹）分流判断：值得做才开票进主线；康娜是工程域项目负责人，只在票进了工程域后在域内统筹。</Text>
         <Note status="info" title="一个边界">
           想法池只收想法，不开票、不改代码。真正要开工，还是走通用工程流程或让前台判断。
         </Note>
