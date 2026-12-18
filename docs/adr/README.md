@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 72 份 ｜ accepted 54 ｜ proposed 6 ｜ retired 12
+共 72 份 ｜ accepted 55 ｜ proposed 5 ｜ retired 12
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -78,4 +78,4 @@
 | 0069 | 0069 diagram-design 收编与令牌绑定：先绑令牌，收编待三处冲突裁决 | accepted | [0069-diagram-design-fork-and-token-binding.md](0069-diagram-design-fork-and-token-binding.md) |
 | 0070 | 0070 项目规范并入 set-kai-mode：docs/agents 三件由实例派生 | accepted | [0070-project-norms-into-set-kai-mode.md](0070-project-norms-into-set-kai-mode.md) |
 | 0071 | 0071 ADR 有效性合订：退役清单、部分取代索引与合并读法 | accepted | [0071-adr-validity-consolidation.md](0071-adr-validity-consolidation.md) |
-| 0072 | 0072 大脑升级：pstack 方法吸收与提示词收缩 | proposed | [0072-brain-upgrade-pstack-method-absorption.md](0072-brain-upgrade-pstack-method-absorption.md) |
+| 0072 | 0072 大脑升级：pstack 方法吸收与提示词收缩 | accepted | [0072-brain-upgrade-pstack-method-absorption.md](0072-brain-upgrade-pstack-method-absorption.md) |
