@@ -58,20 +58,37 @@ if (dry) {
 
 console.log('[3/4] 发布到 magpie');
 const label = `auto | ${builtAt.slice(0, 16).replace('T', ' ')} | commit ${source}`;
-const payload = {
-  jsonrpc: '2.0',
-  id: 1,
-  method: 'tools/call',
-  params: {
-    name: 'magpie-artifacts__publish_artifact',
-    arguments: {
-      id: ARTIFACT_ID,
-      file_path: built,
-      label,
-      description: 'kai-mode 工作台（三栏：左导航 / 中工作区 / 右监视器）',
-    },
-  },
-};
+
+// --- A2（#140）回读严格校验工具：禁止「回读非空即成功」。 ---
+// MCP 走 SSE：逐行取 data: 的 JSON，挖 result.content[].text；挖不到就用原文兜底。
+function rpcText(raw) {
+  const texts = [];
+  for (const line of String(raw).split(/\r?\n/)) {
+    if (!line.startsWith('data:')) continue;
+    try {
+      const msg = JSON.parse(line.slice(5).trim());
+      const content = msg?.result?.content;
+      if (Array.isArray(content)) {
+        for (const item of content) if (typeof item?.text === 'string') texts.push(item.text);
+      }
+    } catch {
+      // 非 JSON 的 data 行忽略。
+    }
+  }
+  return texts.length ? texts.join('\n') : String(raw);
+}
+
+function parseReadback(text) {
+  const versionMatch = text.match(/version (\d+) of (\d+)/);
+  const marker = 'index.html:\n';
+  const at = text.indexOf(marker);
+  const html = at >= 0 ? text.slice(at + marker.length) : '';
+  return {
+    version: versionMatch ? Number(versionMatch[1]) : null,
+    html,
+    htmlHash: html ? createHash('sha256').update(html.trim()).digest('hex') : null,
+  };
+}
 
 const initRes = await fetch(MCP_URL, {
   method: 'POST',
@@ -83,12 +100,14 @@ const initRes = await fetch(MCP_URL, {
     params: {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'workbench-publish', version: '0.1.0'}},
   }),
 });
-if (!initRes.ok) throw new Error(`initialize 失败：${initRes.status}`);
+if (!initRes.ok) throw new Error(`initialize 失败：HTTP ${initRes.status}`);
 const sessionId = initRes.headers.get('mcp-session-id');
+// 无 session 时后续 tools/call 没有会话归属，明确失败，不继续发。
+if (!sessionId) throw new Error('initialize 未返回 mcp-session-id，无法建立发布会话，终止发布');
 const headers = {
   'Content-Type': 'application/json',
   Accept: 'application/json, text/event-stream',
-  ...(sessionId ? {'Mcp-Session-Id': sessionId} : {}),
+  'Mcp-Session-Id': sessionId,
 };
 
 await fetch(MCP_URL, {
@@ -97,25 +116,56 @@ await fetch(MCP_URL, {
   body: JSON.stringify({jsonrpc: '2.0', method: 'notifications/initialized'}),
 }).catch(() => {});
 
-const pubRes = await fetch(MCP_URL, {method: 'POST', headers, body: JSON.stringify(payload)});
-const text = await pubRes.text();
-if (!pubRes.ok || /"error"/.test(text)) throw new Error(`发布失败：${pubRes.status} ${text.slice(0, 400)}`);
+async function callTool(id, name, args) {
+  const res = await fetch(MCP_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({jsonrpc: '2.0', id, method: 'tools/call', params: {name, arguments: args}}),
+  });
+  const raw = await res.text();
+  return {status: res.status, ok: res.ok, raw, text: rpcText(raw)};
+}
+
+// 发布前先读当前版本：回读要核对「版本号恰好 +1、本体哈希等于本次构建」；
+// 预读失败就终止（fail-closed），不带未知状态去发布。
+const pre = await callTool(2, 'magpie-artifacts__read_artifact', {id: ARTIFACT_ID});
+if (!pre.ok || /"error"|"isError":true/.test(pre.raw)) {
+  throw new Error(`发布前预读失败（HTTP ${pre.status}）：${pre.text.slice(0, 300)}`);
+}
+const before = parseReadback(pre.text);
+if (before.version === null) {
+  throw new Error(`发布前预读未解析出版本号，无法严格回读，终止发布。预读片段：${pre.text.slice(0, 200)}`);
+}
+
+const pub = await callTool(1, 'magpie-artifacts__publish_artifact', {
+  id: ARTIFACT_ID,
+  file_path: built,
+  label,
+  description: 'kai-mode 工作台（三栏：左导航 / 中工作区 / 右监视器）',
+});
+if (!pub.ok || /"error"|"isError":true/.test(pub.raw)) {
+  throw new Error(`发布失败：HTTP ${pub.status} ${pub.text.slice(0, 400)}`);
+}
 console.log(`      已发布 ${ARTIFACT_ID} · ${label}`);
 
-console.log('[4/4] 回读校验');
-// 线上页会被 magpie 注入运行时脚本，不能直接比线上原文；读回 artifact 版本本体再比。
-const readPayload = {
-  jsonrpc: '2.0',
-  id: 2,
-  method: 'tools/call',
-  params: {name: 'magpie-artifacts__read_artifact', arguments: {id: ARTIFACT_ID}},
-};
-const readRes = await fetch(MCP_URL, {method: 'POST', headers, body: JSON.stringify(readPayload)});
-const readText = await readRes.text();
-if (!readRes.ok) throw new Error(`回读失败：${readRes.status}`);
-
-// 回读内容里出现本次 contentHash 片段即认为一致；否则交给人工看。
-const ok = readText.includes(contentHash.slice(0, 16)) || readText.length > 0;
-if (!ok) throw new Error('回读为空，发布状态未知');
-console.log(`      回读完成（${contentHash.slice(0, 16)}…，若 magpie 未返回哈希请以版本号人工核对）`);
-console.log(`\n完成：${ARTIFACT_ID} · ${size} B · commit ${source}`);
+console.log('[4/4] 回读严格校验');
+const post = await callTool(3, 'magpie-artifacts__read_artifact', {id: ARTIFACT_ID});
+if (!post.ok || /"error"|"isError":true/.test(post.raw)) {
+  throw new Error(`发布后回读失败（HTTP ${post.status}）：${post.text.slice(0, 300)}`);
+}
+const after = parseReadback(post.text);
+const expectedHash = createHash('sha256').update(readFileSync(built, 'utf8').trim()).digest('hex');
+const problems = [];
+if (after.version !== before.version + 1) {
+  problems.push(`版本号不符：期望 v${before.version + 1}，回读 v${after.version ?? '未解析'}`);
+}
+if (after.htmlHash !== expectedHash) {
+  problems.push(
+    `本体哈希不符：期望 ${expectedHash.slice(0, 16)}…（本次构建），回读 ${after.htmlHash ? after.htmlHash.slice(0, 16) + '…' : '未解析到本体（无 index.html 段）'}`,
+  );
+}
+if (problems.length > 0) {
+  throw new Error(`回读校验不通过（发布可能未生效或读到旧版）：\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+}
+console.log(`      回读通过：v${before.version} → v${after.version}，本体哈希 ${expectedHash.slice(0, 16)}… 与构建一致`);
+console.log(`\n完成：${ARTIFACT_ID} · ${size} B · commit ${source} · v${after.version}`);
