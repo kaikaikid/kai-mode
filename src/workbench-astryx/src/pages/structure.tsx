@@ -4,7 +4,6 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
-import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {DATA} from '../data/generated';
@@ -12,7 +11,6 @@ import DAEMON from '../data/daemon-status.json';
 import ROUTE_DATA from '../data/structure-data.json';
 import {Figure, KeyValue, MiniTable, PageHeader, Section} from '../ui/blocks';
 
-const SNAPSHOT_ID = 'dz7lr27xqsanj2vpmwoje7g6fi';
 const FONT = 'var(--wb-font-sans)';
 const MONO = 'var(--wb-font-mono)';
 
@@ -762,18 +760,6 @@ export function StructurePage() {
             <button key={plugin.name} type="button" className="wb-link-btn" onClick={() => openPlugin(plugin)}>查看技能</button>,
           ])}
         />
-      </Section>
-
-      <Section title="完整结构快照">
-        <Card>
-          <VStack gap={1}>
-            <Text>逐文件、逐节点、带出处的现场快照是另一个应用，数据实时变化。</Text>
-            <Text color="secondary">需要本机进程在跑（magpie 3425）。</Text>
-            <Link href={`/a/${SNAPSHOT_ID}/`} target="_blank" rel="noopener">
-              在新标签打开完整结构快照
-            </Link>
-          </VStack>
-        </Card>
       </Section>
 
       {detail && <DetailDialog detail={detail} onClose={close} />}

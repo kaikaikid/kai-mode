@@ -154,7 +154,8 @@ function PluginTile({name, count, total}: {name: string; count: number; total: n
 }
 
 export function DashboardPage() {
-  const live = DATA.entries.filter((entry) => entry.artifact).slice(0, 4);
+  // 结构快照已并入本工作台的「结构」页，别再给旧 artifact 开第二个入口。
+  const live = DATA.entries.filter((entry) => entry.artifact && entry.id !== 'structure').slice(0, 4);
   return (
     <VStack gap={6}>
       <PageHeader
