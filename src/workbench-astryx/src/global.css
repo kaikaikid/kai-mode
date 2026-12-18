@@ -827,6 +827,24 @@ body {
   flex: none;
 }
 
+/* D3（#149）造 agent 两栏弹性：表单/草稿可伸缩可换行，390px 单列不溢出。 */
+.wb-make-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wb-sp-6);
+}
+
+.wb-make-form {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+.wb-make-draft {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
 @media (max-width: 720px) {
   .wb-setting-row {
     grid-template-columns: 1fr;

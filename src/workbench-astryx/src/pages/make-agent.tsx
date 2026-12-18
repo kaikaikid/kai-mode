@@ -87,8 +87,11 @@ function buildWarnings(input: DraftInput): string[] {
   if (listOf(input.trig).length < 2) warnings.push('触发词少于 2 个：人的口语说法没覆盖，触发会漏。');
   if (!listOf(input.no).length) warnings.push('不做什么是空的：写不出边界，等于什么都能干。');
   if (!input.acc) warnings.push('验收没写：交差没有判据。');
-  else if (!/rc|绿|命令|脚本|行|次|秒|个/.test(input.acc))
-    warnings.push('验收像形容词：换成能数、能跑、能看的判据。');
+  // D3（#149）：收紧到能数/能跑/能看的判据——rc=0、退出码 0、命令/脚本通过、全绿、
+  // 带阿拉伯数字的量词（300 行、3 秒、≥2 处）。「抽一行路由能独立干完」里的一行是
+  // 汉字数词、不命中，正确判为形容词式验收（旧正则里的「行」让它误判通过）。
+  else if (!/(rc\s*[:=]\s*0|退出码\s*0|命令[^\n。]{0,12}(通过|rc)|脚本[^\n。]{0,12}(通过|rc\s*[:=]\s*0)|全绿|\d+\s*(行|字|秒|个|文件|张|条|篇|次)|[≥≤]\s*\d+|\d+\s*(≥|≤|以内|至少|至多))/.test(input.acc))
+    warnings.push('验收像形容词：换成能数、能跑、能看的判据（如 rc=0、带数字的上限、脚本通过）。');
   return warnings;
 }
 
@@ -134,8 +137,10 @@ export function MakeAgentPage() {
     <VStack gap={3}>
       <Heading level={1}>造 agent</Heading>
       <Text type="supporting">五项填完再开工。右边出的草稿自带硬规则自检，红字是还没答清的项。</Text>
-      <HStack gap={4} vAlign="start" wrap="wrap">
-        <VStack gap={2} width={420}>
+      {/* D3（#149）：左右两栏死宽（420/520）改弹性网格，窄屏单列、无横向溢出。 */}
+      <div className="wb-make-grid">
+        <div className="wb-make-form">
+        <VStack gap={2}>
           <Heading level={2}>五项必答</Heading>
           <TextInput
             label="job 一句话：它干哪一件"
@@ -184,7 +189,9 @@ export function MakeAgentPage() {
             </Card>
           )}
         </VStack>
-        <VStack gap={2} width={520}>
+        </div>
+        <div className="wb-make-draft">
+        <VStack gap={2}>
           <HStack gap={2} vAlign="center">
             <Button label="复制草稿" size="sm" onClick={() => void copy()} />
             <Button label="下载 .md" size="sm" variant="ghost" onClick={download} />
@@ -192,7 +199,8 @@ export function MakeAgentPage() {
           </HStack>
           <CodeBlock language="markdown" code={draft} />
         </VStack>
-      </HStack>
+        </div>
+      </div>
     </VStack>
   );
 }
