@@ -18,6 +18,8 @@
 | board 实现 | `board/skills/board/`：`render.py` 65,234 B、数据源 6 个、SQLite schema 4 个、`index.html` 输出 |
 | 审查 MCP | `open-code-review` 命名空间下 5 个工具：`ocr_status`、`scan_files`、`review_workspace`、`review_range`、`review_commit` |
 
+**对账补记（#130，2026-12-18 回溯补记，不改上表当时读数）**：上表「未推提交 3 个」即 `d35680c`（2026-12-11，keep-fit 退役收口：棘轮只判散文扩散不再计 frontmatter 结构行）、`1edb4ea`（2026-12-11，keep-fit 判据正本走退役双路径、族级登记计入兜住）、`13c60b3`（2026-12-11，新增 oath-line 族承接口号行，仓 HEAD）。三者同属 keep-fit 收口链，落盘时无对应 ADR 立项（即 P1 所述漏活来源），结论：补记来源与动作，本段为其对账登记。
+
 ## 问题
 
 - **P1 流程倒挂**：手上这堆活是「先改文件、改完再解释」，不是「先 ADR、再施工」。证据：`commands/` 空目录、`roles/scenes/` 不存在、3 个提交已落但无对应 ADR 立项。ADR-0057 已于 2026-12-11 裁定页面入口归属，看板本应按 D3 走 A 路，实际没走——**流程缺失直接导致漏活**，不是单纯忘了。

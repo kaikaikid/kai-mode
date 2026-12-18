@@ -4,23 +4,25 @@
 
 ## 令牌（`src/global.css` 的 `:root`）
 
-| 令牌 | 值 | 用途 |
-|---|---|---|
-| `--wb-paper` | `#F1F1F1` | 页面底色 |
-| `--wb-surface` | `#FFFFFF` | 卡片、表格、图形底 |
-| `--wb-ink` | `#26251F` | 主文字 |
-| `--wb-ink-2` | `#55524A` | 次级文字 |
-| `--wb-ink-3` | `#8A857A` | 元信息 |
-| `--wb-rule` | `#E6E4DF` | 细线、边框 |
-| `--wb-mint` | `#D9ECDF` | 结构／主卡背景 |
-| `--wb-mint-line` | `#B7D8C2` | 薄荷描边 |
-| `--wb-mint-deep` | `#3F5A46` | 薄荷上的文字 |
-| `--wb-peach` | `#EEB397` | 焦点 |
-| `--wb-sky` | `#A6C3E0` | 现场／记忆 |
-| `--wb-lemon` | `#E9D08E` | 中控台 |
-| `--wb-lilac` | `#C3B3DF` | 辅助状态 |
-| `--wb-rose` | `#EEB0C3` | 看板 |
-| `--wb-shadow` | 两层浅灰投影 | 卡片、输入框 |
+取值唯一家是根 `DESIGN.md`「令牌唯一源」节与 `ui/tokens.css`，本件不复制任何色值。令牌名单与用途：
+
+| 令牌 | 用途 |
+|---|---|
+| `--wb-paper` | 页面底色 |
+| `--wb-surface` | 卡片、表格、图形底 |
+| `--wb-ink` | 主文字 |
+| `--wb-ink-2` | 次级文字 |
+| `--wb-ink-3` | 元信息 |
+| `--wb-rule` | 细线、边框 |
+| `--wb-mint` | 结构／主卡背景 |
+| `--wb-mint-line` | 薄荷描边 |
+| `--wb-mint-deep` | 薄荷上的文字 |
+| `--wb-peach` | 焦点 |
+| `--wb-sky` | 现场／记忆 |
+| `--wb-lemon` | 中控台 |
+| `--wb-lilac` | 辅助状态 |
+| `--wb-rose` | 看板 |
+| `--wb-shadow` | 两层浅灰投影（卡片、输入框） |
 
 ## 规则
 

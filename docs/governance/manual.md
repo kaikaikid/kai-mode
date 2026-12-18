@@ -1,9 +1,19 @@
-﻿# 规范编写手册
+---
+name: manual
+status: active
+approved_by: human:kaikaikid
+approved: 2026-12-18
+sources: []
+description: 规范编写手册：治理文档的写法与流程正本。
+version: 1.0.0
+updated: 2026-12-18
+---
+# 规范编写手册
 
 > 来源：白皮书 V1.0 第二章、第五章、第六章、第八章。
 > 维护：各领域 owner。
 
-# 第二章｜行业实践对照与 kai-mode 的取舍
+## 第二章｜行业实践对照与 kai-mode 的取舍
 
 ## 2.1 Anthropic：按职责与加载时机选择载体
 
@@ -139,7 +149,7 @@ pstack 插件（[cursor/plugins](https://github.com/cursor/plugins/tree/main/pst
 
 ---
 
-# 第五章｜专业规范的制定方法论
+## 第五章｜专业规范的制定方法论
 
 ## 5.1 通用制定流程
 
@@ -335,7 +345,7 @@ Step 9｜发布
 
 ---
 
-# 第六章｜项目规范设计方法论
+## 第六章｜项目规范设计方法论
 
 ## 6.1 项目规范的定位
 
@@ -418,7 +428,7 @@ project/
 
 ---
 
-# 第八章｜文本债务治理与规范消融
+## 第八章｜文本债务治理与规范消融
 
 ## 8.1 什么是文本债务
 

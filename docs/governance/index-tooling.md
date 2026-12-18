@@ -1,10 +1,20 @@
+---
+name: index-tooling
+status: active
+approved_by: human:kaikaikid
+approved: 2026-12-18
+sources: []
+description: 索引与工具设计：治理索引、注册表与工具口径正本。
+version: 1.0.0
+updated: 2026-12-18
+---
 # 索引与工具设计
 
 > 来源：白皮书 V1.0 第十章、第九章｜Archify（原编号与生命周期第九章重复，已改名收归本文）。
 > 维护：kai-mode 工具维护。v1.1 增量 G4/G5 相关节并入。
 > 修掉：Archify 章错位（原 9.x 编号改为本文件的 A-F 节）。
 
-# 第十章｜kai-mode 落地结构与运行机制
+## 第十章｜kai-mode 落地结构与运行机制
 
 ## 10.1 中央仓库结构建议
 
@@ -119,7 +129,7 @@ Hindsight 保存事实、经历、决策和经验：
 
 ---
 
-# 附篇 A｜Archify 借鉴：架构可视化与确定性验证模式（原白皮书第九章·Archify，与生命周期第九章重名，已改名）
+## 附篇 A｜Archify 借鉴：架构可视化与确定性验证模式（原白皮书第九章·Archify，与生命周期第九章重名，已改名）
 
 > 本章为 V1.0 白皮书的补充方案，记录对 tt-a1i/archify 的借鉴。它属于待验证的能力设计，不代表已批准实施或已经接入 kai-mode。
 
