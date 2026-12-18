@@ -65,10 +65,11 @@
   /* D2（#148）：表格窄屏最小宽度——容器内横滚、列宽可读（7 列场景表在 390px 视口适用） */
   --wb-table-min: 560px;
 
-  /* 兼容旧引用 */
-  --wb-mint: var(--wb-card);
-  --wb-mint-line: var(--wb-accent);
-  --wb-mint-deep: var(--wb-ink);
+  /* E2（#151）：语义色浅底与遮罩——rgba 只许在 :root 令牌里出现（scan-style 门禁）。 */
+  --wb-accent-tint: rgba(150, 112, 42, 0.08);
+  --wb-wine-tint: rgba(144, 25, 25, 0.06);
+  --wb-olive-tint: rgba(108, 133, 68, 0.08);
+  --wb-ink-overlay: rgba(20, 19, 16, 0.32);
 }
 
 html,
@@ -202,17 +203,17 @@ body {
 
 .wb-note--warning {
   border-inline-start-color: var(--wb-accent);
-  background: rgba(150, 112, 42, 0.08);
+  background: var(--wb-accent-tint);
 }
 
 .wb-note--error {
   border-inline-start-color: var(--wb-wine);
-  background: rgba(144, 25, 25, 0.06);
+  background: var(--wb-wine-tint);
 }
 
 .wb-note--success {
   border-inline-start-color: var(--wb-olive);
-  background: rgba(108, 133, 68, 0.08);
+  background: var(--wb-olive-tint);
 }
 
 .wb-figure {
@@ -245,23 +246,6 @@ body {
   stroke-width: 1.2;
 }
 
-.wb-fig-stage {
-  font-size: var(--wb-fs-card-title);
-  font-weight: 600;
-  fill: var(--wb-ink);
-}
-
-.wb-fig-sub {
-  font-size: var(--wb-fs-meta);
-  fill: var(--wb-ink-3);
-}
-
-.wb-fig-num {
-  font-size: var(--wb-fs-micro);
-  letter-spacing: 0.08em;
-  fill: var(--wb-accent);
-}
-
 .wb-fig-arrow {
   stroke: var(--wb-ink-4);
   stroke-width: 1;
@@ -284,12 +268,6 @@ body {
   fill: none;
   stroke: var(--wb-rule);
   stroke-dasharray: 4 3;
-}
-
-.wb-fig-record-title {
-  font-size: var(--wb-fs-body);
-  font-weight: 600;
-  fill: var(--wb-ink);
 }
 
 .wb-tile-grid {
@@ -443,7 +421,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: var(--wb-sp-4);
-  background: rgba(20, 19, 16, 0.32);
+  background: var(--wb-ink-overlay);
 }
 
 .wb-modal {
@@ -473,7 +451,7 @@ body {
   border-radius: var(--wb-r-pill);
   background: var(--wb-card);
   color: var(--wb-ink);
-  font-size: 18px;
+  font-size: var(--wb-fs-sub-title);
   line-height: 1;
   cursor: pointer;
 }
@@ -516,15 +494,7 @@ body {
   background: var(--wb-paper);
 }
 
-/* 现场页按需展开的完整应用：默认不显示，展开时占满中区。 */
-.wb-live-frame {
-  width: 100%;
-  height: 78vh;
-  min-height: 640px;
-  border: 1px solid var(--wb-rule);
-  border-radius: var(--wb-r-inner);
-  background: var(--wb-surface);
-}
+/* 现场页完整应用内嵌框已随原生迁移下线（E2/#151 死类 wb-live-frame 已删）。 */
 
 .wb-table {
   width: 100%;
