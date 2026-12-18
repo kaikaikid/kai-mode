@@ -588,9 +588,11 @@ export function StructurePage() {
     ...scenesFull.map((scene) => ({key: `scene-${scene.name}`, kind: '场景正本', title: `${scene.display || scene.name}（${scene.name}）`, snippet: scene.when, haystack: [scene.name, scene.display, scene.call, scene.when, scene.task, ...scene.prefer].join(' '), run: () => jump('scenes')})),
   ];
   const globalKeyword = globalQuery.trim().toLowerCase();
-  const searchHits = globalKeyword
-    ? searchEntries.filter((entry) => entry.haystack.toLowerCase().includes(globalKeyword)).slice(0, 8)
+  // D1（#147）：计数用截断前总数，显示仍只取前 8 条，文案明示截断。
+  const allSearchHits = globalKeyword
+    ? searchEntries.filter((entry) => entry.haystack.toLowerCase().includes(globalKeyword))
     : [];
+  const searchHits = allSearchHits.slice(0, 8);
   const openPlugin = (plugin: (typeof DATA.pluginsDetail)[number]) => {
     const list = (DATA.skillsByPlugin as Record<string, {name: string; summary: string}[]>)[plugin.name] ?? [];
     setDetail({
@@ -627,6 +629,12 @@ export function StructurePage() {
           className="wb-filter-input"
           value={globalQuery}
           onChange={(event) => setGlobalQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && searchHits[0]) {
+              event.preventDefault();
+              searchHits[0].run();
+            }
+          }}
           placeholder="全页搜索：牧师、救火、gold、cast-route、runbook…"
           aria-label="全页搜索"
         />
@@ -640,7 +648,11 @@ export function StructurePage() {
                   <Text color="secondary">{hit.snippet}</Text>
                 </button>
               ))}
-              <Text color="secondary">共 {searchHits.length} 条结果，回车或点击直达。</Text>
+              <Text color="secondary">
+                {allSearchHits.length > searchHits.length
+                  ? `共 ${allSearchHits.length} 条结果（显示前 ${searchHits.length} 条），回车或点击直达。`
+                  : `共 ${allSearchHits.length} 条结果，回车或点击直达。`}
+              </Text>
             </VStack>
           ) : (
             <Text color="secondary">没有匹配项，换个词试试，比如“牧师”“救火”“gold”“借模型”。</Text>
