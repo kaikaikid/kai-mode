@@ -478,7 +478,6 @@ const GLOSSARY_ROWS: string[][] = [
 type Alignment = {
   head: string;
   digest: string;
-  at: string;
   red: number;
   checks: {name: string; status: string; detail: string}[];
 } | null;
@@ -566,15 +565,15 @@ export function StructurePage() {
   const packageLayout = ROUTE_DATA.packageLayout as {repoOnly: string[]; scaffoldKeys: string[]; hostPayloadKeys: string[]; adapters: string[]};
   const fleetCore = ROUTE_DATA.fleetCore as {consts: {key: string; label: string; value: string; src: string}[]; subcommands: string[]};
   const memoryLayers = ROUTE_DATA.memoryLayers as {layer: string; bank: string; include: string; exclude: string}[];
-  const sourceLedger = ROUTE_DATA.sourceLedger as {path: string; mtime: string; sha1: string}[];
+  const sourceLedger = ROUTE_DATA.sourceLedger as {path: string; sha1: string}[];
   const scenesFull = ROUTE_DATA.scenesFull as {name: string; display: string; call: string; when: string; prefer: string[]; task: string; after: string; absorbs: string; isDefault: boolean}[];
   const roleLayer = ROUTE_DATA.roleLayer as {protocolFiles: {name: string; chars: number; sha1: string}[]; roleInstructions: string[]; contracts: string[]; overrides: string[]};
   const presetsData = ROUTE_DATA.presets as {name: string; description: string; mode: string; roles: string; lead: string; tier: string; budget: string; permissions: string; posture: string; expires: string; skills: string}[];
   const alignmentText = !alignment
     ? '暂无记录（提交后由钩子生成 logs/sync-alignment.json）'
     : alignment.red
-      ? `有 ${alignment.red} 项未对齐：${alignment.checks.filter((check) => check.status === 'fail').map((check) => check.name).join('、') || '未知'}（head ${alignment.head}，${alignment.at}）`
-      : `已对齐 · head ${alignment.head} · 指纹 ${alignment.digest.slice(0, 12)}… · ${alignment.at}`;
+      ? `有 ${alignment.red} 项未对齐：${alignment.checks.filter((check) => check.status === 'fail').map((check) => check.name).join('、') || '未知'}（head ${alignment.head}）`
+      : `已对齐 · head ${alignment.head} · 指纹 ${alignment.digest.slice(0, 12)}…（本机对齐状态，只显内容项）`;
   const jumpToCard = (id: string) => {
     document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'center'});
     setHash(id);
@@ -826,7 +825,7 @@ export function StructurePage() {
             {label: '技能', value: `${DATA.skills} 条，按插件分组`},
             {label: '插件', value: `${DATA.plugins} 个`},
             {label: '导航', value: `${DATA.pages} 项`},
-            {label: '数据时间', value: `真源最后修改 ${DATA.generatedAt}；派活成员观测于 ${ROUTE_DATA.observedAt}`},
+            {label: '真源指纹', value: `内容哈希 ${DATA.sourceHash.slice(0, 12)}…（registry.json＋ui/pages.json＋install-profiles.json 内容哈希，内容不变则不变）；派活成员观测于 ${ROUTE_DATA.observedAt}`},
             {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ skills/cast-route/references/members.json'},
             {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
             {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执提交号、OpenBot 投影、生成数据与宿主落点面；状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
@@ -846,10 +845,10 @@ export function StructurePage() {
           ])}
         />
         <Text weight="semibold">源文件台账</Text>
-        <Text color="secondary">构建期现场读，sha1 取前 8 位用于核对变动；提交后的实时核验看上方「提交后对齐」行（真源指纹与回执）。</Text>
+        <Text color="secondary">构建期现场读内容指纹（sha1 前 8 位，只认内容、不认修改时间，touch 不改变指纹）；提交后的实时核验看上方「提交后对齐」行（真源指纹与回执）。</Text>
         <MiniTable
-          head={['源文件', '修改时间', 'sha1']}
-          rows={sourceLedger.map((row) => [row.path, row.mtime, row.sha1])}
+          head={['源文件', '内容指纹（sha1 前 8 位）']}
+          rows={sourceLedger.map((row) => [row.path, row.sha1])}
         />
         <button type="button" className="wb-link-btn" onClick={() => window.location.reload()}>重新读取最新状态</button>
       </Section>

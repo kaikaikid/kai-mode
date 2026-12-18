@@ -7,9 +7,9 @@
 //   - skills/<name>/SKILL.md（frontmatter 的 description/version/updated，活证据文案）
 //   - roles/scenes/*.md、roles/presets/*.json、roles/role-instructions/、roles/*.md 契约
 //   - manifests/package-layout.json（打包边界）、engine/coding/（fleet 常量与命令面）
-//   - roles/memory-bank-policy.md（记忆四层表）、关键源文件台账（mtime + sha1 前 8 位）
+//   - roles/memory-bank-policy.md（记忆四层表）、关键源文件台账（内容指纹 sha1 前 8 位，E1 起不含 mtime）
 // 不改任何正本，不写模型名，不引入密钥；源内容相同则字节相同，刷新守护不空发版。
-import {existsSync, readFileSync, readdirSync, writeFileSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -252,8 +252,8 @@ const memoryLayers = (() => {
   }
 })();
 
-// A8 源文件台账（mtime + sha1 前 8 位）；旧页浏览器端逐文件校验在统一页改为
-// 构建期台账 + 提交对齐行双口径（沙箱读不到本机文件，不做假校验按钮）。
+// A8 源文件台账（E1/#150 起只留内容指纹 sha1 前 8 位，去掉 mtime——touch 不改变指纹）；
+// 旧页浏览器端逐文件校验在统一页改为构建期台账 + 提交对齐行双口径（沙箱读不到本机文件，不做假校验按钮）。
 const LEDGER_FILES = [
   'registry.json', 'ui/pages.json',
   'manifests/install-profiles.json', 'manifests/capability-registry.json', 'manifests/package-layout.json',
@@ -264,18 +264,18 @@ const LEDGER_FILES = [
 ];
 const sourceLedger = LEDGER_FILES.filter((rel) => existsSync(join(kaiMode, rel))).map((rel) => ({
   path: rel,
-  mtime: statSync(join(kaiMode, rel)).mtime.toISOString().replace('T', ' ').slice(0, 19),
   sha1: sha1_8(rel),
 }));
 
 function readAlignment() {
   // 提交对齐状态是本机运行物（logs/ 不入仓）；读不到就给 null，页面显示「暂无记录」。
+  // E1（#150）：明确标为本机项——只取 head/digest/red/checks（内容项），不取 at 时间戳：
+  // 同一 head 重跑对齐只变 at、内容没变，不该让构建产物字节跟着变。
   try {
     const state = JSON.parse(readFileSync(join(kaiMode, 'logs', 'sync-alignment.json'), 'utf8'));
     return {
       head: state.head ?? '',
       digest: state.digest ?? '',
-      at: state.at ?? '',
       red: state.red ?? 0,
       checks: (state.checks ?? []).map((c) => ({name: c.name, status: c.status, detail: c.detail ?? ''})),
     };

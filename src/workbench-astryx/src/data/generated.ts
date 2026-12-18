@@ -1,7 +1,7 @@
 // 自动生成：node scripts/gen-data.mjs；不要手改。
 // 真源：registry.json（skills 86 / plugins 7）＋ ui/pages.json（13 个导航项）
 export const DATA = {
-  "generatedAt": "2026-12-17T13:03:26.370Z",
+  "sourceHash": "d084762bfb42655fd2e12be94c90a4b4748351e378226c7a956b61680e9c7199",
   "skills": 86,
   "plugins": 7,
   "tierCounts": {

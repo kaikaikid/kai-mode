@@ -2,7 +2,8 @@
 // 真源 -> src/data/generated.ts
 // 读 ../../registry.json（技能/插件/档位）与 ../../ui/pages.json（导航/挂载入口），
 // 生成页面只许引用这里的常量，不许手写数字。
-import {existsSync, readFileSync, writeFileSync, mkdirSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -56,15 +57,16 @@ const entries = (pages.entries ?? []).map((entry) => ({
   status: entry.status ?? null,
 }));
 
-// 不用当前时间：那会让每次构建都产生不同字节，刷新守护就会每轮都误判“有变化”而重发版。
-// 取两个真源的最后修改时间，源不变则产物字节不变。
-const sourceMtime = Math.max(
-  statSync(join(kaiMode, 'registry.json')).mtimeMs,
-  statSync(join(kaiMode, 'ui', 'pages.json')).mtimeMs,
-);
+// E1（#150）：产物版本源改内容哈希，不用文件 mtime、不用当前时间——
+// touch 真源（只改 mtime）不改变产物字节；内容真变了哈希才变，守护才发版。
+const sourceHash = createHash('sha256')
+  .update(readFileSync(join(kaiMode, 'registry.json')))
+  .update(readFileSync(join(kaiMode, 'ui', 'pages.json')))
+  .update(readFileSync(join(kaiMode, 'manifests', 'install-profiles.json')))
+  .digest('hex');
 
 const data = {
-  generatedAt: new Date(sourceMtime).toISOString(),
+  sourceHash,
   skills: skills.length,
   plugins: plugins.length,
   tierCounts,

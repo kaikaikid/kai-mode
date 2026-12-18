@@ -290,15 +290,14 @@
     }
   },
   "alignment": {
-    "head": "4060128",
-    "digest": "01071bf30eba0d571f3e4b63526f0add5a57aa0e6a4c7c827d78628dcf55f860",
-    "at": "2026-12-18T07:22:14.981870+00:00",
+    "head": "1561096",
+    "digest": "234b9cc6e7b9d28fbae60f1391f7349afcd7bb8baeeb4ed430c5a259fd1669ee",
     "red": 0,
     "checks": [
       {
         "name": "magpie-receipt",
         "status": "ok",
-        "detail": "commit=406012838404 skills=45"
+        "detail": "commit=1561096ccfc8 skills=80"
       },
       {
         "name": "openbot-agents",
@@ -733,88 +732,71 @@
   "sourceLedger": [
     {
       "path": "registry.json",
-      "mtime": "2026-12-17 13:03:26",
       "sha1": "3adc913f"
     },
     {
       "path": "ui/pages.json",
-      "mtime": "2026-12-16 01:32:40",
       "sha1": "bee7a77e"
     },
     {
       "path": "manifests/install-profiles.json",
-      "mtime": "2026-12-17 13:03:26",
       "sha1": "422c3268"
     },
     {
       "path": "manifests/capability-registry.json",
-      "mtime": "2026-12-18 06:28:49",
       "sha1": "1ff2ad72"
     },
     {
       "path": "manifests/package-layout.json",
-      "mtime": "2026-12-17 13:30:42",
       "sha1": "5498dda5"
     },
     {
       "path": "adapters/profiles.json",
-      "mtime": "2026-12-17 17:57:28",
       "sha1": "a274cdf1"
     },
     {
       "path": "adapters/role-person-ids.json",
-      "mtime": "2026-12-14 16:31:31",
       "sha1": "614ac297"
     },
     {
       "path": "skills/cast-route/references/members.json",
-      "mtime": "2026-12-11 03:31:59",
       "sha1": "73ecb95d"
     },
     {
       "path": "skills/warrior/SKILL.md",
-      "mtime": "2026-12-18 02:36:58",
       "sha1": "859416d5"
     },
     {
       "path": "skills/druid/SKILL.md",
-      "mtime": "2026-12-18 02:36:47",
       "sha1": "1eeba867"
     },
     {
       "path": "skills/hunter/SKILL.md",
-      "mtime": "2026-12-18 02:36:59",
       "sha1": "4964b3b7"
     },
     {
       "path": "skills/paladin/SKILL.md",
-      "mtime": "2026-12-18 02:36:59",
       "sha1": "8a7c90aa"
     },
     {
       "path": "skills/priest/SKILL.md",
-      "mtime": "2026-12-18 02:36:59",
       "sha1": "100fb089"
     },
     {
       "path": "skills/gold/SKILL.md",
-      "mtime": "2026-12-18 07:20:51",
       "sha1": "270ee23f"
     },
     {
       "path": "skills/staff/SKILL.md",
-      "mtime": "2026-12-18 02:36:46",
       "sha1": "d6f41655"
     },
     {
       "path": "roles/memory-bank-policy.md",
-      "mtime": "2026-12-11 09:56:05",
       "sha1": "03d84709"
     },
     {
       "path": "scripts/downstream-sync.py",
-      "mtime": "2026-12-18 06:36:19",
-      "sha1": "837bda16"
+      "sha1": "520019cb"
     }
   ]
 }
