@@ -62,6 +62,8 @@
   --wb-sp-16: 64px;
   --wb-gutter-page: clamp(24px, 4vw, 64px);
   --wb-container: 75rem;
+  /* D2（#148）：表格窄屏最小宽度——容器内横滚、列宽可读（7 列场景表在 390px 视口适用） */
+  --wb-table-min: 560px;
 
   /* 兼容旧引用 */
   --wb-mint: var(--wb-card);
@@ -526,6 +528,8 @@ body {
 
 .wb-table {
   width: 100%;
+  /* D2：窄屏不压扁列——表格保持最小宽度，横滚发生在 .wb-table-wrap 容器内。 */
+  min-width: var(--wb-table-min);
   border-collapse: collapse;
   font-size: var(--wb-fs-meta);
 }

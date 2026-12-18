@@ -196,8 +196,8 @@ export function MiniTable({head, rows}: {head: string[]; rows: ReactNode[][]}) {
       <table className="wb-table">
         <thead>
           <tr>
-            {head.map((cell) => (
-              <th key={cell}>{cell}</th>
+            {head.map((cell, cellIndex) => (
+              <th key={cellIndex}>{cell}</th>
             ))}
           </tr>
         </thead>
