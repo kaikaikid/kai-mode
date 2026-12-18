@@ -2,7 +2,7 @@
 // refresh-watch.mjs —— 双进程刷新守护。
 // 父进程（watchdog）：常驻，盯 refresh-watch.lock / refresh-watch.heartbeat，死了就 detached 拉起 worker。
 // worker（-worker）：30 分钟兜底 + fs.watch 真源热监听，变更约 1.5 秒后重建，哈希不变跳过发布。
-// 状态写 src/data/daemon-status.json 供工作台页面显示。
+// 状态写 src/data/daemon-status.json 供工作台页面显示（A1/#139：状态无变化不重写、不进构建哈希）。
 // 控制文件：refresh-watch.pause 存在即暂停；refresh-watch.log 记日志。
 import {execFileSync, spawn} from 'node:child_process';
 import {existsSync, appendFileSync, openSync, readFileSync, writeFileSync, unlinkSync, watch} from 'node:fs';
@@ -89,27 +89,43 @@ function readHeartbeat() {
 }
 
 function writeDaemonStatus(aliveFlag, pid, note = '') {
+  // A1（#139）：守护状态是运行时状态，不进构建哈希。状态无变化时不重写文件、
+  // checkAt 保持上次状态变化时刻——否则 watchdog 每 20 秒写新时间戳，下一轮
+  // tick 构建产物字节必变，哈希永远对不上，无源变化也会空发版。
+  // 新鲜度口径：页面显示的 checkAt = 守护状态最后一次变化时刻（启停/状态变化），
+  // 不是最后一轮巡检时刻；alive/pid 只在启停时变化，所以显示值不会过期撒谎。
+  let build = {};
   try {
-    const build = JSON.parse(readFileSync(state, 'utf8'));
-    writeFileSync(
-      daemonStatus,
-      JSON.stringify(
-        {
-          alive: aliveFlag,
-          pid: pid ?? null,
-          lastHash: build.hash ?? '',
-          lastBuiltAt: build.at ?? '',
-          watched: WATCH_FILES,
-          checkAt: new Date().toISOString(),
-          note,
-        },
-        null,
-        2,
-      ) + '\n',
-      'utf8',
-    );
+    build = JSON.parse(readFileSync(state, 'utf8'));
   } catch {
-    writeFileSync(daemonStatus, JSON.stringify({alive: aliveFlag, pid: pid ?? null, watched: WATCH_FILES, checkAt: new Date().toISOString(), note}, null, 2) + '\n', 'utf8');
+    build = {};
+  }
+  const next = {
+    alive: aliveFlag,
+    pid: pid ?? null,
+    lastHash: build.hash ?? '',
+    lastBuiltAt: build.at ?? '',
+    watched: WATCH_FILES,
+    checkAt: new Date().toISOString(),
+    note,
+  };
+  try {
+    const prev = JSON.parse(readFileSync(daemonStatus, 'utf8'));
+    const same =
+      prev.alive === next.alive &&
+      prev.pid === next.pid &&
+      (prev.lastHash ?? '') === next.lastHash &&
+      (prev.lastBuiltAt ?? '') === next.lastBuiltAt &&
+      prev.note === next.note;
+    if (same && prev.checkAt) return;
+    // 状态确实变了：checkAt 用当前时刻（next 已是 now），下面的写盘自然更新新鲜度。
+  } catch {
+    // 旧文件缺失/损坏：按新状态写一份（checkAt 用当前时刻）。
+  }
+  try {
+    writeFileSync(daemonStatus, JSON.stringify(next, null, 2) + '\n', 'utf8');
+  } catch {
+    // 状态文件写失败不影响守护主流程，下一次状态变化会重试。
   }
 }
 

@@ -819,7 +819,7 @@ export function StructurePage() {
             {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
             {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执提交号、OpenBot 投影、生成数据与宿主落点面；状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
             {label: '提交后对齐', value: alignmentText},
-            {label: '守护状态', value: `刷新守护 ${DAEMON.alive ? '在跑' : '未运行'}（pid ${DAEMON.pid ?? '-'}，检查于 ${DAEMON.checkAt ?? '-'}）`},
+            {label: '守护状态', value: `刷新守护 ${DAEMON.alive ? '在跑' : '未运行'}（pid ${DAEMON.pid ?? '-'}，状态更新于 ${DAEMON.checkAt ?? '-'}；守护状态是运行时状态、状态无变化时不改时间戳，这个时间是该状态的生效时刻）`},
           ]}
         />
         <MiniTable
