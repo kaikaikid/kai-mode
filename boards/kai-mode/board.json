@@ -4,43 +4,230 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-18T01:25:49+08:00",
- "run_id": "20261217T172547Z",
+ "generated_at": "2026-12-18T10:28:19+08:00",
+ "run_id": "20261218T022816Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
-  "total": 60,
-  "open": 32,
+  "total": 75,
+  "open": 47,
   "by_stage": {
    "assigned": 1,
    "closed": 28,
-   "queued": 30,
-   "ready": 1
+   "queued": 28,
+   "ready": 18
   },
   "in_flight": 0,
   "to_ship": 0,
-  "ready": 1,
-  "queued": 30,
+  "ready": 18,
+  "queued": 28,
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
   "closed": 28,
-  "open_with_face": 3,
+  "open_with_face": 18,
   "open_no_face": 29,
   "closed_today": 0,
   "planned": 1,
-  "ready_plus_queued": 31
+  "ready_plus_queued": 46
  },
  "flights": [
   {
-   "ticket": "#68",
-   "title": "全量门禁复跑后 push origin/main（29 笔本地提交）",
+   "ticket": "#79",
+   "title": "[大脑升级 A0] ADR-0072：pstack 方法吸收与提示词收缩",
    "stage": "ready",
    "stage_label": "可领",
    "next_label": "可领 · 等认领",
-   "owner": "",
+   "owner": "engineer",
    "why": "标签：可领",
-   "updated_at": "2026-12-17T01:07:56Z",
+   "updated_at": "2026-12-18T02:27:01Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#94",
+   "title": "[大脑升级 C1] 五域剧本接线：按方法指针补五域，不新增主控",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:26:40Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#82",
+   "title": "[大脑升级 A1] principles：常驻只加三条一行判据，工程原则进 references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:26:21Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#80",
+   "title": "[大脑升级 A0b] 基线三指标：提问数、返工轮数、单任务输入 token",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "researcher",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:25:58Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#81",
+   "title": "[大脑升级 A0c] 票务同步：issue 与本地看板同步开票/更新/关票",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:24:12Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#78",
+   "title": "[大脑升级 B1] 新增 correct 技能：重复纠正转门禁",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:21:21Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#95",
+   "title": "[大脑升级 B1r] correct 去重：并入 gold/change-completeness 唯一家（撤销新技能）",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:21:08Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#93",
+   "title": "[大脑升级 B4] perf-playbooks：写进 hunter/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:12:40Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#92",
+   "title": "[大脑升级 B3] decision-trail：写进 staff/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:12:25Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#91",
+   "title": "[大脑升级 B2] benchmark-checklist：写进 warrior/references",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:12:04Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#90",
+   "title": "[大脑升级 A9] sharpen：加「借邻近领域术语」一行",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:11:33Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#89",
+   "title": "[大脑升级 A8] druid：设计验收引用真实界面/产物对照",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "designer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:10:58Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#88",
+   "title": "[大脑升级 A7] hunter：安全暂停与工作树安全清理指针",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:10:38Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#87",
+   "title": "[大脑升级 A6] verification-skill 模板：功能图、实跑证据、维护环",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:10:14Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#86",
+   "title": "[大脑升级 A5] staff：多阶段规划表＋续跑不重做＋决策账本指针",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:09:59Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#85",
+   "title": "[大脑升级 A4] cast-route：按需借兵，不默认赛马",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:09:37Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#84",
+   "title": "[大脑升级 A3] gold/fleet：验收前数字先解释限制条件",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:09:21Z",
+   "milestone": ""
+  },
+  {
+   "ticket": "#83",
+   "title": "[大脑升级 A2] harness-audit：轻量评测门（预注册断言＋可机检事实）",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "engineer",
+   "why": "标签：可领",
+   "updated_at": "2026-12-18T02:09:03Z",
    "milestone": ""
   }
  ],
@@ -58,8 +245,8 @@
  ],
  "trend": [
   {
-   "run_id": "20261217T155416Z",
-   "at": "2026-12-17T23:54:19+08:00",
+   "run_id": "20261217T202415Z",
+   "at": "2026-12-18T04:24:17+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -97,8 +284,8 @@
    }
   },
   {
-   "run_id": "20261217T155943Z",
-   "at": "2026-12-17T23:59:45+08:00",
+   "run_id": "20261217T212415Z",
+   "at": "2026-12-18T05:24:17+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -136,8 +323,8 @@
    }
   },
   {
-   "run_id": "20261217T164737Z",
-   "at": "2026-12-18T00:47:40+08:00",
+   "run_id": "20261217T222415Z",
+   "at": "2026-12-18T06:24:17+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -175,8 +362,8 @@
    }
   },
   {
-   "run_id": "20261217T164756Z",
-   "at": "2026-12-18T00:48:00+08:00",
+   "run_id": "20261217T232415Z",
+   "at": "2026-12-18T07:24:17+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -214,8 +401,8 @@
    }
   },
   {
-   "run_id": "20261217T164812Z",
-   "at": "2026-12-18T00:48:14+08:00",
+   "run_id": "20261218T002415Z",
+   "at": "2026-12-18T08:24:17+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -253,8 +440,8 @@
    }
   },
   {
-   "run_id": "20261217T165141Z",
-   "at": "2026-12-18T00:51:43+08:00",
+   "run_id": "20261218T012415Z",
+   "at": "2026-12-18T09:24:19+08:00",
    "kpi": {
     "total": 60,
     "open": 32,
@@ -292,30 +479,29 @@
    }
   },
   {
-   "run_id": "20261217T170022Z",
-   "at": "2026-12-18T01:00:24+08:00",
+   "run_id": "20261218T020301Z",
+   "at": "2026-12-18T10:03:03+08:00",
    "kpi": {
-    "total": 60,
-    "open": 32,
+    "total": 57,
+    "open": 29,
     "in_flight": 0,
     "to_ship": 0,
-    "ready": 1,
-    "queued": 30,
+    "ready": 0,
+    "queued": 28,
     "hold": 0,
     "stale": 0,
     "unresolved": 0,
     "closed": 28,
-    "open_with_face": 3,
+    "open_with_face": 0,
     "open_no_face": 29,
     "closed_today": 0,
     "planned": 1,
-    "ready_plus_queued": 31
+    "ready_plus_queued": 28
    },
    "by_stage": {
     "assigned": 1,
     "closed": 28,
-    "queued": 30,
-    "ready": 1
+    "queued": 28
    },
    "degraded": [
     "ship-queue",
@@ -331,30 +517,30 @@
    }
   },
   {
-   "run_id": "20261217T172547Z",
-   "at": "2026-12-18T01:25:49+08:00",
+   "run_id": "20261218T022816Z",
+   "at": "2026-12-18T10:28:19+08:00",
    "kpi": {
-    "total": 60,
-    "open": 32,
+    "total": 75,
+    "open": 47,
     "in_flight": 0,
     "to_ship": 0,
-    "ready": 1,
-    "queued": 30,
+    "ready": 18,
+    "queued": 28,
     "hold": 0,
     "stale": 0,
     "unresolved": 0,
     "closed": 28,
-    "open_with_face": 3,
+    "open_with_face": 18,
     "open_no_face": 29,
     "closed_today": 0,
     "planned": 1,
-    "ready_plus_queued": 31
+    "ready_plus_queued": 46
    },
    "by_stage": {
     "assigned": 1,
     "closed": 28,
-    "queued": 30,
-    "ready": 1
+    "queued": 28,
+    "ready": 18
    },
    "degraded": [
     "ship-queue",
@@ -382,8 +568,8 @@
  "sources": {
   "cards": {
    "status": "ok",
-   "rows": 56,
-   "detail": "56 张卡片（1 张读不动已跳过）"
+   "rows": 74,
+   "detail": "74 张卡片（1 张读不动已跳过）"
   },
   "coding": {
    "status": "ok",
@@ -407,8 +593,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 3,
-   "detail": "3 张票"
+   "rows": 18,
+   "detail": "18 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -580,7 +766,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 20210,
+    "age_min": 20752,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -594,96 +780,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-17T21:17:20+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-17T21:54:17+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-17T22:15:13+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-17T22:54:17+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-17T23:54:19+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-17T23:59:45+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-18T00:47:40+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-18T00:48:00+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-18T00:48:14+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
-   {
-    "at": "2026-12-18T00:51:43+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-18T01:00:24+08:00",
     "runs": 1,
@@ -701,6 +797,96 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-18T02:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T03:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T04:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T05:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T06:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T07:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T08:24:17+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T09:24:19+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T10:03:03+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-18T10:28:19+08:00",
+    "runs": 1,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -708,15 +894,15 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 60,
+   "total": 75,
    "done": 28
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 1,
-  "flights_included": 1,
+  "flights_total": 18,
+  "flights_included": 18,
   "flights_truncated": false,
-  "open_total": 32
+  "open_total": 47
  }
 }
