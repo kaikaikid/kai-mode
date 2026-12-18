@@ -10,6 +10,8 @@ import {DATA} from '../data/generated';
 import DAEMON from '../data/daemon-status.json';
 import ROUTE_DATA from '../data/structure-data.json';
 import {Figure, KeyValue, MiniTable, PageHeader, Section, Steps} from '../ui/blocks';
+import {Link} from '@astryxdesign/core/Link';
+import {useLiveBoard} from '../liveBoard';
 
 const FONT = 'var(--wb-font-sans)';
 const MONO = 'var(--wb-font-mono)';
@@ -433,6 +435,36 @@ export function StructurePage() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [globalQuery, setGlobalQuery] = useState('');
   const [activeSection, setActiveSection] = useState('glossary');
+  // S3（#155）记录块实时状态：看板走既有 useLiveBoard 数据链（8892 活数据/快照兜底），
+  // 记忆读本机 8891 /api/status；数字全部来自响应，不手写。
+  const board = useLiveBoard();
+  const [memoryText, setMemoryText] = useState('正在取记忆服务状态…');
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    fetch('http://127.0.0.1:8891/api/status', {cache: 'no-store', signal: ctrl.signal})
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<{services?: {name?: string; port?: number; up?: boolean}[]}>;
+      })
+      .then((data) => {
+        const services = Array.isArray(data?.services) ? data.services : [];
+        if (!services.length) {
+          setMemoryText('8891 已响应，但状态里没有服务清单');
+          return;
+        }
+        const up = services.filter((s) => s?.up).length;
+        setMemoryText(`${up}/${services.length} 个服务在跑（${services.map((s) => `${s.name ?? '?'}：${s.up ? '在跑' : '停'} ${s.port ?? '?'}`).join(' · ')}）`);
+      })
+      .catch((error: unknown) => {
+        setMemoryText(`未取到（8891 未在跑或跨源受限：${error instanceof Error ? error.message : '请求失败'}）`);
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, []);
   const openerRef = useRef<HTMLElement | null>(null);
   const alignment = (ROUTE_DATA as {alignment?: Alignment}).alignment ?? null;
   const open = (item: Detail, opener?: HTMLElement | null) => {
@@ -769,6 +801,26 @@ export function StructurePage() {
           head={['层', 'bank_id', '收什么', '不收什么']}
           rows={memoryLayers.map((layer) => [layer.layer, layer.bank, layer.include, layer.exclude])}
         />
+        {/* S3（#155）：记录块实时状态入口——数字走既有数据链（看板 8892、记忆 8891），不手写；取不到如实注明回退口径。 */}
+        <KeyValue
+          rows={[
+            {
+              label: '看板实时状态',
+              value:
+                board.origin === 'runtime'
+                  ? `总卡 ${board.live.total} · 在办 ${board.live.openTotal} · 已收尾 ${board.live.closedTotal}（8892 运行时活数据）`
+                  : `构建快照兜底：总卡 ${board.live.total} · 在办 ${board.live.openTotal} · 已收尾 ${board.live.closedTotal}${board.error ? `（8892 取不到：${board.error}）` : ''}`,
+            },
+            {label: '记忆服务状态', value: memoryText},
+          ]}
+        />
+        <Text type="supporting">
+          入口：
+          <Link href="#page-board">看板与中控页</Link>
+          {' · '}
+          <Link href="#page-console">记忆页</Link>
+          。实时状态只反映本机服务当下读数；服务没在跑时这里会写明取不到，不编造数字。
+        </Text>
       </Section>
 
       <Section title="打包边界与宿主适配" description="清单正本在 manifests/package-layout.json，构建期现场读。" id="structure-package">
