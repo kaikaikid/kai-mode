@@ -1,15 +1,16 @@
 // 中控台：看板服务的健康、数据来源与接口入口（原生摘要，不套旧页面）。
+// 数字类内容（总数、阶段计数、降级提示）已在上方看板段出现，本段只留服务侧独有信息，避免同页重复。
 import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
-import {useLiveBoard} from '../liveBoard';
-import {KeyValue, MiniTable, Note, PageTitle, Section} from '../ui/blocks';
+import type {LiveBoardState} from '../liveBoard';
+import {KeyValue, PageTitle, Section} from '../ui/blocks';
 
 const CONSOLE = 'http://127.0.0.1:8892';
 const LEGACY = 'gbmaawfxm2sxyp4azf353a6u6u';
 
-export function ControlCenterPage({embedded = false}: {embedded?: boolean} = {}) {
-  const {live, origin, error} = useLiveBoard();
+export function ControlCenterPage({embedded = false, board}: {embedded?: boolean; board: LiveBoardState}) {
+  const {live, origin, error} = board;
   return (
     <VStack gap={6}>
       <PageTitle
@@ -19,28 +20,13 @@ export function ControlCenterPage({embedded = false}: {embedded?: boolean} = {})
         embedded={embedded}
       />
 
-      {live.degraded && (
-        <Note status="warning" title="有一项数据源降级">
-          {live.degraded}
-        </Note>
-      )}
-
-      <Section title="读数">
+      <Section title="服务状态">
         <KeyValue
           rows={[
-            {label: '总卡 / 在办 / 已收尾', value: `${live.total} / ${live.openTotal} / ${live.closedTotal}`},
             {label: '数据口径', value: origin === 'runtime' ? '运行时活数据（8892 /api/board）' : `构建快照兜底${error ? '（' + error + '）' : ''}`},
             {label: '看板库', value: live.source || '不可用'},
             {label: '板配置', value: live.configSource || '不可用'},
-            {label: '阶段', value: live.lanes.map((lane) => `${lane.label} ${lane.count}`).join(' · ') || '无'},
           ]}
-        />
-      </Section>
-
-      <Section title="阶段明细">
-        <MiniTable
-          head={['阶段', '数量', '键']}
-          rows={live.lanes.map((lane) => [lane.label, String(lane.count), lane.key])}
         />
       </Section>
 

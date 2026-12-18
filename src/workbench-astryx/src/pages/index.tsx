@@ -21,6 +21,7 @@ import {OthersPage} from './others';
 import {MemoryConsolePage} from './memory';
 import {BoardPage} from './board';
 import {ControlCenterPage} from './control';
+import {useLiveBoard} from '../liveBoard';
 
 function Placeholder({title, note}: {title: string; note: string}) {
   return (
@@ -126,11 +127,13 @@ function SkillsPluginsPage() {
 }
 
 function BoardControlPage() {
+  // 一次取数、两段共用：看板段点刷新时下方服务状态同步更新，不再各取各的、对不上。
+  const board = useLiveBoard();
   return (
     <VStack gap={10}>
       <PageHeader title="看板与中控" lede="票的阶段和负责人，加上看板服务的健康、数据来源与接口入口。" meta="合并自 看板 + 中控台（2026-12-17）" />
-      <BoardPage embedded />
-      <ControlCenterPage embedded />
+      <BoardPage embedded board={board} />
+      <ControlCenterPage embedded board={board} />
     </VStack>
   );
 }

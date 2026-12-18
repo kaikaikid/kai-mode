@@ -446,12 +446,12 @@ function BorrowFigure() {
 const QUICK_NAV: [string, string][] = [
   ['术语', 'glossary'],
   ['地图', 'map'],
-  ['角色域', 'domains'],
+  ['职业域', 'domains'],
   ['情景', 'scenarios'],
   ['流程', 'flow'],
   ['分层', 'layers'],
   ['路由', 'routes'],
-  ['角色', 'roles'],
+  ['在岗角色', 'roles'],
   ['正本', 'sources'],
 ];
 

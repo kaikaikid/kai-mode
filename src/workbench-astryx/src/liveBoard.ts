@@ -15,11 +15,14 @@ export interface LiveBoard {
 }
 
 function compactCard(card: any): LiveCard {
+  // off_lanes 的卡是 ISO 时间（2026-12-18T06:25:24Z），主线卡是 "2026-12-16 15:41"，统一成后者展示。
+  const rawUpdated: string = card.updated_at ?? '';
+  const updated = rawUpdated.includes('T') ? rawUpdated.slice(0, 16).replace('T', ' ') : rawUpdated;
   return {
     uid: card.uid ?? '', no: card.no ?? '', title: card.title ?? '', owner: card.owner ?? '',
     persona: card.persona ?? '', milestone: card.milestone ?? '',
     labels: Array.isArray(card.labels) ? card.labels.join(',') : card.labels ?? '',
-    stage: card.stage_label ?? '', updated: card.updated_at ?? '',
+    stage: card.stage_label ?? '', updated,
     url: card.url ?? '', why: card.why ?? '', open: !!card.open,
   };
 }
@@ -43,7 +46,13 @@ export function compactBoard(payload: any): LiveBoard {
 }
 
 export type LiveOrigin = 'runtime' | 'snapshot';
-export function useLiveBoard(): {live: LiveBoard; origin: LiveOrigin; error: string; refetch: () => void} {
+export interface LiveBoardState {
+  live: LiveBoard;
+  origin: LiveOrigin;
+  error: string;
+  refetch: () => void;
+}
+export function useLiveBoard(): LiveBoardState {
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<{live: LiveBoard; origin: LiveOrigin; error: string}>({
     live: snapshot as LiveBoard, origin: 'snapshot', error: '',
