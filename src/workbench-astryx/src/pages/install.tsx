@@ -53,7 +53,7 @@ export function InstallPage() {
       <Section title="装完你会得到什么">
         <KeyValue
           rows={[
-            {label: '技能', value: '宿主里能看到这套技能；用 /kai-mode、/ground-crew 这类口令就能叫出来。'},
+            {label: '技能', value: '宿主里能看到这套技能；装机入口是 set-kai-mode 技能（命令 /set-kai-mode，真源 core/commands/set-kai-mode.md），域壳等其余命令以核心命令清单为准。'},
             {label: '项目骨架', value: '项目里多出 .ai/kai-mode.project.json、handoff 八个槽、GLOSSARY.md 和一个空的 docs/adr/。'},
             {label: '一张回执', value: '写清楚装了什么、缺什么、定时器有没有装。缺件不会静默消失。'},
           ]}
@@ -63,8 +63,8 @@ export function InstallPage() {
       <Section title="两个档位">
         <KeyValue
           rows={[
-            {label: `core（${DATA.installProfiles.core ?? '?'} 件）`, value: '最小闭环：入口、安装、协议、核心域壳、交接。第一次用，先跑通。'},
-            {label: `full（${DATA.installProfiles.full ?? '?'} 件）`, value: 'core 加原则合集、想法池、事故与运维、创作与评审技能、看板、DNA 飞轮等。确认要长期用再装。'},
+            {label: `core（${DATA.installProfiles.core ?? '?'} 件）`, value: '最小闭环：侍从长入口、安装、执行内核。第一次用，先跑通。'},
+            {label: `full（${DATA.installProfiles.full ?? '?'} 件）`, value: `当前全部自动件 ${DATA.installProfiles.full ?? '?'} 件（含 core 与通用工程技能，数字取 manifests/install-profiles.json）。确认要长期用再装。`},
             {label: '手动', value: 'harness-audit 语义体检，不进自动档；发版前或月度体检时单独装。'},
           ]}
         />

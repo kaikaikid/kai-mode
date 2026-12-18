@@ -43,7 +43,7 @@ export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
 
       <Section title="怎么开始">
         <CodeSample code="我想做一本给 6 岁孩子看的绘本，三个月，先立项。" />
-        <Text>或者直接 /producer。企划会从 G0 开始问，问完给你一份 brief。</Text>
+        <Text>或者直接点名 producer 技能（企划）。它会从 G0 开始问，问完给你一份 brief。</Text>
       </Section>
 
       <Section title="跨部门只走接口卡">
@@ -61,8 +61,8 @@ export function StudioPage({embedded = false}: {embedded?: boolean} = {}) {
         <Faq question="终审上下文">
           <Text>终审必须另起新上下文；起不了就登记 no-new-context，不许记「已审」。这和旧体系的「审查独立」是同一条判据。</Text>
         </Faq>
-        <Faq question="命令">
-          <Text>/producer /writer /artist /director /review /marketing</Text>
+        <Faq question="调用方式">
+          <Text>创作技能按名调用，没有同名斜杠命令：producer（企划）、lead-writer（主笔）、lead-artist（主美）、director（导演）、final-review（独立终审）、marketing（宣发）。真源是 studio 技能集里各技能的 SKILL.md。</Text>
         </Faq>
       </Section>
     </VStack>

@@ -18,14 +18,14 @@ export function ProgressPage({embedded = false}: {embedded?: boolean} = {}) {
           rows={[
             {label: 'Issue', value: '每张票的评论里写：开工、施工完成、审查完成、待发货、卡点。这是唯一事实源。'},
             {label: 'run 状态', value: 'fleet status 列出每个 run 的阶段、任务、槽位与 worktree；状态只由 fleet 写，AI 不手改。旧名 coding 仍作兼容别名。'},
-            {label: '看板', value: 'fleet status --html 把 run、Issue 与交接汇总成一页；列就是阶段，另有待发货与阻塞。'},
+            {label: '看板（两件产物别混）', value: 'fleet status --html 是执行内核的 run 状态页：把 run、Issue 与交接汇总成一页（列就是阶段，另有待发货与阻塞）。board 技能看板是另一件产物：按板配置读源、落 board.db，出 board.json 与 index.html。本页进度以 Issue 为准，看板只是把状态画出来。'},
           ]}
         />
       </Section>
 
       <Section title="想直接问一句">
         <CodeSample code="看现在施工中什么。" />
-        <Text>或者用口令 /任务看板。它会读看板数据，告诉你哪些施工中、哪些待发货、哪里卡住。</Text>
+        <Text>直接说这句话即可（这是自然语言入口，不是斜杠命令）。它会读看板数据，告诉你哪些施工中、哪些待发货、哪里卡住。</Text>
       </Section>
 
       <Section title="「待发货」是什么意思">
@@ -51,7 +51,7 @@ export function ProgressPage({embedded = false}: {embedded?: boolean} = {}) {
           <Text>{"<output.root>/<板名>/：board.db、board.json（AI 只读，≤25KB）、index.html（人读）。展示层只读各源，不改票面、不改 run 状态、不写回卡片。"}</Text>
         </Faq>
         <Faq question="怎么加一个源">
-          <Text>模块依赖是单向的：db / stage / sources / collect / render / config；在 sources/ 放一个模块并在 REGISTRY 加一行。技能正本 board/skills/board/SKILL.md；命令 /refresh。</Text>
+          <Text>模块依赖是单向的：db / stage / sources / collect / render / config；在 sources/ 放一个模块并在 REGISTRY 加一行。技能正本 skills/board/SKILL.md，命令 /看板；刷新用其 scripts/refresh.py，工作台页面的刷新按钮走看板服务 /api/refresh。</Text>
         </Faq>
       </Section>
     </VStack>
