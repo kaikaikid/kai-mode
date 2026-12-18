@@ -60,17 +60,25 @@ console.log('[3/4] 发布到 magpie');
 const label = `auto | ${builtAt.slice(0, 16).replace('T', ' ')} | commit ${source}`;
 
 // --- A2（#140）回读严格校验工具：禁止「回读非空即成功」。 ---
-// MCP 走 SSE：逐行取 data: 的 JSON，挖 result.content[].text；挖不到就用原文兜底。
+// MCP 两种回包形态都认：hub 直连回纯 JSON（Accept 含 application/json 时），
+// 经网关/代理时回 SSE（逐行 data:）。先按纯 JSON 挖，挖不到再按 SSE 逐行挖。
+function extractTexts(msg) {
+  const content = msg?.result?.content;
+  if (!Array.isArray(content)) return [];
+  return content.filter((i) => typeof i?.text === 'string').map((i) => i.text);
+}
 function rpcText(raw) {
+  try {
+    const joined = extractTexts(JSON.parse(raw)).join('\n');
+    if (joined) return joined;
+  } catch {
+    // 不是纯 JSON，走 SSE 分支。
+  }
   const texts = [];
   for (const line of String(raw).split(/\r?\n/)) {
     if (!line.startsWith('data:')) continue;
     try {
-      const msg = JSON.parse(line.slice(5).trim());
-      const content = msg?.result?.content;
-      if (Array.isArray(content)) {
-        for (const item of content) if (typeof item?.text === 'string') texts.push(item.text);
-      }
+      texts.push(...extractTexts(JSON.parse(line.slice(5).trim())));
     } catch {
       // 非 JSON 的 data 行忽略。
     }
