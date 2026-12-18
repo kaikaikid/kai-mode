@@ -9,7 +9,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {DATA} from '../data/generated';
 import DAEMON from '../data/daemon-status.json';
 import ROUTE_DATA from '../data/structure-data.json';
-import {Figure, KeyValue, MiniTable, PageHeader, Section} from '../ui/blocks';
+import {Figure, KeyValue, MiniTable, PageHeader, Section, Steps} from '../ui/blocks';
 
 const FONT = 'var(--wb-font-sans)';
 const MONO = 'var(--wb-font-mono)';
@@ -108,80 +108,6 @@ const domains: Detail[] = withEvidence([
   },
 ]);
 
-const scenarios: Detail[] = withEvidence([
-  {
-    id: 'code',
-    eyebrow: '情景 · 写代码',
-    title: '「帮我修这个 bug」',
-    lead: '默认走通用工程流程判断，再交战士施工。',
-    what: '一句话先做理解校验；简单任务直接开票，方向未定先由参谋部拷问再开票。票写清目标、逐条可机检的验收标准、允许改动、禁止改动、验证命令、依赖与红线。开团停在验收门，速推在预授权满足时自动发货。',
-    when: ['修 bug、实现功能、重构、加测试', '跨模块或动数据权限', '已有票要断点续跑'],
-    skills: ['通用工程流程（判断与开票）', '参谋部（大活规划）', '战士（施工）', '执行内核：开团 / 速推（执行）'],
-    not: ['不替用户做产品取舍', '施工子会话不推送、不合并', '红线命中只停当前运行实例并问人'],
-    output: '票 + 运行实例 + 独立审查判词 + 合并推送与关票（发货后）。',
-    canon: 'skills/gold/SKILL.md §1–§7',
-  },
-  {
-    id: 'design',
-    eyebrow: '情景 · 创作与评审',
-    title: '「画一张、写一段、出个原型」',
-    lead: '德鲁伊按产物形态切换创作与评审技能。',
-    what: '先判断产物是文字、视觉、成片还是可点原型，再点对应技能；要评审用设计评审，要交开发用交付规格，要合规用无障碍技能。观感取舍归团长。',
-    when: ['文案、视觉、分镜、原型', '界面评审、交付规格', '无障碍、安全审查、宣发'],
-    skills: ['文字写作 / 视觉成稿 / 分镜成片', '可选原型', '设计评审 / 交付规格', '无障碍 / 安全审查 / 物料投放'],
-    not: ['不写业务代码', '不自己判 accept', '新建 React 页面才用 astryx-ui'],
-    output: '稿面产物 + 证据 + 终审判词。',
-    canon: 'skills/druid/SKILL.md',
-  },
-  {
-    id: 'incident',
-    eyebrow: '情景 · 救火',
-    title: '「线上出事了」',
-    lead: '猎人先止损，不猜根因。',
-    what: '先分级、划影响面、记录止损动作和时间线；证据不足写未定位。事故中不改产品代码，修复走正常票。例行巡检给三行结论：结论、证据、下一步。',
-    when: ['线上异常、告警、回滚', '巡检读数', '重复操作固化为手册'],
-    skills: ['incident-response', 'runbook', 'dna-flywheel'],
-    not: ['不猜根因', '不接监控就不编造指标', '事故中不改产品代码'],
-    output: '恢复与时间线 / 巡检读数 / runbook / 后续票。',
-    canon: 'skills/hunter/SKILL.md · skills/incident-response/SKILL.md',
-  },
-  {
-    id: 'govern',
-    eyebrow: '情景 · 治理体检与执行',
-    title: '「看看规矩有没有重复」',
-    lead: '圣骑士出诊断，团长签字，牧师才动手。',
-    what: '先由圣骑士盘技能、插件、ADR、协议的质量重叠与过期引用，出评分卡与候选处方；团长在处方上签字后，牧师按方清理残留、改配置、同步登记，跑门禁复查并留病历。诊断和执行不许合体。',
-    when: ['体检、审计、收敛、对账、查重', '术语统一、文本债务、文档瘦身', '已签字的删除、改名、registry 同步、死指针清理'],
-    skills: ['圣骑士（诊断与候选处方）', '团长签字', '牧师（照方执行与病历）', '独立终审 / 门禁复查'],
-    not: ['圣骑士不删正文、不改正本、不替团长签字', '牧师不自己诊断、不超范围、不给自己判通过', '没有签字与留样就不动手'],
-    output: '圣骑士出评分卡与处方；牧师出可回滚改动、逐条病历、复查结果。',
-    canon: 'skills/paladin/SKILL.md · skills/priest/SKILL.md',
-  },
-  {
-    id: 'borrow',
-    eyebrow: '情景 · 借另一个模型',
-    title: '「让别的模型也看一眼」',
-    lead: '跨模型派活路由只换执行者，不换流程。',
-    what: '主会话先判要不要借：方向未定要独立方案、方案写好要挑事实、边界清楚要并行。按四域选本机已装成员，用场景卡把任务包成一票，拿回来逐条核实，再交回通用工程流程与执行内核。',
-    when: ['独立出方案、对照看方案、审改动', '边界清楚的一页活要并行'],
-    skills: ['跨模型派活路由（四域→成员→场景）', '出方案 / 对方案 / 干活 / 审查 / 提问场景卡', '执行内核（票、门、判词仍归它）'],
-    not: ['不钉具体模型，默认不指定模型', '派活深度固定 1 层', '同成员同任务失败两次换人或自己做'],
-    output: '可进票面的方案 / 改动 / 判词线索，主会话决定采纳与否。',
-    canon: 'skills/cast-route/SKILL.md · skills/cast-route/references/members.json',
-  },
-  {
-    id: 'idea',
-    eyebrow: '情景 · 记想法 / 运维',
-    title: '「先记下来」「写个 runbook」「写交接」',
-    lead: '轻能力不改变主线。',
-    what: '想法全文落想法池，一天一份，不会自动变成票；runbook 把重复操作写成带预期结果与失败分支的步骤；handoff 把当前会话压成可续接的交接文档。',
-    when: ['想法还没成形', '重复运维步骤', '换 agent 续接会话'],
-    skills: ['想法池（只收不做）', '运维手册', '会话交接', '任务看板'],
-    not: ['想法池不开票、不改代码', 'runbook 不写没验证办法的步骤', '交接不当长期账本'],
-    output: '想法记录 / 可跑步骤 / 交接文档。',
-    canon: 'skills/kai-boom-idea-log · skills/runbook · skills/handoff',
-  },
-]);
 
 function DetailDialog({detail, onClose}: {detail: Detail; onClose: () => void}) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -297,11 +223,11 @@ function DetailCard({detail, onOpen}: {detail: Detail; onOpen: (detail: Detail, 
 // 图 1：总览地图 —— 五站脊柱，点击节点跳到对应段落。
 function MapFigure({onJump}: {onJump: (id: string) => void}) {
   const stations = [
-    {x: 20, num: '01', title: '入口', sub: '侍从长 / 通用流程', target: 'domains'},
+    {x: 20, num: '01', title: '入口', sub: '侍从长 / 通用流程', target: 'gold'},
     {x: 216, num: '02', title: '定域', sub: '四域壳', target: 'domains'},
-    {x: 412, num: '03', title: '能力', sub: `${DATA.plugins} 插件 · ${DATA.skills} 技能`, target: 'sources'},
+    {x: 412, num: '03', title: '能力', sub: `${DATA.plugins} 插件 · ${DATA.skills} 技能`, target: 'capability'},
     {x: 608, num: '04', title: '执行', sub: '执行内核', target: 'flow'},
-    {x: 804, num: '05', title: '记录', sub: '文档与状态落盘', target: 'sources'},
+    {x: 804, num: '05', title: '记录', sub: '文档与状态落盘', target: 'memory-layers'},
   ];
   return (
     <svg className="wb-fig-svg" viewBox="0 0 960 200" role="img" aria-labelledby="wb-map-title wb-map-desc">
@@ -443,17 +369,38 @@ function BorrowFigure() {
   );
 }
 
+// S1（#153）：页内导航与分块顺序一致——术语/地图（引子）→ 理解（gold）→
+// 职业（四域壳）→ 能力（场景/登记册/在岗角色/装配）→ 执行（流程/fleet/分层/路由）→
+// 记录（记忆四层/打包边界/数字与正本）。QUICK_NAV 只列模块锚点，fleet/package
+// 紧邻其模块锚点（流程/正本），顺序仍同步。
 const QUICK_NAV: [string, string][] = [
   ['术语', 'glossary'],
   ['地图', 'map'],
-  ['职业域', 'domains'],
-  ['情景', 'scenarios'],
+  ['理解', 'gold'],
+  ['职业', 'domains'],
+  ['场景', 'scenes'],
+  ['能力', 'capability'],
+  ['在岗角色', 'roles'],
+  ['装配', 'rolelayer'],
   ['流程', 'flow'],
   ['分层', 'layers'],
   ['路由', 'routes'],
-  ['在岗角色', 'roles'],
+  ['记录', 'memory-layers'],
   ['正本', 'sources'],
 ];
+
+// S1 别名：旧「情景」分块与情景卡 id 的深链接不死——
+// 情景分块与 code/design/incident/govern 四卡收敛到场景全量表，borrow 卡去路由块，
+// idea 卡（记想法/runbook/交接）去记录块记忆四层；jump 与挂载落位统一走这里。
+const SECTION_ALIASES: Record<string, string> = {
+  scenarios: 'scenes',
+  code: 'scenes',
+  design: 'scenes',
+  incident: 'scenes',
+  govern: 'scenes',
+  borrow: 'routes',
+  idea: 'memory-layers',
+};
 
 const GLOSSARY_ROWS: string[][] = [
   ['战士 · 编程域', 'warrior', '改代码、补测试、出补丁，不碰出稿与发版。'],
@@ -484,7 +431,6 @@ type Alignment = {
 
 export function StructurePage() {
   const [detail, setDetail] = useState<Detail | null>(null);
-  const [query, setQuery] = useState('');
   const [globalQuery, setGlobalQuery] = useState('');
   const [activeSection, setActiveSection] = useState('glossary');
   const openerRef = useRef<HTMLElement | null>(null);
@@ -505,22 +451,13 @@ export function StructurePage() {
     try { window.top?.history.replaceState(null, '', `#${fullId}`); } catch { /* 跨源时静默 */ }
   };
   const jump = (id: string) => {
-    const target = document.getElementById(`structure-${id}`);
+    const resolved = SECTION_ALIASES[id] ?? id;
+    const target = document.getElementById(`structure-${resolved}`);
     if (!target) return;
     target.scrollIntoView({behavior: 'smooth', block: 'start'});
-    setHash(`structure-${id}`);
-    setActiveSection(id);
+    setHash(`structure-${resolved}`);
+    setActiveSection(resolved);
   };
-  const keyword = query.trim().toLowerCase();
-  const filteredScenarios = keyword
-    ? scenarios.filter((item) =>
-        [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills, ...item.not, item.output, item.canon]
-          .join(' ')
-          .toLowerCase()
-          .includes(keyword),
-      )
-    : scenarios;
-
   // 目录高亮：滚到哪段就亮哪条。
   useEffect(() => {
     const sections = QUICK_NAV.map(([, id]) => document.getElementById(`structure-${id}`)).filter((el): el is HTMLElement => !!el);
@@ -538,24 +475,41 @@ export function StructurePage() {
   }, []);
 
   // 打开页面时按 URL 锚点落位；带卡片 id 时直接打开那张卡的详情。
+  // S1：挂载落位之外再听 hashchange——老链接（#structure-scenarios、#<情景卡id>）
+  // 在页内被写入时也能改写到新分块并落位，不死链。
   useEffect(() => {
-    let raw = window.location.hash.replace(/^#/, '');
-    if (!raw) {
-      try { raw = window.top?.location.hash.replace(/^#/, '') ?? ''; } catch { raw = ''; }
-    }
-    if (!raw) return;
-    const id = raw.replace(/^structure-/, '');
-    const section = document.getElementById(`structure-${id}`);
-    if (section) {
-      section.scrollIntoView({block: 'start'});
-      setActiveSection(id);
-      return;
-    }
-    const card = [...domains, ...scenarios].find((item) => item.id === id);
-    if (card) {
-      setDetail(card);
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block: 'center'}));
-    }
+    const applyHash = () => {
+      let raw = window.location.hash.replace(/^#/, '');
+      if (!raw) {
+        try { raw = window.top?.location.hash.replace(/^#/, '') ?? ''; } catch { raw = ''; }
+      }
+      if (!raw?.startsWith('structure-') && !SECTION_ALIASES[raw] && !domains.some((item) => item.id === raw)) return;
+      const id = raw.replace(/^structure-/, '');
+      const aliased = SECTION_ALIASES[id];
+      if (aliased) {
+        const section = document.getElementById(`structure-${aliased}`);
+        if (section) {
+          section.scrollIntoView({block: 'start'});
+          setActiveSection(aliased);
+          setHash(`structure-${aliased}`);
+        }
+        return;
+      }
+      const section = document.getElementById(`structure-${id}`);
+      if (section) {
+        section.scrollIntoView({block: 'start'});
+        setActiveSection(id);
+        return;
+      }
+      const card = domains.find((item) => item.id === id);
+      if (card) {
+        setDetail(card);
+        requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block: 'center'}));
+      }
+    };
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
   }, []);
 
   const routeDomains = ROUTE_DATA.domains as Record<string, {why: string; scenes: string[]; members: string[]}>;
@@ -581,7 +535,6 @@ export function StructurePage() {
   const searchEntries = [
     ...GLOSSARY_ROWS.map((row) => ({key: `term-${row[1]}`, kind: '术语', title: `${row[0]}（${row[1]}）`, snippet: row[2], haystack: row.join(' '), run: () => jump('glossary')})),
     ...domains.map((item) => ({key: `domain-${item.id}`, kind: '域卡片', title: `${item.eyebrow} · ${item.title}`, snippet: item.lead, haystack: [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills].join(' '), run: () => jumpToCard(item.id)})),
-    ...scenarios.map((item) => ({key: `scenario-${item.id}`, kind: '情景卡', title: item.title, snippet: item.lead, haystack: [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills].join(' '), run: () => jumpToCard(item.id)})),
     ...activeRoles.map((role) => ({key: `role-${role.id}`, kind: '在岗角色', title: role.name, snippet: role.projectLead || (role.defaultEntry ? '默认入口' : ''), haystack: [role.name, role.id, role.projectLead].join(' '), run: () => jump('roles')})),
     ...DATA.pluginsDetail.map((plugin) => ({key: `plugin-${plugin.name}`, kind: '插件', title: `${plugin.displayName}（${plugin.name}）`, snippet: `${plugin.count} 个技能 · v${plugin.version}`, haystack: [plugin.name, plugin.displayName, plugin.description].join(' '), run: () => jump('sources')})),
     ...scenesFull.map((scene) => ({key: `scene-${scene.name}`, kind: '场景正本', title: `${scene.display || scene.name}（${scene.name}）`, snippet: scene.when, haystack: [scene.name, scene.display, scene.call, scene.when, scene.task, ...scene.prefer].join(' '), run: () => jump('scenes')})),
@@ -672,6 +625,25 @@ export function StructurePage() {
         <Figure label="kai-mode 总览地图"><MapFigure onJump={jump} /></Figure>
       </Section>
 
+      <Section
+        title="完整流程：从一句话到发货（gold）"
+        description="作业手册是 skills/gold/SKILL.md，本页只画线、不复述正文：先三级校准听懂，再定域派给职业里的域壳，最后开票施工、独立审查、发货收尾。走哪条场景路由见下方全量表。"
+        id="structure-gold"
+      >
+        <Steps
+          items={[
+            {title: '入口分诊', body: '侍从长（鲨鱼妹）接住一句话；只是问问题当场答，不开票。'},
+            {title: '听懂校准', body: '先复述确认理解（in-your-own-words）；重大歧义才拷问定方向（grilling）；谈定压成执行依据（to-spec）。速推走预检卡一次问完。'},
+            {title: '定域派活', body: '按产物形态定域：改代码交战士、出稿交德鲁伊、救火交猎人、查规矩交圣骑士（见下方职业块）。'},
+            {title: '开票', body: '六件套齐了才开工：目标、逐条可机检的验收、允许修改、禁止修改、验证命令、依赖与红线。'},
+            {title: '施工', body: '执行内核开独立工作树派子会话施工，施工者不自己验收自己。'},
+            {title: '审查', body: '独立上下文逐条对验收标准出判词（accept / return / defer）。'},
+            {title: '发货收尾', body: '合并推送关票，过知识对齐门留痕，最后白话回报。'},
+          ]}
+        />
+        <Text type="supporting">正本：skills/gold/SKILL.md（§0 入口与定域、§1 三级需求校准、§2 判断走哪条）；红线贯穿全程，命中即停下来问人。</Text>
+      </Section>
+
       <Section title="按产物形态收活的四域壳＋治理执行臂：我该把活交给谁" description="四个域壳按产物形态收活；牧师是非域的治理执行臂，只执行已签字的处方，不是战士，也不是设计能力。点卡片看细节。" id="structure-domains">
         <div className="wb-detail-grid">
           {domains.filter((item) => item.id !== 'priest').map((item) => <DetailCard key={item.id} detail={item} onOpen={open} />)}
@@ -682,25 +654,6 @@ export function StructurePage() {
             <DetailCard key={item.id} detail={{...item, eyebrow: `非域 · ${item.eyebrow}`}} onOpen={open} />
           ))}
         </div>
-      </Section>
-
-      <Section title="场景手册：我说一句话会发生什么" description="每张卡只讲一种情景；点开看步骤、技能和边界。" id="structure-scenarios">
-        <input
-          type="search"
-          className="wb-filter-input"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="筛选情景：修 bug、救火、借模型、runbook…"
-          aria-label="筛选情景"
-        />
-        <Text color="secondary">显示 {filteredScenarios.length} / {scenarios.length} 张情景卡</Text>
-        {filteredScenarios.length ? (
-          <div className="wb-detail-grid">
-            {filteredScenarios.map((item) => <DetailCard key={item.id} detail={item} onOpen={open} />)}
-          </div>
-        ) : (
-          <Text color="secondary">没有匹配的情景，换个词试试，比如“修 bug”“救火”“治理”“借模型”。</Text>
-        )}
       </Section>
 
       <Section title="场景全量表：roles/scenes 现场读" description="构建期从场景正本 frontmatter 生成；标「默认」的场景是没点名任务时的兜底。" id="structure-scenes">
@@ -718,42 +671,14 @@ export function StructurePage() {
         />
       </Section>
 
-      <Section title="任务怎么走" description="一张票的状态机：主轨五阶段，审查可返工，完成是主终态，中止是异常终态。术语见上方术语表。" id="structure-flow">
-        <Figure label="任务闭环状态机"><FlowFigure /></Figure>
-      </Section>
-
-      <Section title="fleet 内核常量与命令面" description="常量与状态值取自 engine/coding 源码现场解析，带文件行号；命令面现场解析 cli.py。" id="structure-fleet">
+      <Section title="能力登记册按域登记" description="只列在 capability-registry 里显式填了 domain 的技能；多数通用技能 domain 为空，按需调用。" id="structure-capability">
         <MiniTable
-          head={['常量', '含义', '取值', '出处']}
-          rows={fleetCore.consts.map((item) => [item.key, item.label, item.value, item.src])}
-        />
-        <Text color="secondary">命令面（{fleetCore.subcommands.length} 个子命令）：{fleetCore.subcommands.join(' · ')}</Text>
-      </Section>
-
-      <Section title="规范分层 L0–L3" description="这是约束层级，不是流程；别和四域、场景/角色/工具/执行四层混用。" id="structure-layers">
-        <Figure label="规范分层 L0 到 L3"><LayersFigure /></Figure>
-      </Section>
-
-      <Section title="路由：谁接、借谁来干" description="入口分诊与借兵四域派活是两件事，拆成表和图。提交后同步另在「数字与正本」。" id="structure-routes">
-        <MiniTable
-          head={['路由', '怎么走', '落点']}
-          rows={[
-            ['入口分诊', '用户一句话 → 前台分诊（侍从长）判域 → 项目负责人 / 无归属自己上手', '通用流程判断 → 四域 / 执行内核'],
-            ['跨模型借兵', '主会话判要不要借 → 借兵四域选已装成员 → 场景卡包票 → 核实后交回', '跨模型派活路由 → 执行内核票与门'],
-          ]}
-        />
-        <Figure label="跨模型借兵流程"><BorrowFigure /></Figure>
-        <MiniTable
-          head={['域', '什么时候借', '首选场景', '本机已装成员']}
-          rows={Object.entries(routeDomains).map(([key, value]) => [key, value.why, value.scenes.join(' / '), value.members.join(' · ')])}
-        />
-        <Text color="secondary">借兵四域只用于派活路由，不是角色层级；牧师不在成员域里。</Text>
-      </Section>
-
-      <Section title="记忆四层" description="一条记忆只进一个库；判据正本在 roles/memory-bank-policy.md。" id="structure-memory-layers">
-        <MiniTable
-          head={['层', 'bank_id', '收什么', '不收什么']}
-          rows={memoryLayers.map((layer) => [layer.layer, layer.bank, layer.include, layer.exclude])}
+          head={['域', '已显式登记技能', '说明']}
+          rows={Object.entries(skillDomains).map(([key, names]) => [
+            key,
+            names.join(' · '),
+            key === 'paladin' ? '含圣骑士与治理执行臂牧师等' : '其余多数技能为通用件，不绑定单一域',
+          ])}
         />
       </Section>
 
@@ -797,14 +722,42 @@ export function StructurePage() {
         />
       </Section>
 
-      <Section title="能力登记册按域登记" description="只列在 capability-registry 里显式填了 domain 的技能；多数通用技能 domain 为空，按需调用。">
+      <Section title="任务怎么走" description="一张票的状态机：主轨五阶段，审查可返工，完成是主终态，中止是异常终态。术语见上方术语表。" id="structure-flow">
+        <Figure label="任务闭环状态机"><FlowFigure /></Figure>
+      </Section>
+
+      <Section title="fleet 内核常量与命令面" description="常量与状态值取自 engine/coding 源码现场解析，带文件行号；命令面现场解析 cli.py。" id="structure-fleet">
         <MiniTable
-          head={['域', '已显式登记技能', '说明']}
-          rows={Object.entries(skillDomains).map(([key, names]) => [
-            key,
-            names.join(' · '),
-            key === 'paladin' ? '含圣骑士与治理执行臂牧师等' : '其余多数技能为通用件，不绑定单一域',
-          ])}
+          head={['常量', '含义', '取值', '出处']}
+          rows={fleetCore.consts.map((item) => [item.key, item.label, item.value, item.src])}
+        />
+        <Text color="secondary">命令面（{fleetCore.subcommands.length} 个子命令）：{fleetCore.subcommands.join(' · ')}</Text>
+      </Section>
+
+      <Section title="规范分层 L0–L3" description="这是约束层级，不是流程；别和四域、场景/角色/工具/执行四层混用。" id="structure-layers">
+        <Figure label="规范分层 L0 到 L3"><LayersFigure /></Figure>
+      </Section>
+
+      <Section title="路由：谁接、借谁来干" description="入口分诊与借兵四域派活是两件事，拆成表和图。提交后同步另在「数字与正本」。" id="structure-routes">
+        <MiniTable
+          head={['路由', '怎么走', '落点']}
+          rows={[
+            ['入口分诊', '用户一句话 → 前台分诊（侍从长）判域 → 项目负责人 / 无归属自己上手', '通用流程判断 → 四域 / 执行内核'],
+            ['跨模型借兵', '主会话判要不要借 → 借兵四域选已装成员 → 场景卡包票 → 核实后交回', '跨模型派活路由 → 执行内核票与门'],
+          ]}
+        />
+        <Figure label="跨模型借兵流程"><BorrowFigure /></Figure>
+        <MiniTable
+          head={['域', '什么时候借', '首选场景', '本机已装成员']}
+          rows={Object.entries(routeDomains).map(([key, value]) => [key, value.why, value.scenes.join(' / '), value.members.join(' · ')])}
+        />
+        <Text color="secondary">借兵四域只用于派活路由，不是角色层级；牧师不在成员域里。</Text>
+      </Section>
+
+      <Section title="记忆四层" description="一条记忆只进一个库；判据正本在 roles/memory-bank-policy.md。" id="structure-memory-layers">
+        <MiniTable
+          head={['层', 'bank_id', '收什么', '不收什么']}
+          rows={memoryLayers.map((layer) => [layer.layer, layer.bank, layer.include, layer.exclude])}
         />
       </Section>
 
