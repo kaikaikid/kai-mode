@@ -258,7 +258,7 @@ def next_id(today: dt.date) -> str:
     maxn = 0
     for base, _d, files in os.walk(BOARD):
         for fn in files:
-            m = re.match(rf"^{today.strftime('%Y-%m-%d')}-(\d{{2}})-", fn)
+            m = re.match(rf"^{today.strftime('%Y-%m-%d')}-(\d+)-", fn)
             if m and os.path.basename(base) != "templates":
                 maxn = max(maxn, int(m.group(1)))
     return f"{stem}-{maxn + 1:02d}"
