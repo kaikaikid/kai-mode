@@ -57,6 +57,7 @@ metadata:
 | paladin | 治理收敛、术语对账、文本债务的复核 | check／review | 见配置文件 |
 
 场景卡与用法：正文本在仓内 `roles/scenes/<scene>.task.md`（元数据卡是同目录 `<scene>.md`，宪章文本，随仓不随技能安装）。命令、参数与失败码：见下节「验证」里的 `--help`。
+`plan` 场景的口径冲突：元数据卡 `roles/scenes/plan.md` 写 `call: staff`，而本技能按域派活时会派给 warrior 等域；命令行照执行，dry-run 会出提示。借用 `plan` 场景时以命令行域为准，冲突原因写进任务正文，不改场景卡。
 
 ## 硬规则
 
@@ -72,9 +73,9 @@ metadata:
 ## 验证
 
 ```text
-python scripts/route.py --help                     # 命令面
-python scripts/route.py plan . "任务" --dry-run     # 只打印将要执行的命令与选中的成员，不真派
-python -m pytest tests -q                          # 本技能自测（映射与场景卡完整性，不出网）
+python scripts/route.py --help                                  # 命令面（位置参数：domain scene workdir task）
+python scripts/route.py warrior plan . "任务" --dry-run           # 只打印将要执行的命令与选中的成员，不真派
+python -m pytest tests -q                                       # 本技能自测（映射与场景卡完整性，不出网）
 ```
 
 薄封装只做四件事：找 `cast.py`（`--cast` ／ `KAI_AGENT_CAST` ／ `MAGPIE_LIBRARY` ／ `MAGPIE_HOME` 依次解析）、按域选成员、把场景卡正文拼到任务前面、原样转发退出码。找不到 `cast.py` 时按缺件三格报，不静默降级。

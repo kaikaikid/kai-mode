@@ -109,7 +109,7 @@
     "path": "skills/principles",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "ea051664a9ff"
+    "sha": "031a37ffb772"
   },
   {
     "id": "grilling",
@@ -284,7 +284,7 @@
     "path": "skills/cast-route",
     "version": "0.1.0",
     "plugin": "engine",
-    "sha": "fe78a74a7be1"
+    "sha": "8a5cfd88a89d"
   },
   {
     "id": "pk",
