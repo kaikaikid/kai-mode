@@ -16,9 +16,11 @@ Two-axis review of the changes since a fixed point the user supplies:
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
+Local adaptation (kai-mode): the two axes run in isolated fresh contexts dispatched through the repo's borrow layer (`skills/cast-route/SKILL.md`) when a separate member is available, otherwise as two separated passes in the main session with the same isolation rule — the axes still never see each other's findings before aggregating.
+
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc should have been provided to you.
 
 ## Process
 

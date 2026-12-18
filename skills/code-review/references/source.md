@@ -14,6 +14,8 @@
 | frontmatter 只有 name/description 与少量扩展字段 | 补 status/approved_by/approved/sources/version/updated 六字段并按本仓八字段顺序排列；上游那句很长的双轴 description 原样保留不改写，正文逐字保留（本件上游无扩展字段行） |
 | 含 `agents/openai.yaml` 宿主配置 | 原样收录，与上游一致 |
 
+| 本仓适配（#111，2026-12-18） | 票务指针改指 set-kai-mode 初始化产物；双轴并行子代理映射到 cast-route 借兵/主会话隔离两趟口径（#111）；上游流程判据原文不变 |
+
 ## 对账命令
 
 ```bash

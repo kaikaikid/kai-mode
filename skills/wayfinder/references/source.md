@@ -17,6 +17,8 @@
 
 | `skills/wayfinder/SKILL.md` 示例行 `[<closed ticket title>](link)` 是占位模板不是真链接 | 改为纯文本代码块写法 `<closed ticket title>`，免相对链接对账把占位当死链 |
 
+| 本仓适配（#111，2026-12-18） | 票务指针改指 set-kai-mode 初始化产物 tracker doc（#111）；上游流程判据原文不变 |
+
 ## 对账命令
 
 ```bash

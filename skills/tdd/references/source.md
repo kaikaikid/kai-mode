@@ -17,6 +17,8 @@
 | `skills/engineering/tdd` 含 `tests.md` 等文件（SKILL.md 引用的组成部分） | 原样收录，与上游一致 |
 | `skills/engineering/tdd` 上游正文为 CRLF 换行 | 本仓统一为 LF 换行，正文文字逐字保留（基线 hash 按上游原文计算） |
 
+| 本仓适配（#111，2026-12-18） | 本仓适配：spec/票内已定的 seams 视为已确认，红绿证据走仓内测试门（#111）；上游流程判据原文不变 |
+
 ## 对账命令
 
 ```bash

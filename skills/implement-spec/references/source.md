@@ -15,6 +15,8 @@
 | `skills/engineering/implement-spec` 含 `agents/openai.yaml` 宿主配置 | 原样收录，与上游一致 |
 | `skills/engineering/implement-spec` 上游正文为 CRLF 换行 | 本仓统一为 LF 换行，正文文字逐字保留（基线 hash 按上游原文计算） |
 
+| 本仓适配（#111，2026-12-18） | 票务指针改指 set-kai-mode 初始化产物；integration branch/worktree/implementer/merger 映射到本仓 fleet/cast-route 派工与单写者合并口径（#111）；上游流程判据原文不变 |
+
 ## 对账命令
 
 ```bash

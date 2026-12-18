@@ -14,9 +14,11 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+In a kai-mode repo this is not set up by `/setup-matt-pocock-skills`: repos are initialized with `skills/set-kai-mode/SKILL.md`, which writes `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` into the target project. If that doc is missing, stop and run the initializer instead. The tracker doc should have been provided to you.
 
 The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
+
+Local adaptation (kai-mode): the **integration branch** is the run's work branch — this repo keeps a single long-lived main branch, so integration lands back on main through the normal report/review merge, never as a second permanent branch. Each **implementer subagent** runs in its own worktree claimed through the repo's dispatch layer (`skills/fleet/SKILL.md`, borrowing via `skills/cast-route/SKILL.md` when a fresh context on another member is needed), not an ad-hoc worktree. The **merger subagent** step is the main session's merge under that same layer (single writer merges); do not spawn a separate merger agent. Closing tickets follows the tracker doc, locally mirrored on the board.
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 

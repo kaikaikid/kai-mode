@@ -361,14 +361,14 @@
     "path": "skills/ask-matt",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "aae6af001da5"
+    "sha": "67948c973782"
   },
   {
     "id": "code-review",
     "path": "skills/code-review",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "d08c5f66b3ab"
+    "sha": "607b1916f417"
   },
   {
     "id": "implement",
@@ -403,7 +403,7 @@
     "path": "skills/implement-spec",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "ac5d92df1426"
+    "sha": "2a9f53ee0389"
   },
   {
     "id": "improve-codebase-architecture",
@@ -452,35 +452,35 @@
     "path": "skills/tdd",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "669c536db4ac"
+    "sha": "6d21998447d5"
   },
   {
     "id": "to-spec",
     "path": "skills/to-spec",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "8f850a486b89"
+    "sha": "fc3573885f46"
   },
   {
     "id": "to-tickets",
     "path": "skills/to-tickets",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "dd14e8ada207"
+    "sha": "f1777b2a25a6"
   },
   {
     "id": "triage",
     "path": "skills/triage",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "bbf17561deaf"
+    "sha": "4e18d98b5008"
   },
   {
     "id": "wayfinder",
     "path": "skills/wayfinder",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "d265680655a5"
+    "sha": "32fccab8fa28"
   },
   {
     "id": "wizard",
