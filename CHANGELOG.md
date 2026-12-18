@@ -4,12 +4,16 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
-## 0.60.0 — 2026-12-18（未发布，当前工作区）
+## 0.60.0 — 2026-12-18
 
 - **收编件注册进 Magpie 中央库（ADR-0073，#152／卡 20261218-109）**：团长定「fork 过的先砍 magpie 原版、再注册我们的」。核 35 件同名上游原版 0 残留（ADR-0068 已撤 29＋3 件），由 `magpie-sync apply` 注册 35 件本仓版，中央库 `library.json` 127 → 162 条，35/35 来源为 `kaikaikid/kai-mode` 且 agents 非空；写前备份 `library/.backups/20261218T074211485285`；中文副本三落点重铺对齐。
 - **同步与门禁改口径**：`magpie-sync.py` 的 `install_plan()` 不再排除 `forked_landed()`；doctor `fork-drift` 改判「中央库条目须为本仓版，缺注册/非本仓来源判红」、`install-set` 改为 auto 全集；`release.ps1`／`downstream-sync.py` 删掉对收编件的 `--skip/--retire`。新增 ADR-0073，ADR 索引 73 份；`docs/method-pointers.md`、fork 流程与 35 件 `source.md` 口径同步。
 - **门禁读数**：`magpie-sync check` drifted=false / conflicts=0 / faces_covered=true，内容面 86 枚＋落点 8 家全绿；`doctor --with-tests` 72 项｜绿 71｜红 0｜跳过 1；`plugin-check` 7 插件／86 技能／0 红；技能治理周检三道门禁 rc=0、status=attention（历史残留候选）。过程红项 `payload-refs` 由安装面 ADR 编号引起，已去除并复绿。
 - **顺手修治理脚本**：`magpie/scripts/kai-mode-skill-governance.py` 的 `MAGPIE_SYNC` 旧 `core/skills` 路径改为 `skills/`；`weekly` 跑 doctor 去掉 `-I`，否则导入 `doctorlib` 失败假红。
+
+- **工作台优化批（#139-#151）**：发布链改内容哈希（双构建一致、守护状态不入哈希）、发布回读严格校验、refresh-watch 串行化；hash 路由同步、被动刷新提示条、外壳死代码清理、命令面文案对齐真源、结构页搜索与窄屏可读，13 票全关。
+- **空闲休眠收编（#126）**：记忆栈空闲卸载 8899、首请求按需唤醒，真实进程矩阵验过（watchdog 真卸载、并发 single-flight、auto_wake 策略、控制台挂掉 503）；补设置原子写、watchdog 在飞守卫、唤醒选模记忆、唤醒令牌与 auto_wake 策略缓存。
+- **治理清账与对账门禁（#103/#107-#111/#127-#138）**：三指标采集脚本、plan 归属定案、README 指针化、评测门落盘自证、收编件本仓适配、六份正本元数据块与单 H1、版本映射表、退役标记三分类清查、AI 职责边界单一正本；历史票卡清账（补 70 张镜像卡、27 张补票收口）并接入 doctor `board-reconcile` 对账项。
 
 ## 0.59.0 — 2026-12-18
 
