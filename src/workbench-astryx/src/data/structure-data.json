@@ -288,5 +288,33 @@
       ],
       "not": []
     }
+  },
+  "alignment": {
+    "head": "abe7121",
+    "digest": "429d9acdc42a6ae3bfbcbadd1206b5395fba97c162ca4772f9f9122135bde429",
+    "at": "2026-12-18T04:18:47.810606+00:00",
+    "red": 0,
+    "checks": [
+      {
+        "name": "magpie-receipt",
+        "status": "ok",
+        "detail": "commit=abe7121a6f07 skills=45"
+      },
+      {
+        "name": "openbot-agents",
+        "status": "ok",
+        "detail": "render-openbot --check clean"
+      },
+      {
+        "name": "workbench-data",
+        "status": "ok",
+        "detail": "generated data already matches canonical sources"
+      },
+      {
+        "name": "host-faces",
+        "status": "ok",
+        "detail": "落点面 3 家中文副本正文一致（.workbuddy, .claude, .codex, .cursor）"
+      }
+    ]
   }
 }

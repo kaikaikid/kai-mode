@@ -342,6 +342,51 @@ body {
   outline: none;
 }
 
+.wb-quick-nav button.is-active {
+  border-color: var(--wb-accent);
+  background: var(--wb-soft);
+  color: var(--wb-ink);
+  font-weight: 600;
+}
+
+.wb-global-search .wb-filter-input {
+  width: min(640px, 100%);
+}
+
+.wb-search-results {
+  margin-block-start: var(--wb-sp-2);
+}
+
+.wb-search-hit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wb-sp-2);
+  align-items: baseline;
+  width: 100%;
+  text-align: start;
+  border: 1px solid var(--wb-rule);
+  border-radius: var(--wb-r-input);
+  background: var(--wb-card);
+  color: var(--wb-ink);
+  font: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.wb-search-hit:hover,
+.wb-search-hit:focus-visible {
+  border-color: var(--wb-accent);
+  outline: none;
+}
+
+[id^='structure-'] {
+  scroll-margin-block-start: 64px;
+}
+
+.wb-detail-card[id] {
+  scroll-margin-block-start: 64px;
+}
+
 .wb-filter-input {
   width: min(420px, 100%);
   border: 1px solid var(--wb-rule);

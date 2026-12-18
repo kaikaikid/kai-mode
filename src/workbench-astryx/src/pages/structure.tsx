@@ -270,6 +270,7 @@ function DetailDialog({detail, onClose}: {detail: Detail; onClose: () => void}) 
 function DetailCard({detail, onOpen}: {detail: Detail; onOpen: (detail: Detail, opener: HTMLElement) => void}) {
   return (
     <Card
+      id={detail.id}
       className="wb-detail-card"
       role="button"
       tabIndex={0}
@@ -444,10 +445,53 @@ function BorrowFigure() {
   );
 }
 
+const QUICK_NAV: [string, string][] = [
+  ['术语', 'glossary'],
+  ['地图', 'map'],
+  ['角色域', 'domains'],
+  ['情景', 'scenarios'],
+  ['流程', 'flow'],
+  ['分层', 'layers'],
+  ['路由', 'routes'],
+  ['角色', 'roles'],
+  ['正本', 'sources'],
+];
+
+const GLOSSARY_ROWS: string[][] = [
+  ['战士 · 编程域', 'warrior', '改代码、补测试、出补丁，不碰出稿与发版。'],
+  ['德鲁伊 · 设计域', 'druid', '文字、视觉、分镜、原型，出稿不出码。'],
+  ['猎人 · 运维域', 'hunter', '先止损再复盘，不猜根因。'],
+  ['圣骑士 · 治理诊断域', 'paladin', '出诊断与候选处方，不动刀、不签字。'],
+  ['借兵四域', 'warrior / druid / hunter / paladin（仅派活，非角色层级）', '跨模型派活时只从这四域选已装成员；牧师不在借兵域里。'],
+  ['牧师 · 治理执行臂', 'priest', '照签字处方清理与改名，留样、病历、复查；四域收活之外，不接新诊断。'],
+  ['通用工程流程', 'gold', '一句话需求判断、开票、施工、审查、发货。'],
+  ['参谋部', 'staff', '需求大或方向未定时拷问、定稿、拆票草案。'],
+  ['执行内核', 'fleet', '一个票一个运行实例，管任务图、工作树、门与发货。'],
+  ['跨模型派活路由', 'cast-route', '按借兵四域借另一个模型独立做一轮，主会话仍拍板。'],
+  ['票', 'ticket / Issue', '一张可执行任务，写清目标、验收标准、允许与禁止。'],
+  ['运行实例', 'run', '一张票的一次执行，记任务图、工作树与断点。'],
+  ['门', 'gate', '发货前必须过的检查点，过了才能合并推送。'],
+  ['判词', 'accept / return / defer', '审查者给的结果：接受、打回或暂缓。'],
+  ['发货 / 收尾', 'merge → push → close', '合并、推送、关票，把结果写回记录面。'],
+  ['创作与评审技能集', 'studio / 武器集（旧叫法，注册表中仍作插件显示名）', '立项、文案、视觉、分镜、原型、评审、交付规格、无障碍、终审、投放。'],
+  ['共享默认值 / 不可违反底线', 'Default / Invariant', '前者项目可有理由覆盖，后者谁都不能取消。'],
+];
+
+type Alignment = {
+  head: string;
+  digest: string;
+  at: string;
+  red: number;
+  checks: {name: string; status: string; detail: string}[];
+} | null;
+
 export function StructurePage() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [query, setQuery] = useState('');
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [activeSection, setActiveSection] = useState('glossary');
   const openerRef = useRef<HTMLElement | null>(null);
+  const alignment = (ROUTE_DATA as {alignment?: Alignment}).alignment ?? null;
   const open = (item: Detail, opener?: HTMLElement | null) => {
     openerRef.current = opener ?? (document.activeElement as HTMLElement | null);
     setDetail(item);
@@ -458,7 +502,18 @@ export function StructurePage() {
     openerRef.current = null;
     requestAnimationFrame(() => opener?.focus?.());
   };
-  const jump = (id: string) => document.getElementById(`structure-${id}`)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const setHash = (fullId: string) => {
+    // 内层 iframe 的 hash 不进外层地址栏；顺手同步顶层，复制链接也能直达。
+    try { window.history.replaceState(null, '', `#${fullId}`); } catch { /* 沙箱外层不可写时不影响内层 */ }
+    try { window.top?.history.replaceState(null, '', `#${fullId}`); } catch { /* 跨源时静默 */ }
+  };
+  const jump = (id: string) => {
+    const target = document.getElementById(`structure-${id}`);
+    if (!target) return;
+    target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    setHash(`structure-${id}`);
+    setActiveSection(id);
+  };
   const keyword = query.trim().toLowerCase();
   const filteredScenarios = keyword
     ? scenarios.filter((item) =>
@@ -469,10 +524,67 @@ export function StructurePage() {
       )
     : scenarios;
 
+  // 目录高亮：滚到哪段就亮哪条。
+  useEffect(() => {
+    const sections = QUICK_NAV.map(([, id]) => document.getElementById(`structure-${id}`)).filter((el): el is HTMLElement => !!el);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const first = visible[0];
+        if (first) setActiveSection(first.target.id.replace('structure-', ''));
+      },
+      {rootMargin: '-12% 0px -70% 0px', threshold: 0},
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  // 打开页面时按 URL 锚点落位；带卡片 id 时直接打开那张卡的详情。
+  useEffect(() => {
+    let raw = window.location.hash.replace(/^#/, '');
+    if (!raw) {
+      try { raw = window.top?.location.hash.replace(/^#/, '') ?? ''; } catch { raw = ''; }
+    }
+    if (!raw) return;
+    const id = raw.replace(/^structure-/, '');
+    const section = document.getElementById(`structure-${id}`);
+    if (section) {
+      section.scrollIntoView({block: 'start'});
+      setActiveSection(id);
+      return;
+    }
+    const card = [...domains, ...scenarios].find((item) => item.id === id);
+    if (card) {
+      setDetail(card);
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block: 'center'}));
+    }
+  }, []);
+
   const routeDomains = ROUTE_DATA.domains as Record<string, {why: string; scenes: string[]; members: string[]}>;
   const activeProfiles = ROUTE_DATA.profiles as {profileId: string; role: string; tier: string; entry: string; skills: string[]}[];
   const activeRoles = ROUTE_DATA.roles as {id: string; name: string; defaultEntry: boolean; topRouter: boolean; projectLead: string; status: string}[];
   const skillDomains = ROUTE_DATA.skillDomains as Record<string, string[]>;
+  const alignmentText = !alignment
+    ? '暂无记录（提交后由钩子生成 logs/sync-alignment.json）'
+    : alignment.red
+      ? `有 ${alignment.red} 项未对齐：${alignment.checks.filter((check) => check.status === 'fail').map((check) => check.name).join('、') || '未知'}（head ${alignment.head}，${alignment.at}）`
+      : `已对齐 · head ${alignment.head} · 指纹 ${alignment.digest.slice(0, 12)}… · ${alignment.at}`;
+  const jumpToCard = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    setHash(id);
+  };
+  const searchEntries = [
+    ...GLOSSARY_ROWS.map((row) => ({key: `term-${row[1]}`, kind: '术语', title: `${row[0]}（${row[1]}）`, snippet: row[2], haystack: row.join(' '), run: () => jump('glossary')})),
+    ...domains.map((item) => ({key: `domain-${item.id}`, kind: '域卡片', title: `${item.eyebrow} · ${item.title}`, snippet: item.lead, haystack: [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills].join(' '), run: () => jumpToCard(item.id)})),
+    ...scenarios.map((item) => ({key: `scenario-${item.id}`, kind: '情景卡', title: item.title, snippet: item.lead, haystack: [item.eyebrow, item.title, item.lead, item.what, ...item.when, ...item.skills].join(' '), run: () => jumpToCard(item.id)})),
+    ...activeRoles.map((role) => ({key: `role-${role.id}`, kind: '在岗角色', title: role.name, snippet: role.projectLead || (role.defaultEntry ? '默认入口' : ''), haystack: [role.name, role.id, role.projectLead].join(' '), run: () => jump('roles')})),
+    ...DATA.pluginsDetail.map((plugin) => ({key: `plugin-${plugin.name}`, kind: '插件', title: `${plugin.displayName}（${plugin.name}）`, snippet: `${plugin.count} 个技能 · v${plugin.version}`, haystack: [plugin.name, plugin.displayName, plugin.description].join(' '), run: () => jump('sources')})),
+  ];
+  const globalKeyword = globalQuery.trim().toLowerCase();
+  const searchHits = globalKeyword
+    ? searchEntries.filter((entry) => entry.haystack.toLowerCase().includes(globalKeyword)).slice(0, 8)
+    : [];
   const openPlugin = (plugin: (typeof DATA.pluginsDetail)[number]) => {
     const list = (DATA.skillsByPlugin as Record<string, {name: string; summary: string}[]>)[plugin.name] ?? [];
     setDetail({
@@ -498,43 +610,44 @@ export function StructurePage() {
       />
 
       <nav className="wb-quick-nav" aria-label="结构页快捷目录">
-        {[
-          ['术语', 'glossary'],
-          ['地图', 'map'],
-          ['角色域', 'domains'],
-          ['情景', 'scenarios'],
-          ['流程', 'flow'],
-          ['分层', 'layers'],
-          ['路由', 'routes'],
-          ['角色', 'roles'],
-          ['正本', 'sources'],
-        ].map(([label, target]) => (
-          <button key={target} type="button" onClick={() => jump(target)}>{label}</button>
+        {QUICK_NAV.map(([label, target]) => (
+          <button key={target} type="button" className={activeSection === target ? 'is-active' : undefined} aria-current={activeSection === target ? 'location' : undefined} onClick={() => jump(target)}>{label}</button>
         ))}
       </nav>
+
+      <div className="wb-global-search">
+        <input
+          type="search"
+          className="wb-filter-input"
+          value={globalQuery}
+          onChange={(event) => setGlobalQuery(event.target.value)}
+          placeholder="全页搜索：牧师、救火、gold、cast-route、runbook…"
+          aria-label="全页搜索"
+        />
+        {globalKeyword ? (
+          searchHits.length ? (
+            <VStack gap={0.5} className="wb-search-results">
+              {searchHits.map((hit) => (
+                <button key={hit.key} type="button" className="wb-search-hit" onClick={hit.run}>
+                  <Text color="secondary">{hit.kind}</Text>
+                  <Text weight="semibold">{hit.title}</Text>
+                  <Text color="secondary">{hit.snippet}</Text>
+                </button>
+              ))}
+              <Text color="secondary">共 {searchHits.length} 条结果，回车或点击直达。</Text>
+            </VStack>
+          ) : (
+            <Text color="secondary">没有匹配项，换个词试试，比如“牧师”“救火”“gold”“借模型”。</Text>
+          )
+        ) : (
+          <Text color="secondary">搜术语、域、场景、插件技能和在岗角色；点结果直达对应段落或卡片。</Text>
+        )}
+      </div>
 
       <Section title="中文优先术语表" description="中文是主说法，英文和工程名只作辅助；工作台后续统一按这张表措辞。" id="structure-glossary">
         <MiniTable
           head={['主说法（中文）', '辅助名 / 工程名', '一句话']}
-          rows={[
-            ['战士 · 编程域', 'warrior', '改代码、补测试、出补丁，不碰出稿与发版。'],
-            ['德鲁伊 · 设计域', 'druid', '文字、视觉、分镜、原型，出稿不出码。'],
-            ['猎人 · 运维域', 'hunter', '先止损再复盘，不猜根因。'],
-            ['圣骑士 · 治理诊断域', 'paladin', '出诊断与候选处方，不动刀、不签字。'],
-            ['借兵四域', 'warrior / druid / hunter / paladin（仅派活，非角色层级）', '跨模型派活时只从这四域选已装成员；牧师不在借兵域里。'],
-            ['牧师 · 治理执行臂', 'priest', '照签字处方清理与改名，留样、病历、复查；四域收活之外，不接新诊断。'],
-            ['通用工程流程', 'gold', '一句话需求判断、开票、施工、审查、发货。'],
-            ['参谋部', 'staff', '需求大或方向未定时拷问、定稿、拆票草案。'],
-            ['执行内核', 'fleet', '一个票一个运行实例，管任务图、工作树、门与发货。'],
-            ['跨模型派活路由', 'cast-route', '按借兵四域借另一个模型独立做一轮，主会话仍拍板。'],
-            ['票', 'ticket / Issue', '一张可执行任务，写清目标、验收标准、允许与禁止。'],
-            ['运行实例', 'run', '一张票的一次执行，记任务图、工作树与断点。'],
-            ['门', 'gate', '发货前必须过的检查点，过了才能合并推送。'],
-            ['判词', 'accept / return / defer', '审查者给的结果：接受、打回或暂缓。'],
-            ['发货 / 收尾', 'merge → push → close', '合并、推送、关票，把结果写回记录面。'],
-            ['创作与评审技能集', 'studio / 武器集（旧叫法，注册表中仍作插件显示名）', '立项、文案、视觉、分镜、原型、评审、交付规格、无障碍、终审、投放。'],
-            ['共享默认值 / 不可违反底线', 'Default / Invariant', '前者项目可有理由覆盖，后者谁都不能取消。'],
-          ]}
+          rows={GLOSSARY_ROWS}
         />
       </Section>
 
@@ -634,6 +747,7 @@ export function StructurePage() {
             {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ skills/cast-route/references/members.json'},
             {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
             {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执提交号、OpenBot 投影、生成数据与宿主落点面；状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
+            {label: '提交后对齐', value: alignmentText},
             {label: '守护状态', value: `刷新守护 ${DAEMON.alive ? '在跑' : '未运行'}（pid ${DAEMON.pid ?? '-'}，检查于 ${DAEMON.checkAt ?? '-'}）`},
           ]}
         />

@@ -106,6 +106,22 @@ for (const name of evidenceSkills) {
   };
 }
 
+function readAlignment() {
+  // 提交对齐状态是本机运行物（logs/ 不入仓）；读不到就给 null，页面显示「暂无记录」。
+  try {
+    const state = JSON.parse(readFileSync(join(kaiMode, 'logs', 'sync-alignment.json'), 'utf8'));
+    return {
+      head: state.head ?? '',
+      digest: state.digest ?? '',
+      at: state.at ?? '',
+      red: state.red ?? 0,
+      checks: (state.checks ?? []).map((c) => ({name: c.name, status: c.status, detail: c.detail ?? ''})),
+    };
+  } catch {
+    return null;
+  }
+}
+
 const data = {
   source: 'skills/cast-route/references/members.json',
   observedAt: members.observed_at ?? '',
@@ -115,6 +131,7 @@ const data = {
   roles,
   skillDomains,
   evidence,
+  alignment: readAlignment(),
 };
 
 writeFileSync(join(project, 'src', 'data', 'structure-data.json'), JSON.stringify(data, null, 2) + '\n', 'utf8');

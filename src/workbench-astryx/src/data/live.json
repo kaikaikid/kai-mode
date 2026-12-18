@@ -3,15 +3,85 @@
   "source": "boards\\kai-mode\\board.db",
   "configSource": "boards\\kai-mode\\board.config.json",
   "degraded": "",
-  "total": 57,
-  "openTotal": 27,
+  "total": 65,
+  "openTotal": 35,
   "closedTotal": 30,
   "lanes": [
     {
       "key": "queued",
       "label": "排队",
-      "count": 26,
+      "count": 33,
       "cards": [
+        {
+          "no": "#103",
+          "title": "历史对账清账：已关无卡与未开票卡（清完再接 reconcile 进 doctor）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:52Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/103",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#102",
+          "title": "清理 Codex 旧拷贝备份（删除红线，待决）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:50Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/102",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#101",
+          "title": "Codex 中文技能拷贝是否加进自动铺面（待决）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:48Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/101",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#100",
+          "title": "refresh-watch 父进程挂启动项（免维护，方式待定）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:46Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/100",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#99",
+          "title": "大脑升级观察窗一周：三指标基线复测",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:44Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/99",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#98",
+          "title": "发版同步：magpie-sync check 留底后过守卫发版（需团长拍板 tag/release）",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:42Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/98",
+          "why": "",
+          "open": true
+        },
+        {
+          "no": "#97",
+          "title": "对齐交接文档迁入仓库 handoff 并合规化",
+          "owner": "engineer",
+          "stage": "排队",
+          "updated": "2026-12-18T04:17:40Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/97",
+          "why": "",
+          "open": true
+        },
         {
           "no": "（无票号）",
           "title": "六份正本按八字段补 frontmatter 元数据块",
@@ -55,76 +125,6 @@
         {
           "no": "（无票号）",
           "title": "两条有正文无登记补登记（md-only）",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "五条有登记无正文逐条落处置结论",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "旁支待清项标注 design-ui-tokens-001",
-          "owner": "engineer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "处置子项目 DESIGN.md 的层级与取值复制",
-          "owner": "designer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "写仓根 DESIGN.md，九章只放决策与指针",
-          "owner": "designer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "写 THIRD-PARTY-NOTICES.md 承接依赖许可声明",
-          "owner": "writer",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "判据落点：把两条判据写进 skills/principles/SKILL.md",
-          "owner": "researcher",
-          "stage": "排队",
-          "updated": "2026-12-16 15:41",
-          "url": "",
-          "why": "",
-          "open": true
-        },
-        {
-          "no": "（无票号）",
-          "title": "修两处无源指认（sources.json 与 method-pointers）",
           "owner": "engineer",
           "stage": "排队",
           "updated": "2026-12-16 15:41",
@@ -284,8 +284,18 @@
     {
       "key": "assigned",
       "label": "已派未动",
-      "count": 1,
+      "count": 2,
       "cards": [
+        {
+          "no": "#96",
+          "title": "修复 sync-alignment 判据登记缺口（控制台域表＋锁定清单）",
+          "owner": "engineer",
+          "stage": "已派未动",
+          "updated": "2026-12-18T04:18:04Z",
+          "url": "https://github.com/kaikaikid/kai-mode/issues/96",
+          "why": "已指派 engineer（无施工中证据）",
+          "open": true
+        },
         {
           "no": "（无票号）",
           "title": "B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）",

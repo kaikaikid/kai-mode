@@ -37,6 +37,7 @@ const WATCH_FILES = [
   'skills/staff/SKILL.md',
   'adapters/profiles.json',
   'adapters/role-person-ids.json',
+  'logs/sync-alignment.json',
 ];
 
 function stamp(message) {
