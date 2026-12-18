@@ -156,6 +156,51 @@ def test_none_platform_uses_local_board_only(tmp_path, monkeypatch):
     assert "只用本地看板" in rec
 
 
+def test_close_preserves_card_body(tmp_path, monkeypatch):
+    repo = _make_sync_repo(tmp_path, platform="none")
+    mod = _load_module(repo)
+    p = _write_card(mod, repo, "claimed", id="20261218-09", ticket="-", title="保正文")
+    body_before = p.read_text(encoding="utf-8").split("---", 2)[2]
+    p.write_text(p.read_text(encoding="utf-8") + "\n动作：保正文专有行\n", encoding="utf-8")
+    body_before = p.read_text(encoding="utf-8").split("---", 2)[2]
+    mod.cmd_close(argparse.Namespace(id="20261218-09", outcome="已完成", allow_open=False))
+    done = list((repo / "handoff/60-board/done").glob("*.md"))
+    assert len(done) == 1
+    done_text = done[0].read_text(encoding="utf-8")
+    assert "动作：保正文专有行" in done_text
+    assert done_text.split("---", 2)[2].strip() == body_before.strip()
+
+
+def test_allow_open_aligns_only_when_github_closed(tmp_path, monkeypatch):
+    repo = _make_sync_repo(tmp_path)
+    mod = _load_module(repo)
+    p = _write_card(mod, repo, "open", id="20261218-10", ticket="#56", title="历史对齐")
+    state = {"value": "OPEN"}
+
+    def fake_gh(args, cwd, timeout=60):
+        if args[:2] == ["issue", "view"]:
+            return 0, json.dumps({"number": 56, "state": state["value"]}), ""
+        return 0, "", ""
+
+    monkeypatch.setattr(mod, "_gh", fake_gh)
+    # GitHub 还开着：--allow-open 也拒绝，卡片留在 open/
+    try:
+        mod.cmd_close(argparse.Namespace(id="20261218-10", outcome="对齐", allow_open=True))
+        raise AssertionError("GitHub 未关时应拒绝")
+    except mod.SyncError as e:
+        assert "尚未关闭" in str(e)
+    assert p.exists()
+    # GitHub 已关：放行，认领时间不伪造
+    state["value"] = "CLOSED"
+    out = mod.cmd_close(argparse.Namespace(id="20261218-10", outcome="历史对齐关闭",
+                                           allow_open=True))
+    assert "历史对齐" in out
+    done = list((repo / "handoff/60-board/done").glob("*.md"))
+    assert len(done) == 1
+    fm = mod.fm_read(str(done[0]))
+    assert fm["state"] == "done" and fm["claimed_by"] == "-" and fm["claimed_at"] == "-"
+
+
 def test_reconcile_reports_three_drift_classes(tmp_path, monkeypatch):
     repo = _make_sync_repo(tmp_path)
     mod = _load_module(repo)

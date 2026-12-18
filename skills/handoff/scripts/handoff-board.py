@@ -221,12 +221,13 @@ def fm_read(path):
     return out
 
 
-def fm_write(fields: dict) -> str:
-    """按 FIELDS 固定顺序渲染 frontmatter + 极简正文骨架。"""
+def fm_write(fields: dict, body: str | None = None) -> str:
+    """按 FIELDS 固定顺序渲染 frontmatter。body 给定时原样保留正文（移动卡片不丢正文）。"""
     head = "\n".join(f"{k}: {_yaml_scalar(fields.get(k, '-'))}" for k in FIELDS)
-    return (f"---\n{head}\n---\n\n"
-            f"# {fields.get('title', '')}\n\n"
-            f"<!-- 正文可选：卡点 / 结论 / 指针，控制在三行内 -->\n")
+    if body is None:
+        body = (f"\n# {fields.get('title', '')}\n\n"
+                f"<!-- 正文可选：卡点 / 结论 / 指针，控制在三行内 -->\n")
+    return f"---\n{head}\n---\n{body}"
 
 
 # ── 卡片定位 ────────────────────────────────────────────────────────────────
@@ -267,14 +268,35 @@ def now() -> str:
     return dt.datetime.now().strftime("%Y-%m-%d %H:%M")
 
 
+def _file_body(path) -> str | None:
+    """读卡片正文（frontmatter 之后）；读不到返回 None，move 时用骨架。"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        # 带 BOM / 首行空白时回退到原始切分，保证正文不因格式细节丢失
+        parts = text.lstrip("﻿").splitlines()
+        if not parts or parts[0].strip() != "---":
+            return None
+        lines = parts
+    for i, line in enumerate(lines[1:], 1):
+        if line.strip() == "---":
+            return "\n".join(lines[i + 1:])
+    return None
+
+
 def move(path, dest_dir, **updates):
-    """移动卡片并回写 frontmatter 字段（移动＝原子认领）。"""
+    """移动卡片并回写 frontmatter 字段（移动＝原子认领）。正文原样保留，不重写。"""
     os.makedirs(dest_dir, exist_ok=True)
     fm = fm_read(path)
     fm.update(updates)
     dst = os.path.join(dest_dir, os.path.basename(path))
+    body = _file_body(path)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(fm_write(fm))
+        f.write(fm_write(fm, body))
     shutil.move(path, dst)
     return dst
 
@@ -353,7 +375,9 @@ def cmd_close(a):
     st, p, fm = find(a.id)
     if not p:
         return f"找不到卡片 {a.id}"
-    if st != "claimed":
+    if st == "open" and not getattr(a, "allow_open", False):
+        return f"卡片 {a.id} 当前在 open/，只有 claimed/ 的能完成"
+    if st not in ("claimed", "open"):
         return f"卡片 {a.id} 当前在 {st}/，只有 claimed/ 的能完成"
     synced = ""
     repo = _sync_repo(ROOT)
@@ -361,13 +385,33 @@ def cmd_close(a):
         no = _ticket_number(fm.get("ticket"))
         if not no:
             raise SyncError(f"卡片 {a.id} 没有 GitHub 票号，无法同步关票；请先补票号")
-        body = f"{a.outcome}\n\n看板卡：{fm.get('id', a.id)}"
-        _gh_or_raise(["issue", "comment", no, "--repo", repo, "--body", body],
-                     ROOT, "关票评论")
-        _gh_or_raise(["issue", "close", no, "--repo", repo], ROOT, "关票")
-        synced = f"；GitHub #{no} 已同步关票"
-    dst = move(p, os.path.join(BOARD, "done"),
-               state="done", closed_at=now(), outcome=a.outcome)
+        if st == "open" and not getattr(a, "allow_open", False):
+            raise SyncError(f"卡片 {a.id} 当前在 open/，只有 claimed/ 的能完成")
+        if st == "open":
+            # 历史对齐：GitHub 已关才放行，认领时间缺省不伪造（claimed_* 保持 -）
+            view = _gh_or_raise(["issue", "view", no, "--repo", repo,
+                                 "--json", "number,state,title"], ROOT, "核对已关票")
+            try:
+                it = json.loads(view or "{}")
+            except ValueError as e:
+                raise SyncError(f"gh 输出不是 JSON：{e}")
+            if str(it.get("state") or "").upper() != "CLOSED":
+                raise SyncError(f"GitHub #{no} 尚未关闭（state={it.get('state')}），"
+                                "历史对齐拒绝：先认领或先正常关票")
+            synced = f"；GitHub #{no} 已核对为 CLOSED（历史对齐，未再写远端）"
+        else:
+            body = f"{a.outcome}\n\n看板卡：{fm.get('id', a.id)}"
+            _gh_or_raise(["issue", "comment", no, "--repo", repo, "--body", body],
+                         ROOT, "关票评论")
+            _gh_or_raise(["issue", "close", no, "--repo", repo], ROOT, "关票")
+            synced = f"；GitHub #{no} 已同步关票"
+    elif st == "open":
+        return f"卡片 {a.id} 当前在 open/，只有 claimed/ 的能完成"
+    updates = {"state": "done", "closed_at": now(), "outcome": a.outcome}
+    if st == "open":
+        updates["claimed_by"] = fm.get("claimed_by") or "-"
+        updates["claimed_at"] = fm.get("claimed_at") or "-"
+    dst = move(p, os.path.join(BOARD, "done"), **updates)
     return f"已完成 {a.id} → {os.path.relpath(dst, ROOT)}{synced}"
 
 
@@ -518,6 +562,8 @@ def main() -> int:
     p = sub.add_parser("close", help="完成（claimed→done）")
     p.add_argument("id")
     p.add_argument("--outcome", required=True)
+    p.add_argument("--allow-open", action="store_true",
+                   help="历史对齐：仅当 GitHub 已关且无认领记录时，允许 open/ 直接关卡")
     p.set_defaults(fn=cmd_close)
 
     p = sub.add_parser("reconcile", help="只读对账 GitHub issue 与本地卡片（不改文件）")
