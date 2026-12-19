@@ -2,7 +2,6 @@
 // 图按 diagram-design 的规则画（水平柱状图：4–8 条、单焦点、4px 网格、不截断轴、图例齐全），
 // 配色用本工作台的令牌，不引入第二套皮肤。
 import {Card} from '@astryxdesign/core/Card';
-import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -154,10 +153,12 @@ function PluginTile({name, count, total}: {name: string; count: number; total: n
 }
 
 export function DashboardPage() {
-  // 结构快照与记忆控制台均已并入工作台原生页，别再给旧 artifact 开第二个入口。
-  const live = DATA.entries
-    .filter((entry) => entry.artifact && entry.id !== 'structure' && entry.id !== 'console')
-    .slice(0, 4);
+  // 现场只报状态不给链接：结构、记忆、看板与中控的原生页都在左栏，旧 artifact 入口已退役不再打开。
+  const live = [
+    {id: 'board', label: '看板与中控', note: '左栏「看板与中控」页（8892 活数据）'},
+    {id: 'console', label: '记忆控制台', note: '左栏「记忆」页（8891 原生操作）'},
+    {id: 'structure', label: '结构', note: '左栏「结构」页（构建期真源生成）'},
+  ];
   return (
     <VStack gap={6}>
       <PageHeader
@@ -196,9 +197,7 @@ export function DashboardPage() {
             <Card key={entry.id}>
               <VStack gap={1}>
                 <Text weight="semibold">{entry.label}</Text>
-                <Link href={`/a/${entry.artifact}/`} target="_blank" rel="noopener">
-                  打开
-                </Link>
+                <Text type="supporting">{entry.note}</Text>
               </VStack>
             </Card>
           ))}

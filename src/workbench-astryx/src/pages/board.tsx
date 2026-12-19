@@ -9,7 +9,6 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {BOARD_LIVE_URL, type LiveBoardState, type LiveCard} from '../liveBoard';
 import {MiniTable, Note, PageTitle, Section} from '../ui/blocks';
 
-const BOARD_ARTIFACT = 'v2zdgzxzgs57bqa7z75e6pf7da';
 const BOARD_SERVICE = 'http://127.0.0.1:8892';
 
 function Stat({value, label}: {value: number | string; label: string}) {
@@ -60,7 +59,7 @@ export function BoardPage({embedded = false, board}: {embedded?: boolean; board:
         embedded={embedded}
       />
 
-      {!live.ok && <Note status="error" title="读不到看板数据">看板服务没在跑，或接口拒绝。打开原看板即可。</Note>}
+      {!live.ok && <Note status="error" title="读不到看板数据">看板服务没在跑，或接口拒绝。用上方刷新重试，或打开下方实时看板（8791）。</Note>}
       {live.ok && origin === 'snapshot' && error && (
         <Note status="warning" title="活数据取不到，已回退构建快照">
           {`运行时请求失败：${error}。当前数字来自构建期快照，可能不是最新。`}
@@ -163,9 +162,6 @@ export function BoardPage({embedded = false, board}: {embedded?: boolean; board:
       <HStack gap={2} wrap="wrap">
         <Link href={BOARD_LIVE_URL} target="_blank" rel="noopener">
           打开实时看板（board_live 8791）
-        </Link>
-        <Link href={`/a/${BOARD_ARTIFACT}/`} target="_blank" rel="noopener">
-          打开原看板（存档页）
         </Link>
       </HStack>
     </VStack>

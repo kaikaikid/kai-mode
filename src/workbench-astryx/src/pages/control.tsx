@@ -7,7 +7,6 @@ import type {LiveBoardState} from '../liveBoard';
 import {KeyValue, PageTitle, Section} from '../ui/blocks';
 
 const CONSOLE = 'http://127.0.0.1:8892';
-const LEGACY = 'gbmaawfxm2sxyp4azf353a6u6u';
 
 export function ControlCenterPage({embedded = false, board}: {embedded?: boolean; board: LiveBoardState}) {
   const {live, origin, error} = board;
@@ -16,7 +15,7 @@ export function ControlCenterPage({embedded = false, board}: {embedded?: boolean
       <PageTitle
         title="中控台"
         lede="看板服务的健康、数据来源和接口入口。"
-        meta={`服务：${CONSOLE} · 旧入口已标待退役`}
+        meta={`服务：${CONSOLE}`}
         embedded={embedded}
       />
 
@@ -45,15 +44,6 @@ export function ControlCenterPage({embedded = false, board}: {embedded?: boolean
             /api/refresh · 重新采集
           </Link>
           <Text type="supporting">实测 overview 与 doctor 会超时，board 正常；慢接口不要挂进页面首屏。</Text>
-        </VStack>
-      </Section>
-
-      <Section title="旧入口">
-        <VStack gap={1}>
-          <Link href={`/a/${LEGACY}/`} target="_blank" rel="noopener">
-            旧中控台 artifact（待退役）
-          </Link>
-          <Text type="supporting">内容已并入本页与工作台其它页；确认后可删除。</Text>
         </VStack>
       </Section>
     </VStack>
