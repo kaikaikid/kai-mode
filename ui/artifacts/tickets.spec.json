@@ -138,7 +138,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "执行内核正本：engine/skills/fleet/SKILL.md。关键是三段：子会话报告固定字段 result/files_changed/verification/open_questions/notes，报告与 diff 必须对得上；门卫审查用新上下文只读逐条对 AC 出 accept/return 与证据；隔离是一个 run 一棵 worktree、一个分支、一组 touchset，touchset 重叠的 run 排队。入口：用户只跟康娜说话；施工由 fleet jump 起子会话。没有角色之间的唤醒，也没有康娜定时器。"
+          "text": "执行内核正本：skills/fleet/SKILL.md。关键是三段：子会话报告固定字段 result/files_changed/verification/open_questions/notes，报告与 diff 必须对得上；门卫审查用新上下文只读逐条对 AC 出 accept/return 与证据；隔离是一个 run 一棵 worktree、一个分支、一组 touchset，touchset 重叠的 run 排队。入口：用户只跟康娜说话；施工由 fleet jump 起子会话。没有角色之间的唤醒，也没有康娜定时器。"
         }
       ]
     }
