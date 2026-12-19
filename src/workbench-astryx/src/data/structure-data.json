@@ -236,6 +236,7 @@
       "runbook",
       "set-auto-loop",
       "set-kai-mode",
+      "set-kai-mode-home",
       "setup-matt-pocock-skills",
       "upgrade-kai-mode"
     ],
@@ -292,7 +293,7 @@
       "path": "skills/gold/SKILL.md",
       "version": "1.0.0",
       "updated": "2026-12-19",
-      "sha256": "b2acdf18a7747c2a85138f6e0d1f30193977c53879363fbc0f44f7ec5f02b6f0",
+      "sha256": "18bbafd47177b299078fabf1efe0f4e05c28952b6e9955da4d0aa29904f53ef6",
       "lead": "唯一入口路由：接一句话需求，按路由表选一本 playbook 剧本，或直接触发一件技能，或不硬套流程直接答。 身份无关——谁加载都走同一套路由，角色层只影响输出风味与专属记忆。",
       "triggers": [
         "`/gold`、开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
@@ -316,14 +317,14 @@
     }
   },
   "alignment": {
-    "head": "2d225b7",
-    "digest": "01b719c50e18c50f30a41c6e8f3f491bca6807e703ef0977bef87a1ed68528de",
-    "red": 1,
+    "head": "0559407",
+    "digest": "4f7b1e320b9137a344564e3311712adeb719544fe75118ebbab7742b834a2e5a",
+    "red": 0,
     "checks": [
       {
         "name": "magpie-receipt",
-        "status": "fail",
-        "detail": "receipt root 'D:\\\\kaikaikid\\\\tools\\\\kai-mode' != 'D:\\\\kaikaikid\\\\tools\\\\kai-mode\\\\.coding\\\\worktrees\\\\r-6b266bdeq01x'"
+        "status": "ok",
+        "detail": "commit=0559407e229a skills=64"
       },
       {
         "name": "openbot-agents",
@@ -333,7 +334,7 @@
       {
         "name": "workbench-data",
         "status": "ok",
-        "detail": "regenerated gen-data/gen-structure, counts and evidence now match"
+        "detail": "generated data already matches canonical sources"
       },
       {
         "name": "host-faces",
@@ -754,19 +755,19 @@
   "sourceLedger": [
     {
       "path": "registry.json",
-      "sha1": "5636bbe7"
+      "sha1": "9b08165d"
     },
     {
       "path": "ui/pages.json",
-      "sha1": "bee7a77e"
+      "sha1": "3f6bb1bd"
     },
     {
       "path": "manifests/install-profiles.json",
-      "sha1": "d82a0024"
+      "sha1": "ee35eafd"
     },
     {
       "path": "manifests/capability-registry.json",
-      "sha1": "7838d187"
+      "sha1": "5379946e"
     },
     {
       "path": "manifests/package-layout.json",
@@ -790,7 +791,7 @@
     },
     {
       "path": "skills/gold/SKILL.md",
-      "sha1": "e87e741a"
+      "sha1": "3ea3efc5"
     },
     {
       "path": "skills/staff/SKILL.md",
@@ -802,7 +803,7 @@
     },
     {
       "path": "scripts/downstream-sync.py",
-      "sha1": "310cb4b6"
+      "sha1": "03c1456c"
     }
   ]
 }

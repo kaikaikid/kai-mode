@@ -77,6 +77,10 @@ D4 原定「写操作留在原页」作废。原 8891 控制台页的全部区�
 
 关键裁决是令牌：写动作仍须 `X-Kai-Token`，令牌不进仓、不再只靠同源页注入。8891 新增 `GET /api/action-token`，只对既有 CORS 白名单 Origin（沙箱 `null` / 8891 自身 / magpie 3425）下发，无 Origin 的本机进程可取（本来就能读令牌文件），白名单外站点 403 且响应不含令牌；`/api/action` 本身的令牌校验不变。危险动作沿用原页两段式确认与「再点一次强制」语义。
 
+### D4c 结构页彻底收口：只保留工作台一个活入口（2026-12-19 追加，团长令：彻底收口迁移只保留一个统一的）
+
+D4 原定「原生四层图 ＋ 完整快照外链」作废。结构页的完整内容（场景／角色／装配／工具／打包／fleet／记忆／数字与正本）已原生在工作台 `StructurePage` 内，构建期由 `gen-data`／`gen-structure` 从真源生成；唯一活入口为工作台 artifact `i5fidc6ilfpvj4ril6q6ogd4wm` 的 `#page-structure`。旧结构快照 artifact `dz7lr27xqsanj2vpmwoje7g6fi` 退役为跳转页（指向工作台结构页）；`ui/pages.json` 的 structure 条目 artifact 改指工作台，`ui/dist/structure-entry.html` 壳页同步改指。本地生成器 `scripts/build_kai_mode_map.py` 保留为离线导出工具，不再发布独立活页。手册页内嵌的 `KAI_PAGES` 注册表副本须随手册链重建刷新，doctor 复验（fact-sync／page 项）。
+
 ### D5 信息栏只在有可操作信息时出现
 
 右栏不再重复正文的标题与 artifact 信息；只放来源、注意事项、打开原页、刷新状态这类正文没有的内容，没有就折叠。

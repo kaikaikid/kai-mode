@@ -1,11 +1,11 @@
 // 自动生成：node scripts/gen-data.mjs；不要手改。
-// 真源：registry.json（skills 86 / plugins 7）＋ ui/pages.json（13 个导航项）
+// 真源：registry.json（skills 90 / plugins 7）＋ ui/pages.json（13 个导航项）
 export const DATA = {
-  "sourceHash": "d084762bfb42655fd2e12be94c90a4b4748351e378226c7a956b61680e9c7199",
-  "skills": 86,
+  "sourceHash": "f4ce9c9b8df341e0a00538f37b91bd64346b51d4893fd15e40b328c5ca5b3079",
+  "skills": 90,
   "plugins": 7,
   "tierCounts": {
-    "core": 63,
+    "core": 67,
     "board": 1,
     "intake": 1,
     "ops": 2,
@@ -19,7 +19,7 @@ export const DATA = {
       "displayName": "酒馆冒险团与安装",
       "description": "侍从长（鲨鱼妹）与七位可派发角色、装机、升级、交接与原则合集。",
       "version": "1.5.0",
-      "count": 63
+      "count": 67
     },
     {
       "name": "studio",
@@ -162,7 +162,7 @@ export const DATA = {
         {
           "id": "structure",
           "label": "结构快照",
-          "artifact": "dz7lr27xqsanj2vpmwoje7g6fi",
+          "artifact": "i5fidc6ilfpvj4ril6q6ogd4wm",
           "file": "ui/dist/structure-entry.html",
           "status": null
         },
@@ -197,9 +197,9 @@ export const DATA = {
       "id": "structure",
       "label": "结构快照",
       "kind": "local",
-      "artifact": "dz7lr27xqsanj2vpmwoje7g6fi",
+      "artifact": "i5fidc6ilfpvj4ril6q6ogd4wm",
       "href": "ui/dist/structure-entry.html",
-      "note": "壳页入库；现场快照由 scripts/build_kai_mode_map.py 生成 kai-mode-structure-flow.html 后重发",
+      "note": "彻底收口（2026-12-19，ADR-0061 D4c）：唯一活入口是工作台结构页（i5fidc…/#page-structure，原生内容、构建期从真源生成）；旧结构快照 artifact dz7lr27… 已退役跳转。本地生成器 build_kai_mode_map.py 只作离线导出，不再发布独立活页",
       "status": null
     },
     {
@@ -277,6 +277,7 @@ export const DATA = {
     "git-guardrails-claude-code",
     "goals",
     "gold",
+    "grill-with-docs",
     "grilling",
     "handoff",
     "harness-audit",
@@ -293,6 +294,7 @@ export const DATA = {
     "lead-artist",
     "lead-writer",
     "live-diagram-evidence",
+    "long-running-setup",
     "loop-me",
     "make-agent",
     "marketing",
@@ -312,6 +314,7 @@ export const DATA = {
     "security-review-desk",
     "set-auto-loop",
     "set-kai-mode",
+    "set-kai-mode-home",
     "setup-matt-pocock-skills",
     "setup-pre-commit",
     "setup-ts-deep-modules",
@@ -333,6 +336,7 @@ export const DATA = {
     "writing-beats",
     "writing-for-agents",
     "writing-fragments",
+    "writing-materials",
     "writing-plans",
     "writing-shape"
   ],
@@ -391,6 +395,10 @@ export const DATA = {
         "summary": "harness-audit"
       },
       {
+        "name": "long-running-setup",
+        "summary": "长会话就绪自检（通用版）：十项清单只读盘点拒绝规则、沙箱、Stop 钩子与 CI，列缺口逐项装逐项验；任意仓可用，装机本体仍归 set-kai-mode。"
+      },
+      {
         "name": "handoff",
         "summary": "handoff"
       },
@@ -405,6 +413,10 @@ export const DATA = {
       {
         "name": "grilling",
         "summary": "盘问：一次一问，用宿主默认选项卡带 2–4 个互斥选项、一个推荐和自由输入口，直到前沿清空；与 grill-me 择一。"
+      },
+      {
+        "name": "grill-with-docs",
+        "summary": "盘问落文档（手动点名）：决策树一对一盘问，术语当场澄清，收口逐条判 ADR 三门槛，命中直接起草 ADR 并同步术语表。"
       },
       {
         "name": "set-kai-mode",
@@ -575,6 +587,10 @@ export const DATA = {
         "summary": "把原始素材塑成成稿形态。"
       },
       {
+        "name": "writing-materials",
+        "summary": "写作素材三段合一：先挖碎片，再按节拍或逐段塑成文章，概念先落地再被后文倚靠。"
+      },
+      {
         "name": "git-guardrails-claude-code",
         "summary": "拦危险 git 命令的钩子守卫。"
       },
@@ -589,6 +605,10 @@ export const DATA = {
       {
         "name": "setup-pre-commit",
         "summary": "接 lint-staged 提交钩子：格式化、类型检查与测试前移。"
+      },
+      {
+        "name": "set-kai-mode-home",
+        "summary": "中央仓与宿主安装（家底）：缺口扫描后只装缺的，技能同步、默认入口、开票守卫、子代理模板；子仓接入归 set-kai-mode。"
       }
     ],
     "board": [
@@ -706,8 +726,8 @@ export const DATA = {
     "dna"
   ],
   "installProfiles": {
-    "core": 19,
-    "full": 80
+    "core": 14,
+    "full": 65
   }
 } as const;
 export type NavGroup = (typeof DATA.nav)[number];

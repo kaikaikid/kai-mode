@@ -15,8 +15,8 @@
       "label": "结构快照",
       "href": "ui/dist/structure-entry.html",
       "kind": "local",
-      "artifact": "dz7lr27xqsanj2vpmwoje7g6fi",
-      "note": "壳页入库；现场快照由 scripts/build_kai_mode_map.py 生成 kai-mode-structure-flow.html 后重发"
+      "artifact": "i5fidc6ilfpvj4ril6q6ogd4wm",
+      "note": "彻底收口（2026-12-19，ADR-0061 D4c）：唯一活入口是工作台结构页（i5fidc…/#page-structure，原生内容、构建期从真源生成）；旧结构快照 artifact dz7lr27… 已退役跳转。本地生成器 build_kai_mode_map.py 只作离线导出，不再发布独立活页"
     },
     {
       "id": "troubleshoot",
@@ -137,7 +137,7 @@
           "id": "structure",
           "file": "ui/dist/structure-entry.html",
           "label": "结构快照",
-          "artifact": "dz7lr27xqsanj2vpmwoje7g6fi"
+          "artifact": "i5fidc6ilfpvj4ril6q6ogd4wm"
         },
         {
           "id": "console",
