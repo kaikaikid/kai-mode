@@ -4,7 +4,7 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
-## 未发布 — 2026-12-19
+## 0.61.0 — 2026-12-19
 
 - **布局 R5 应用层迁仓（#156／#162）**：12 件应用层技能整目录迁入同仓 `apps/skills/`（75 文件全 rename、0 删除），registry 与 capability 登记 path 改指并标 `layer: app`，本体 58 件未动；前置解耦：core 档摘 smith/ui-workbench-astryx、board 七处硬编码改指、smith 门禁 owner 交接（docstring 注明继任归口）、elite 两条判据补进 gold references、dream 五条纪律落 memory-bank-policy 指针；board/intake/dna 三单技能插件保结构、技能来源改指 apps 路径（discover 本就 registry 路径驱动）；门禁同步：check-registry 增扫 apps/skills＋layer 校验、plugin-check 按 layer 分组（本体 58＋应用层 12）、doctor unregistered-skill 双布局扫描。应用资产八项（roles/adapters/board/console/workbench/ui/manual/engine）留原位标「应用层资产」。已知残留：workbench/dist 未重建（源页缺失，R6 收）；output-contract／sync-alignment 两红待合并后主树 downstream-sync。
 - **布局 R4 触发五层（#156／#161）**：7 份 agent 正本加默认入口约定并 render 投影四席 synced；场景卡五张与 priest 正文清退役壳活引用（priest 校验器路径顺修 R2 漏改断链）；撞词修复 design-handoff 的 `/handoff` 与「开工」；sharpen 剥席位字段且 skill-bindings 改守卫口径；doctor 新增 `route-integrity` 项＋12 例测试（路径存在／无孤儿／撞词／workflow 点名四类，均经反例验证真能抓红）；make-agent 加 `--playbook` 剧本形态。已知残留：撞词采集限 frontmatter 触发标记口径（审查 MINOR）；`structure.tsx` 前端硬编码四壳卡片留后续票；output-contract／sync-alignment 两红待合并后主树 downstream-sync 收口。

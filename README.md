@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.60.0（2026-12-18 大脑升级与工作台优化批、空闲休眠收编、收编件注册中央库（ADR-0073）落地（此前 0.59.0 为同日大脑升级版）；大脑升级落地——ADR-0070 项目规范并入 set-kai-mode、ADR-0071 ADR 有效性合订、ADR-0072 pstack 方法吸收 accepted：principles/warrior/staff/hunter 参考件、correct 并入 gold 唯一家、五域接线，技能数保持 86；工作台结构页手册迭代与提交后哈希对齐（doctor `sync-alignment` 四项核验）；票务同步 GitHub issue 正本＋本地看板镜像（handoff-board 自动开票/认领/关票＋只读 reconcile）；7 插件 86 技能；详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.61.0（2026-12-19 技能仓库改土豆姐式布局落地：单入口 `gold` 路由＋playbooks＋平铺技能，删四域壳，本体 58 件＋应用层 12 件进 `apps/skills/`，ADR-0075 accepted；7 插件 70 技能，详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >

@@ -2,7 +2,7 @@
 
 ## Status
 
-**proposed** — 2026-12-19。团长在 grill-with-docs 式逐题确认中定案：彻底改土豆姐（pstack）式布局；Q1 删壳扁平（域只做 `domain` 标签，不建 warlock／bard）；Q2 取消武器集旧口径，`studio` 13 件当普通技能并剥席位字段；Q3 创作六件留本体剥席位字段；Q4 `gold` 留自动可发现＋AGENTS.md 常驻入口约定；Q5 首批 10 本 playbook 照来源映射；Q6 两组合并做（implement 两段、to-spec 两段）。本 ADR 修订 ADR-0068 全量收编口径中与本布局冲突的部分，并取代 `docs/design/2026-12-19-skill-classification-proposal-v2.md` 的 65／61 件两档口径。
+**accepted** — 2026-12-19（R6 发布收口转正，VERSION 0.61.0）。团长在 grill-with-docs 式逐题确认中定案：彻底改土豆姐（pstack）式布局；Q1 删壳扁平（域只做 `domain` 标签，不建 warlock／bard）；Q2 取消武器集旧口径，`studio` 13 件当普通技能并剥席位字段；Q3 创作六件留本体剥席位字段；Q4 `gold` 留自动可发现＋AGENTS.md 常驻入口约定；Q5 首批 10 本 playbook 照来源映射；Q6 两组合并做（implement 两段、to-spec 两段）。本 ADR 修订 ADR-0068 全量收编口径中与本布局冲突的部分，并取代 `docs/design/2026-12-19-skill-classification-proposal-v2.md` 的 65／61 件两档口径。
 
 ## 事实基准（2026-12-19 实测）
 
