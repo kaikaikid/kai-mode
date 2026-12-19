@@ -4,8 +4,8 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-19T22:53:55+08:00",
- "run_id": "20261219T145353Z",
+ "generated_at": "2026-12-19T23:12:41+08:00",
+ "run_id": "20261219T151238Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "下一轮：先发 2 张待发货，再给任务表补位。",
  "kpi": {
@@ -146,45 +146,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261219T082415Z",
-   "at": "2026-12-19T16:24:18+08:00",
-   "kpi": {
-    "total": 168,
-    "open": 8,
-    "in_flight": 0,
-    "to_ship": 0,
-    "ready": 5,
-    "queued": 1,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 160,
-    "open_with_face": 8,
-    "open_no_face": 0,
-    "closed_today": 0,
-    "planned": 1,
-    "ready_plus_queued": 6
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 160,
-    "queued": 1,
-    "ready": 5
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261219T085714Z",
    "at": "2026-12-19T16:57:17+08:00",
@@ -466,6 +427,46 @@
     "needs_person": 2,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261219T151238Z",
+   "at": "2026-12-19T23:12:41+08:00",
+   "kpi": {
+    "total": 178,
+    "open": 18,
+    "in_flight": 0,
+    "to_ship": 2,
+    "ready": 7,
+    "queued": 7,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 160,
+    "open_with_face": 10,
+    "open_no_face": 8,
+    "closed_today": 0,
+    "planned": 3,
+    "ready_plus_queued": 14
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 160,
+    "queued": 7,
+    "ready": 7,
+    "to_ship": 2
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 3,
+    "blocked": 0,
+    "gate_pending": 2,
+    "urgent": 0,
+    "needs_person": 2,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -549,7 +550,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 315
+    "age_min": 334
    },
    {
     "run_id": "r-6b266bdeq01x",
@@ -557,7 +558,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 35
+    "age_min": 54
    }
   ],
   "runs": [
@@ -596,7 +597,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T17:37:55",
-    "age_min": 315,
+    "age_min": 334,
     "branch": "run-r-6b264708dbw5",
     "worktree": ".coding/worktrees/r-6b264708dbw5"
    },
@@ -659,7 +660,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T22:18:23",
-    "age_min": 35,
+    "age_min": 54,
     "branch": "run-r-6b266bdeq01x",
     "worktree": ".coding/worktrees/r-6b266bdeq01x"
    },
@@ -813,7 +814,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 22938,
+    "age_min": 22957,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    }
@@ -827,15 +828,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-19T13:30:03+08:00",
-    "runs": 1,
-    "blocked": 0,
-    "gate_pending": 0,
-    "urgent": 0,
-    "needs_person": 0,
-    "truncated": false
-   },
    {
     "at": "2026-12-19T13:41:03+08:00",
     "runs": 1,
@@ -928,6 +920,15 @@
    },
    {
     "at": "2026-12-19T22:53:55+08:00",
+    "runs": 3,
+    "blocked": 0,
+    "gate_pending": 2,
+    "urgent": 0,
+    "needs_person": 2,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-19T23:12:41+08:00",
     "runs": 3,
     "blocked": 0,
     "gate_pending": 2,
