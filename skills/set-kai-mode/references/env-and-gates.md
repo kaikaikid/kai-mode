@@ -33,7 +33,7 @@ python scripts/gen-adr-index.py --check    # ADR 索引与正本一致
 ## 6. 开票归属守卫（缺 `--repo` 即拒）
 
 > 治的病：在项目仓里跑 `gh` 会按 cwd 落仓，随手 `gh issue create` 就把框架问题开到项目仓。
-> 判据住脚本、不住正文：`scripts/issue-guard.py`；**本技能是唯一安装口**。
+> 判据住脚本、不住正文：`skills/set-kai-mode-home/scripts/issue-guard.py`；**中央安装口是 `set-kai-mode-home`**。
 
 1. **先探**：读宿主 `settings.json` 的 `hooks.PreToolUse`，找 `issue-guard.py`。已挂 → 只跑 `--self-test`。
 2. **再装**（用户点头才写；写前备份 `settings.json`）：钩子形状见宿主适配说明，本文件不复述宿主字段。

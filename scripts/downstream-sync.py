@@ -10,7 +10,7 @@ One script, two triggers, both installed from ``scripts/hooks/``:
 Downstream list (the only home; README and AGENTS point here):
 
   1. host manifests      scripts/gen-host-manifests.py --apply
-  2. central skill bank  skills/set-kai-mode/scripts/magpie-sync.py apply
+  2. central skill bank  skills/set-kai-mode-home/scripts/magpie-sync.py apply
                          (Magpie library → each host's skills folder)
   3. zh skill copies     <magpie>/scripts/build-skills-zh.py --apply --no-manual
   4. OpenBot AGENTS      scripts/render-openbot.py --apply
@@ -82,7 +82,7 @@ def steps() -> list[tuple[str, str]]:
     read the central bank, and the OpenBot projection reads manifests from step 1."""
     return [
         ("gen-host-manifests", "scripts/gen-host-manifests.py"),
-        ("magpie-sync", "skills/set-kai-mode/scripts/magpie-sync.py"),
+        ("magpie-sync", "skills/set-kai-mode-home/scripts/magpie-sync.py"),
         ("build-skills-zh", os.path.join(MAGPIE_ROOT, "scripts", "build-skills-zh.py")),
         ("render-openbot", "scripts/render-openbot.py"),
     ]

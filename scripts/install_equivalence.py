@@ -6,7 +6,7 @@ install surface goes through this one place.
 
 Consumers (all delegate here, no second implementation):
 - scripts/output-contract.py — principles-copy ``norm_hash`` + install parity
-- skills/set-kai-mode/scripts/magpie-sync.py — ``sha256``,
+- skills/set-kai-mode-home/scripts/magpie-sync.py — ``sha256``,
   ``payload_rules`` / ``payload_files`` / ``tree_digest``, host-face
   ``strip_generated`` copy compare
 - scripts/doctorlib/checks_skills.py (install-sync gate) — tree compare

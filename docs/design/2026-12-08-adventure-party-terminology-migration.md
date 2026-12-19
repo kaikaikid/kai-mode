@@ -119,7 +119,7 @@ Token 面：
 - 目标：副本＝长期项目；单次任务＝票；攻略语义保留、文件改 README。
 - 范围：
   - `GLOSSARY.md:171/175` 词条。
-  - 代码里的「副本＝copy」：`core/skills/set-kai-mode/scripts/magpie-sync.py`、
+  - 代码里的「副本＝copy」：`core/skills/set-kai-mode-home/scripts/magpie-sync.py`、
     `scripts/doctorlib/checks_skills.py` 等，改称「拷贝／备份」。
   - `templates/GUIDE-template.md` → `templates/README-template.md`；`docs/guide-landing.md`、
     `docs/spec-ownership.md:93`、`scripts/map-write.py` 示例、`scripts/tests/test_map_check.py:42/57`。
@@ -176,7 +176,7 @@ Token 面：
 - 范围与判据：
   - 根 `registry.json` 作唯一插件注册表；`.claude-plugin/marketplace.json` 改为生成物。
   - 各插件 `.claude-plugin/plugin.json`、`.qoder-plugin/plugin.json` 改为生成物（源在适配层）。
-  - `core/skills/set-kai-mode/scripts/magpie-sync.py` 的宿主路径表移入 `adapters/<宿主>` 数据。
+  - `core/skills/set-kai-mode-home/scripts/magpie-sync.py` 的宿主路径表移入 `adapters/<宿主>` 数据。
   - `.claude/worktrees/` 合并进 `.worktrees/`（先查该工作树有无未提交内容）。
   - `role-entry` 移出 core 档位并归档；`project-lead-capability` 归档。
   - `.github/workflows/` 登记为宿主强制路径例外。

@@ -132,16 +132,17 @@
    "id": "skill.harness-audit",
    "kind": "skill",
    "path": "skills/harness-audit/SKILL.md",
-   "job": "盘技能、插件、ADR、协议的质量重叠与过期引用并出五类判词",
+   "job": "盘技能、插件、ADR、协议的质量重叠与过期引用并审双入口指令面、出五类判词",
    "domain": "governance",
    "layer": "core",
    "scene": [
     "govern"
    ],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "语义审计五类判词",
-    "审计重叠与过期判据"
+    "审计重叠与过期判据",
+    "CLAUDE.md 与 AGENTS.md 双入口指令审计"
    ],
    "not_owns": [
     "不做 doctor 硬门",
@@ -413,18 +414,19 @@
    "id": "skill.set-kai-mode",
    "kind": "skill",
    "path": "skills/set-kai-mode/SKILL.md",
-   "job": "扫描缺口后只装缺的件把 kai-mode 初始化到目标仓",
+   "job": "通用面：缺口扫描、默认入口、环境自检、开票守卫、子代理模板与子仓接入（实例、骨架、登记完整判定）",
    "domain": "ops",
    "layer": "core",
    "scene": [],
    "load": "reference",
    "owns": [
-    "初始化装机缺口扫描",
-    "装机顺序与确认门"
+    "通用装机判据与缺口扫描",
+    "子仓接入差异问答与实例生成",
+    "项目骨架铺设与登记完整判定"
    ],
    "not_owns": [
-    "不做日常施工",
-    "不碰升级顺序"
+    "不回写中央库",
+    "不做 V1 卸载"
    ]
   },
   {
@@ -1664,9 +1666,9 @@
    "not_owns": []
   },
   {
-   "id": "ref.set-kai-mode.uninstall-v1",
+   "id": "ref.set-kai-mode-home.uninstall-v1",
    "kind": "playbook",
-   "path": "skills/set-kai-mode/references/uninstall-v1.md",
+   "path": "skills/set-kai-mode-home/references/uninstall-v1.md",
    "job": "V1 残留探、退、核、回执四步流程与验收位",
    "domain": "ops",
    "layer": "core",
@@ -2035,7 +2037,7 @@
    "id": "cmd.set-kai-mode",
    "kind": "command",
    "path": "core/commands/set-kai-mode.md",
-   "job": "set-kai-mode 命令入口：读 set-kai-mode/SKILL.md 全文并只装缺件",
+   "job": "set-kai-mode 命令入口：读 set-kai-mode/SKILL.md 全文并登记子仓接入",
    "domain": "ops",
    "layer": "core",
    "scene": [],
@@ -5722,6 +5724,93 @@
    "not_owns": [
     "不复制源件全文"
    ]
+  },
+  {
+   "id": "script.coordination",
+   "kind": "script",
+   "path": "scripts/coordination.py",
+   "job": "薄总控账本（ADR-0076）：跨会话意图登记、冻结、认领、收口的唯一脚本入口",
+   "domain": null,
+   "scene": [
+    "govern"
+   ],
+   "load": "on-demand",
+   "owns": [
+    "多会话意图登记与触碰面撞车拦截",
+    "账本冻结哈希与收口状态机"
+   ],
+   "not_owns": [
+    "不替代看板票生命周期",
+    "不做项目地图本身"
+   ],
+   "layer": "core"
+  },
+  {
+   "id": "skill.long-running-setup",
+   "kind": "skill",
+   "path": "skills/long-running-setup/SKILL.md",
+   "job": "按十项清单只读盘点长会话就绪面并列缺口",
+   "domain": null,
+   "scene": [
+    "ops",
+    "review"
+   ],
+   "load": "on-demand",
+   "owns": [
+    "长会话十项就绪清单盘点",
+    "长会话缺口逐项装与逐项验"
+   ],
+   "not_owns": [
+    "不装 kai-mode 本体（归 set-kai-mode）",
+    "不静默改宿主 settings"
+   ],
+   "layer": "core"
+  },
+  {
+   "id": "cmd.long-running-setup",
+   "kind": "command",
+   "path": "core/commands/long-running-setup.md",
+   "job": "long-running-setup 命令入口：读 long-running-setup/SKILL.md 全文并十项盘点",
+   "domain": null,
+   "scene": [],
+   "load": "resident",
+   "owns": [
+    "long-running-setup 命令入口绑定"
+   ],
+   "not_owns": [],
+   "layer": "core"
+  },
+  {
+   "id": "skill.set-kai-mode-home",
+   "kind": "skill",
+   "path": "skills/set-kai-mode-home/SKILL.md",
+   "job": "中央仓专属面：中央库回写、宿主落点安装回执与 V1 卸载",
+   "domain": "ops",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "中央库回写与落点链接",
+    "V1 卸载机械腿"
+   ],
+   "not_owns": [
+    "不维护通用判据（归 set-kai-mode）",
+    "不生成项目实例与骨架"
+   ],
+   "layer": "core"
+  },
+  {
+   "id": "cmd.set-kai-mode-home",
+   "kind": "command",
+   "path": "core/commands/set-kai-mode-home.md",
+   "job": "set-kai-mode-home 命令入口：读 set-kai-mode-home/SKILL.md 全文并只装缺件",
+   "domain": "ops",
+   "scene": [],
+   "load": "resident",
+   "owns": [
+    "set-kai-mode-home 命令入口绑定"
+   ],
+   "not_owns": [],
+   "layer": "core"
   }
  ]
 }

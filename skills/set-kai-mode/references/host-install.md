@@ -7,7 +7,7 @@
 ## 命令
 
 ```bash
-S=skills/set-kai-mode/scripts/magpie-sync.py
+S=skills/set-kai-mode-home/scripts/magpie-sync.py
 python $S --selftest                          # 先证这把尺会响
 python $S check                               # 只读漂移表：内容面（逐文件 SHA-256）＋落点面＋注册面
 python $S apply --dry-run --profile core      # 看将写哪些字节
@@ -56,7 +56,7 @@ python $S apply --profile core                # 正本 → 库 → 各家链接�
 > 宿主差异见 `adapters/claude.md`「内置子代理与同名覆盖」。
 
 ```bash
-S=skills/set-kai-mode/scripts/install-agents.py
+S=skills/set-kai-mode-home/scripts/install-agents.py
 python $S --project <项目仓> --dry-run   # 默认项目级：<项目仓>/.claude/agents/
 python $S --project <项目仓>
 python $S --host-root --dry-run          # 宿主级：$CLAUDE_CONFIG_DIR/agents/，未设则 ~/.claude/agents/

@@ -140,7 +140,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "安装面由 skills/set-kai-mode/scripts/magpie-sync.py 负责：从 .claude-plugin/marketplace.json 派生插件目录，按 manifests/install-profiles.json 选档位，逐字拷贝到 Magpie 中央库，再链到各宿主。漂移判据看内容、落点、注册三面。项目骨架由 scripts/init-project.py 的十问生成：项目名、票源、仓库 slug、交接目录、想法目录、ADR 目录、规则目录、宿主、收尾门、想法池汇总票号。生成后可用 scripts/check-instance.py 对账。框架仓自检：python scripts/doctor.py（53 项：50 绿 / 3 跳过，当前无红）。装机回执里出现 missing: no-timer / no-new-context / soft-permission-only 时，按缺件三格登记，不要猜路径。"
+          "text": "安装面由 skills/set-kai-mode-home/scripts/magpie-sync.py 负责：从 .claude-plugin/marketplace.json 派生插件目录，按 manifests/install-profiles.json 选档位，逐字拷贝到 Magpie 中央库，再链到各宿主。漂移判据看内容、落点、注册三面。项目骨架由 scripts/init-project.py 的十问生成：项目名、票源、仓库 slug、交接目录、想法目录、ADR 目录、规则目录、宿主、收尾门、想法池汇总票号。生成后可用 scripts/check-instance.py 对账。框架仓自检：python scripts/doctor.py（53 项：50 绿 / 3 跳过，当前无红）。装机回执里出现 missing: no-timer / no-new-context / soft-permission-only 时，按缺件三格登记，不要猜路径。"
         }
       ]
     }

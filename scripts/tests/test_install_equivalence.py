@@ -146,7 +146,7 @@ def test_plugin_digest_stable_across_line_endings(tmp_path):
 # ── deletion / wiring: consumers delegate, no second home ─────────────────
 CONSUMERS = [
     SCRIPTS / "output-contract.py",
-    WORKTREE / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py",
+    WORKTREE / "skills" / "set-kai-mode-home" / "scripts" / "magpie-sync.py",
     SCRIPTS / "plugin-check.py",
     SCRIPTS / "doctorlib" / "checks_skills.py",
 ]
@@ -168,7 +168,7 @@ def test_output_contract_has_no_private_norm_regex():
 
 def test_magpie_sync_delegates(tmp_path):
     ms = _load("_ms_deletion",
-               WORKTREE / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py")
+               WORKTREE / "skills" / "set-kai-mode-home" / "scripts" / "magpie-sync.py")
     assert ms.ZH_MARKER == ie.ZH_MARKER
     assert ms.payload_rules(str(tmp_path)) == ie.payload_rules_for_root(str(tmp_path))
     body = "---\nname: x\n---\n<!-- build-skills-zh.py -->\nT\n"

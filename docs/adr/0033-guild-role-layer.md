@@ -130,7 +130,7 @@
 - 加一个宿主＝加一份 `adapters/<宿主>.md` ＋ 总则对照表一行，**不新增万能脚本**（沿用现行边界）。
 - 但验收必须机械化。校验尺只做两件事：① 派生物正文逐字节等于 `prompt` 现拼结果（只有一个组装点）；
   ② 起一个只读角色真去写一次，必须被拒；③ 检查装机回执四步探测都有实测读数，没测的标「未测」。
-- 现有 `core/skills/set-kai-mode/scripts/install-agents.py` 只有 Claude 落点一条腿，
+- 现有 `core/skills/set-kai-mode-home/scripts/install-agents.py` 只有 Claude 落点一条腿，
   实施票补 Qoder 腿与渲染／指纹；不改成「覆盖所有宿主的大脚本」。
 
 ### D9 运行模型里区分三根轴

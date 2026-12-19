@@ -6,7 +6,7 @@ approved: 2026-10-29
 sources:
   - resource: "../set-kai-mode/SKILL.md"
     note: "安装、迁移、默认入口与钩子的机制正本；本技能只判升级顺序与改动取舍，不复述机制"
-  - resource: "../set-kai-mode/scripts/magpie-sync.py"
+  - resource: "../set-kai-mode-home/scripts/magpie-sync.py"
     note: "漂移表、冲突表与装机回执的读取口；升级清单由 check --json 现场派生"
 description: >
   把已装配的 kai-mode 从旧版升到新版：先读装机回执与漂移表出升级清单，用户拍板后备份、
@@ -71,7 +71,7 @@ PY
 | 面 | 怎么读 | 判「已是最新」 |
 |---|---|---|
 | 源仓版本 | 源仓 `VERSION` ＋ `git -C <源仓> log -1 --format=%H` | 与回执 `source_commit` 相同 |
-| 内容漂移 | `python <库根>/skills/set-kai-mode/scripts/magpie-sync.py check --json` | `drifted` 为空 **且** `coverage.faces_covered` 为真（落点面 0 家＝那一面没量，不许当已通过） |
+| 内容漂移 | `python <库根>/skills/set-kai-mode-home/scripts/magpie-sync.py check --json` | `drifted` 为空 **且** `coverage.faces_covered` 为真（落点面 0 家＝那一面没量，不许当已通过） |
 | 同名冲突 | 同上 `conflicts[]` | 为空 |
 | 项目配置实例 | `<项目仓>/.ai/kai-mode.project.json` 的 `schema` | 等于模板 schema |
 | 装配面 | 钩子 command、默认入口段（比法见第 7 步表） | 与模板逐字相同 |
@@ -140,7 +140,7 @@ git -C <源仓> pull --ff-only
 用**拉完的源仓里那份**脚本跑，正本根显式指定，避免 cwd 顶掉：
 
 ```bash
-S=<源仓>/skills/set-kai-mode/scripts/magpie-sync.py
+S=<源仓>/skills/set-kai-mode-home/scripts/magpie-sync.py
 python "$S" check --json
 python "$S" apply --root <源仓> --profile <回执档位> --dry-run
 python "$S" apply --root <源仓> --profile <回执档位>

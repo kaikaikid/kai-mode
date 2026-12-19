@@ -4,6 +4,10 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
+## 未发布 — 2026-12-19（续）
+
+- **`set-kai-mode` 拆分（ADR-0077，团长拍板）**：`set-kai-mode` 定为通用面唯一家（缺口扫描、默认入口、环境自检、开票守卫、子代理模板、缺件三格、红线四类、改配置四规矩，中央场景同读一份，不重复维护），并管子仓接入（十一问＋双仓五题、实例生成、骨架铺设、登记完整判定）；新建 `set-kai-mode-home` 只管中央仓专属面（中央库回写、落点安装回执、V1 卸载，迁入四脚本与 V1 退役腿）。共用 references 与模板归通用件，全仓路径引用同步更新；`instruction-audit` 并入 `harness-audit`「指令面审计」节（扫描脚本与测试随迁，`CLAUDE.md`＋`AGENTS.md` 双审不变），`harness-audit` 仍为手动技能、audit 剧本作其叶子入口；`setup-matt-pocock-skills` 的并入随 R3 退役确认（规范三件归 `set-kai-mode` 派生视图）。中央库入库待 `magpie-sync apply` 后生效。
+
 ## 0.61.0 — 2026-12-19
 
 - **布局 R5 应用层迁仓（#156／#162）**：12 件应用层技能整目录迁入同仓 `apps/skills/`（75 文件全 rename、0 删除），registry 与 capability 登记 path 改指并标 `layer: app`，本体 58 件未动；前置解耦：core 档摘 smith/ui-workbench-astryx、board 七处硬编码改指、smith 门禁 owner 交接（docstring 注明继任归口）、elite 两条判据补进 gold references、dream 五条纪律落 memory-bank-policy 指针；board/intake/dna 三单技能插件保结构、技能来源改指 apps 路径（discover 本就 registry 路径驱动）；门禁同步：check-registry 增扫 apps/skills＋layer 校验、plugin-check 按 layer 分组（本体 58＋应用层 12）、doctor unregistered-skill 双布局扫描。应用资产八项（roles/adapters/board/console/workbench/ui/manual/engine）留原位标「应用层资产」。已知残留：workbench/dist 未重建（源页缺失，R6 收）；output-contract／sync-alignment 两红待合并后主树 downstream-sync。
@@ -141,7 +145,7 @@
 - **`method-pointers` 适用面按 `package-layout` 同例收边**：上游清单不存在判 `skip`（旧仓／不含本契约的仓不适用），清单在而指针表缺失仍判红；该项不再让「处处合规的假仓」测试基底变红。`scripts/tests/test_doctorlib.py` 的检查项顺序契约同步登记 `method-pointers`（新项落在末位）。
 - **打包分层边界入清单**：`manifests/package-layout.json` 升 v3，`_repo_only` 列 11 项仅仓内件（`.claude-plugin/`、`dna/`、`engine/`、`schemas/`、`templates/`、`jobs/`、`manual/`、`registry.json`、`conftest.py`、`doctor.allowlist.json`、`kai-mode-manual.html`）；`docs/package-layout.md` 的红因由由三种扩到四种（新增「repo_only 漏登记被 git 跟踪的顶层项」），`scripts/doctorlib/checks_payload.py` 在仓库含 `.git` 时走 `git ls-files` 对账。
 - **输出结构覆盖层补齐三席**：新增 `roles/output-override/snow.output.md`、`tirion.output.md`、`wrathion.output.md`；覆盖层只裁结构条文，安全与红线句子不动，注入位置为投影正文第一个二级标题之前、注入标题「输出结构（角色覆盖层）」，由 doctor 的 `spec-shared` 项校验（总开关 `roles/output-override/ENABLED` 存在即开、删除即回滚）。
-- **安装回执门禁修复**：`skills/set-kai-mode/scripts/magpie-sync.py` 的 `backup_library` 调 `copytree` 时未开 `symlinks`，中央库含符号链接子项（`flight-info` 4 项）即抛 WinError 1921，导致 `apply` 在写库前失败、回执长期不重建；改开后 `apply --root .` rc=0，回执重建、内容面 33 枚与落点面 7 家全绿。`.gitattributes` 补 `*.sql`／`*.vbs` 的 `text eol=lf`。
+- **安装回执门禁修复**：`skills/set-kai-mode-home/scripts/magpie-sync.py` 的 `backup_library` 调 `copytree` 时未开 `symlinks`，中央库含符号链接子项（`flight-info` 4 项）即抛 WinError 1921，导致 `apply` 在写库前失败、回执长期不重建；改开后 `apply --root .` rc=0，回执重建、内容面 33 枚与落点面 7 家全绿。`.gitattributes` 补 `*.sql`／`*.vbs` 的 `text eol=lf`。
 
 ## 0.48.0 — 2026-12-03
 

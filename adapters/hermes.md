@@ -39,7 +39,7 @@
 ## 开票归属钩子
 
 - **HERMES 实测**：`$env:HERMES_HOME\hooks` 目录存在但为空，目前没有 Claude 那种 `PreToolUse` 配置位。
-- 过渡做法：把 `skills/set-kai-mode/scripts/issue-guard.py` 前置到命令腿——凡走 `gh issue`／`gh pr` 一律带 `--repo`；由 `SOUL.md` 与 `gold` 第 3 步双写这条硬门。
+- 过渡做法：把 `skills/set-kai-mode-home/scripts/issue-guard.py` 前置到命令腿——凡走 `gh issue`／`gh pr` 一律带 `--repo`；由 `SOUL.md` 与 `gold` 第 3 步双写这条硬门。
 - **待测**：`hermes gateway`／`hermes codex-runtime` 是否暴露等价钩子位。验证前不承诺「已装钩子」，回执里写 `hook=absent`。
 
 ## 内置子代理

@@ -8,7 +8,7 @@
 **四步（探 → 退 → 核 → 回执）**：
 
 ```bash
-S=skills/set-kai-mode/scripts/uninstall-v1.py
+S=skills/set-kai-mode-home/scripts/uninstall-v1.py
 python $S --repo <项目仓>          # ① 只读探测：七个 V1 技能 × 库/注册档/宿主链接/实体目录，外加定时任务与项目实例残留
 python $S --apply                  # ② 退役（用户点头后才跑）：写前整包备份 → 库目录移 .retired → 摘宿主链接 → 清注册档
 python $S --repo <项目仓>          # ③ 复核：应为全「—」；有残留按缺件三格登记

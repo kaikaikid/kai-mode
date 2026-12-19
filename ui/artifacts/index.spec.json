@@ -137,7 +137,7 @@
         },
         {
           "title": "结构快照",
-          "text": "机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。[打开结构快照 →](http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/)"
+          "text": "机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。[打开结构快照 →](http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/#page-structure)"
         },
         {
           "title": "记忆控制台",
@@ -155,7 +155,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "本仓是宿主装机正本：7 个插件、70 份技能（自动档 64 件）；执行内核正本在 skills/fleet/SKILL.md。插件：core（康娜 / 安装 / 交接 / 原则 / 记录）、engine（执行内核：fleet / pk / cast-route）、dna（DNA 飞轮）、studio（武器集十二件）、intake（想法池）、ops（事故与运维）、board（看板）。完整结构、装配链路和记录面，见插件与装配。"
+          "text": "本仓是宿主装机正本：7 个插件、72 份技能（自动档 64 件）；执行内核正本在 skills/fleet/SKILL.md。插件：core（康娜 / 安装 / 交接 / 原则 / 记录）、engine（执行内核：fleet / pk / cast-route）、dna（DNA 飞轮）、studio（武器集十二件）、intake（想法池）、ops（事故与运维）、board（看板）。完整结构、装配链路和记录面，见插件与装配。"
         }
       ]
     }

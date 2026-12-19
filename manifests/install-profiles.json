@@ -18,7 +18,8 @@
     "how",
     "why",
     "sharpen",
-    "card-output"
+    "card-output",
+    "set-kai-mode-home"
    ]
   },
   "full": {
@@ -87,7 +88,8 @@
     "loop-me",
     "writing-materials",
     "git-guardrails-claude-code",
-    "setup-pre-commit"
+    "setup-pre-commit",
+    "set-kai-mode-home"
    ]
   }
  }

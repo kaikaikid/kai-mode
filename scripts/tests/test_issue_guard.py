@@ -6,7 +6,7 @@ import os
 import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-SCRIPT = os.path.join(REPO, "skills", "set-kai-mode", "scripts", "issue-guard.py")
+SCRIPT = os.path.join(REPO, "skills", "set-kai-mode-home", "scripts", "issue-guard.py")
 
 sys.dont_write_bytecode = True
 

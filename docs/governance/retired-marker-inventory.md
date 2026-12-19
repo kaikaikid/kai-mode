@@ -101,27 +101,27 @@
 | skills/make-agent/references/playbook-scene.md:47 | 3. absorbs 只收旧职业模板，不许借它复活职业层。 <!-- canon:allow-retired --> | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/set-kai-mode/SKILL.md:44 | 旧体系（V1：地勤、塔台、机长、副机长、二副、王牌、日表、车道、60 分钟唤醒定时器）已整体下线。 <!-- canon:all | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/set-kai-mode/references/config-schema.md:17 | gates.scope_check、gates.close_gate。 <!-- canon:allow-retired --> | 待迁 | 退役机制说明件：随V1机制收口清理 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/references/uninstall-v1.md:25 | - 宿主定时任务／automation——只报告；停用或移走由用户执行。 <!-- canon:allow-retired -- | 待迁 | 退役机制说明件：随V1机制收口清理 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/references/uninstall-v1.md:26 | - 项目配置实例的 V1 键（ship_mode、day_tables*、lanes、tower_cron、三键门禁）——只报告 | 待迁 | 退役机制说明件：随V1机制收口清理 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:76 | # 「地勤／塔台／机长／副机长／二副／看板」是 V1 时代的目录名，**不是现行口径**：  # canon:allow-ret | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:82 | "地勤": os.path.join(".ai", "skills", "project-skills", "地勤"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:83 | "塔台": os.path.join(".ai", "skills", "project-skills", "塔台"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:84 | "机长": os.path.join(".ai", "skills", "project-skills", "机长"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:85 | "副机长": os.path.join(".ai", "skills", "project-skills", "副机长"),   | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:86 | "二副": os.path.join(".ai", "skills", "project-skills", "二副"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:87 | "航班信息": os.path.join(".ai", "skills", "project-skills", "航班信息"), | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:132 | # 键是历史目录名，**不是现行口径**；「看板」是 board 的中文正名（不是口令），  # canon:allow-ret | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:133 | # 旧口径「航班信息」只作退役表里的历史目录反查字面，不再作为入口别名。  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:135 | "塔台": "tower",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:136 | "机长": "pilot",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:137 | "副机长": "copilot",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:138 | "二副": "second-officer",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:139 | "第二副机长": "second-officer",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:140 | "地勤": "ground-crew",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:143 | "航班信息": "board",  # canon:allow-retired 旧目录反查用 | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/magpie-sync.py:144 | "set-航班信息": "board",  # canon:allow-retired 旧目录反查用 | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/uninstall-v1.py:111 | if "tower" in text.lower() or "塔台" in text:  # canon:allow-retir | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
-| skills/set-kai-mode/scripts/uninstall-v1.py:146 | if "tower" in text.lower() or "塔台" in text:  # canon:allow-retir | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/references/uninstall-v1.md:25 | - 宿主定时任务／automation——只报告；停用或移走由用户执行。 <!-- canon:allow-retired -- | 待迁 | 退役机制说明件：随V1机制收口清理 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/references/uninstall-v1.md:26 | - 项目配置实例的 V1 键（ship_mode、day_tables*、lanes、tower_cron、三键门禁）——只报告 | 待迁 | 退役机制说明件：随V1机制收口清理 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:76 | # 「地勤／塔台／机长／副机长／二副／看板」是 V1 时代的目录名，**不是现行口径**：  # canon:allow-ret | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:82 | "地勤": os.path.join(".ai", "skills", "project-skills", "地勤"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:83 | "塔台": os.path.join(".ai", "skills", "project-skills", "塔台"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:84 | "机长": os.path.join(".ai", "skills", "project-skills", "机长"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:85 | "副机长": os.path.join(".ai", "skills", "project-skills", "副机长"),   | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:86 | "二副": os.path.join(".ai", "skills", "project-skills", "二副"),  #  | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:87 | "航班信息": os.path.join(".ai", "skills", "project-skills", "航班信息"), | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:132 | # 键是历史目录名，**不是现行口径**；「看板」是 board 的中文正名（不是口令），  # canon:allow-ret | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:133 | # 旧口径「航班信息」只作退役表里的历史目录反查字面，不再作为入口别名。  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:135 | "塔台": "tower",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:136 | "机长": "pilot",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:137 | "副机长": "copilot",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:138 | "二副": "second-officer",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:139 | "第二副机长": "second-officer",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:140 | "地勤": "ground-crew",  # canon:allow-retired | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:143 | "航班信息": "board",  # canon:allow-retired 旧目录反查用 | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/magpie-sync.py:144 | "set-航班信息": "board",  # canon:allow-retired 旧目录反查用 | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/uninstall-v1.py:111 | if "tower" in text.lower() or "塔台" in text:  # canon:allow-retir | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
+| skills/set-kai-mode-home/scripts/uninstall-v1.py:146 | if "tower" in text.lower() or "塔台" in text:  # canon:allow-retir | 待迁 | V1退役反查实现自带说明：机制收口后随表转 references 或删 | <!-- canon:allow-retired -->
 | src/workbench-astryx/src/data/structure-data.json:275 | "金币（gold）招募冒险者干活即本流程的隐喻。 alias: 舰桥 # canon:allow-retired" | 豁免 | 派生数据：源为gold别名随正本生成，不单独维护 | <!-- canon:allow-retired -->
 
 注：本表为 2026-12-18 时点快照；新增标记须按同口径当场登记分类，doctor 的 decoupling-gate/payload-refs 继续拦截扩散的未登记复述。

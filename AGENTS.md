@@ -26,6 +26,8 @@ python scripts/handoff-board.py list
 python scripts/gen-governance-registry.py
 python scripts/render_page_spec.py --spec <规格.json> --check
 python scripts/install-hooks.py
+python skills/harness-audit/scripts/scan_instructions.py --root .
+python skills/long-running-setup/scripts/scan_long_running.py --root .
 ```
 
 Windows：解释器只用系统默认（`KAI_PYTHON` 或 PATH），禁止宿主私有 runtime（见红线）。

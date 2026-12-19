@@ -11,7 +11,7 @@ import pytest
 sys.dont_write_bytecode = True  # 别在技能目录里落 __pycache__（会被装机尺当成正本差异）
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-MAGPIE = os.path.join(REPO, "skills", "set-kai-mode", "scripts", "magpie-sync.py")
+MAGPIE = os.path.join(REPO, "skills", "set-kai-mode-home", "scripts", "magpie-sync.py")
 
 
 def _load():

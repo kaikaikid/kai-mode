@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "b2acdf18a774"
+    "sha": "d538eae332ec"
   },
   {
     "id": "warrior",
@@ -60,7 +60,7 @@
     "path": "skills/kai-mode-sync",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "25645999ae7b"
+    "sha": "d44436c7e2b4"
   },
   {
     "id": "how",
@@ -88,7 +88,14 @@
     "path": "skills/harness-audit",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "1ec693cb0be7"
+    "sha": "62e11e49e326"
+  },
+  {
+    "id": "long-running-setup",
+    "path": "skills/long-running-setup",
+    "version": "0.1.0",
+    "plugin": "core",
+    "sha": "0cd03c5da979"
   },
   {
     "id": "handoff",
@@ -130,7 +137,7 @@
     "path": "skills/set-kai-mode",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "e4a0dc8dd386"
+    "sha": "f6712d9e23e5"
   },
   {
     "id": "staff",
@@ -144,7 +151,7 @@
     "path": "skills/upgrade-kai-mode",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "38cdbcb993e4"
+    "sha": "2d683a7e77e1"
   },
   {
     "id": "BOOK",
@@ -214,7 +221,7 @@
     "path": "skills/design-critique",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "9a03586eb9bf"
+    "sha": "ebae3b26a9d8"
   },
   {
     "id": "design-handoff",
@@ -228,7 +235,7 @@
     "path": "skills/director",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "bcd118ad9336"
+    "sha": "17b90ab9ba2a"
   },
   {
     "id": "final-review",
@@ -242,28 +249,28 @@
     "path": "skills/lead-artist",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "28d934097466"
+    "sha": "2e5acd8188ba"
   },
   {
     "id": "lead-writer",
     "path": "skills/lead-writer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "da824e299232"
+    "sha": "8179917d48d6"
   },
   {
     "id": "marketing",
     "path": "skills/marketing",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "677cff0d79a5"
+    "sha": "8854a735af37"
   },
   {
     "id": "producer",
     "path": "skills/producer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "f90c8cf0a351"
+    "sha": "9208cd1fc690"
   },
   {
     "id": "prototype-demo",
@@ -614,5 +621,12 @@
     "version": "1.0.0",
     "plugin": "core",
     "sha": "1be837ea1f5d"
+  },
+  {
+    "id": "set-kai-mode-home",
+    "path": "skills/set-kai-mode-home",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "edea32ce5f7b"
   }
 ]

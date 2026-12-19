@@ -10,7 +10,7 @@
 | --- | --- |
 | `core/` 实际内容 | 仅 `CONNECTORS.md`、`PLAYBOOK.md`、`commands/`、`protocol/`；**无 `core/skills/` 目录** |
 | `core/protocol` 仍为正本 | `core/protocol/agent-core-protocol.md` 存在；`scripts/rolelib.py:995` 定义 `CORE_PROTOCOL_REL = "core/protocol/agent-core-protocol.md"` |
-| 迁后的真实路径（均存在） | `skills/gold/SKILL.md`、`skills/kai-handoff/scripts/handoff-board.py`、`skills/set-kai-mode/scripts/magpie-sync.py`、`skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/scripts/keep_fit_audit.py` |
+| 迁后的真实路径（均存在） | `skills/gold/SKILL.md`、`skills/kai-handoff/scripts/handoff-board.py`、`skills/set-kai-mode-home/scripts/magpie-sync.py`、`skills/.retired/keepfit-20261211-插件退役/skills/keep-fit/scripts/keep_fit_audit.py` |
 | 生产代码里的 `core/skills` 残留 | 6 处：`scripts/archify_build.py:110`、`scripts/doctorlib/checks_roles.py:318`、`scripts/doctorlib/checks_skills.py:662`、`scripts/handoff-board.py:10`、`scripts/release.ps1:34`、`scripts/release.ps1:246` |
 | 其中造成功能失效的三处 | `checks_roles.py:318` 的 gold 守卫恒假（文件不在该路径）；`checks_skills.py:662` 候选路径不存在使导入链断；`release.ps1:246` 必然触发「找不到 magpie-sync」 |
 | `docs/skill-layout.md` | 已存在 180 行，标题「技能与插件目录契约」，含仓定位、目录契约、frontmatter 契约等 10 节；全文检索 `core/skills`、`.retired`、`迁移` 均无命中 |

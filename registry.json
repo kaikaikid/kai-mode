@@ -218,6 +218,17 @@
    "since": "1.4.0"
   },
   {
+   "name": "long-running-setup",
+   "path": "skills/long-running-setup",
+   "kind": "framework",
+   "scope": "global",
+   "install": "manual",
+   "summary": "长会话就绪自检（通用版）：十项清单只读盘点拒绝规则、沙箱、Stop 钩子与 CI，列缺口逐项装逐项验；任意仓可用，装机本体仍归 set-kai-mode。",
+   "plugin": "core",
+   "version": "0.1.0",
+   "since": "0.1.0"
+  },
+  {
    "name": "handoff",
    "path": "skills/handoff",
    "layer": "core",
@@ -1127,6 +1138,17 @@
    "scope": "global",
    "install": "auto",
    "summary": "接 lint-staged 提交钩子：格式化、类型检查与测试前移。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
+  },
+  {
+   "name": "set-kai-mode-home",
+   "path": "skills/set-kai-mode-home",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "中央仓与宿主安装（家底）：缺口扫描后只装缺的，技能同步、默认入口、开票守卫、子代理模板；子仓接入归 set-kai-mode。",
    "plugin": "core",
    "version": "1.0.0",
    "since": "1.0.0"

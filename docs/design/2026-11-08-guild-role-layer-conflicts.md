@@ -85,7 +85,7 @@
 
 | ID | 位置 | 事实 | 处置 |
 |---|---|---|---|
-| E1 | `core/skills/set-kai-mode/scripts/install-agents.py` | 落点硬编码 `.claude/agents/`，只有 Claude 一条腿；比对方式是逐字节相等，没有指纹记录 | **随实施票**：加 Qoder 腿、改拷贝为渲染、产物记正本 hash |
+| E1 | `core/skills/set-kai-mode-home/scripts/install-agents.py` | 落点硬编码 `.claude/agents/`，只有 Claude 一条腿；比对方式是逐字节相等，没有指纹记录 | **随实施票**：加 Qoder 腿、改拷贝为渲染、产物记正本 hash |
 | E2 | `adapters/qoder.md` §0 | 优先级写「`built-in < plugins < project < user`」（2026-10-27 查） | **本票改**：官方现行表是 Built-in < User < Project < Plugin < `--agents`，与旧句相反 |
 | E3 | `adapters/qoder.md` 子代理行 | 只写 frontmatter `name`／`description`；只读写「有硬机制就写死，没有就标软约束」 | **本票改**：补已查证的字段面与插件剥权事实 |
 | E4 | `adapters/README.md` §8 | 「落点必须项目级，不装全局」 | **保留**：0033 D4 正好沿用，且多一条理由（插件优先级高于项目级会盖掉带门禁的那份） |

@@ -53,7 +53,7 @@ except Exception:
     pass
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-# 框架仓布局下脚本住 `<repo>/skills/set-kai-mode/scripts/` ⇒ 上溯三级是仓库根。
+# 框架仓布局下脚本住 `<repo>/skills/set-kai-mode-home/scripts/` ⇒ 上溯三级是仓库根。
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_HERE)))
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 import install_equivalence as _ie  # noqa: E402 — R4 single home for copy equivalence
@@ -507,9 +507,9 @@ def _is_library_root(cand: str, lib: str | None) -> bool:
 
 
 def default_root() -> str:
-    """脚本位置反查的仓库根：项目仓布局下脚本住 `<repo>/<registry.skills>/set-kai-mode/scripts/`
+    """脚本位置反查的仓库根：项目仓布局下脚本住 `<repo>/<registry.skills>/set-kai-mode-home/scripts/`
     （缺省布局＝REGISTRY_SKILLS_DEFAULT，实例可改落点）⇒ 上溯五级是仓库根；
-    框架仓布局下脚本住 `<repo>/skills/set-kai-mode/scripts/` ⇒ 上溯三级是仓库根。
+    框架仓布局下脚本住 `<repo>/skills/set-kai-mode-home/scripts/` ⇒ 上溯三级是仓库根。
     由浅到深试，谁**是仓根**（`is_source_root`，不是光有 anchor）谁算数；
     都不满足就退回五级的老读数。"""
     here = os.path.dirname(os.path.abspath(__file__))

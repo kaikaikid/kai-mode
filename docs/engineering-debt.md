@@ -32,7 +32,7 @@
 ## 分组明细（按文件，取高频）
 
 - D-03 静默吞异常：`engine/memory/hindsight/memory_console.py`（3）、`engine/memory/hindsight/llama_embed_proxy.py`（2），其余 25 个文件各 1 处。
-- D-09 函数超长：`scripts/doctorlib/checks_contracts.py`（4）、`scripts/build_kai_mode_map.py`（`collect` 287 行、`render` 408 行）、`scripts/dream.py`、`scripts/output-contract.py`、`skills/set-kai-mode/scripts/magpie-sync.py`、`engine/coding/cli.py` 各 2 处。
+- D-09 函数超长：`scripts/doctorlib/checks_contracts.py`（4）、`scripts/build_kai_mode_map.py`（`collect` 287 行、`render` 408 行）、`scripts/dream.py`、`scripts/output-contract.py`、`skills/set-kai-mode-home/scripts/magpie-sync.py`、`engine/coding/cli.py` 各 2 处。
 - D-10 嵌套超深：`scripts/output-contract.py`（3）、`scripts/doctorlib/{checks_contracts,checks_paths,checks_roles}.py` 各 3 处。
 - D-12 盘符路径：`.coding/dispatch.py`、`.coding/gen-rules.py`、`scripts/downstream-sync.py`、`scripts/render-openbot.py`、`engine/memory/memory_paths.py`、`engine/memory/hindsight/{eg2_embedding_server,memory_console}.py`、`scripts/doctorlib/checks_paths.py`、`scripts/tests/{test_hostguard,test_roles}.py`。
 

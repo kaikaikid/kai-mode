@@ -3,13 +3,16 @@ name: harness-audit
 status: active
 approved_by: human:kaikaikid
 approved: 2026-10-24
-sources: []
+sources:
+  - resource: "scripts/scan_instructions.py"
+    note: "指令面审计的机械预扫：旧措辞、失效路径、双家复述、过长的确定性检出住脚本"
 description: >
-  语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merge 判词。
+  语义审计：盘技能、插件、ADR、协议的质量、重叠与过期引用，出 Keep/Improve/Update/Retire/Merge 判词；
+  含事件触发的指令面审计（CLAUDE.md＋AGENTS.md 双审）。
   不做 doctor 硬门（语义判断必须由模型做）；不修代码、不改票面。
-  触发：发版前、月度体检、发现同一判据有两个家、或 doctor 全绿但怀疑正本已漂。
-version: 0.2.2
-updated: 2026-11-27
+  触发：发版前、月度体检、发现同一判据有两个家、doctor 全绿但怀疑正本已漂、换模型或换宿主后审指令文件。
+version: 0.3.0
+updated: 2026-12-19
 allowed-tools: Read Grep Bash Write
 compatibility: Requires python3
 metadata:
@@ -26,6 +29,9 @@ metadata:
 - 发版前、每月一次。
 - doctor 全绿但你觉得不对劲：同一数值有两套、技能指向已删目录、触发词与正文不一致。
 - 新增/删除技能、改技能契约后。
+- **指令面审计（事件触发）**：换模型档位、换宿主后，或装机完成后——旧模型时代的强调措辞
+  （全大写 `IMPORTANT`／`MUST`、仪式句）在这时最容易帮倒忙；同一规矩在 `CLAUDE.md` 与
+  `AGENTS.md` 里各写一遍、或怀疑已漂时也跑。做法见下节，不必等月度体检。
 
 ## 输入
 
@@ -63,6 +69,27 @@ Quick Scan 只看上次审计后 mtime 变过的件；Full Stocktake 审全部�
 
 判词必须自足：`Retire` 要写清「缺陷是什么、谁覆盖了它」；`Merge` 要写清目标与并入内容；
 `Improve` 要写清具体章节与改法。禁止只写「过期」「重叠」。
+
+## 指令面审计（事件触发）
+
+> 官方有 `/doctor prompt-audit`（v2.1.283 以上版本），但只审单个宿主的入口文件一面；
+> 本仓的生效面是 `CLAUDE.md` ＋ `AGENTS.md` 双入口且内容互指，单审一份会漏掉双家复述与口径打架。
+> 故指令面审计在本技能内做：先机械预扫，后读正文裁决，默认只报告不自动改文件。
+
+1. **机械预扫（只读）**：
+
+   ```bash
+   python scripts/scan_instructions.py --root <仓根>
+   ```
+
+   检出四类候选：旧措辞（全大写强调词与仪式句）、失效路径与链接、
+   双家复述（长行在两份入口文件里逐字重复）、文件过长（>200 行软上限）。
+   候选 ≠ 判词，脚本不下删改结论。
+2. **读正文裁决**：留代码里读不出来的隐性知识（遗留服务仍在被谁调用、部署顺序、红线指针）；
+   删目录结构复述、工具可确定性强制的规则、模型默认就会做的仪式句；
+   双家复述只留正本一份家，另一份改成指针。
+3. **交付**：按上节判词表输出并附建议 diff；用户点头才逐条改，改完重跑预扫确认新候选归零。
+   红线四类条款只许归一家、不许删弱——审的是复述与旧措辞，不是安全边界本身。
 
 ## 轻量评测门
 
@@ -109,5 +136,6 @@ Quick Scan 只看上次审计后 mtime 变过的件；Full Stocktake 审全部�
 
 ```bash
 python skills/harness-audit/scripts/inventory.py --root <仓根> --summary
+python skills/harness-audit/scripts/scan_instructions.py --root <仓根>
 python scripts/doctor.py --with-tests
 ```

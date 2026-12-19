@@ -8,7 +8,7 @@ sources:
     note: "单分支发布脚本：tag 校验、main 与 tag 推送、pre-apply-check 守卫、中央库回写、OpenBot 投影同步"
   - resource: "scripts/render-openbot.py"
     note: "OpenBot AGENTS 投影：正本 → 各 agent 工作区实体文件，带指纹，--check 报状态、--apply 同步"
-  - resource: "skills/set-kai-mode/scripts/magpie-sync.py"
+  - resource: "skills/set-kai-mode-home/scripts/magpie-sync.py"
     note: "中央技能库同步：apply／check，--include-manual 覆盖手动件"
 description: >
   全面同步（别名「全面同步_kai-mode」，kai-mode／OpenBot 正本负责人专属）：门禁测试全绿→提交推送→
@@ -56,7 +56,7 @@ metadata:
 按顺序跑，前一步没绿不进下一步：
 
 1. `python scripts/plugin-check.py --bump` 刷新插件锁。安装面内容变了，锁不刷新 doctor 必红。
-2. `python skills/set-kai-mode/scripts/magpie-sync.py apply --include-manual --root <仓库根> --library <库根>/skills`。显式 `--root` 锚定正本；漏 `--include-manual` 会让手动件各库漂一份。
+2. `python skills/set-kai-mode-home/scripts/magpie-sync.py apply --include-manual --root <仓库根> --library <库根>/skills`。显式 `--root` 锚定正本；漏 `--include-manual` 会让手动件各库漂一份。
 3. `python scripts/doctor.py --with-tests`。这是正本级总门；不带 `--with-tests` 会漏测试红。
 4. `python <magpie>/scripts/build-skills-zh.py --target codex --target cursor --only <技能名> --apply --no-manual`。生成器只刷新目标拷贝根文件，references 可能仍缺，第 5 步补。
 5. 按库逐字补齐宿主拷贝里的 references：只复制缺失或内容不符的文件，不删额外文件。

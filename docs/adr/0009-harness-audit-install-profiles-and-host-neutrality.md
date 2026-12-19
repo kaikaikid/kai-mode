@@ -79,7 +79,7 @@ ECC 同日实测有 311 个技能目录、71 个子代理、97 个命令、122 �
 
 - `python scripts/doctor.py --with-tests` 23 项全绿（中央库未同步时 `install-sync` 红是预期，需先 `apply`）。
 - `python -m pytest scripts/tests -q` 全绿；`python -m pytest core/skills/harness-audit/scripts/tests -q` 全绿。
-- `python core/skills/set-kai-mode/scripts/magpie-sync.py --selftest` 通过。
+- `python core/skills/set-kai-mode-home/scripts/magpie-sync.py --selftest` 通过。
 - 档位：临时仓 `install_plan(root, "core")` 只含 10 条；`full` 含 20 条；未知档位/引用非 auto 条目退出非 0。
 - 回执：apply 后 `.kai-mode-source.json` 有 profile/skill_names/hashes；备份目录存在；人为破坏库文件后 `install-receipt` 红。
 - 审计首跑：对当前树至少报出已知的 40 行/周期/过期路径/schemas 退役词/缺模板中的若干项；报全绿即审计器坏。

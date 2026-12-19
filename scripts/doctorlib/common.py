@@ -32,7 +32,7 @@ SCRIPTS_DIR = os.path.dirname(PKG_DIR)
 # 沿用原 doctor.py 口径：HERE 指 scripts/ 目录，仓根＝scripts/ 上一级
 HERE = SCRIPTS_DIR
 OWN_ROOT = os.path.abspath(os.path.join(HERE, ".."))
-MAGPIE_SYNC = os.path.join(OWN_ROOT, "skills", "set-kai-mode", "scripts", "magpie-sync.py")
+MAGPIE_SYNC = os.path.join(OWN_ROOT, "skills", "set-kai-mode-home", "scripts", "magpie-sync.py")
 
 FRONTMATTER_ORDER = ("name", "status", "approved_by", "approved", "sources", "description", "version", "updated")
 
@@ -240,7 +240,7 @@ HOST_TOKENS = (
 
 
 # 安装器按宿主分腿，点名宿主是它的职责（各宿主 flag 仍应下沉 adapters，见体检 M2 未完成项）
-HOST_NEUTRAL_ALLOW = ("skills/set-kai-mode/",)
+HOST_NEUTRAL_ALLOW = ("skills/set-kai-mode-home/", "skills/set-kai-mode/references/host-install.md", "skills/set-kai-mode/agents/")
 
 
 def host_exemptions(root: str):
@@ -336,7 +336,7 @@ BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 POINTER_ALLOW = {
     "loops/loop-protocol.md",       # 协议正本头部：项目仓旧镜像位（条件提及）
     ".ai/kai-mode.project.json",    # 项目侧配置实例，不进本仓
-    "set-kai-mode/scripts/issue-guard.py",  # adapters 按「宿主技能目录」相对引用，装机后存在
+    "set-kai-mode-home/scripts/issue-guard.py",  # adapters 按「宿主技能目录」相对引用，装机后存在
     # 宿主侧落点：adapters 描述的是装到宿主机器上的文件，本仓没有
     ".claude/settings.json",
     ".claude/agents/Explore.md",   # 子代理模板：装到项目 agent 目录后才存在

@@ -216,7 +216,7 @@ Step 9 "apply 到中央库（仅 -Apply 时执行）"
 if (-not $Apply) {
     Say "未加 -Apply：按单分支纪律，apply 单独执行，本脚本到此为止。"
     Say "  建议顺序：powershell -NoProfile -ExecutionPolicy Bypass -File scripts/pre-apply-check.ps1"
-    Say "  然后：python skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>"
+    Say "  然后：python skills/set-kai-mode-home/scripts/magpie-sync.py apply --root <仓库根>"
     Say "完成：$Tag 已发布（main 与 tag 都在 origin），未触动中央库。"
     exit 0
 }
@@ -234,7 +234,7 @@ if (Test-Path $GuardScript) {
     if ($guardCode -ne 0) {
         Stop-With "apply 守卫未通过（rc=$guardCode），已跳过 apply" @(
             "tag 已发布成功，不需要回滚",
-            "按守卫提示修好后单独跑 apply：python skills/set-kai-mode/scripts/magpie-sync.py apply --root <仓库根>"
+            "按守卫提示修好后单独跑 apply：python skills/set-kai-mode-home/scripts/magpie-sync.py apply --root <仓库根>"
         )
     }
     Say "  守卫通过"
@@ -269,7 +269,7 @@ try {
 if ($syncCode -ne 0) {
     Stop-With "magpie-sync apply 失败（rc=$syncCode）" @(
         "tag 已发布成功，不要回滚 tag",
-        "看漂移：python skills/set-kai-mode/scripts/magpie-sync.py check --root <仓库根>",
+        "看漂移：python skills/set-kai-mode-home/scripts/magpie-sync.py check --root <仓库根>",
         "库侧有异常时按 magpie-sync 输出处理（apply 写前留快照）"
     )
 }
