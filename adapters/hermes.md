@@ -22,7 +22,7 @@
 
 ## 装什么、放哪、叫什么
 
-- 技能落点：`$env:HERMES_HOME\skills\<skill-name>\SKILL.md`（现有 `board`、`BOOK`、`gold`、`kai-mode`、`chief-of-staff` 等即按此布局）。
+- 技能落点：`$env:HERMES_HOME\skills\<skill-name>\SKILL.md`（现有 `board`、`BOOK`、`gold`、`kai-mode`、`fleet` 等即按此布局）。
 - `config.yaml` 里 `skills.external_dirs: []` 为空 —— **HERMES 实测**。两种装法二选一：
   1. **拷贝法（默认）**：按 `registry.json` 把常驻 12 项拷进 `skills\`，每项整目录拷（含 `references/`、`scripts/`）。
   2. **指针法（家仓可达时）**：把家仓技能根加进 `external_dirs`，只留一项，升级即生效；家仓不可达时回退拷贝法。

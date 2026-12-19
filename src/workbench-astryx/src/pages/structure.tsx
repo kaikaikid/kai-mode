@@ -67,7 +67,7 @@ const domains: Detail[] = withEvidence([
     lead: '一个身子四种形态：文字、画面、分镜、原型。',
     what: '先定阶段：大活用 producer 出阶段表，小活按产物形态直接选技能。成稿要带风格与语感指南以及逐条证据；要落地成代码时转战士。',
     when: ['文案、骨架、台词、字幕', '视觉、风格板、角色、版面', '分镜、动态分镜、可点原型', '界面评审、交付规格、无障碍'],
-    skills: ['lead-writer / lead-artist / director', 'producer（阶段表）', 'prototype-demo / design-critique / design-handoff', 'alt-text / accessibility-audit / marketing'],
+    skills: ['lead-writer / lead-artist / director', 'producer（阶段表）', 'prototype-demo / design-critique / design-handoff', 'accessibility-audit（含替代文本） / marketing'],
     not: ['不改业务代码、不碰数据库、不发版', '不定项目归属、不排人力', '不自己给自己判通过'],
     output: '成稿 + 风格与语感指南 + 逐条对应要求的证据；终审走独立终审。',
     canon: 'skills/druid/SKILL.md · studio/PLAYBOOK.md（创作与评审技能集）',
@@ -665,7 +665,7 @@ export function StructurePage() {
         <Steps
           items={[
             {title: '入口分诊', body: '侍从长（鲨鱼妹）接住一句话；只是问问题当场答，不开票。'},
-            {title: '听懂校准', body: '先复述确认理解（in-your-own-words）；重大歧义才拷问定方向（grilling）；谈定压成执行依据（to-spec）。速推走预检卡一次问完。'},
+            {title: '听懂校准', body: '先复述确认理解（gold 第一级）；重大歧义才拷问定方向（grilling）；谈定压成执行依据（to-spec）。速推走预检卡一次问完。'},
             {title: '定域派活', body: '按产物形态定域：改代码交战士、出稿交德鲁伊、救火交猎人、查规矩交圣骑士（见下方职业块）。'},
             {title: '开票', body: '六件套齐了才开工：目标、逐条可机检的验收、允许修改、禁止修改、验证命令、依赖与红线。'},
             {title: '施工', body: '执行内核开独立工作树派子会话施工，施工者不自己验收自己。'},
@@ -678,7 +678,7 @@ export function StructurePage() {
         <MiniTable
           head={['级', '何时用', '按名调用（上游原版）', '本仓追加约束', '出口']}
           rows={[
-            ['第一级 理解校验（默认轻量，默认开）', '每次接单', 'in-your-own-words', '复述 2–3 行：目标＋实际问题／预期结果／我看到的理解偏差', '简单任务过了第一级直接进 §2，不访谈'],
+            ['第一级 理解校验（默认轻量，默认开）', '每次接单', 'gold（第一级复述）', '复述 2–3 行：目标＋实际问题／预期结果／我看到的理解偏差', '简单任务过了第一级直接进 §2，不访谈'],
             ['第二级 深度需求挖掘（触发才加载）', '重大歧义／复杂决策／高风险（方向未定／跨模块／动数据或权限）', 'grilling（与 grill-me 择一不连用；怎么问的判据住 principles §拷问一次一问）', '能查到的事实自己查，只把真取舍问用户；不一轮列整个前沿', '关键问题清零后请用户确认，确认前不动手'],
             ['第三级 交付校准（开票前）', '确认结果要压成执行依据时', '多阶段／有取舍 → to-spec（落 handoff/20-plan）或 domain-modeling（ADR／术语）；单票 → 直接进 §2 开票六件套', '显式列出「未确认的假设」，不许静默', '执行依据落定，进 §2'],
           ]}

@@ -132,7 +132,7 @@
       "profile_id": "araki",
       "role": "koichi_araki",
       "role_instruction": "roles/role-instructions/koichi_araki.md",
-      "role_instruction_sha256": "0c7ecc40eca63e1083c4a82d55352bc9516816d73c390d027db7581180a2fef8",
+      "role_instruction_sha256": "1f131d1c23bea71a7bd7bf4cf1099fd276532c60183917688f6b0fbc0cf336a0",
       "sandbox": {
         "level": "project",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。",
@@ -154,7 +154,6 @@
         "design-critique",
         "design-handoff",
         "prototype-demo",
-        "alt-text",
         "accessibility-audit",
         "dna-flywheel"
       ],
@@ -189,7 +188,7 @@
       "profile_id": "kona",
       "role": "kona",
       "role_instruction": "roles/role-instructions/kona.md",
-      "role_instruction_sha256": "39892d1f1c3b1f3a57aeff50a765ce31d5952de053395ba8f0c1cabb98bf1294",
+      "role_instruction_sha256": "fa3217ebeea467231c7f37f1263a6712195a04435eea9931b14b9c04e68078c5",
       "sandbox": {
         "level": "project",
         "note": "项目内读写与执行；跨项目操作需明确授权。",
@@ -244,7 +243,7 @@
       "profile_id": "reinhardt",
       "role": "reinhardt",
       "role_instruction": "roles/role-instructions/reinhardt.md",
-      "role_instruction_sha256": "2f78cf4aa3eb97981ffeb0859f7a7bedb0561386fe07bc926765b0a8a1a857dc",
+      "role_instruction_sha256": "254f9c0a148522570258156a1f867f08b4c552ac90acf6782eb8cea615ebaa3f",
       "sandbox": {
         "level": "project",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。",
@@ -301,7 +300,7 @@
       "profile_id": "shark",
       "role": "ellen_joe",
       "role_instruction": "roles/role-instructions/ellen_joe.md",
-      "role_instruction_sha256": "24a7516e1db330e875700e97e861f7bc599378a56c80b6c55c3bed73efec7ca4",
+      "role_instruction_sha256": "05e7e5c91739a532ebc6cf8ec24099ec79bcbb7804412e5b66f26f0d32b96f9b",
       "sandbox": {
         "level": "standard",
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。",

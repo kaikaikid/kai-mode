@@ -11,7 +11,7 @@
    - 要成片 → `skills/director/SKILL.md`（分镜／动态分镜／节奏／声音）
    - 要能点的 → `skills/prototype-demo/SKILL.md`（2–5 屏可点原型）
    - 要审界面 → `skills/design-critique/SKILL.md`；要交开发 → `skills/design-handoff/SKILL.md`
-   - 要合规 → `skills/accessibility-audit/SKILL.md`、`skills/alt-text/SKILL.md`；要安全 → `skills/security-review-desk/SKILL.md`
+   - 要合规 → `skills/accessibility-audit/SKILL.md`（含单图替代文本写法段）；要安全 → `skills/security-review-desk/SKILL.md`
    - 要往外推 → `skills/marketing/SKILL.md`
 3. **成稿收口**：成稿加风格与语感指南、逐条证据（哪句话对应哪条要求）；界面验收与真实界面并排对照（尺寸、状态、空／错／长文本），差异列清单。
 4. **转施工**：要落地成代码交 `playbooks/feature.md`，规格走 `design-handoff`；本剧本不自己写业务码。

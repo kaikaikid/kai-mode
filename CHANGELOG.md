@@ -6,6 +6,7 @@
 
 ## 未发布 — 2026-12-19
 
+- **布局 R3 清退与合并（#156／#160）**：清退 6 件（ask-matt＋5 件无人用 fork）与合并吸收 8 件 move 进 `.retired/`；新建 `writing-materials`（beats／fragments／shape 三段合一，Grounding 只留一份）；implement-spec 并入 implement 第二段（任务图拓扑逐字保留）、writing-plans 并入 to-spec 第二段；wait-what 重讲段进 principles、alt-text 进 accessibility-audit、in-your-own-words 骨架进 gold references。活动技能 83 → 70（本体 58＋应用层 12）。批首顺修 R2 两红：export-role-registry 重导出、手册两页计数改到 70。已知残留：doctor output-contract 红（principles／gold 库拷贝待提交后 downstream-sync）；manual 生成快照退役件名残留，R6 收。
 - **布局 R2 删四域壳（#156／#159）**：warrior／druid／hunter／paladin 与 core 四个域命令移入 `.retired/`（move 非删除，登记条目改 path 不删）；paladin 脚本与测试先迁 `skills/gold/scripts|tests/`，gold 两份附带件改题并改指，perf-playbooks 断链修复；能力登记册 333 条 domain 全回填六值英文（planning／coding／design／ops／governance／general）、layer 全册补 core，check-registry 白名单同步；install-profiles 两档摘四壳；`work` 场景改指 fleet＋feature playbook。已知残留：doctor role-registry 与 fact-sync 两红（派生登记与手册数字），R3 批首修；场景卡与 priest 正文残留活引用，R4 收。
 - **技能仓库改土豆姐式布局 R0＋R1（#156／#157／#158）**：ADR-0075 落盘（单入口 `gold` 路由＋playbooks＋平铺技能，删四域壳，Status proposed，R6 转 accepted）；`skills/gold/playbooks/` 首批 10 本剧本＋4 附带件（benchmark-checklist、perf-playbooks、text-debt、prescription）；`skills/gold/SKILL.md` 瘦身为路由表（v0.9.5 → v1.0.0），出口①剧本、出口②直接触发技能、出口③兜底。本次一并提交 12-18 的 `grill-with-docs` 收编（ADR-0074）与本轮设计文档；锁文件只含本批 core 版本变更，engine 摘要保持基线。已知残留：playbooks 内 `prescription.md`／`perf-playbooks.md`／`text-debt.md` 仍指向未退役的 paladin／warrior 路径，R2 迁移时改指。
 

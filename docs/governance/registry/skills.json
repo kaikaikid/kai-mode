@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "a15c45386ee0"
+    "sha": "f21c329889a8"
   },
   {
     "id": "warrior",
@@ -109,7 +109,7 @@
     "path": "skills/principles",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "56188ebb87c5"
+    "sha": "e6040772ac58"
   },
   {
     "id": "grilling",
@@ -193,11 +193,11 @@
     "path": "skills/accessibility-audit",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "7b84a206f0de"
+    "sha": "2e4e82003f53"
   },
   {
     "id": "alt-text",
-    "path": "skills/alt-text",
+    "path": "skills/.retired/alt-text",
     "version": "1.1.0",
     "plugin": "studio",
     "sha": "025563f25aed"
@@ -284,7 +284,7 @@
     "path": "skills/fleet",
     "version": "0.6.0",
     "plugin": "engine",
-    "sha": "f31caf85bacb"
+    "sha": "d5d6ebba25ea"
   },
   {
     "id": "cast-route",
@@ -365,7 +365,7 @@
   },
   {
     "id": "ask-matt",
-    "path": "skills/ask-matt",
+    "path": "skills/.retired/ask-matt",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "67948c973782"
@@ -382,7 +382,7 @@
     "path": "skills/implement",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "5ae36ec08216"
+    "sha": "f439c9e1b9ef"
   },
   {
     "id": "codebase-design",
@@ -407,7 +407,7 @@
   },
   {
     "id": "implement-spec",
-    "path": "skills/implement-spec",
+    "path": "skills/.retired/implement-spec",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "b88388262e85"
@@ -449,7 +449,7 @@
   },
   {
     "id": "setup-matt-pocock-skills",
-    "path": "skills/setup-matt-pocock-skills",
+    "path": "skills/.retired/setup-matt-pocock-skills",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "427c7738051d"
@@ -466,14 +466,14 @@
     "path": "skills/to-spec",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "e94e424e76d9"
+    "sha": "35105440122a"
   },
   {
     "id": "to-tickets",
     "path": "skills/to-tickets",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "1d47c2f7f659"
+    "sha": "a3c44dfe0d6c"
   },
   {
     "id": "triage",
@@ -498,14 +498,14 @@
   },
   {
     "id": "writing-plans",
-    "path": "skills/writing-plans",
+    "path": "skills/.retired/writing-plans",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "8743a49e3066"
   },
   {
     "id": "in-your-own-words",
-    "path": "skills/in-your-own-words",
+    "path": "skills/.retired/in-your-own-words",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "79df1c8c99c6"
@@ -519,7 +519,7 @@
   },
   {
     "id": "wait-what",
-    "path": "skills/wait-what",
+    "path": "skills/.retired/wait-what",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "0cee3b804941"
@@ -533,7 +533,7 @@
   },
   {
     "id": "chief-of-staff",
-    "path": "skills/chief-of-staff",
+    "path": "skills/.retired/chief-of-staff",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "8fe8b1b69a4d"
@@ -554,31 +554,38 @@
   },
   {
     "id": "setup-ts-deep-modules",
-    "path": "skills/setup-ts-deep-modules",
+    "path": "skills/.retired/setup-ts-deep-modules",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "6d4a9c717516"
   },
   {
     "id": "writing-beats",
-    "path": "skills/writing-beats",
+    "path": "skills/.retired/writing-beats",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "126fbc758369"
   },
   {
     "id": "writing-fragments",
-    "path": "skills/writing-fragments",
+    "path": "skills/.retired/writing-fragments",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "fb52a147193f"
   },
   {
     "id": "writing-shape",
-    "path": "skills/writing-shape",
+    "path": "skills/.retired/writing-shape",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "4ace89fcb06d"
+  },
+  {
+    "id": "writing-materials",
+    "path": "skills/writing-materials",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "65cb4774f92e"
   },
   {
     "id": "git-guardrails-claude-code",
@@ -589,14 +596,14 @@
   },
   {
     "id": "migrate-to-shoehorn",
-    "path": "skills/migrate-to-shoehorn",
+    "path": "skills/.retired/migrate-to-shoehorn",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "ad8007aef2fd"
   },
   {
     "id": "scaffold-exercises",
-    "path": "skills/scaffold-exercises",
+    "path": "skills/.retired/scaffold-exercises",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "e8ccb835467c"

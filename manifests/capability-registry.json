@@ -1,7 +1,7 @@
 {
  "schema": "kai-mode-capability-registry/1",
  "version": 1,
- "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（83）、skills/.retired 下退役技能（7，含四域壳 warrior/druid/hunter/paladin，load 记 reference）、skills/*/references/*.md 与退役件 references（164，kind=playbook）、core/commands/*.md 与 core/commands/.retired/*.md（8）、scripts/*.py（71）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册；skills/gold/playbooks/ 不是技能，不入册。domain 六值英文：planning（规划）/coding（施工）/design（设计）/ops（运维与装机同步）/governance（治理审计与门禁），general 为通用件；references 继承所属技能 domain，命令继承对应技能 domain，脚本按职责归类（校验审计门禁类 governance、页面构建类 design、安装同步运行类 ops、其余 general）。layer 本轮全册记 core（本体层口径，含本体技能及其 references、命令与脚本）；应用层 12 件（BOOK/elite-team-intake/dream/kai-persona-deep/kai-boom-idea-log/astryx-ui/ui-workbench-astryx/board/smith/dna-flywheel/set-auto-loop/cast-route）位置未迁，本轮不标 app，R5 迁移时再改。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；diagram-design 收编随件按 ADR-0069 登记；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+ "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（70）、skills/.retired 下退役技能（21，含四域壳 warrior/druid/hunter/paladin 与 R3 清退/吸收 14 件，load 记 reference）、skills/*/references/*.md 与退役件 references（170，kind=playbook）、core/commands/*.md 与 core/commands/.retired/*.md（8）、scripts/*.py（71）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册；skills/gold/playbooks/ 不是技能，不入册。domain 六值英文：planning（规划）/coding（施工）/design（设计）/ops（运维与装机同步）/governance（治理审计与门禁），general 为通用件；references 继承所属技能 domain，命令继承对应技能 domain，脚本按职责归类（校验审计门禁类 governance、页面构建类 design、安装同步运行类 ops、其余 general）。layer 本轮全册记 core（本体层口径，含本体技能及其 references、命令与脚本）；应用层 12 件（BOOK/elite-team-intake/dream/kai-persona-deep/kai-boom-idea-log/astryx-ui/ui-workbench-astryx/board/smith/dna-flywheel/set-auto-loop/cast-route）位置未迁，本轮不标 app，R5 迁移时再改。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；diagram-design 收编随件按 ADR-0069 登记；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
  "capabilities": [
   {
    "id": "skill.BOOK",
@@ -358,7 +358,8 @@
     "一次一问判据",
     "能测就不问判据",
     "一个语义一个家判据",
-    "仪式随规模塌缩判据"
+    "仪式随规模塌缩判据",
+    "重讲对齐判据"
    ],
    "not_owns": [
     "不碰具体域的流程步骤"
@@ -592,7 +593,8 @@
    "load": "on-demand",
    "owns": [
     "WCAG 2.2 逐条取证审计",
-    "无障碍严重度与修法清单"
+    "无障碍严重度与修法清单",
+    "单图 alt 文本代写"
    ],
    "not_owns": [
     "不改站点或文件",
@@ -604,14 +606,14 @@
   {
    "id": "skill.alt-text",
    "kind": "skill",
-   "path": "skills/alt-text/SKILL.md",
+   "path": "skills/.retired/alt-text/SKILL.md",
    "job": "按图片用途写可直接复制的 alt 文本并覆盖装饰图与图表规则",
    "domain": "design",
    "layer": "core",
    "scene": [
     "design"
    ],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "图片用途型 alt 文本写法",
     "装饰图与图表 alt 规则"
@@ -1234,6 +1236,23 @@
    ],
    "not_owns": [
     "不碰接单分诊顺序"
+   ]
+  },
+  {
+   "id": "ref.gold.in-your-own-words",
+   "kind": "playbook",
+   "path": "skills/gold/references/in-your-own-words.md",
+   "job": "第一级复述对齐骨架：2-3行复述目标、问题与理解偏差",
+   "domain": "general",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "第一级复述对齐骨架"
+   ],
+   "not_owns": [
+    "不代替裁决",
+    "不长篇访谈"
    ]
   },
   {
@@ -4436,12 +4455,12 @@
   {
    "id": "skill.ask-matt",
    "kind": "skill",
-   "path": "skills/ask-matt/SKILL.md",
+   "path": "skills/.retired/ask-matt/SKILL.md",
    "job": "按当前情形推荐技能与流程路径",
    "domain": "general",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "技能与流程路由推荐",
     "推介前读被荐件正文的核对"
@@ -4480,7 +4499,8 @@
    "load": "on-demand",
    "owns": [
     "按 spec 或工单逐件施工",
-    "类型检查与测试节奏"
+    "类型检查与测试节奏",
+    "整份 spec 任务图 frontier 并行施工"
    ],
    "not_owns": [
     "不自定 spec",
@@ -4490,7 +4510,7 @@
   {
    "id": "ref.ask-matt.source",
    "kind": "playbook",
-   "path": "skills/ask-matt/references/source.md",
+   "path": "skills/.retired/ask-matt/references/source.md",
    "job": "上游 ask-matt 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "general",
    "layer": "core",
@@ -4530,6 +4550,22 @@
    "load": "reference",
    "owns": [
     "上游 implement 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.implement.source-implement-spec",
+   "kind": "playbook",
+   "path": "skills/implement/references/source-implement-spec.md",
+   "job": "上游 implement-spec 源件在合并第二段中的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": "coding",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 implement-spec 源件在 implement 中的指针与差异表"
    ],
    "not_owns": [
     "不复制源件全文"
@@ -4640,12 +4676,12 @@
   {
    "id": "skill.implement-spec",
    "kind": "skill",
-   "path": "skills/implement-spec/SKILL.md",
+   "path": "skills/.retired/implement-spec/SKILL.md",
    "job": "按 spec 与工单全程施工并逐条验收",
    "domain": "coding",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "全程施工落地",
     "逐条对照验收"
@@ -4658,7 +4694,7 @@
   {
    "id": "ref.implement-spec.source",
    "kind": "playbook",
-   "path": "skills/implement-spec/references/source.md",
+   "path": "skills/.retired/implement-spec/references/source.md",
    "job": "上游 implement-spec 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "coding",
    "layer": "core",
@@ -4844,12 +4880,12 @@
   {
    "id": "skill.setup-matt-pocock-skills",
    "kind": "skill",
-   "path": "skills/setup-matt-pocock-skills/SKILL.md",
+   "path": "skills/.retired/setup-matt-pocock-skills/SKILL.md",
    "job": "给新宿主接线票源与分诊配置",
    "domain": "ops",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "宿主票源接线",
     "分诊配置落盘"
@@ -4862,7 +4898,7 @@
   {
    "id": "ref.setup-matt-pocock-skills.source",
    "kind": "playbook",
-   "path": "skills/setup-matt-pocock-skills/references/source.md",
+   "path": "skills/.retired/setup-matt-pocock-skills/references/source.md",
    "job": "上游 setup-matt-pocock-skills 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "ops",
    "layer": "core",
@@ -4919,7 +4955,8 @@
    "scene": [],
    "load": "on-demand",
    "owns": [
-    "spec 成稿"
+    "spec 成稿",
+    "分步实施计划成稿"
    ],
    "not_owns": [
     "不直接开票施工",
@@ -4937,6 +4974,22 @@
    "load": "reference",
    "owns": [
     "上游 to-spec 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.to-spec.source-writing-plans",
+   "kind": "playbook",
+   "path": "skills/to-spec/references/source-writing-plans.md",
+   "job": "上游 writing-plans 源件在合并第二段中的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": "planning",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-plans 源件在 to-spec 中的指针与差异表"
    ],
    "not_owns": [
     "不复制源件全文"
@@ -5078,12 +5131,12 @@
   {
    "id": "skill.writing-plans",
    "kind": "skill",
-   "path": "skills/writing-plans/SKILL.md",
+   "path": "skills/.retired/writing-plans/SKILL.md",
    "job": "把 spec 写成分步实施计划",
    "domain": "planning",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "实施计划成稿"
    ],
@@ -5095,7 +5148,7 @@
   {
    "id": "ref.writing-plans.source",
    "kind": "playbook",
-   "path": "skills/writing-plans/references/source.md",
+   "path": "skills/.retired/writing-plans/references/source.md",
    "job": "上游 writing-plans 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "planning",
    "layer": "core",
@@ -5111,12 +5164,12 @@
   {
    "id": "skill.in-your-own-words",
    "kind": "skill",
-   "path": "skills/in-your-own-words/SKILL.md",
+   "path": "skills/.retired/in-your-own-words/SKILL.md",
    "job": "先复述理解再动手对齐",
    "domain": "general",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "理解复述对齐"
    ],
@@ -5128,7 +5181,7 @@
   {
    "id": "ref.in-your-own-words.source",
    "kind": "playbook",
-   "path": "skills/in-your-own-words/references/source.md",
+   "path": "skills/.retired/in-your-own-words/references/source.md",
    "job": "上游 in-your-own-words 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "general",
    "layer": "core",
@@ -5177,12 +5230,12 @@
   {
    "id": "skill.wait-what",
    "kind": "skill",
-   "path": "skills/wait-what/SKILL.md",
+   "path": "skills/.retired/wait-what/SKILL.md",
    "job": "没落地时换说法重讲",
    "domain": "general",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "重讲对齐"
    ],
@@ -5194,7 +5247,7 @@
   {
    "id": "ref.wait-what.source",
    "kind": "playbook",
-   "path": "skills/wait-what/references/source.md",
+   "path": "skills/.retired/wait-what/references/source.md",
    "job": "上游 wait-what 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "general",
    "layer": "core",
@@ -5243,12 +5296,12 @@
   {
    "id": "skill.chief-of-staff",
    "kind": "skill",
-   "path": "skills/chief-of-staff/SKILL.md",
+   "path": "skills/.retired/chief-of-staff/SKILL.md",
    "job": "单会话内协调子代理追长期目标",
    "domain": "planning",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "长期目标的会话内协调",
     "子代理教训记入 wiki"
@@ -5261,7 +5314,7 @@
   {
    "id": "ref.chief-of-staff.source",
    "kind": "playbook",
-   "path": "skills/chief-of-staff/references/source.md",
+   "path": "skills/.retired/chief-of-staff/references/source.md",
    "job": "上游 chief-of-staff 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "planning",
    "layer": "core",
@@ -5343,12 +5396,12 @@
   {
    "id": "skill.setup-ts-deep-modules",
    "kind": "skill",
-   "path": "skills/setup-ts-deep-modules/SKILL.md",
+   "path": "skills/.retired/setup-ts-deep-modules/SKILL.md",
    "job": "给 TS 项目接依赖巡航守深模块",
    "domain": "coding",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "依赖边界巡航配置"
    ],
@@ -5360,7 +5413,7 @@
   {
    "id": "ref.setup-ts-deep-modules.source",
    "kind": "playbook",
-   "path": "skills/setup-ts-deep-modules/references/source.md",
+   "path": "skills/.retired/setup-ts-deep-modules/references/source.md",
    "job": "上游 setup-ts-deep-modules 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "coding",
    "layer": "core",
@@ -5376,12 +5429,12 @@
   {
    "id": "skill.writing-beats",
    "kind": "skill",
-   "path": "skills/writing-beats/SKILL.md",
+   "path": "skills/.retired/writing-beats/SKILL.md",
    "job": "把原始素材编排成节拍",
    "domain": "design",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "素材节拍编排"
    ],
@@ -5393,7 +5446,7 @@
   {
    "id": "ref.writing-beats.source",
    "kind": "playbook",
-   "path": "skills/writing-beats/references/source.md",
+   "path": "skills/.retired/writing-beats/references/source.md",
    "job": "上游 writing-beats 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "design",
    "layer": "core",
@@ -5409,12 +5462,12 @@
   {
    "id": "skill.writing-fragments",
    "kind": "skill",
-   "path": "skills/writing-fragments/SKILL.md",
+   "path": "skills/.retired/writing-fragments/SKILL.md",
    "job": "从碎料里挖可用片段",
    "domain": "design",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "片段挖掘"
    ],
@@ -5426,7 +5479,7 @@
   {
    "id": "ref.writing-fragments.source",
    "kind": "playbook",
-   "path": "skills/writing-fragments/references/source.md",
+   "path": "skills/.retired/writing-fragments/references/source.md",
    "job": "上游 writing-fragments 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "design",
    "layer": "core",
@@ -5442,12 +5495,12 @@
   {
    "id": "skill.writing-shape",
    "kind": "skill",
-   "path": "skills/writing-shape/SKILL.md",
+   "path": "skills/.retired/writing-shape/SKILL.md",
    "job": "把素材塑成成稿形态",
    "domain": "design",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "素材塑形"
    ],
@@ -5459,7 +5512,7 @@
   {
    "id": "ref.writing-shape.source",
    "kind": "playbook",
-   "path": "skills/writing-shape/references/source.md",
+   "path": "skills/.retired/writing-shape/references/source.md",
    "job": "上游 writing-shape 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "design",
    "layer": "core",
@@ -5467,6 +5520,72 @@
    "load": "reference",
    "owns": [
     "上游 writing-shape 源件指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "skill.writing-materials",
+   "kind": "skill",
+   "path": "skills/writing-materials/SKILL.md",
+   "job": "把写作素材先挖成碎片，再按节拍或逐段塑成文章",
+   "domain": "design",
+   "layer": "core",
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "写作素材三段编排（碎片、节拍、塑形）",
+    "概念先行落地清单"
+   ],
+   "not_owns": [
+    "不直接拼成稿冒充塑形",
+    "不代替内容判断"
+   ]
+  },
+  {
+   "id": "ref.writing-materials.source-shape",
+   "kind": "playbook",
+   "path": "skills/writing-materials/references/source-shape.md",
+   "job": "上游 writing-shape 源件在合并件中的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": "design",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-shape 源件在 writing-materials 中的指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.writing-materials.source-fragments",
+   "kind": "playbook",
+   "path": "skills/writing-materials/references/source-fragments.md",
+   "job": "上游 writing-fragments 源件在合并件中的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": "design",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-fragments 源件在 writing-materials 中的指针与差异表"
+   ],
+   "not_owns": [
+    "不复制源件全文"
+   ]
+  },
+  {
+   "id": "ref.writing-materials.source-beats",
+   "kind": "playbook",
+   "path": "skills/writing-materials/references/source-beats.md",
+   "job": "上游 writing-beats 源件在合并件中的 repo/path、基线 commit/hash、差异表与对账命令",
+   "domain": "design",
+   "layer": "core",
+   "scene": [],
+   "load": "reference",
+   "owns": [
+    "上游 writing-beats 源件在 writing-materials 中的指针与差异表"
    ],
    "not_owns": [
     "不复制源件全文"
@@ -5508,12 +5627,12 @@
   {
    "id": "skill.migrate-to-shoehorn",
    "kind": "skill",
-   "path": "skills/migrate-to-shoehorn/SKILL.md",
+   "path": "skills/.retired/migrate-to-shoehorn/SKILL.md",
    "job": "把 as 断言迁到 shoehorn",
    "domain": "coding",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "as 断言迁移"
    ],
@@ -5525,7 +5644,7 @@
   {
    "id": "ref.migrate-to-shoehorn.source",
    "kind": "playbook",
-   "path": "skills/migrate-to-shoehorn/references/source.md",
+   "path": "skills/.retired/migrate-to-shoehorn/references/source.md",
    "job": "上游 migrate-to-shoehorn 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "coding",
    "layer": "core",
@@ -5541,12 +5660,12 @@
   {
    "id": "skill.scaffold-exercises",
    "kind": "skill",
-   "path": "skills/scaffold-exercises/SKILL.md",
+   "path": "skills/.retired/scaffold-exercises/SKILL.md",
    "job": "生成练习脚手架",
    "domain": "coding",
    "layer": "core",
    "scene": [],
-   "load": "on-demand",
+   "load": "reference",
    "owns": [
     "练习骨架生成"
    ],
@@ -5558,7 +5677,7 @@
   {
    "id": "ref.scaffold-exercises.source",
    "kind": "playbook",
-   "path": "skills/scaffold-exercises/references/source.md",
+   "path": "skills/.retired/scaffold-exercises/references/source.md",
    "job": "上游 scaffold-exercises 源件的 repo/path、基线 commit/hash、差异表与对账命令",
    "domain": "coding",
    "layer": "core",

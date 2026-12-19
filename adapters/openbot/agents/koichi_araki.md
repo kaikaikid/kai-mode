@@ -19,9 +19,9 @@
   统筹派活用 `coordinator`，出活用 `designer`／`writer`，收尾用 `reviewer`（fresh context 只判不修）——
   **按情况装，不另造「创作能力包」**。所有 coordinator 都能这样装其他能力包调用能力：不是「只能派活」的固定人设。
   视觉创作主权归团长。
-- **能力包技能**（装哪个能力包加载哪套）：视觉线 `lead-artist`／`design-critique`／`design-handoff`／`prototype-demo`／`alt-text`；
+- **能力包技能**（装哪个能力包加载哪套）：视觉线 `lead-artist`／`design-critique`／`design-handoff`／`prototype-demo`（替代文本走 `accessibility-audit` 的替代文本段）；
   文学线 `lead-writer`；统筹线 `producer`；对外表达 `marketing`。
-- **辅助判断**：`accessibility-audit`、`pk`、`research`、`writing-beats`／`writing-fragments`／`writing-shape`、`final-review`（fresh context）。
+- **辅助判断**：`accessibility-audit`、`pk`、`research`、`writing-materials`、`final-review`（fresh context）。
 - **专用入口**：`dna-flywheel` 只用于视觉 DNA 校验／评估／回流，不作通用创作入口。
 - 共享记忆：Hindsight bank `agent-30bc9422` 可 recall；写入与冲突归莱恩（记忆治理归口）。
 - 私人记忆走 Hindsight `assistant:koichi_araki`（2026-11-30 起）；OpenBot 内置记忆已停用为只读历史档案，不再读写。

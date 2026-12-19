@@ -1,0 +1,5 @@
+interface:
+  display_name: "Writing Materials"
+  short_description: "Mine fragments, then shape raw material into an article"
+policy:
+  allow_implicit_invocation: false

@@ -70,7 +70,7 @@ metadata:
 
 ## 进场后先做的三件事
 
-1. **听懂校准**：第一级复述对齐（其方法正本在原版技能，本文件只定何时用）；重大歧义才升级到盘问（出口②的 `grilling`），速推走预检卡一次问完（见 `playbooks/plan-first.md` 的速推例外）。
+1. **听懂校准**：第一级复述对齐（骨架见 [`references/in-your-own-words.md`](references/in-your-own-words.md)；本文件只定何时用）；重大歧义才升级到盘问（出口②的 `grilling`），速推走预检卡一次问完（见 `playbooks/plan-first.md` 的速推例外）。
 2. **定路**：按出口①或出口②选一条路；选不准时问一句，不猜。落域只决定读哪本剧本／哪件技能，不存在「进域交棒」这一步。
 3. **开工前建清单**：命中剧本的，把剧本步骤原样抄进待办清单再开工；开票六件套（目标一句话、AC 逐条可机检、允许修改、禁止修改、验证命令、依赖与红线）与清场判据照旧，细则在 `playbooks/feature.md`／`playbooks/bug-fix.md` 与 [`references/dirty-triage.md`](references/dirty-triage.md)。
 

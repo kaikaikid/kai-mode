@@ -371,7 +371,8 @@
   },
   {
    "name": "alt-text",
-   "path": "skills/alt-text",
+   "path": "skills/.retired/alt-text",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -635,7 +636,8 @@
   },
   {
    "name": "ask-matt",
-   "path": "skills/ask-matt",
+   "path": "skills/.retired/ask-matt",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -701,7 +703,8 @@
   },
   {
    "name": "implement-spec",
-   "path": "skills/implement-spec",
+   "path": "skills/.retired/implement-spec",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -767,7 +770,8 @@
   },
   {
    "name": "setup-matt-pocock-skills",
-   "path": "skills/setup-matt-pocock-skills",
+   "path": "skills/.retired/setup-matt-pocock-skills",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -844,7 +848,8 @@
   },
   {
    "name": "writing-plans",
-   "path": "skills/writing-plans",
+   "path": "skills/.retired/writing-plans",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -855,7 +860,8 @@
   },
   {
    "name": "in-your-own-words",
-   "path": "skills/in-your-own-words",
+   "path": "skills/.retired/in-your-own-words",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -877,7 +883,8 @@
   },
   {
    "name": "wait-what",
-   "path": "skills/wait-what",
+   "path": "skills/.retired/wait-what",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -899,7 +906,8 @@
   },
   {
    "name": "chief-of-staff",
-   "path": "skills/chief-of-staff",
+   "path": "skills/.retired/chief-of-staff",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -932,7 +940,8 @@
   },
   {
    "name": "setup-ts-deep-modules",
-   "path": "skills/setup-ts-deep-modules",
+   "path": "skills/.retired/setup-ts-deep-modules",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -943,7 +952,8 @@
   },
   {
    "name": "writing-beats",
-   "path": "skills/writing-beats",
+   "path": "skills/.retired/writing-beats",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -954,7 +964,8 @@
   },
   {
    "name": "writing-fragments",
-   "path": "skills/writing-fragments",
+   "path": "skills/.retired/writing-fragments",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -965,11 +976,23 @@
   },
   {
    "name": "writing-shape",
-   "path": "skills/writing-shape",
+   "path": "skills/.retired/writing-shape",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
    "summary": "把原始素材塑成成稿形态。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
+  },
+  {
+   "name": "writing-materials",
+   "path": "skills/writing-materials",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "写作素材三段合一：先挖碎片，再按节拍或逐段塑成文章，概念先落地再被后文倚靠。",
    "plugin": "core",
    "version": "1.0.0",
    "since": "1.0.0"
@@ -987,7 +1010,8 @@
   },
   {
    "name": "migrate-to-shoehorn",
-   "path": "skills/migrate-to-shoehorn",
+   "path": "skills/.retired/migrate-to-shoehorn",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -998,7 +1022,8 @@
   },
   {
    "name": "scaffold-exercises",
-   "path": "skills/scaffold-exercises",
+   "path": "skills/.retired/scaffold-exercises",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",

@@ -49,7 +49,6 @@
 | 技能 | 干什么 | 触发 | 正本 |
 |---|---|---|---|
 | `accessibility-audit` | 武器｜无障碍审计：按 WCAG 2.2 逐条带证据审页面，出严重度与修法，不出合规声明 | `/a11y`，或说「无障碍审计」「WCAG 审查」「键盘走一遍」 | `skills/accessibility-audit/SKILL.md` |
-| `alt-text` | 武器｜替代文本：按图片用途写可直接复制的 alt 文本，含装饰图与图表规则 | `/alt`，或说「替代文本」「alt 怎么写」「图片描述」 | `skills/alt-text/SKILL.md` |
 | `astryx-ui` | 只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx… | 新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设… | `skills/astryx-ui/SKILL.md` |
 | `design-critique` | 武器｜设计评审：按任务给界面排出优先级的可执行改法，只出清单不动文件 | `/critique`，或说「评审这个界面」「先改哪里」「设计评审」 | `skills/design-critique/SKILL.md` |
 | `design-handoff` | 武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值 | `/handoff`，或说「交接规格」「开发照着建」「出交付规格」 | `skills/design-handoff/SKILL.md` |

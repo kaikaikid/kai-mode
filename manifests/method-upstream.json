@@ -75,11 +75,6 @@
  "copy_forbidden": false,
  "forked": [
   {
-   "name": "ask-matt",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
    "name": "code-review",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
@@ -110,11 +105,6 @@
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
-   "name": "implement-spec",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
    "name": "improve-codebase-architecture",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
@@ -136,11 +126,6 @@
   },
   {
    "name": "retro",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "setup-matt-pocock-skills",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
@@ -175,22 +160,7 @@
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
-   "name": "writing-plans",
-   "landed": true,
-   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
-  },
-  {
-   "name": "in-your-own-words",
-   "landed": true,
-   "commit": "21fd23b108e61ccfbc99f48a07a3168dbec8e052"
-  },
-  {
    "name": "to-questionnaire",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "wait-what",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
@@ -198,11 +168,6 @@
    "name": "writing-for-agents",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "chief-of-staff",
-   "landed": true,
-   "commit": "295a2de07ad67c3a37665d2784377a030dcffac4"
   },
   {
    "name": "claude-handoff",
@@ -215,37 +180,7 @@
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
   {
-   "name": "setup-ts-deep-modules",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "writing-beats",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "writing-fragments",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "writing-shape",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
    "name": "git-guardrails-claude-code",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "migrate-to-shoehorn",
-   "landed": true,
-   "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
-  },
-  {
-   "name": "scaffold-exercises",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
   },
