@@ -1,8 +1,8 @@
 # 方法收编清单 —— 收编件以本仓为权威，未收编件按名调用
 
-> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径）：四档 37 项＋not_adopted 中 handoff 1 项＝38 项中，35 项收编为本仓自有件，`teach` 与 `grill-me` 不引入（`grill-me` 纯转发壳，2026-12-17 团长裁定不要，比照 `grill-with-docs` 先例）。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
+> 裁决（2026-11-04 立，2026-12-05 按 ADR-0050 重写，2026-12-17 按 ADR-0068 改口径，2026-12-18 按 ADR-0074 增补）：四档 37 项＋not_adopted 中 handoff 1 项＝38 项中，35 项收编为本仓自有件，`teach` 与 `grill-me` 不引入（`grill-me` 纯转发壳，2026-12-17 团长裁定不要）；`grill-with-docs` 于 2026-12-18 按 ADR-0074 改造收编为手动入口件（其上游档位 engineering 已补进 `method-upstream.json` categories 快照），收编总数 36。收编件以本仓为唯一权威位置，上游只作来源记录；doctor 的 `fork-drift` 项对账。
 > 本表既是收编件清单，也是「本仓追加约束」的登记处：改过正文的件逐条写约束，未改过的写明与上游一致。
-> 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪；2026-12-17 起 35 件已全部落盘施工完成（首批 3 件 + 第二批 32 件），各件状态以 `manifests/method-upstream.json` 的 `landed` 为准。
+> 收编件的施工状态（正文落盘、中央库撤件、四处登记）由 ADR-0068 跟踪（`grill-with-docs` 由 ADR-0074 跟踪）；2026-12-17 起 35 件已全部落盘施工完成（首批 3 件 + 第二批 32 件），加 ADR-0074 的 `grill-with-docs` 共 36 件，各件状态以 `manifests/method-upstream.json` 的 `landed` 为准。
 
 ## 一、使用口径（四条）
 
@@ -26,6 +26,7 @@
 | 连续失败、原因不明 | `diagnosing-bugs` | 先造红得起来的反馈环；常规施工不走它 |
 | 术语 / ADR / GLOSSARY | `domain-modeling` | 只记本仓已裁定的词；不替项目做业务决策 |
 | 有文档在手要盘问计划 | `grilling` | 本仓自有件（fork 自上游 productivity/grilling），行为判据正本在 `skills/principles/SKILL.md` §拷问一次一问；落 ADR 与术语两件走 `domain-modeling` |
+| 盘问并顺带落文档 | `grill-with-docs` | 本仓改造件（ADR-0074，2026-12-18；上游记录见 `skills/grill-with-docs/references/source.md`）；只在用户点名时进场；收口逐条判 ADR 三门槛（正本 `docs/governance/domains/documentation/rules/001-adr-three-gates.md`），命中直接起草 ADR，不止提议；纯 GPT 无 Skill 工具时正文自包含 |
 | 有 spec 要落码 | `implement` | 已收编为本仓自有件（ADR-0068 首批，2026-12-17；上游记录见 `skills/implement/references/source.md`）；验收以 spec 的 AC 为界；改门禁或角色正本另走 ADR |
 | 已有 spec 和票、一把跑完 | `implement-spec` | 与 run 制的分工见 `skills/fleet/SKILL.md` 方法表，本表不复述 |
 | 想找架构该深化的地方 | `improve-codebase-architecture` | 只出深化候选清单，不动手；排期归对应角色 |
@@ -99,6 +100,7 @@
 | `harness-audit` | 语义审计，量的是本仓门禁与剧本一致性 |
 | `handoff` | 上游 `handoff` 已 fork 为本仓自有件，沿用原名不加前缀；交接件的槽位 / 命名 / frontmatter 契约与「存任务所在仓」规范本仓独有 |
 | `grilling` | 上游 `grilling` 已 fork 为本仓自有件，沿用原名不加前缀；盘问方法微调为宿主默认选项卡口径，行为判据指 `principles`；Magpie 同名上游条目已撤，版本由本仓自管 |
+| `grill-with-docs` | 上游 `mattpocock/skills` skills/engineering/grill-with-docs 已收编（ADR-0074，2026-12-18），沿用原名；上游正文仅一句转发，本仓改为自包含手动入口件（点名进场、收口三门槛判定后直接起草），判据正本不变；上游记录见 `skills/grill-with-docs/references/source.md` |
 | `diagram-design` | 上游 `cathrynlavery/diagram-design` 已收编为本仓自有件，沿用原名；渲染/风格/几何校验归它，证据层归 `live-diagram-evidence`；令牌角色沿用上游 11 个、值由仓根 `DESIGN.md` 与 `.diagram-design` profile 绑定；上游判定与差异见 `skills/diagram-design/references/source.md` |
 | `ask-matt` | 上游 `mattpocock/skills` engineering/ask-matt 已收编（ADR-0068 首批，2026-12-17），沿用原名；本仓追加约束见上表口径行；上游记录见 `skills/ask-matt/references/source.md` |
 | `code-review` | 上游 `mattpocock/skills` engineering/code-review 已收编（ADR-0068 首批，2026-12-17），沿用原名；双轴输出与 open-code-review 执行面分工是本仓追加约束，见上表口径行；上游记录见 `skills/code-review/references/source.md` |
@@ -180,7 +182,7 @@
 |---|---|---|
 | `security-review`（原表指针） | 上游与中央库都没有此名；改指本仓 `security-review-desk`（自有，无上游对应件） | 上游若新增同名件，按 ADR-0068 判断是否收编并更新本条 |
 | `teach`（上游有、本仓决定不引入） | 讲解类需求走本仓 `how` / `why` / `sharpen`；写技能走 `writing-for-agents` | 不再补；ADR-0068 已裁决维持不引入 |
-| `grill-me`（上游有、本仓决定不引入） | 盘问判据在 `skills/principles/SKILL.md` §拷问一次一问，正文走本仓自有件 `skills/grilling` | 不再补；纯转发壳，2026-12-17 团长裁定不要（比照 `grill-with-docs` 先例） |
+| `grill-me`（上游有、本仓决定不引入） | 盘问判据在 `skills/principles/SKILL.md` §拷问一次一问，正文走本仓自有件 `skills/grilling`；盘问并落文档走手动件 `skills/grill-with-docs` | 不再补；纯转发壳，2026-12-17 团长裁定不要（`grill-with-docs` 已于 2026-12-18 按 ADR-0074 改造收编，不再作此先例） |
 
 ## 七、入口双轨（2026-12-05 已收口）
 

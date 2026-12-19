@@ -155,7 +155,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "本仓是宿主装机正本：7 个插件、54 份技能（自动档 48 件）；执行内核正本在 skills/fleet/SKILL.md。插件：core（康娜 / 安装 / 交接 / 原则 / 记录）、engine（执行内核：fleet / pk / cast-route）、dna（DNA 飞轮）、studio（武器集十三件）、intake（想法池）、ops（事故与运维）、board（看板）。完整结构、装配链路和记录面，见插件与装配。"
+          "text": "本仓是宿主装机正本：7 个插件、87 份技能（自动档 81 件）；执行内核正本在 skills/fleet/SKILL.md。插件：core（康娜 / 安装 / 交接 / 原则 / 记录）、engine（执行内核：fleet / pk / cast-route）、dna（DNA 飞轮）、studio（武器集十三件）、intake（想法池）、ops（事故与运维）、board（看板）。完整结构、装配链路和记录面，见插件与装配。"
         }
       ]
     }

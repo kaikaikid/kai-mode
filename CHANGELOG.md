@@ -4,6 +4,14 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
+## 未发布 — 2026-12-19
+
+- **技能仓库改土豆姐式布局 R0＋R1（#156／#157／#158）**：ADR-0075 落盘（单入口 `gold` 路由＋playbooks＋平铺技能，删四域壳，Status proposed，R6 转 accepted）；`skills/gold/playbooks/` 首批 10 本剧本＋4 附带件（benchmark-checklist、perf-playbooks、text-debt、prescription）；`skills/gold/SKILL.md` 瘦身为路由表（v0.9.5 → v1.0.0），出口①剧本、出口②直接触发技能、出口③兜底。本次一并提交 12-18 的 `grill-with-docs` 收编（ADR-0074）与本轮设计文档；锁文件只含本批 core 版本变更，engine 摘要保持基线。已知残留：playbooks 内 `prescription.md`／`perf-playbooks.md`／`text-debt.md` 仍指向未退役的 paladin／warrior 路径，R2 迁移时改指。
+
+## 未发布 — 2026-12-18
+
+- **`grill-with-docs` 改造收编入库（ADR-0074）**：团长选定本仓改造版，取代 ADR-0068 对该件的不引入例外；`skills/grill-with-docs/` 为手动点名入口件（自包含盘问＋术语同步＋收口三门槛判定，命中直接起草 ADR），判据正本仍在 `principles`、`domain-modeling` 与 ADR 三门槛规则，`001-adr-three-gates.md` 末行口径同步修订；收编总数 35 → 36、活动技能 86 → 87，`forked`／`registry.json`／`capability-registry.json`／`install-profiles.json`／`method-pointers.md`／治理 `skills.json` 与插件锁同步；上游基线 `447ca70`，差异见 `skills/grill-with-docs/references/source.md`。
+
 ## 0.60.0 — 2026-12-18
 
 - **收编件注册进 Magpie 中央库（ADR-0073，#152／卡 20261218-109）**：团长定「fork 过的先砍 magpie 原版、再注册我们的」。核 35 件同名上游原版 0 残留（ADR-0068 已撤 29＋3 件），由 `magpie-sync apply` 注册 35 件本仓版，中央库 `library.json` 127 → 162 条，35/35 来源为 `kaikaikid/kai-mode` 且 agents 非空；写前备份 `library/.backups/20261218T074211485285`；中文副本三落点重铺对齐。

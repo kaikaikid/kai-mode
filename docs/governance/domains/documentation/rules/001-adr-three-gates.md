@@ -50,4 +50,4 @@ verification: gen-adr-index.py --check（结构层）+ 人工三问（语义层�
 
 ## 与技能的关系
 
-判定与起草流程见 `domain-modeling`（三门槛在其 `ADR-FORMAT.md` 内），本规则是仓级唯一口径，冲突以本规则为准。不设专门的"提问+写文档"复合技能——提问走 `grilling`，记录走 `domain-modeling`，两件事分开触发。
+判定与起草流程见 `domain-modeling`（三门槛在其 `ADR-FORMAT.md` 内），本规则是仓级唯一口径，冲突以本规则为准。手动复合入口只有 `grill-with-docs` 一件（只在用户点名时进场，见 ADR-0074）：盘问走 `grilling`／`principles`，记录走 `domain-modeling`，它的收口只做三门槛判定与起草动作，不另立判据。

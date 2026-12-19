@@ -22,6 +22,7 @@
    "codebase-design",
    "diagnosing-bugs",
    "domain-modeling",
+   "grill-with-docs",
    "implement",
    "implement-spec",
    "improve-codebase-architecture",
@@ -97,6 +98,11 @@
    "name": "domain-modeling",
    "landed": true,
    "commit": "61703f8f71d668e40369940cc95e0d758d02e67b"
+  },
+  {
+   "name": "grill-with-docs",
+   "landed": true,
+   "commit": "447ca70872026d5b79d6073a546dac082117fed7"
   },
   {
    "name": "implement",

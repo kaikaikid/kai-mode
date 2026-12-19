@@ -44,7 +44,8 @@
         "fork-skills": "0.1.1",
         "git-guardrails-claude-code": "1.0.0",
         "goals": "0.1.0",
-        "gold": "0.9.5",
+        "gold": "1.0.0",
+        "grill-with-docs": "1.0.0",
         "grilling": "1.0.0",
         "handoff": "0.3.7",
         "harness-audit": "0.2.2",
@@ -111,7 +112,7 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "e5e281943ce0f86b1252996a04e79b5d89f2246c8d4b1a911f9e87735d91e918",
+      "digest": "8ba9392b5259a79755a09330e5979ec5e6582db68b3c748a03d1d2247c18ee4a",
       "skills": {
         "cast-route": "0.1.0",
         "diagram-design": "2.6.0",

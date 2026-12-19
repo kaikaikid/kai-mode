@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 73 份 ｜ accepted 56 ｜ proposed 5 ｜ retired 12
+共 75 份 ｜ accepted 56 ｜ proposed 7 ｜ retired 12
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -80,3 +80,5 @@
 | 0071 | 0071 ADR 有效性合订：退役清单、部分取代索引与合并读法 | accepted | [0071-adr-validity-consolidation.md](0071-adr-validity-consolidation.md) |
 | 0072 | 0072 大脑升级：pstack 方法吸收与提示词收缩 | accepted | [0072-brain-upgrade-pstack-method-absorption.md](0072-brain-upgrade-pstack-method-absorption.md) |
 | 0073 | 0073 收编件进中央库：撤上游原版，只注册本仓版 | accepted | [0073-forked-skills-into-central-library.md](0073-forked-skills-into-central-library.md) |
+| 0074 | 0074 grill-with-docs 改造收编：手动入口件，取代 ADR-0068 的不引入例外 | proposed | [0074-grill-with-docs-manual-entry-fork.md](0074-grill-with-docs-manual-entry-fork.md) |
+| 0075 | 0075 单人方法库布局：单入口 gold 路由＋playbooks＋平铺技能，删四域壳 | proposed | [0075-single-entry-router-playbooks-layout.md](0075-single-entry-router-playbooks-layout.md) |

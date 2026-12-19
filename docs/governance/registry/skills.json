@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "c39f846c6745"
+    "sha": "a15c45386ee0"
   },
   {
     "id": "warrior",
@@ -117,6 +117,13 @@
     "version": "1.0.0",
     "plugin": "core",
     "sha": "bf3562376f17"
+  },
+  {
+    "id": "grill-with-docs",
+    "path": "skills/grill-with-docs",
+    "version": "1.0.0",
+    "plugin": "core",
+    "sha": "dd8dc75b71b9"
   },
   {
     "id": "set-kai-mode",

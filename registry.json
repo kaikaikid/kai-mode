@@ -245,6 +245,17 @@
    "since": "1.0.0"
   },
   {
+   "name": "grill-with-docs",
+   "path": "skills/grill-with-docs",
+   "kind": "framework",
+   "scope": "global",
+   "install": "auto",
+   "summary": "盘问落文档（手动点名）：决策树一对一盘问，术语当场澄清，收口逐条判 ADR 三门槛，命中直接起草 ADR 并同步术语表。",
+   "plugin": "core",
+   "version": "1.0.0",
+   "since": "1.0.0"
+  },
+  {
    "name": "set-kai-mode",
    "path": "skills/set-kai-mode",
    "kind": "framework",
