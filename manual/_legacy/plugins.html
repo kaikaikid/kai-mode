@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>插件与装配 · kai-mode 使用手册</title>
-<meta name="description" content="7 个插件、86 份技能、三层打包边界、宿主适配与子代理模板。">
+<meta name="description" content="7 个插件、72 份技能、三层打包边界、宿主适配与子代理模板。">
 <link rel="stylesheet" href="assets/manual.css">
 </head>
 <body>
@@ -27,17 +27,17 @@
       <table>
         <thead><tr><th>插件</th><th>显示名</th><th>技能</th><th>命令</th><th>管什么</th></tr></thead>
         <tbody>
-          <tr><td><code>core</code></td><td>酒馆冒险团与安装</td><td>20</td><td>4 个（<code>handoff</code> / <code>set-kai-mode</code> / <code>staff</code> / <code>upgrade-kai-mode</code>）</td><td>康娜入口、安装与升级、交接、记录、六条原则、语义体检</td></tr>
-          <tr><td><code>engine</code></td><td>执行内核</td><td>3</td><td><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）</td><td>一张票一个 run；任务图、worktree、验收、发货；另有 <code>pk</code>、<code>cast-route</code></td></tr>
+          <tr><td><code>core</code></td><td>酒馆冒险团与安装</td><td>50</td><td>4 个（<code>handoff</code> / <code>set-kai-mode</code> / <code>staff</code> / <code>upgrade-kai-mode</code>）</td><td>康娜入口、安装与升级、交接、记录、六条原则、语义体检</td></tr>
+          <tr><td><code>engine</code></td><td>执行内核</td><td>5</td><td><code>fleet</code>（<code>travel</code> / <code>coding</code> 兼容别名）</td><td>一张票一个 run；任务图、worktree、验收、发货；另有 <code>pk</code>、<code>cast-route</code></td></tr>
           <tr><td><code>dna</code></td><td>DNA 飞轮</td><td>1</td><td>技能名即口令</td><td>把反复出现的活儿沉淀成可复用的飞轮</td></tr>
-          <tr><td><code>studio</code></td><td>武器集</td><td>13</td><td>技能名即口令</td><td>共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查</td></tr>
+          <tr><td><code>studio</code></td><td>武器集</td><td>12</td><td>技能名即口令</td><td>共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查</td></tr>
           <tr><td><code>intake</code></td><td>想法池</td><td>1</td><td>1 个（<code>/idea</code>）</td><td>收想法，全文落盘，汇总票只贴简述</td></tr>
           <tr><td><code>ops</code></td><td>事故与运维</td><td>2</td><td>2 个（<code>/incident</code>、<code>/runbook</code>）</td><td>事故分级、时间线、复盘补票；可重复运维步骤</td></tr>
           <tr><td><code>board</code></td><td>看板</td><td>1</td><td>1 个（<code>/refresh</code>）</td><td>Flight Information：SQLite 落库，出 board.json 与 index.html</td></tr>
         </tbody>
       </table>
     </div>
-    <p>合计 86 份插件技能（<code>core</code> 63 + <code>board</code> 1 + <code>intake</code> 1 + <code>ops</code> 2 + <code>studio</code> 13 + <code>engine</code> 5 + <code>dna</code> 1）。逐条清单见 <a href="skills.html">技能速查</a>。</p>
+    <p>合计 72 份插件技能（<code>core</code> 50 + <code>board</code> 1 + <code>intake</code> 1 + <code>ops</code> 2 + <code>studio</code> 12 + <code>engine</code> 5 + <code>dna</code> 1）。逐条清单见 <a href="skills.html">技能速查</a>。</p>
 
     <h2>三层打包边界</h2>
     <div class="cards">
@@ -58,7 +58,7 @@
     <h2>装配链路</h2>
     <p>市场清单是唯一分发清单；安装档位和版本锁是两种“护栏”；安装器把技能从插件目录搬到中央库，再链到宿主；项目里只生成自己的骨架。</p>
     <pre><code>marketplace.json（7 个插件）
-  → install-profiles.json（core 7 / full 34）
+  → install-profiles.json（core 14 / full 65）
   → plugins.lock.json（版本与摘要）
   → set-kai-mode + magpie-sync.py
   → Magpie 中央库（library.json）
@@ -93,7 +93,7 @@
       <div class="fold-body">
         <p>清单正本：<code>.claude-plugin/marketplace.json</code>；档位：<code>manifests/install-profiles.json</code>；版本锁：<code>manifests/plugins.lock.json</code>；三层边界：<code>manifests/package-layout.json</code> + <code>docs/package-layout.md</code>。</p>
         <p>目录契约：<code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code>，目录名＝frontmatter 的 <code>name</code>；<code>commands/&lt;role&gt;.md</code> 只做“读取并执行哪份技能”，不写长规则。</p>
-        <p>门禁：<code>python scripts/doctor.py</code>（53 项：50 绿 / 3 跳过，当前无红）、<code>python scripts/plugin-check.py</code>（清单与版本锁）、<code>python scripts/source-check.py</code>（外部素材对账）、<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>（配置实例）。</p>
+        <p>门禁：<code>python scripts/doctor.py</code>（条目数与红绿以本次运行读数为准）、<code>python scripts/plugin-check.py</code>（清单与版本锁）、<code>python scripts/source-check.py</code>（外部素材对账）、<code>python scripts/check-instance.py --repo &lt;项目仓&gt;</code>（配置实例）。</p>
         <p>安装面不得出现框架仓 URL、ADR 编号、维护者门禁命令；开发件不进安装面，项目骨架只从清单生成。</p>
       </div>
     </details>
@@ -107,7 +107,7 @@
 
     <footer class="page-foot">
       <span>kai-mode 使用手册</span>
-      <span><a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
+      <span><a href="http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
     </footer>
   </main>
 </div>

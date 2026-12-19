@@ -101,3 +101,12 @@ D4 原定「原生四层图 ＋ 完整快照外链」作废。结构页的完整
 - 代价：中区不再直接使用现场应用的完整交互，首期靠新标签打开；接深要逐页做。
 - 待办：kai 主题从 `ui/tokens.css` 派生（当前用 astryx neutral）；发布脚本加干净树门禁；启动项改为 PATH 查找 node；剪贴板在沙箱内的兜底需实测。
 
+### #172 执行记录（2026-12-20 追加，t1 验收后 t2 核验退役）
+
+- t1（基线 `d6e94e4` 上 18 文件：手册 14 页＋`ui/artifacts` 4 份 spec，47 增／47 删）已终审 accept 并落判词，本票未回退、未改其内容。
+- AC3：`grep -rn "BOARD_ARTIFACT\|LEGACY\|/a/\${" src/workbench-astryx/src/pages` 零命中（退出码 1）；在 `src/workbench-astryx` 跑 `node scripts/publish.mjs --dry` 退出码 0（`0264c17624d580e1… 1400840 B commit=d6e94e4`；工作树缺依赖时按 windows-worktree 规范以 junction 接主检出同包 `node_modules`，构建期回写的三份生成数据漂移已还原不入本票）；构建产物 `dist/index.html` 中完整旧快照 id 计数 0，省略写法 `dz7lr27…` 计数 1（出处：结构条目退役说明经生成数据带入，正文「旧结构快照 artifact dz7lr27… 已退役跳转」，不计完整 id）。
+- AC4：回读旧结构快照 artifact 时为 v345 完整快照（标题无退役标记，已被他会话重发覆盖）；已用仅含退役说明＋普通工作台链接的页面重发为 v346，回读标题为「【已退役】kai-mode 结构快照已迁入工作台」，正文首段为旧地址已退役、不再更新、请从左栏进入工作台；正文不含「kai-mode 四层 + 运行面」，无自动跳转脚本与元刷新。
+- AC5：`python scripts/plugin-check.py --bump` 退出码 0（7 插件／70 技能／0 红），仅 `manifests/plugins.lock.json` 变化（4 增／6 删）；`python scripts/doctor.py` 读数 73 项、绿 65、红 3、跳过 5、结论红（rc=1）：`ui-registry`／`fact-sync`／`plugin-manifest` 绿，`sync-alignment` 跳过（提交前无对齐状态，提交后由钩子生成，本票禁止提交）；红项三条——`openbot-projection`（四个角色投影指纹落后于正本）、`output-contract`（install drift：`skills/gold/SKILL.md`）、`board-reconcile`（issue 有卡无 173 张）——均不在 #172 范围，未顺手修。
+- AC6：`git diff -U0` 新增行中页内锚点跳转串计数 0，自动跳转脚本与元刷新零命中。
+- 终审返工记录（2026-12-20）：t2 终审判 return，唯一缺陷为 AC4——v346 退役页回读后被外部手工重发会话再次覆盖为 v347 完整快照（标题无退役标记、正文含四层主标题），上行 AC4 的 v346 读数自此刻起仅为历史时点读数，不再是当前断言。返工已重发退役说明页为 v348（标题「【已退役】kai-mode 结构快照已迁入工作台」，仅退役说明＋普通工作台链接，无自动跳转），并回读确认；外部重发会话仍活跃，再次覆盖则须按同法重发并以回读时点为准。
+

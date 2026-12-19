@@ -125,7 +125,7 @@
     },
     {
       "type": "prose",
-      "text": "派活规则住 engine/skills/fleet/SKILL.md ，取舍裁决住本技能集自带的裁决角色，不各写一份。"
+      "text": "派活规则住 skills/fleet/SKILL.md ，取舍裁决住本技能集自带的裁决角色，不各写一份。"
     },
     {
       "type": "prose",
