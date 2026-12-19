@@ -4,23 +4,23 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-20T00:26:06+08:00",
- "run_id": "20261219T162601Z",
+ "generated_at": "2026-12-20T00:26:34+08:00",
+ "run_id": "20261219T162629Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
- "direction": "下一轮：先发 2 张待发货，再给任务表补位。",
+ "direction": "下一轮：先发 3 张待发货，再给任务表补位。",
  "kpi": {
   "total": 204,
   "open": 15,
   "by_stage": {
    "assigned": 2,
    "closed": 189,
-   "flying": 2,
+   "flying": 1,
    "queued": 2,
    "ready": 7,
-   "to_ship": 2
+   "to_ship": 3
   },
-  "in_flight": 2,
-  "to_ship": 2,
+  "in_flight": 1,
+  "to_ship": 3,
   "ready": 7,
   "queued": 2,
   "hold": 0,
@@ -35,17 +35,6 @@
  },
  "flights": [
   {
-   "ticket": "#172",
-   "title": "#172",
-   "stage": "flying",
-   "stage_label": "施工中",
-   "next_label": "等完成后审查",
-   "owner": "kaikaikid-6b26a5c1urda",
-   "why": "V2 run delegating",
-   "updated_at": "2026-12-20T00:21:40",
-   "milestone": ""
-  },
-  {
    "ticket": "#169",
    "title": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
    "stage": "flying",
@@ -54,6 +43,17 @@
    "owner": "kaikaikid-6b26aa83ci4k",
    "why": "V2 run delegating",
    "updated_at": "2026-12-20T00:02:15",
+   "milestone": ""
+  },
+  {
+   "ticket": "#172",
+   "title": "#172",
+   "stage": "to_ship",
+   "stage_label": "待发货",
+   "next_label": "等提交推送",
+   "owner": "kaikaikid-6b26a5c1urda",
+   "why": "V2 run closing",
+   "updated_at": "2026-12-20T00:26:02",
    "milestone": ""
   },
   {
@@ -169,46 +169,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261219T152216Z",
-   "at": "2026-12-19T23:22:20+08:00",
-   "kpi": {
-    "total": 178,
-    "open": 18,
-    "in_flight": 0,
-    "to_ship": 2,
-    "ready": 7,
-    "queued": 7,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 160,
-    "open_with_face": 10,
-    "open_no_face": 8,
-    "closed_today": 0,
-    "planned": 3,
-    "ready_plus_queued": 14
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 160,
-    "queued": 7,
-    "ready": 7,
-    "to_ship": 2
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 3,
-    "blocked": 0,
-    "gate_pending": 2,
-    "urgent": 0,
-    "needs_person": 2,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261219T152319Z",
    "at": "2026-12-19T23:23:21+08:00",
@@ -493,6 +453,47 @@
     "needs_person": 2,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261219T162629Z",
+   "at": "2026-12-20T00:26:34+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 15,
+    "in_flight": 1,
+    "to_ship": 3,
+    "ready": 7,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 189,
+    "open_with_face": 11,
+    "open_no_face": 4,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 9
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 189,
+    "flying": 1,
+    "queued": 2,
+    "ready": 7,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 3,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -616,7 +617,15 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 127
+    "age_min": 128
+   },
+   {
+    "run_id": "r-6b26a5c198je",
+    "issue": "#172",
+    "phase": "closing",
+    "kind": "gate",
+    "why": "等 G2 发货",
+    "age_min": 0
    }
   ],
   "runs": [
@@ -718,48 +727,15 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T22:18:23",
-    "age_min": 127,
+    "age_min": 128,
     "branch": "run-r-6b266bdeq01x",
     "worktree": ".coding/worktrees/r-6b266bdeq01x"
    },
    {
-    "run_id": "r-6b26aa834ww8",
-    "issue": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
-    "phase": "delegating",
-    "stage": "flying",
-    "priority": "normal",
-    "fleet_id": "kaikaikid-6b26aa83ci4k",
-    "gates": {
-     "g0": "approved",
-     "g1": "skipped",
-     "g2": "pending"
-    },
-    "tasks": {
-     "total": 1,
-     "done": 0,
-     "running": 1,
-     "blocked": 0
-    },
-    "sessions": [
-     {
-      "id": "s-7696135039",
-      "task_id": "t1-m6-coord-gate",
-      "status": "running",
-      "pid": 0
-     }
-    ],
-    "ship": {},
-    "next_action": "gate g0",
-    "updated_at": "2026-12-20T00:02:15",
-    "age_min": 23,
-    "branch": "run-r-6b26aa834ww8",
-    "worktree": ".coding/worktrees/r-6b26aa834ww8"
-   },
-   {
     "run_id": "r-6b26a5c198je",
     "issue": "#172",
-    "phase": "delegating",
-    "stage": "flying",
+    "phase": "closing",
+    "stage": "to_ship",
     "priority": "normal",
     "fleet_id": "kaikaikid-6b26a5c1urda",
     "gates": {
@@ -769,7 +745,7 @@
     },
     "tasks": {
      "total": 2,
-     "done": 1,
+     "done": 2,
      "running": 0,
      "blocked": 0
     },
@@ -803,14 +779,53 @@
       "task_id": "t2-verify-retire",
       "status": "finished",
       "pid": 0
+     },
+     {
+      "id": "s-7697562773",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
      }
     ],
     "ship": {},
-    "next_action": "review t2-verify-retire",
-    "updated_at": "2026-12-20T00:21:40",
-    "age_min": 4,
+    "next_action": "construction done; no ship right — ship via gold or `fleet gate <run> g2 approve`",
+    "updated_at": "2026-12-20T00:26:02",
+    "age_min": 0,
     "branch": "run-r-6b26a5c198je",
     "worktree": ".coding/worktrees/r-6b26a5c198je"
+   },
+   {
+    "run_id": "r-6b26aa834ww8",
+    "issue": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
+    "phase": "delegating",
+    "stage": "flying",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26aa83ci4k",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 1,
+     "done": 0,
+     "running": 1,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7696135039",
+      "task_id": "t1-m6-coord-gate",
+      "status": "running",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "gate g0",
+    "updated_at": "2026-12-20T00:02:15",
+    "age_min": 24,
+    "branch": "run-r-6b26aa834ww8",
+    "worktree": ".coding/worktrees/r-6b26aa834ww8"
    },
    {
     "run_id": "r-6b116e1cxldv",
@@ -1078,21 +1093,12 @@
   "counts": {
    "runs": 7,
    "blocked": 0,
-   "gate_pending": 2,
+   "gate_pending": 3,
    "urgent": 0,
-   "needs_person": 2,
+   "needs_person": 3,
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-19T20:54:18+08:00",
-    "runs": 3,
-    "blocked": 0,
-    "gate_pending": 1,
-    "urgent": 0,
-    "needs_person": 1,
-    "truncated": false
-   },
    {
     "at": "2026-12-19T21:54:18+08:00",
     "runs": 3,
@@ -1190,6 +1196,15 @@
     "gate_pending": 2,
     "urgent": 0,
     "needs_person": 2,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T00:26:34+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 3,
     "truncated": false
    }
   ]
