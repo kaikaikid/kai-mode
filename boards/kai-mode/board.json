@@ -4,34 +4,34 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-20T00:01:00+08:00",
- "run_id": "20261219T160058Z",
+ "generated_at": "2026-12-20T00:24:55+08:00",
+ "run_id": "20261219T162452Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "下一轮：先发 2 张待发货，再给任务表补位。",
  "kpi": {
-  "total": 203,
-  "open": 16,
+  "total": 204,
+  "open": 15,
   "by_stage": {
    "assigned": 2,
-   "closed": 187,
+   "closed": 189,
    "flying": 2,
    "queued": 2,
-   "ready": 8,
+   "ready": 7,
    "to_ship": 2
   },
   "in_flight": 2,
   "to_ship": 2,
-  "ready": 8,
+  "ready": 7,
   "queued": 2,
   "hold": 0,
   "stale": 0,
   "unresolved": 0,
-  "closed": 187,
-  "open_with_face": 12,
+  "closed": 189,
+  "open_with_face": 11,
   "open_no_face": 4,
   "closed_today": 0,
-  "planned": 6,
-  "ready_plus_queued": 10
+  "planned": 7,
+  "ready_plus_queued": 9
  },
  "flights": [
   {
@@ -42,18 +42,18 @@
    "next_label": "等完成后审查",
    "owner": "kaikaikid-6b26a5c1urda",
    "why": "V2 run delegating",
-   "updated_at": "2026-12-19T23:59:58",
+   "updated_at": "2026-12-20T00:21:40",
    "milestone": ""
   },
   {
-   "ticket": "#173",
-   "title": "#173 #174 #175 拆分收口（main 在途改动纳入正式流程）",
+   "ticket": "#169",
+   "title": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
    "stage": "flying",
    "stage_label": "施工中",
    "next_label": "等完成后审查",
-   "owner": "kaikaikid-6b26a722kec1",
+   "owner": "kaikaikid-6b26aa83ci4k",
    "why": "V2 run delegating",
-   "updated_at": "2026-12-19T23:53:54",
+   "updated_at": "2026-12-20T00:02:15",
    "milestone": ""
   },
   {
@@ -123,17 +123,6 @@
    "milestone": ""
   },
   {
-   "ticket": "#166",
-   "title": "[多会话M3] gold/playbooks 补总控登记步：plan-first 加第0步、施工回执带编号",
-   "stage": "ready",
-   "stage_label": "可领",
-   "next_label": "可领 · 等认领",
-   "owner": "engineer",
-   "why": "标签：可领",
-   "updated_at": "2026-12-19T15:50:44Z",
-   "milestone": ""
-  },
-  {
    "ticket": "#175",
    "title": "拆分后入库与同步收口：magpie-sync apply 与下游对齐",
    "stage": "ready",
@@ -180,46 +169,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261219T145353Z",
-   "at": "2026-12-19T22:53:55+08:00",
-   "kpi": {
-    "total": 178,
-    "open": 18,
-    "in_flight": 0,
-    "to_ship": 2,
-    "ready": 7,
-    "queued": 7,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 160,
-    "open_with_face": 10,
-    "open_no_face": 8,
-    "closed_today": 0,
-    "planned": 3,
-    "ready_plus_queued": 14
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 160,
-    "queued": 7,
-    "ready": 7,
-    "to_ship": 2
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 3,
-    "blocked": 0,
-    "gate_pending": 2,
-    "urgent": 0,
-    "needs_person": 2,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261219T151238Z",
    "at": "2026-12-19T23:12:41+08:00",
@@ -502,6 +451,47 @@
     "needs_person": 2,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261219T162452Z",
+   "at": "2026-12-20T00:24:55+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 15,
+    "in_flight": 2,
+    "to_ship": 2,
+    "ready": 7,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 189,
+    "open_with_face": 11,
+    "open_no_face": 4,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 9
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 189,
+    "flying": 2,
+    "queued": 2,
+    "ready": 7,
+    "to_ship": 2
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 2,
+    "urgent": 0,
+    "needs_person": 2,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -521,13 +511,13 @@
   },
   "coding": {
    "status": "ok",
-   "rows": 12,
-   "detail": "6 个 run"
+   "rows": 14,
+   "detail": "7 个 run"
   },
   "worktrees": {
    "status": "ok",
-   "rows": 4,
-   "detail": "4 条施工中证据（4 个分支）"
+   "rows": 5,
+   "detail": "5 条施工中证据（5 个分支）"
   },
   "ship-queue": {
    "status": "skipped",
@@ -541,8 +531,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 12,
-   "detail": "12 张票"
+   "rows": 11,
+   "detail": "11 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -581,7 +571,7 @@
     "fleet_id": "kaikaikid-6b26a5c1urda",
     "ships": 1,
     "ship_limit": 1,
-    "crew": 1,
+    "crew": 0,
     "crew_limit": 5,
     "urgent": 0
    },
@@ -595,6 +585,14 @@
    },
    {
     "fleet_id": "kaikaikid-6b26a722kec1",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b26aa83ci4k",
     "ships": 1,
     "ship_limit": 1,
     "crew": 1,
@@ -609,7 +607,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 383
+    "age_min": 406
    },
    {
     "run_id": "r-6b266bdeq01x",
@@ -617,7 +615,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 102
+    "age_min": 126
    }
   ],
   "runs": [
@@ -656,7 +654,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T17:37:55",
-    "age_min": 383,
+    "age_min": 406,
     "branch": "run-r-6b264708dbw5",
     "worktree": ".coding/worktrees/r-6b264708dbw5"
    },
@@ -719,78 +717,42 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T22:18:23",
-    "age_min": 102,
+    "age_min": 126,
     "branch": "run-r-6b266bdeq01x",
     "worktree": ".coding/worktrees/r-6b266bdeq01x"
    },
    {
-    "run_id": "r-6b26a722gqlt",
-    "issue": "#173 #174 #175 拆分收口（main 在途改动纳入正式流程）",
+    "run_id": "r-6b26aa834ww8",
+    "issue": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
     "phase": "delegating",
     "stage": "flying",
     "priority": "normal",
-    "fleet_id": "kaikaikid-6b26a722kec1",
+    "fleet_id": "kaikaikid-6b26aa83ci4k",
     "gates": {
      "g0": "approved",
      "g1": "skipped",
      "g2": "pending"
     },
     "tasks": {
-     "total": 4,
-     "done": 3,
+     "total": 1,
+     "done": 0,
      "running": 1,
      "blocked": 0
     },
     "sessions": [
      {
-      "id": "s-7695284870",
-      "task_id": "t1",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695363199",
-      "task_id": "t1",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695368021",
-      "task_id": "t2",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695481618",
-      "task_id": "t2",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695502999",
-      "task_id": "t3",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695627943",
-      "task_id": "t3",
-      "status": "finished",
-      "pid": 0
-     },
-     {
-      "id": "s-7695634467",
-      "task_id": "t4",
+      "id": "s-7696135039",
+      "task_id": "t1-m6-coord-gate",
       "status": "running",
       "pid": 0
      }
     ],
     "ship": {},
-    "next_action": "next",
-    "updated_at": "2026-12-19T23:53:54",
-    "age_min": 7,
-    "branch": "run-r-6b26a722gqlt",
-    "worktree": "."
+    "next_action": "gate g0",
+    "updated_at": "2026-12-20T00:02:15",
+    "age_min": 22,
+    "branch": "run-r-6b26aa834ww8",
+    "worktree": ".coding/worktrees/r-6b26aa834ww8"
    },
    {
     "run_id": "r-6b26a5c198je",
@@ -807,7 +769,7 @@
     "tasks": {
      "total": 2,
      "done": 1,
-     "running": 1,
+     "running": 0,
      "blocked": 0
     },
     "sessions": [
@@ -826,14 +788,26 @@
      {
       "id": "s-7695998306",
       "task_id": "t2-verify-retire",
-      "status": "running",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7697239324",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7697253415",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
       "pid": 0
      }
     ],
     "ship": {},
-    "next_action": "next",
-    "updated_at": "2026-12-19T23:59:58",
-    "age_min": 1,
+    "next_action": "review t2-verify-retire",
+    "updated_at": "2026-12-20T00:21:40",
+    "age_min": 3,
     "branch": "run-r-6b26a5c198je",
     "worktree": ".coding/worktrees/r-6b26a5c198je"
    },
@@ -987,7 +961,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 23005,
+    "age_min": 23029,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    },
@@ -1020,13 +994,88 @@
     "ship": {},
     "next_action": "stopped",
     "updated_at": "2026-12-19T23:47:46",
-    "age_min": 13,
+    "age_min": 37,
     "branch": "run-r-6b26a67d7o5m",
     "worktree": ".coding/worktrees/r-6b26a67d7o5m"
+   },
+   {
+    "run_id": "r-6b26a722gqlt",
+    "issue": "#173 #174 #175 拆分收口（main 在途改动纳入正式流程）",
+    "phase": "cancelled",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26a722kec1",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 4,
+     "done": 4,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7695284870",
+      "task_id": "t1",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695363199",
+      "task_id": "t1",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695368021",
+      "task_id": "t2",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695481618",
+      "task_id": "t2",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695502999",
+      "task_id": "t3",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695627943",
+      "task_id": "t3",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695634467",
+      "task_id": "t4",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7696525804",
+      "task_id": "t4",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "stopped",
+    "updated_at": "2026-12-20T00:23:40",
+    "age_min": 1,
+    "branch": "run-r-6b26a722gqlt",
+    "worktree": "."
    }
   ],
   "counts": {
-   "runs": 6,
+   "runs": 7,
    "blocked": 0,
    "gate_pending": 2,
    "urgent": 0,
@@ -1034,15 +1083,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-19T18:54:18+08:00",
-    "runs": 2,
-    "blocked": 0,
-    "gate_pending": 1,
-    "urgent": 0,
-    "needs_person": 1,
-    "truncated": false
-   },
    {
     "at": "2026-12-19T19:54:19+08:00",
     "runs": 3,
@@ -1141,6 +1181,15 @@
     "urgent": 0,
     "needs_person": 2,
     "truncated": false
+   },
+   {
+    "at": "2026-12-20T00:24:55+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 2,
+    "urgent": 0,
+    "needs_person": 2,
+    "truncated": false
    }
   ]
  },
@@ -1148,15 +1197,15 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 203,
-   "done": 187
+   "total": 204,
+   "done": 189
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 12,
-  "flights_included": 12,
+  "flights_total": 11,
+  "flights_included": 11,
   "flights_truncated": false,
-  "open_total": 16
+  "open_total": 15
  }
 }
