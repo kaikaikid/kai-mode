@@ -3,7 +3,7 @@ description: 圣骑士 / paladin（治理域）：底账、分档、实测证据
 argument-hint: "[盘点对象或一句话需求]"
 ---
 
-读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/paladin/SKILL.md` 全文，按该文件执行。
+读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/.retired/paladin/SKILL.md` 全文，按该文件执行。
 
 用户本轮的需求：$ARGUMENTS
 

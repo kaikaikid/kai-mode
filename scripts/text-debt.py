@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """text-debt —— 文本债务治理四步正本的第 1 步（Inventory 底账）。
 
-口径正本：skills/paladin/references/text-debt.md
+口径正本：skills/gold/playbooks/text-debt.md
 本脚本只做「底账」：把范围内每个文件的 path / bytes / lines 如实登记，一条一行 JSONL。
 `opens`（第 2.5 步证据回填）与 `tier`（第 2 步分档回填）在底账阶段一律为 null —— 不猜、
 不用零值兜底。
 
 范围（口径正本原话）：
   skills/**/SKILL.md、docs/**/*.md、*.md 根文档、jobs/*.json
+退役件另加 skills/.retired/**/SKILL.md（glob 的 * 不进 .retired 点目录，须显式列）；
 本仓技能分顶层 skills/ 与插件存放（skills/、board/skills…），故 "*/skills/**/SKILL.md" 一并纳入；
 两种形态是同一范围的等价写法，不是扩大范围。
 
@@ -29,6 +30,7 @@ import sys
 
 GLOBS = (
     "skills/**/SKILL.md",
+    "skills/.retired/**/SKILL.md",
     "*/skills/**/SKILL.md",
     "docs/**/*.md",
     "*.md",

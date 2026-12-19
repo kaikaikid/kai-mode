@@ -30,5 +30,5 @@
     ]
   },
   "enabled": true,
-  "notes": "口径正本在 core/skills/paladin/references/text-debt.md：每月只跑第 1（底账）、2（分档转门禁）、4（评分卡）三步，第 2.5 步证据随跑随做，第 3 步消融默认 SKIP。scripts/text-debt.py 已于 2026-12-14 落地（inventory 子命令，pytest 覆盖见 scripts/tests/test_text_debt.py），本 job 转 active／enabled=true。本 job 只出候选与评分卡，不改任何正文。"
+  "notes": "口径正本在 skills/gold/playbooks/text-debt.md：每月只跑第 1（底账）、2（分档转门禁）、4（评分卡）三步，第 2.5 步证据随跑随做，第 3 步消融默认 SKIP。scripts/text-debt.py 已于 2026-12-14 落地（inventory 子命令，pytest 覆盖见 scripts/tests/test_text_debt.py），本 job 转 active／enabled=true。本 job 只出候选与评分卡，不改任何正文。"
 }

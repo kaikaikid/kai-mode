@@ -3,7 +3,7 @@ description: 战士 / warrior（编程域）：写代码、修 bug、实现、�
 argument-hint: "[票面或一句话需求]"
 ---
 
-读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/warrior/SKILL.md` 全文，按该文件执行。
+读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/.retired/warrior/SKILL.md` 全文，按该文件执行。
 
 用户本轮的需求：$ARGUMENTS
 

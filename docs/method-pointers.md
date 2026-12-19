@@ -171,7 +171,7 @@
 | `dna-flywheel` | 数据工程入口（validate / evaluate / reflux），本仓独有 |
 | `kai-boom-idea-log` | 想法收件口，只贴简述，本仓独有 |
 | `board` | 看板三件套（库＋配置＋产物），本仓独有 |
-| `keep-fit`（已退役，并入 `skills/paladin/references/text-debt.md`） | 散文治理体检（清点／分三箱／对账门禁／收口留指针）四步编排为本仓独有；判据词表按名调用上游件，正文不复制 |
+| `keep-fit`（已退役，并入 `skills/gold/playbooks/text-debt.md`） | 散文治理体检（清点／分三箱／对账门禁／收口留指针）四步编排为本仓独有；判据词表按名调用上游件，正文不复制 |
 
 ## 六、缺件三格登记
 
@@ -230,6 +230,6 @@
 | 要另一个模型独立出方案／看方案／审改动 | `agent-cast`（本体） | 本体留库；本仓只在 `cast-route` 里放形状（成员映射、场景卡、薄封装），不把上游正文抄进仓 |
 
 「已在别处承接」的两项不再单挂指针：土豆姐的 Text Debt 骨架由
-`skills/paladin/references/text-debt.md` 承接；`ask-matt` 处于
+`skills/gold/playbooks/text-debt.md` 承接；`ask-matt` 处于
 `_disabled-2026-11-26-final` 禁用壳内，本仓只作主表登记，不启用、不引作入口。
 

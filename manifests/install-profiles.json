@@ -6,10 +6,6 @@
   "core": {
    "description": "最小闭环：侍从长入口、安装、执行内核。",
    "skills": [
-    "warrior",
-    "druid",
-    "hunter",
-    "paladin",
     "priest",
     "goals",
     "gold",
@@ -35,10 +31,6 @@
     "implement",
     "code-review",
     "ask-matt",
-    "warrior",
-    "druid",
-    "hunter",
-    "paladin",
     "priest",
     "goals",
     "gold",

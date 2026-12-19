@@ -3,7 +3,7 @@ description: 猎人 / hunter（运维域）：止损、读数、写手册；产�
 argument-hint: "[现象或一句话需求]"
 ---
 
-读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/hunter/SKILL.md` 全文，按该文件执行。
+读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/.retired/hunter/SKILL.md` 全文，按该文件执行。
 
 用户本轮的需求：$ARGUMENTS
 

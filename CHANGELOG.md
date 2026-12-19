@@ -6,6 +6,7 @@
 
 ## 未发布 — 2026-12-19
 
+- **布局 R2 删四域壳（#156／#159）**：warrior／druid／hunter／paladin 与 core 四个域命令移入 `.retired/`（move 非删除，登记条目改 path 不删）；paladin 脚本与测试先迁 `skills/gold/scripts|tests/`，gold 两份附带件改题并改指，perf-playbooks 断链修复；能力登记册 333 条 domain 全回填六值英文（planning／coding／design／ops／governance／general）、layer 全册补 core，check-registry 白名单同步；install-profiles 两档摘四壳；`work` 场景改指 fleet＋feature playbook。已知残留：doctor role-registry 与 fact-sync 两红（派生登记与手册数字），R3 批首修；场景卡与 priest 正文残留活引用，R4 收。
 - **技能仓库改土豆姐式布局 R0＋R1（#156／#157／#158）**：ADR-0075 落盘（单入口 `gold` 路由＋playbooks＋平铺技能，删四域壳，Status proposed，R6 转 accepted）；`skills/gold/playbooks/` 首批 10 本剧本＋4 附带件（benchmark-checklist、perf-playbooks、text-debt、prescription）；`skills/gold/SKILL.md` 瘦身为路由表（v0.9.5 → v1.0.0），出口①剧本、出口②直接触发技能、出口③兜底。本次一并提交 12-18 的 `grill-with-docs` 收编（ADR-0074）与本轮设计文档；锁文件只含本批 core 版本变更，engine 摘要保持基线。已知残留：playbooks 内 `prescription.md`／`perf-playbooks.md`／`text-debt.md` 仍指向未退役的 paladin／warrior 路径，R2 迁移时改指。
 
 ## 未发布 — 2026-12-18

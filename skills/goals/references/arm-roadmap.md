@@ -13,7 +13,7 @@
 | 牧师 | 病历 JSONL | 每手一行落 run 目录，字段＝目标／动作／依据／回滚／时间 | 复查脚本能整批读回，字段齐 |
 | 圣骑士 | 底账口径对齐台账 | 底账输出与 `docs/governance/goals.md` 同源计数 | 两处计数一致，doctor 绿 |
 
-> 2026-12-17 落地：处方字段与校验 `skills/paladin/scripts/check-prescription.py`（`skills/paladin/references/prescription.md`）；处方消费 `skills/priest/scripts/preflight.py --prescription`（缺失 rc=1）；病历 `skills/priest/scripts/record.py`（append／check，下手路径不在处方 `actions` 里 rc=1）；底账同源 `scripts/text-debt.py summary` ＋ doctor `goals-ledger` 项。测试：`skills/paladin/tests`、`skills/priest/tests`。
+> 2026-12-17 落地：处方字段与校验 `skills/gold/scripts/check-prescription.py`（`skills/gold/playbooks/prescription.md`）；处方消费 `skills/priest/scripts/preflight.py --prescription`（缺失 rc=1）；病历 `skills/priest/scripts/record.py`（append／check，下手路径不在处方 `actions` 里 rc=1）；底账同源 `scripts/text-debt.py summary` ＋ doctor `goals-ledger` 项。测试：`skills/gold/tests`、`skills/priest/tests`。
 
 ## P1（重要但可等）
 

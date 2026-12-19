@@ -70,7 +70,8 @@
   },
   {
    "name": "warrior",
-   "path": "skills/warrior",
+   "path": "skills/.retired/warrior",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -81,7 +82,8 @@
   },
   {
    "name": "druid",
-   "path": "skills/druid",
+   "path": "skills/.retired/druid",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -92,7 +94,8 @@
   },
   {
    "name": "hunter",
-   "path": "skills/hunter",
+   "path": "skills/.retired/hunter",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -103,7 +106,8 @@
   },
   {
    "name": "paladin",
-   "path": "skills/paladin",
+   "path": "skills/.retired/paladin",
+   "status": "retired",
    "kind": "framework",
    "scope": "global",
    "install": "auto",

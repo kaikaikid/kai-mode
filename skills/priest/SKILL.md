@@ -3,7 +3,7 @@ name: priest
 status: active
 approved_by: human:kaikaikid
 approved: 2026-12-15
-sources: [skills/paladin/SKILL.md, skills/warrior/SKILL.md, skills/gold/SKILL.md, docs/governance/charter.md]
+sources: [skills/.retired/paladin/SKILL.md, skills/.retired/warrior/SKILL.md, skills/gold/SKILL.md, docs/governance/charter.md]
 description: 牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。触发（酒馆）：净化、治疗、执行判决、落地治理、照单清创；（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup；（行业）技能退役落地、registry 同步、死指针清理、重复正文删除、孤儿文件回收、门禁修复。不做：不自己出诊断、不自己签字、不留样就上手、不超出处方范围。
 version: 0.1.1
 updated: 2026-12-17

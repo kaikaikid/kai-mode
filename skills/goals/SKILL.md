@@ -3,7 +3,7 @@ name: goals
 status: active
 approved_by: human:kaikaikid
 approved: 2026-12-16
-sources: [docs/governance/goals.md, docs/governance/charter.md, skills/gold/SKILL.md, skills/paladin/SKILL.md]
+sources: [docs/governance/goals.md, docs/governance/charter.md, skills/gold/SKILL.md, skills/.retired/paladin/SKILL.md]
 description: >
   委托榜：长期目标的唯一正本入口。收委托、判格式、落一行、改状态、查 ADR 牵连；
   做法与证据一律给指针，不铺正文。不做：不替团长排序、不写方案正文、不改 ADR 正文。

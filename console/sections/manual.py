@@ -122,7 +122,7 @@ GROUPS = (
              "engine/、fleet jump"),
             ("门卫（独立审查子会话）",
              "换一段新上下文逐条对验收标准判 accept / return，不认主会话的口头总结。",
-             "skills/warrior/SKILL.md"),
+             "skills/.retired/warrior/SKILL.md"),
         ),
     },
     {

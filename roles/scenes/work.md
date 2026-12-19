@@ -3,7 +3,7 @@ seq: 3
 name: work
 display: 施工
 default: false
-call: warrior
+call: fleet + skills/gold/playbooks/feature.md
 when: 有票要落地、要出可跑代码或 diff 时
 prefer: [warrior, principles, how, tdd]
 task: 看懂再改 → 小步施工 → 自检贴输出 → 交独立终审

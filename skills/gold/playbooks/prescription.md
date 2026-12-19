@@ -1,7 +1,7 @@
 # 圣骑士处方 JSON（治理执行单）
 
-> 归 `paladin`（圣骑士 · 治理域壳）。只出候选与处方，不自己动刀；处方须经团长签字，牧师才接诊。
-> 判据脚本：`skills/paladin/scripts/check-prescription.py`（缺字段、缺签字一律 rc=1）。
+> `audit` playbook 附带件（治理）。只出候选与处方，不自己动刀；处方须经团长签字，牧师才接诊。
+> 判据脚本：`skills/gold/scripts/check-prescription.py`（缺字段、缺签字一律 rc=1）。
 
 ## 字段
 
@@ -19,7 +19,7 @@
 ## 用法
 
 ```bash
-python skills/paladin/scripts/check-prescription.py <处方.json>
+python skills/gold/scripts/check-prescription.py <处方.json>
 ```
 
 rc=0 才可交给 `priest`；`preflight.py --prescription <处方.json>` 会再消费一次，缺件或校验失败即 rc=1。

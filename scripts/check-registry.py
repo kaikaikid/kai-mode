@@ -16,9 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REG = ROOT / "manifests" / "capability-registry.json"
 
-DOMAINS = (None, "warrior", "druid", "hunter", "paladin")
+DOMAINS = (None, "planning", "coding", "design", "ops", "governance", "general")
 LOADS = ("resident", "on-demand", "reference")
-FIELDS = ("id", "kind", "path", "job", "domain", "scene", "load", "owns", "not_owns")
+FIELDS = ("id", "kind", "path", "job", "domain", "layer", "scene", "load", "owns", "not_owns")
 
 
 def entities():
@@ -38,6 +38,10 @@ def entities():
             out.append(("playbook", p))
     for p in sorted((ROOT / "core" / "commands").glob("*.md")):
         out.append(("command", p))
+    retired_cmds = ROOT / "core" / "commands" / ".retired"
+    if retired_cmds.is_dir():
+        for p in sorted(retired_cmds.glob("*.md")):
+            out.append(("command", p))
     for p in sorted((ROOT / "scripts").glob("*.py")):
         out.append(("script", p))
     return out

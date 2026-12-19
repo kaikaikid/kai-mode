@@ -127,10 +127,6 @@ ALIGN_INPUTS = [
     "adapters/profiles.json",
     "adapters/role-person-ids.json",
     "skills/cast-route/references/members.json",
-    "skills/warrior/SKILL.md",
-    "skills/druid/SKILL.md",
-    "skills/hunter/SKILL.md",
-    "skills/paladin/SKILL.md",
     "skills/priest/SKILL.md",
     "skills/gold/SKILL.md",
     "skills/staff/SKILL.md",
@@ -140,7 +136,7 @@ ALIGN_INPUTS = [
     "scripts/downstream-sync.py",
 ]
 ALIGN_SKIP = "align-check"
-EVIDENCE_SKILLS = ["warrior", "druid", "hunter", "paladin", "priest", "gold", "staff"]
+EVIDENCE_SKILLS = ["priest", "gold", "staff"]
 WORKBENCH_REL = os.path.join("src", "workbench-astryx")
 
 

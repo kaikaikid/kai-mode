@@ -3,7 +3,7 @@ description: 德鲁伊 / druid（设计域）：写稿、定视觉、分镜、�
 argument-hint: "[稿面需求或一句话需求]"
 ---
 
-读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/druid/SKILL.md` 全文，按该文件执行。
+读取并执行 `${CLAUDE_PLUGIN_ROOT}/skills/.retired/druid/SKILL.md` 全文，按该文件执行。
 
 用户本轮的需求：$ARGUMENTS
 

@@ -5,7 +5,7 @@
 ## 1. 性能基线
 
 1. 先写要证伪的结论与测量对象版本。
-2. 跑一次快速测量，按 `skills/warrior/references/benchmark-checklist.md` 体检后才写结论。
+2. 跑一次快速测量，按 `skills/gold/playbooks/benchmark-checklist.md` 体检后才写结论。
 3. 记录命令、关键读数、日期与限制因素；单次读数不写「稳定提升」。
 
 ## 2. 运行时取证

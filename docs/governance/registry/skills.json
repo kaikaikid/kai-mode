@@ -8,28 +8,28 @@
   },
   {
     "id": "warrior",
-    "path": "skills/warrior",
+    "path": "skills/.retired/warrior",
     "version": "0.2.0",
     "plugin": "core",
     "sha": "36416622c725"
   },
   {
     "id": "druid",
-    "path": "skills/druid",
+    "path": "skills/.retired/druid",
     "version": "0.2.0",
     "plugin": "core",
     "sha": "1587a1e85b21"
   },
   {
     "id": "hunter",
-    "path": "skills/hunter",
+    "path": "skills/.retired/hunter",
     "version": "0.2.0",
     "plugin": "core",
     "sha": "d8cb4f5f2d81"
   },
   {
     "id": "paladin",
-    "path": "skills/paladin",
+    "path": "skills/.retired/paladin",
     "version": "0.2.0",
     "plugin": "core",
     "sha": "d6cc60f29331"
@@ -39,14 +39,14 @@
     "path": "skills/priest",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "efb249ee33cc"
+    "sha": "4757b1b85207"
   },
   {
     "id": "goals",
     "path": "skills/goals",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "31853c0f8715"
+    "sha": "335fa5fde673"
   },
   {
     "id": "elite-team-intake",
@@ -193,7 +193,7 @@
     "path": "skills/accessibility-audit",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "64ba5bbaea05"
+    "sha": "7b84a206f0de"
   },
   {
     "id": "alt-text",
@@ -214,21 +214,21 @@
     "path": "skills/design-critique",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "ebae3b26a9d8"
+    "sha": "9a03586eb9bf"
   },
   {
     "id": "design-handoff",
     "path": "skills/design-handoff",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "d9aeabf74e48"
+    "sha": "464685e304dd"
   },
   {
     "id": "director",
     "path": "skills/director",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "17b90ab9ba2a"
+    "sha": "bcd118ad9336"
   },
   {
     "id": "final-review",
@@ -242,28 +242,28 @@
     "path": "skills/lead-artist",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "2e5acd8188ba"
+    "sha": "28d934097466"
   },
   {
     "id": "lead-writer",
     "path": "skills/lead-writer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "8179917d48d6"
+    "sha": "da824e299232"
   },
   {
     "id": "marketing",
     "path": "skills/marketing",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "8854a735af37"
+    "sha": "677cff0d79a5"
   },
   {
     "id": "producer",
     "path": "skills/producer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "9208cd1fc690"
+    "sha": "f90c8cf0a351"
   },
   {
     "id": "prototype-demo",
@@ -361,7 +361,7 @@
     "path": "skills/set-auto-loop",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "3c9de49e74d7"
+    "sha": "09944b554975"
   },
   {
     "id": "ask-matt",
