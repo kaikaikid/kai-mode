@@ -60,7 +60,6 @@ SOURCES = {
 ARTIFACT_SOURCES = {
     "amja6fo5kwwsoukyxed3fe6qyq": "ui/artifacts/make-agent-input.html",   # 造 agent 输入卡
     "gbmaawfxm2sxyp4azf353a6u6u": "console/dist/kai-console.html",        # 中控台
-    "dz7lr27xqsanj2vpmwoje7g6fi": "kai-mode-structure-flow.html",         # 结构快照现场版
     # 记忆控制台本身无静态源，这份是 scripts/capture_memory_console.py 落的快照：
     # 抓运行时页面 -> 剥掉它自带的四个入口顶栏 -> 注内嵌护栏，再进工作台
     "rd5u47nokqchzmnfj2xgxbw7v4": "ui/dist/memory-console.html",

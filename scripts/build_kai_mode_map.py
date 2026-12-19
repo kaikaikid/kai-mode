@@ -97,7 +97,7 @@ MANUAL_URL = os.environ.get(
 )
 STRUCTURE_URL = os.environ.get(
     "KAI_STRUCTURE_URL",
-    "http://127.0.0.1:3425/a/dz7lr27xqsanj2vpmwoje7g6fi/",
+    "http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/#page-structure",
 )
 CONSOLE_URL = os.environ.get(
     "KAI_CONSOLE_URL",
