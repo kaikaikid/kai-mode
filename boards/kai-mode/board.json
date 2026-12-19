@@ -4,34 +4,45 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-19T20:24:28+08:00",
- "run_id": "20261219T122426Z",
+ "generated_at": "2026-12-19T21:32:39+08:00",
+ "run_id": "20261219T133235Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
-  "total": 16,
-  "open": 16,
+  "total": 17,
+  "open": 17,
   "by_stage": {
    "assigned": 1,
    "queued": 2,
-   "ready": 11,
+   "ready": 12,
    "unresolved": 2
   },
   "in_flight": 0,
   "to_ship": 0,
-  "ready": 11,
+  "ready": 12,
   "queued": 2,
   "hold": 0,
   "stale": 0,
   "unresolved": 2,
   "closed": 0,
-  "open_with_face": 14,
+  "open_with_face": 15,
   "open_no_face": 2,
   "closed_today": 0,
   "planned": 0,
-  "ready_plus_queued": 13
+  "ready_plus_queued": 14
  },
  "flights": [
+  {
+   "ticket": "#170",
+   "title": "人格层精炼：非鲨鱼妹三人收敛为有效锚+话术模板（正本只留本地tools仓）",
+   "stage": "ready",
+   "stage_label": "可领",
+   "next_label": "可领 · 等认领",
+   "owner": "",
+   "why": "标签：可领",
+   "updated_at": "2026-12-19T12:50:02Z",
+   "milestone": ""
+  },
   {
    "ticket": "#169",
    "title": "[多会话M6] fleet claim 前置校验＋doctor 账本结构检查（含 fixture 与测试）",
@@ -217,6 +228,47 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261219T133235Z",
+   "at": "2026-12-19T21:32:39+08:00",
+   "kpi": {
+    "total": 17,
+    "open": 17,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 12,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 2,
+    "closed": 0,
+    "open_with_face": 15,
+    "open_no_face": 2,
+    "closed_today": 0,
+    "planned": 0,
+    "ready_plus_queued": 14
+   },
+   "by_stage": {
+    "assigned": 1,
+    "queued": 2,
+    "ready": 12,
+    "unresolved": 2
+   },
+   "degraded": [
+    "cards",
+    "coding",
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 0,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -256,8 +308,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 14,
-   "detail": "14 张票"
+   "rows": 15,
+   "detail": "15 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -287,6 +339,15 @@
     "urgent": 0,
     "needs_person": 0,
     "truncated": false
+   },
+   {
+    "at": "2026-12-19T21:32:39+08:00",
+    "runs": 0,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
    }
   ]
  },
@@ -294,15 +355,15 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 16,
+   "total": 17,
    "done": 0
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 11,
-  "flights_included": 11,
+  "flights_total": 12,
+  "flights_included": 12,
   "flights_truncated": false,
-  "open_total": 16
+  "open_total": 17
  }
 }
