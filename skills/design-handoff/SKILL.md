@@ -8,7 +8,7 @@ sources:
     note: "抓取地址（历史来源）https://api.openbot.run/v1/skills/openbot-curated-skill-build-spec"
 description: >
   武器｜交付规格：把设计稿写成开发不用猜就能建的规格，并列出偏离设计系统的数值。
-  触发：`/handoff`，或说「交接规格」「开发照着建」「出交付规格」。
+  触发：`/design-handoff`，或说「交接规格」「开发照着建」「出交付规格」。
 version: 1.0.0
 updated: 2026-11-13
 allowed-tools: Read Grep

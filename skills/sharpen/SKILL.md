@@ -15,9 +15,6 @@ description: >
 version: 0.1.1
 updated: 2026-11-27
 allowed-tools: Read Grep
-metadata:
-  owner_role: ellen_joe
-  allowed_roles: [kona, reinhardt, koichi_araki]
 ---
 
 # sharpen —— 开工前先锐化

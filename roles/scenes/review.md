@@ -3,7 +3,7 @@ seq: 7
 name: review
 display: 审查
 default: false
-call: paladin
+call: gold + skills/gold/playbooks/audit.md
 when: 要出判词、要审 diff／提交／产物、要核对报告与出处时
 prefer: [open-code-review, final-review, security-review-desk]
 task: 只读审，给 accept｜return｜defer 判词 ＋ 证据定位；不改被审对象

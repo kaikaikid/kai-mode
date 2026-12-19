@@ -1,5 +1,7 @@
 # 问出 job：三轮内拿五项
 
+> 注：本文件是造载体的访谈步骤，按 carrier-interview 理解；它不是 gold 的 playbooks 剧本，文件名保留以免断 capability 登记引用。
+
 目标：三轮内拿到五项必答，不把人问烦。
 
 ## 五项

@@ -4,27 +4,27 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-12-15
 sources: [skills/.retired/paladin/SKILL.md, skills/.retired/warrior/SKILL.md, skills/gold/SKILL.md, docs/governance/charter.md]
-description: 牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。触发（酒馆）：净化、治疗、执行判决、落地治理、照单清创；（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup；（行业）技能退役落地、registry 同步、死指针清理、重复正文删除、孤儿文件回收、门禁修复。不做：不自己出诊断、不自己签字、不留样就上手、不超出处方范围。
+description: 牧师 / priest（治理执行臂）：照团长签字的处方清创、换药、清残留，一手一病历、可回滚。触发（酒馆）：净化、治疗、执行判决、落地治理、照单清创；（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup；（行业）技能退役落地、registry 同步、死指针清理、重复正文删除、孤儿文件回收、门禁修复。不做：不自己出诊断、不自己签字、不留样就上手、不超出处方范围。
 version: 0.1.1
 updated: 2026-12-17
 allowed-tools: Read Grep Edit Bash
-compatibility: Host-agnostic; 需要 gold 与 paladin 已装
+compatibility: Host-agnostic; 需要 gold 已装，诊断与处方按 `skills/gold/playbooks/audit.md`
 ---
 
 # 牧师（priest）—— 治理执行臂
 
-> 治疗那间：诊断不在这儿写，手上活在这儿做。圣骑士递诊断，团长签处方，牧师只管切得准、清得净、治完能复原。
+> 治疗那间：诊断不在这儿写，手上活在这儿做。诊断清单由 audit playbook（`skills/gold/playbooks/audit.md`）产出，团长签处方，牧师只管切得准、清得净、治完能复原。
 
-## 与圣骑士的分工
+## 与诊断的分工
 
-`paladin` 只诊断不下手：不删正文、不改正本、不签字。
-`priest` 只下手不诊断：处方必须来自 `paladin` 的诊断清单，且带团长签字。
+audit playbook 只诊断不下手：不删正文、不改正本、不签字。
+`priest` 只下手不诊断：处方必须来自 audit playbook 的诊断清单，且带团长签字。
 
 一句话：**出诊断的是医者，下手的是执行者，签字的是团长。三者不许合体。**
 
 ## 步骤
 
-1. **接诊**：手上有 `paladin` 出的诊断清单 + 团长签字才算接诊。缺任一件，回 `paladin` 补诊断、回团长补签字，不自行补全。
+1. **接诊**：手上有 audit playbook（`skills/gold/playbooks/audit.md`）出的诊断清单 + 团长签字才算接诊。缺任一件，回 audit playbook 补诊断、回团长补签字，不自行补全。
 2. **术前检查**：跑 `scripts/preflight.py <目标路径...> --prescription <处方.json>`。处方缺失或缺团长签字 rc=1；任一红即停，把红项原样报给团长，不许绕过、不许手改判据。
 3. **留样**：目标不在 git 下时，先留一份原件备份（路径写进病历）；无留样不下手。
 4. **净化**：按处方逐条执行——清创（删正文）、换药（改正本）、清残留。一条一提交、一条一提交信息，不合并、不顺手扩范围。处方外的文件一个字节都不碰。
@@ -43,6 +43,6 @@ compatibility: Host-agnostic; 需要 gold 与 paladin 已装
 
 - 上限 60 行；步骤只写技能名与脚本名，不抄正文。
 - 破坏性动作交宿主原生确认卡，由团长自己勾，不代点。
-- 本批新增方法只经 paladin 诊断与团长签字进入处方；priest 不承接五域施工票，不超处方范围。
-- 治疗战果交 `paladin` 记台账并进评分卡，双家记账以 `paladin` 为准。
-- 事故态转 `hunter`，修业务代码转 `warrior`，出稿转 `druid`。
+- 本批新增方法只经 audit playbook 诊断与团长签字进入处方；priest 不承接超出处方的施工活，不超处方范围。
+- 治疗战果交回 audit playbook 记台账并进评分卡（评分卡与删除台账见 `skills/gold/playbooks/text-debt.md` 第 4 步），双家记账以 audit playbook 为准。
+- 事故态转 ops playbook（`skills/gold/playbooks/ops.md`），修业务代码转 feature playbook（`skills/gold/playbooks/feature.md`），出稿转 design playbook（`skills/gold/playbooks/design.md`）。

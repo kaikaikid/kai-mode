@@ -93,7 +93,9 @@ function parseDescription(text) {
   };
 }
 
-const evidenceSkills = ['warrior', 'druid', 'hunter', 'paladin', 'priest', 'gold', 'staff'];
+// 活证据只留现役技能：四件域壳（warrior／druid／hunter／paladin）已退役进 skills/.retired/，
+// 其步骤继任者是 gold 的 playbooks（feature／design／ops／audit），壳本身不再作活证据源。
+const evidenceSkills = ['priest', 'gold', 'staff'];
 const evidence = {};
 for (const name of evidenceSkills) {
   const rel = `skills/${name}/SKILL.md`;

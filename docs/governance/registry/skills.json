@@ -39,7 +39,7 @@
     "path": "skills/priest",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "4757b1b85207"
+    "sha": "dd2d1f59c73a"
   },
   {
     "id": "goals",
@@ -53,7 +53,7 @@
     "path": "skills/elite-team-intake",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "f6837f8c0ca8"
+    "sha": "9ea3d5e678d4"
   },
   {
     "id": "kai-mode-sync",
@@ -81,7 +81,7 @@
     "path": "skills/sharpen",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "eacc3be27ee9"
+    "sha": "9110b103b434"
   },
   {
     "id": "harness-audit",
@@ -221,7 +221,7 @@
     "path": "skills/design-handoff",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "464685e304dd"
+    "sha": "053dd970c73d"
   },
   {
     "id": "director",
@@ -333,7 +333,7 @@
     "path": "skills/make-agent",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "f80e772c008e"
+    "sha": "4a9de2d0c60d"
   },
   {
     "id": "smith",

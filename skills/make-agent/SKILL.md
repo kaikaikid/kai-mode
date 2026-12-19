@@ -47,16 +47,20 @@ metadata:
 
 判据展开：[`references/carrier-choice.md`](references/carrier-choice.md)。
 
+## 造剧本（第四种形态）
+
+造 agent 用骨＋面＋手，造剧本用 playbook 模板＋route-integrity：剧本不是技能，住 `skills/gold/playbooks/<name>.md`，frontmatter 只写 name／primary_domain／trigger，不进 registry、不计数，面＝无。生成器 `--playbook` 模式起三段骨架（一句话立场、编号步骤、回报格式），步骤里按路径读技能；新剧本登记进 gold 路由表索引后，由 doctor `route-integrity` 项把关（引用路径存在、无孤儿、零撞词）。
+
+```text
+python scripts/new-carrier.py skills/gold/playbooks/<name>.md --playbook --from <来源或任务类型>
+```
+
 ## 怎么走
 
 每步都有能观察的终点；到终点进下一步，不回头补仪式。
 
 1. **问出 job** —— 三轮内拿五项：job 一句话、入口、输出、不做什么、验收。**终点**：一句话说清「它干这一件、不干那些」。
-2. **定载体** —— 骨必做；面按「人是否反复手填」判；手必做。骨架用生成器起，不手抄目录：
-
-   ```text
-   python scripts/new-carrier.py <目标目录> --name <kebab-case> --job "<一句话>"
-   ```
+2. **定载体** —— 骨必做；面按「人是否反复手填」判；手必做。骨架用生成器起，不手抄目录：`python scripts/new-carrier.py <目标目录> --name <kebab-case> --job "<一句话>"`。
 
    **终点**：写下本次的层清单，面的取舍写清理由；骨架已落盘并跑过一遍基线读数。
 3. **起草** —— 名字与触发词、job、硬规则、路由表，细则下沉。**终点**：正文 ≤120 行，引用全是相对路径。
@@ -67,7 +71,7 @@ metadata:
 
 | 场景 | 打开 |
 |---|---|
-| 人只有模糊想法，要问成岗位 | [`references/playbook-interview.md`](references/playbook-interview.md) |
+| 人只有模糊想法，要问成岗位 | [`references/playbook-interview.md`](references/playbook-interview.md)（carrier-interview：造载体访谈，不是 gold 剧本） |
 | 要从历史对话、提交里挖真实惯例 | [`references/playbook-mine-history.md`](references/playbook-mine-history.md) |
 | 想看挖历史跑出来的真实读数与丢弃项 | [`references/mined-habits.md`](references/mined-habits.md) |
 | 已有素材，要起草文件 | [`references/playbook-draft.md`](references/playbook-draft.md) |
@@ -80,11 +84,7 @@ metadata:
 
 ## 派子 agent
 
-启动任何子 agent，kickoff 第一行固定为：
-
-```text
-Read <本技能目录>/worker.md before anything else.
-```
+启动任何子 agent，kickoff 第一行固定为：`Read <本技能目录>/worker.md before anything else.`
 
 `<本技能目录>` 指本 `SKILL.md` 所在目录。缺这一行，子 agent 会漂移成通用助手。契约正文见同目录 `worker.md`。
 

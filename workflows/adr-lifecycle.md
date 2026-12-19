@@ -22,6 +22,8 @@
 
 写清：Context（为什么现在要定）／Decision（定什么，逐条编号 D1、D2…）／Consequences（正面、代价与风险）／References。
 
+- **按路径点名方法**：盘问与术语澄清先按 `skills/grill-with-docs/SKILL.md` 跑完三步（本工作流只派任务文本，步骤里直接写该路径）；术语表与 ADR 格式细节按 `skills/domain-modeling/SKILL.md`。两件路径断链由 doctor `route-integrity` 项把关。
+
 - **门点**：每条 Decision 是可判的判据，不是模糊愿望。
 - **异常**：说不清「为什么现在要定」→ 说明这不是决策，是文档；改走文档。
 

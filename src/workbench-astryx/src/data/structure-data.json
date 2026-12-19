@@ -128,7 +128,6 @@
         "design-critique",
         "design-handoff",
         "prototype-demo",
-        "alt-text",
         "accessibility-audit",
         "dna-flywheel"
       ]
@@ -169,89 +168,117 @@
     }
   ],
   "skillDomains": {
-    "druid": [
-      "druid"
+    "general": [
+      "BOOK",
+      "ask-matt",
+      "card-output",
+      "cast-route",
+      "claude-handoff",
+      "dream",
+      "elite-team-intake",
+      "gold",
+      "handoff",
+      "how",
+      "in-your-own-words",
+      "kai-boom-idea-log",
+      "kai-persona-deep",
+      "make-agent",
+      "pk",
+      "principles",
+      "project-lead-capability",
+      "research",
+      "retro",
+      "role-entry",
+      "wait-what",
+      "why",
+      "writing-for-agents"
     ],
-    "hunter": [
-      "hunter"
+    "design": [
+      "accessibility-audit",
+      "alt-text",
+      "astryx-ui",
+      "board",
+      "design-critique",
+      "design-handoff",
+      "diagram-design",
+      "director",
+      "dna-flywheel",
+      "druid",
+      "lead-artist",
+      "lead-writer",
+      "live-diagram-evidence",
+      "marketing",
+      "prototype-demo",
+      "smith",
+      "ui-workbench-astryx",
+      "wizard",
+      "writing-beats",
+      "writing-fragments",
+      "writing-materials",
+      "writing-shape"
     ],
-    "paladin": [
+    "governance": [
+      "domain-modeling",
+      "final-review",
+      "fork-skills",
+      "git-guardrails-claude-code",
       "goals",
+      "harness-audit",
+      "keep-fit",
       "paladin",
-      "priest"
+      "priest",
+      "security-review-desk"
     ],
-    "warrior": [
+    "ops": [
+      "hunter",
+      "incident-response",
+      "kai-mode-sync",
+      "runbook",
+      "set-auto-loop",
+      "set-kai-mode",
+      "setup-matt-pocock-skills",
+      "upgrade-kai-mode"
+    ],
+    "planning": [
+      "chief-of-staff",
+      "grill-with-docs",
+      "grilling",
+      "loop-me",
+      "producer",
+      "sharpen",
+      "staff",
+      "to-questionnaire",
+      "to-spec",
+      "to-tickets",
+      "triage",
+      "wayfinder",
+      "writing-plans"
+    ],
+    "coding": [
+      "code-review",
+      "codebase-design",
+      "diagnosing-bugs",
+      "fleet",
+      "implement",
+      "implement-spec",
+      "improve-codebase-architecture",
+      "migrate-to-shoehorn",
+      "pr",
+      "prototype",
+      "scaffold-exercises",
+      "setup-pre-commit",
+      "setup-ts-deep-modules",
+      "tdd",
       "warrior"
     ]
   },
   "evidence": {
-    "warrior": {
-      "path": "skills/warrior/SKILL.md",
-      "version": "0.2.0",
-      "updated": "2026-12-11",
-      "sha256": "36416622c72597d3d59c2fae1426ca81d8622d62acdf00d1c74086f40edce2ec",
-      "lead": "战士 / warrior（编程域壳）：接票就上铁砧——规划、施工、自检、交判词。产物是可跑的代码或 diff。",
-      "triggers": [
-        "下副本、抡刀、刷怪、砍了这个 bug",
-        "（通用）写代码、修 bug、实现、重构、加测试、code、fix、implement、build",
-        "（行业）coding agent、agent 工具链、改 pipeline、自动化脚本、LLM 应用接入、代码生成、补测试用例。"
-      ],
-      "not": [
-        "不出稿、不发版、不自己判自己。"
-      ]
-    },
-    "druid": {
-      "path": "skills/druid/SKILL.md",
-      "version": "0.2.0",
-      "updated": "2026-12-11",
-      "sha256": "1587a1e85b21fa3d9234b2f0f5bfd3951a42a6cd8f008a5d512bbf3adf13bd76",
-      "lead": "德鲁伊 / druid（设计域壳）：会变形——文字、画面、分镜、页面、原型随手换形态，出稿不出码。",
-      "triggers": [
-        "出稿、变形、画一张、写一段、开个镜头",
-        "（通用）设计、文案、视觉、分镜、原型、界面、配色、design、copy、visual、mock",
-        "（行业）agent 交互稿、prompt 文案、RAG 结果页版式、模型对比图、AI 产品落地页、多模态稿。"
-      ],
-      "not": [
-        "不改业务代码、不定归属、不自己验收。"
-      ]
-    },
-    "hunter": {
-      "path": "skills/hunter/SKILL.md",
-      "version": "0.2.0",
-      "updated": "2026-12-11",
-      "sha256": "d8cb4f5f2d8162e8e3a5e0206ad7e5759842bb7d42d358c26cfb5b3f24040215",
-      "lead": "猎人 / hunter（运维域壳）：先追踪止血，再设陷阱防复发——止损、读数、写手册。产物是恢复、步骤或读数。",
-      "triggers": [
-        "出事了、止血、追痕迹、设个陷阱",
-        "（通用）救火、线上挂了、巡检、上线、回滚、运维手册、incident、runbook、health、alert",
-        "（行业）模型服务挂了、agent 跑飞、token 超限、评测红、pipeline 卡死、MCP 连不上、推理变慢。"
-      ],
-      "not": [
-        "事故中改产品代码、猜根因。"
-      ]
-    },
-    "paladin": {
-      "path": "skills/paladin/SKILL.md",
-      "version": "0.2.1",
-      "updated": "2026-12-17",
-      "sha256": "d6cc60f2933132f1fde78b34e0c257b615b9dac7b4a3cb0f86032d010acc0c08",
-      "lead": "圣骑士 / paladin（治理域壳）：守誓查律、清点行囊——账本、分档、门禁、评分卡，只出候选不动刀。",
-      "triggers": [
-        "守誓、查律、清点行囊、验一验规矩",
-        "（通用）治理、体检、收敛、对账、文本债务、查重、audit、govern、cleanup、debt",
-        "（行业）agent 产出审查、hallucination 风险、评测口径、技术债盘点、harness 审计、MCP 权限边界",
-        "（散文治理，承 keep-fit 退役遗产）散文治理、去散文、文档瘦身、规则重复、文案太水、payload 承载率、散文体检、减肥、keep-fit。"
-      ],
-      "not": [
-        "删正文、改正本、自己签字放行。"
-      ]
-    },
     "priest": {
       "path": "skills/priest/SKILL.md",
       "version": "0.1.1",
       "updated": "2026-12-17",
-      "sha256": "efb249ee33ccadf6d4ffb73d3e4c2a5207279e2810a3e89cc9a054b5007babc2",
-      "lead": "牧师 / priest（治理执行臂）：圣骑士出诊断，牧师做治疗——照签字的处方清创、换药、清残留，一手一病历、可回滚。",
+      "sha256": "dd2d1f59c73ac49d4492da881fcd5d816107c1f7ea94f88c2b4e708b4bb4d6e9",
+      "lead": "牧师 / priest（治理执行臂）：照团长签字的处方清创、换药、清残留，一手一病历、可回滚。",
       "triggers": [
         "净化、治疗、执行判决、落地治理、照单清创",
         "（通用）执行治理决议、按清单删除、清理残留、改配置、批量改名、apply、execute、cleanup",
@@ -263,16 +290,15 @@
     },
     "gold": {
       "path": "skills/gold/SKILL.md",
-      "version": "0.9.5",
-      "updated": "2026-12-18",
-      "sha256": "c39f846c6745b9349f8a1bcfc4fa30c7675fe569d2c64879661c54172780bea4",
-      "lead": "通用工程流程：接单 → 判断 → 开票 → 清场 → 施工（开团／速推）→ 审查 → 发货 → 收尾（知识对齐）→ 白话回报。 身份无关——谁加载同一套流程，角色层（默认鲨鱼妹）只影响输出风味与专属记忆，不改这里的步骤。 金币（gold）是驱动这套流程的代价（把 Token 想成金币口粮），故名。 听懂一句话 → 判断是直接开票还是先问清楚 → 清场（分类并安全处置脏文件）→ 施工（可触发 开团／速推，工程别名 `/warp`、`/rush`）→ 发货（合并、push、关票）→ 用白话回报。 不写产品代码、不替用户做产品取舍；红线先问。速推开工前先出预检卡一次问完；常见取舍按团队默认表自决。",
+      "version": "1.0.0",
+      "updated": "2026-12-19",
+      "sha256": "f21c329889a866e936e6b1280c57594fe0e96c336bec2976945098e179b8b416",
+      "lead": "唯一入口路由：接一句话需求，按路由表选一本 playbook 剧本，或直接触发一件技能，或不硬套流程直接答。 身份无关——谁加载都走同一套路由，角色层只影响输出风味与专属记忆。",
       "triggers": [
-        "`/gold`、 开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
+        "`/gold`、开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
         "`开团-N-任务`、`速推-N-任务` 简写也认）",
         "中文「开工」「发货」「清理脏文件」也认",
-        "用户没显式点名其它技能时默认走这里。这是全局入口、不绑角色",
-        "金币（gold）招募冒险者干活即本流程的隐喻。 alias: 舰桥 # canon:allow-retired"
+        "用户没显式点名其它技能时默认走这里。本文件只做分诊与路由，不施工。 alias: 舰桥 # canon:allow-retired"
       ],
       "not": []
     },
@@ -290,14 +316,14 @@
     }
   },
   "alignment": {
-    "head": "1561096",
-    "digest": "234b9cc6e7b9d28fbae60f1391f7349afcd7bb8baeeb4ed430c5a259fd1669ee",
-    "red": 0,
+    "head": "5e14bb0",
+    "digest": "88f30bbe463b9e86afc8c91af7fd6212eea7ccdf9f109a0080b5f145dd90f9b9",
+    "red": 2,
     "checks": [
       {
         "name": "magpie-receipt",
-        "status": "ok",
-        "detail": "commit=1561096ccfc8 skills=80"
+        "status": "fail",
+        "detail": "receipt root 'D:\\\\kaikaikid\\\\tools\\\\kai-mode' != 'D:\\\\kaikaikid\\\\tools\\\\kai-mode\\\\.coding\\\\worktrees\\\\r-6b266bdeq01x'"
       },
       {
         "name": "openbot-agents",
@@ -306,8 +332,8 @@
       },
       {
         "name": "workbench-data",
-        "status": "ok",
-        "detail": "generated data already matches canonical sources"
+        "status": "fail",
+        "detail": "regenerate gen-structure.mjs rc=1"
       },
       {
         "name": "host-faces",
@@ -342,8 +368,7 @@
         "staff",
         "why",
         "to-spec",
-        "to-tickets",
-        "writing-plans"
+        "to-tickets"
       ],
       "task": "拷问定稿 → 拆票草案 → 规划表；定判据与验收口径，不写实现",
       "after": "规划表交侍从长，由侍从长开票并决定是否开 run",
@@ -354,10 +379,9 @@
       "name": "work",
       "display": "施工",
       "seq": 3,
-      "call": "warrior",
+      "call": "fleet + skills/gold/playbooks/feature.md",
       "when": "有票要落地、要出可跑代码或 diff 时",
       "prefer": [
-        "warrior",
         "principles",
         "how",
         "tdd"
@@ -371,10 +395,9 @@
       "name": "design",
       "display": "设计",
       "seq": 4,
-      "call": "druid",
+      "call": "gold + skills/gold/playbooks/design.md",
       "when": "出稿面产物——文字、视觉、分镜、页面、原型时",
       "prefer": [
-        "druid",
         "lead-writer",
         "lead-artist"
       ],
@@ -387,10 +410,9 @@
       "name": "ops",
       "display": "运维",
       "seq": 5,
-      "call": "hunter",
+      "call": "gold + skills/gold/playbooks/ops.md",
       "when": "线上异常、要巡检读数、要补 runbook 时",
       "prefer": [
-        "hunter",
         "incident-response",
         "runbook"
       ],
@@ -403,10 +425,9 @@
       "name": "govern",
       "display": "治理",
       "seq": 6,
-      "call": "paladin",
+      "call": "gold + skills/gold/playbooks/audit.md",
       "when": "要盘点底账、分档、对账、清退、记技术债时",
       "prefer": [
-        "paladin",
         "harness-audit",
         "principles"
       ],
@@ -419,7 +440,7 @@
       "name": "review",
       "display": "审查",
       "seq": 7,
-      "call": "paladin",
+      "call": "gold + skills/gold/playbooks/audit.md",
       "when": "要出判词、要审 diff／提交／产物、要核对报告与出处时",
       "prefer": [
         "open-code-review",
@@ -732,7 +753,7 @@
   "sourceLedger": [
     {
       "path": "registry.json",
-      "sha1": "3adc913f"
+      "sha1": "87133fac"
     },
     {
       "path": "ui/pages.json",
@@ -740,11 +761,11 @@
     },
     {
       "path": "manifests/install-profiles.json",
-      "sha1": "422c3268"
+      "sha1": "4f88e2c5"
     },
     {
       "path": "manifests/capability-registry.json",
-      "sha1": "1ff2ad72"
+      "sha1": "e4ad5dc6"
     },
     {
       "path": "manifests/package-layout.json",
@@ -752,7 +773,7 @@
     },
     {
       "path": "adapters/profiles.json",
-      "sha1": "a274cdf1"
+      "sha1": "b207647b"
     },
     {
       "path": "adapters/role-person-ids.json",
@@ -763,28 +784,12 @@
       "sha1": "73ecb95d"
     },
     {
-      "path": "skills/warrior/SKILL.md",
-      "sha1": "859416d5"
-    },
-    {
-      "path": "skills/druid/SKILL.md",
-      "sha1": "1eeba867"
-    },
-    {
-      "path": "skills/hunter/SKILL.md",
-      "sha1": "4964b3b7"
-    },
-    {
-      "path": "skills/paladin/SKILL.md",
-      "sha1": "8a7c90aa"
-    },
-    {
       "path": "skills/priest/SKILL.md",
-      "sha1": "100fb089"
+      "sha1": "6baebf04"
     },
     {
       "path": "skills/gold/SKILL.md",
-      "sha1": "270ee23f"
+      "sha1": "e3c30a01"
     },
     {
       "path": "skills/staff/SKILL.md",
@@ -796,7 +801,7 @@
     },
     {
       "path": "scripts/downstream-sync.py",
-      "sha1": "520019cb"
+      "sha1": "9a46cbb8"
     }
   ]
 }

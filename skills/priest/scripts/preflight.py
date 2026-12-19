@@ -104,7 +104,7 @@ def check_prescription(path):
     add("处方在位（--prescription）", True, real)
     validator = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-        "paladin", "scripts", "check-prescription.py")
+        "gold", "scripts", "check-prescription.py")
     if not os.path.isfile(validator):
         add("处方校验器在位", False, "找不到 %s" % validator)
         return {"path": real, "checks": res, "ok": False}
@@ -112,7 +112,7 @@ def check_prescription(path):
                           encoding="utf-8", errors="replace")
     lines = [x.strip() for x in ((proc.stdout or "") + (proc.stderr or "")).splitlines() if x.strip()]
     note = lines[-1] if lines else "校验器无输出"
-    add("处方过圣骑士校验（字段齐＋团长签字）", proc.returncode == 0, note)
+    add("处方过校验器校验（字段齐＋团长签字）", proc.returncode == 0, note)
     return {"path": real, "checks": res, "ok": all(r["ok"] for r in res)}
 
 

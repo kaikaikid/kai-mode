@@ -267,7 +267,11 @@ def chk_registry_file(root, ms):
 
 
 def chk_skill_bindings(root, ms):
-    """技能归属绑定：how/why/sharpen 的 metadata.owner_role 与 allowed_roles 必须是 v8 在册角色之一。"""
+    """技能归属绑定：how/why 的 metadata.owner_role 与 allowed_roles 必须是 v8 在册角色之一。
+
+    sharpen 的席位字段已按 R4 剥离（武器集取消，Q2 定）：不再要求 owner/allowed，
+    且 frontmatter 再出现 owner_role／allowed_roles 即红，防止席位绑定回流。
+    """
     data, err = registry(root, ms)
     if data is None:
         return "skip", f"注册表不可用（01 已报）：{err}"
@@ -291,6 +295,10 @@ def chk_skill_bindings(root, ms):
             continue  # 路径缺失归 05 报
         with open(md, encoding="utf-8") as f:
             fm = f.read().split("\n---", 1)[0]
+        if name == "sharpen":
+            if re.search(r"^\s+(owner_role|allowed_roles):", fm, re.M):
+                problems.append("sharpen：仍带已剥离的席位字段 owner_role／allowed_roles（武器集已取消，须剥离）")
+            continue
         checked += 1
         owner = re.search(r"^\s+owner_role:\s*([A-Za-z0-9_-]+)\s*$", fm, re.M)
         allowed = re.search(r"^\s+allowed_roles:\s*\[(.*?)\]", fm, re.M)
@@ -308,8 +316,9 @@ def chk_skill_bindings(root, ms):
     if problems:
         return "fail", "；".join(problems[:6])
     if checked == 0:
-        return "skip", "没有 how/why/sharpen 技能"
-    return "ok", f"{checked} 个方法技能的 owner/allowed 角色都在 v8 在册角色内"
+        return "skip", "没有 how/why 技能"
+    return "ok", (f"{checked} 个方法技能的 owner/allowed 角色都在 v8 在册角色内"
+                  "；sharpen 席位字段已剥离（无 owner_role／allowed_roles）")
 
 
 def chk_unregistered(root, ms):

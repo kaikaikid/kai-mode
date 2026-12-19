@@ -97,6 +97,9 @@ from .checks_governance import (
 from .checks_page import (
     chk_structure_page,
 )
+from .checks_routes import (
+    chk_route_integrity,
+)
 
 from .common import canon_scan, load_magpie_sync  # noqa: F401
 
@@ -145,6 +148,7 @@ CHECKS = (
     ("core-protocol", "核心协议（全员一份常驻工作契约：八段齐／状态四词封死／体积上限）", chk_core_protocol),
     ("role-instructions", "角色指令（按人一份：职责权限八段齐／待岗模板自报状态）", chk_role_instructions),
     ("workflows", "工作流（步骤／门点／异常分支／适用／交付物五项齐）", chk_workflows),
+    ("route-integrity", "路由完整性（gold 索引／playbook 路径／撞词／workflow 点名）", chk_route_integrity),
     ("host-neutral", "宿主专有 token 不进正本", chk_host_neutral),
     ("dispatch-preset", "dispatch preset 合法（schema/角色/lead/review）", chk_dispatch_preset),
     ("role-boundary", "角色边界对账（coordinator 只调度，产物无 diff）", chk_role_boundary),

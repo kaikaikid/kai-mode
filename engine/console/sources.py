@@ -61,6 +61,7 @@ DOMAIN_OF = {
     "role-person-candidates": "core",
     "profiles": "core",
     "workflows": "core",
+    "route-integrity": "core",
     "decoupling-gate": "core",
     "project-aliases": "core",
     "spec-shared": "core",

@@ -44,7 +44,7 @@ def test_valid_prescription_passes(tmp_path):
     rx.write_text(json.dumps(VALID, ensure_ascii=False), encoding="utf-8")
     proc = _run(target, "--prescription", str(rx))
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "处方过圣骑士校验" in proc.stdout
+    assert "处方过校验器校验" in proc.stdout
 
 
 def test_unsigned_prescription_is_red(tmp_path):

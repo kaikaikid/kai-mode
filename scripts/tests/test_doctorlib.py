@@ -58,6 +58,7 @@ EXPECTED_IDS = [
     "core-protocol",
     "role-instructions",
     "workflows",
+    "route-integrity",
     "host-neutral",
     "dispatch-preset",
     "role-boundary",
