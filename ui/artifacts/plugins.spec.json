@@ -25,7 +25,7 @@
     },
     {
       "type": "prose",
-      "text": "插件 显示名 技能 命令 管什么 core 酒馆冒险团与安装 20 4 个（ handoff / set-kai-mode / staff / upgrade-kai-mode ） 康娜入口、安装与升级、交接、记录、六条原则、语义体检 engine 执行内核 3 fleet （ travel / coding 兼容别名） 一张票一个 run；任务图、worktree、验收、发货；另有 pk 、 cast-route dna DNA 飞轮 1 技能名即口令 把反复出现的活儿沉淀成可复用的飞轮 studio 武器集 13 技能名即口令 共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查 intake 想法池 1 1 个（ /idea ） 收想法，全文落盘，汇总票只贴简述 ops 事故与运维 2 2 个（ /incident 、 /runbook ） 事故分级、时间线、复盘补票；可重复运维步骤 board 看板 1 1 个（ /refresh ） Flight Information：SQLite 落库，出 board.json 与 index.html 合计 43 份插件技能（ core 22 + board 1 + intake 1 + ops 2 + studio 13 + engine 3 + dna 1）。"
+      "text": "插件 显示名 技能 命令 管什么 core 酒馆冒险团与安装 48 4 个（ handoff / set-kai-mode / staff / upgrade-kai-mode ） 康娜入口、安装与升级、交接、记录、六条原则、语义体检 engine 执行内核 5 fleet （ travel / coding 兼容别名） 一张票一个 run；任务图、worktree、验收、发货；另有 pk 、 cast-route dna DNA 飞轮 1 技能名即口令 把反复出现的活儿沉淀成可复用的飞轮 studio 武器集 12 技能名即口令 共享协议，加企划 / 主笔 / 主美 / 导演 / 终审 / 宣发，及设计评审、可及性、原型、营销、安全审查 intake 想法池 1 1 个（ /idea ） 收想法，全文落盘，汇总票只贴简述 ops 事故与运维 2 2 个（ /incident 、 /runbook ） 事故分级、时间线、复盘补票；可重复运维步骤 board 看板 1 1 个（ /refresh ） Flight Information：SQLite 落库，出 board.json 与 index.html 合计 70 份插件技能（ core 48 + board 1 + intake 1 + ops 2 + studio 12 + engine 5 + dna 1）。"
     },
     {
       "type": "prose",
@@ -69,7 +69,7 @@
     },
     {
       "type": "prose",
-      "text": "marketplace.json（7 个插件） → install-profiles.json（core 7 / full 34） → plugins.lock.json（版本与摘要） → set-kai-mode + magpie-sync.py → Magpie 中央库（library.json） → 宿主 skills/ 与 commands/ → 项目 .ai/ + handoff/ + GLOSSARY.md + docs/adr/"
+      "text": "marketplace.json（7 个插件） → install-profiles.json（core 13 / full 64） → plugins.lock.json（版本与摘要） → set-kai-mode + magpie-sync.py → Magpie 中央库（library.json） → 宿主 skills/ 与 commands/ → 项目 .ai/ + handoff/ + GLOSSARY.md + docs/adr/"
     },
     {
       "type": "heading",
@@ -131,7 +131,7 @@
     },
     {
       "type": "prose",
-      "text": "门禁： python scripts/doctor.py （53 项：50 绿 / 3 跳过，当前无红）、 python scripts/plugin-check.py （清单与版本锁）、 python scripts/source-check.py （外部素材对账）、 python scripts/check-instance.py --repo &lt;项目仓&gt; （配置实例）。"
+      "text": "门禁： python scripts/doctor.py （条目数与红绿以本次运行读数为准）、 python scripts/plugin-check.py （清单与版本锁）、 python scripts/source-check.py （外部素材对账）、 python scripts/check-instance.py --repo &lt;项目仓&gt; （配置实例）。"
     },
     {
       "type": "prose",

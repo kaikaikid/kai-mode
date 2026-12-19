@@ -27,7 +27,7 @@
     },
     "core": {
       "version": "1.5.0",
-      "digest": "e6e545fcecbcd3a18a4db2807ebdba8a811f908968b37ac64095d147fccd555d",
+      "digest": "cb08abd97a3bda57387b33b76633a1941558fab5f84e92c004f4b26743fedc04",
       "skills": {
         "BOOK": "1.0.1",
         "card-output": "1.1.0",
@@ -45,13 +45,12 @@
         "grill-with-docs": "1.0.0",
         "grilling": "1.0.0",
         "handoff": "0.3.7",
-        "harness-audit": "0.3.0",
+        "harness-audit": "0.2.2",
         "how": "0.1.0",
         "implement": "1.0.0",
         "improve-codebase-architecture": "1.0.0",
         "kai-mode-sync": "1.0.0",
         "kai-persona-deep": "0.3.0",
-        "long-running-setup": "0.1.0",
         "loop-me": "1.0.0",
         "make-agent": "0.1.0",
         "pr": "1.0.0",
@@ -61,8 +60,7 @@
         "research": "1.0.0",
         "retro": "1.0.0",
         "set-auto-loop": "0.1.0",
-        "set-kai-mode": "8.0.0",
-        "set-kai-mode-home": "1.0.0",
+        "set-kai-mode": "7.0.0",
         "setup-pre-commit": "1.0.0",
         "sharpen": "0.1.1",
         "smith": "0.1.0",
@@ -98,7 +96,7 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "5ff42d0761bb2a90a50bc05b0b054579955624ef375b563d16725bde03ced072",
+      "digest": "4cdaab67e66a361096a6bf6206f43132440f10f1dda185d6517ee985160429e8",
       "skills": {
         "cast-route": "0.1.0",
         "diagram-design": "2.6.0",

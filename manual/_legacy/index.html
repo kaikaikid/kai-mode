@@ -21,7 +21,7 @@
 .kai-entries a:hover{background:rgba(128,128,128,.14);opacity:1}
 .kai-entries a.on{opacity:1;font-weight:650;background:color-mix(in srgb,var(--ochre) 14%,transparent);box-shadow:inset 2px 0 0 var(--ochre)}
 </style>
-<div class="kai-entries" role="navigation" aria-label="kai-mode 四个入口"><div class="kt">kai-mode 入口</div><a href="file:///D:/kaikaikid/tools/kai-mode/manual/index.html" class="on" aria-current="page">使用手册</a><a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照</a><a href="http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/">排障手册</a><a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">记忆控制台</a></div>
+<div class="kai-entries" role="navigation" aria-label="kai-mode 四个入口"><div class="kt">kai-mode 入口</div><a href="file:///D:/kaikaikid/tools/kai-mode/manual/index.html" class="on" aria-current="page">使用手册</a><a href="http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/">结构快照</a><a href="http://127.0.0.1:3425/a/fzy2gg4mvdy3nft5fik7waudzm/">排障手册</a><a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">记忆控制台</a></div>
 <div class="side-foot"><button class="theme-btn" id="theme-btn" type="button">深色</button></div>
   </aside>
 
@@ -160,9 +160,9 @@
     <details class="fold">
       <summary>给技术同事：这套东西由什么组成</summary>
       <div class="fold-body">
-        <p>本仓是宿主装机正本：7 个插件、86 份技能（自动档 37 件）；执行内核正本在 <code>engine/skills/fleet/SKILL.md</code>。</p>
-        <p>插件：<code>core</code>（康娜 / 安装 / 交接 / 原则 / 记录）、<code>engine</code>（执行内核：<code>fleet</code> / <code>pk</code> / <code>cast-route</code>）、<code>dna</code>（DNA 飞轮）、<code>studio</code>（武器集十三件）、<code>intake</code>（想法池）、<code>ops</code>（事故与运维）、<code>board</code>（看板）。</p>
-        <p>完整结构、装配链路和记录面，见 <a href="plugins.html">插件与装配</a>；完整技术图见 <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">结构快照（生成型，随仓库变化）</a>；本地 <a href="assets/full-map.html">assets/full-map.html</a> 为 11/09 旧版，已停更。</p>
+        <p>本仓是宿主装机正本：7 个插件、70 份技能（自动档 64 件）；执行内核正本在 <code>skills/fleet/SKILL.md</code>。</p>
+        <p>插件：<code>core</code>（康娜 / 安装 / 交接 / 原则 / 记录）、<code>engine</code>（执行内核：<code>fleet</code> / <code>pk</code> / <code>cast-route</code>）、<code>dna</code>（DNA 飞轮）、<code>studio</code>（武器集十二件）、<code>intake</code>（想法池）、<code>ops</code>（事故与运维）、<code>board</code>（看板）。</p>
+        <p>完整结构、装配链路和记录面，见 <a href="plugins.html">插件与装配</a>；完整技术图见 <a href="http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/">结构快照（生成型，随仓库变化）</a>；本地 <a href="assets/full-map.html">assets/full-map.html</a> 为 11/09 旧版，已停更。</p>
       </div>
     </details>
 
@@ -174,14 +174,14 @@
       </div>
       <div class="card">
         <h3>结构快照</h3>
-        <p>机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。<a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">打开结构快照 →</a></p>
+        <p>机器生成的完整技术图：场景层、角色层、工具层、执行层、记录层、嵌入链路，每个数据点带出处。<a href="http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/">打开结构快照 →</a></p>
       </div>
       <div class="card">
         <h3>记忆控制台</h3>
         <p>kai-mode 记忆控制台 · 记忆栈与 llama.cpp 启停、模型切换、任务进度；页面由 <code>memory_console.py</code> 提供 API（127.0.0.1:8891），经 magpie artifact 托管。<a href="http://127.0.0.1:3425/a/rd5u47nokqchzmnfj2xgxbw7v4/">打开记忆控制台 →</a></p>
       </div>
     </div>
-    <p>结构快照由 <code>scripts/build_kai_mode_map.py</code> 自动重生成，内容随时点变化，非人工维护；手册里的数字若与快照不一致，以快照与仓内实测为准。本地 <a href="assets/full-map.html">assets/full-map.html</a> 是 11/09 旧版，已停更，仅作留档。</p>
+    <p>结构内容已收口到统一工作台原生页，构建期由真源生成；本地生成器 <code>scripts/build_kai_mode_map.py</code> 仅保留为离线导出工具；手册里的数字以仓内实测与 doctor canonical 为准。本地 <a href="assets/full-map.html">assets/full-map.html</a> 是 11/09 旧版，已停更，仅作留档。</p>
 
     <!-- kai-pager:start -->
     <nav class="pager" aria-label="上一篇与下一篇">
@@ -192,7 +192,7 @@
 
     <footer class="page-foot">
       <span>kai-mode 使用手册</span>
-      <span><a href="skills.html">技能速查</a> · <a href="http://127.0.0.1:3425/a/g2waojswxffq4m5nlcxnqlqueq/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
+      <span><a href="skills.html">技能速查</a> · <a href="http://127.0.0.1:3425/a/i5fidc6ilfpvj4ril6q6ogd4wm/">完整技术图（结构快照）</a> · <a href="assets/full-map.html">本地旧图（11/09 旧版，已停更）</a></span>
     </footer>
   </main>
 </div>
