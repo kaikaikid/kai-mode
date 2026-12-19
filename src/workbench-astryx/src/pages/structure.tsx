@@ -841,7 +841,7 @@ export function StructurePage() {
             {label: '插件', value: `${DATA.plugins} 个`},
             {label: '导航', value: `${DATA.pages} 项`},
             {label: '真源指纹', value: `内容哈希 ${DATA.sourceHash.slice(0, 12)}…（registry.json＋ui/pages.json＋install-profiles.json 内容哈希，内容不变则不变）；派活成员观测于 ${ROUTE_DATA.observedAt}`},
-            {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ skills/cast-route/references/members.json'},
+            {label: '真源', value: 'registry.json ＋ ui/pages.json ＋ manifests/install-profiles.json ＋ manifests/capability-registry.json ＋ adapters/profiles.json ＋ adapters/role-person-ids.json ＋ apps/skills/cast-route/references/members.json'},
             {label: '刷新', value: 'gen-data / gen-structure 在构建期生成数据；refresh-watch 热监听真源，变更约 1.5 秒后重建，哈希不变则跳过发布。当前为单 worker 持锁，watchdog 只认锁内进程；另有 30 分钟兜底与自愈。'},
             {label: '提交后同步', value: 'commit / pull → downstream-sync 钩子 → 宿主清单 / 中央技能库 / OpenBot 投影 → 哈希对齐（真源指纹核对回执提交号、OpenBot 投影、生成数据与宿主落点面；状态见 logs/sync-alignment.json，doctor 的 sync-alignment 项复验）；日志 logs/downstream-sync.log。'},
             {label: '提交后对齐', value: alignmentText},

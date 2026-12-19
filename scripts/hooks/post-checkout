@@ -51,11 +51,11 @@ fi
 # 失败只写 logs/board-hook.log，退出码恒 0。
 BOARD_CFG="boards/kai-mode/board.config.json"
 BOARD_DIR=${BOARD_CFG%/board.config.json}
-if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f skills/board/scripts/refresh_if_dirty.py ]; then
+if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f apps/skills/board/scripts/refresh_if_dirty.py ]; then
     printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .git/board-dirty 2>/dev/null || true
     (
         echo "[$(date '+%F %T')] trigger=post-checkout board refresh start" >> logs/board-hook.log
-        "$PY" skills/board/scripts/refresh_if_dirty.py \
+        "$PY" apps/skills/board/scripts/refresh_if_dirty.py \
             --repo-root "$ROOT" --config "$BOARD_CFG" --max-age 30 --quiet \
             >> logs/board-hook.log 2>&1
         rc=$?

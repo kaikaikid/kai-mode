@@ -1,6 +1,6 @@
 // 真源 -> src/data/structure-data.json
 // 从正本抽取结构页需要、但 registry/pages 里没有的“活数据”：
-//   - skills/cast-route/references/members.json（跨模型派活域、成员）
+//   - apps/skills/cast-route/references/members.json（跨模型派活域、成员）
 //   - adapters/profiles.json（在岗角色与授权技能）
 //   - adapters/role-person-ids.json（角色、入口、职责字段）
 //   - manifests/capability-registry.json（已登记到域的技能）
@@ -20,7 +20,7 @@ const kaiMode = resolve(project, '..', '..');
 
 const readJson = (rel) => JSON.parse(readFileSync(join(kaiMode, rel), 'utf8'));
 
-const members = readJson('skills/cast-route/references/members.json');
+const members = readJson('apps/skills/cast-route/references/members.json');
 const profiles = readJson('adapters/profiles.json');
 const roleIds = readJson('adapters/role-person-ids.json');
 const capability = readJson('manifests/capability-registry.json');
@@ -260,7 +260,7 @@ const LEDGER_FILES = [
   'registry.json', 'ui/pages.json',
   'manifests/install-profiles.json', 'manifests/capability-registry.json', 'manifests/package-layout.json',
   'adapters/profiles.json', 'adapters/role-person-ids.json',
-  'skills/cast-route/references/members.json',
+  'apps/skills/cast-route/references/members.json',
   ...evidenceSkills.map((name) => `skills/${name}/SKILL.md`),
   'roles/memory-bank-policy.md', 'scripts/downstream-sync.py',
 ];
@@ -287,7 +287,7 @@ function readAlignment() {
 }
 
 const data = {
-  source: 'skills/cast-route/references/members.json',
+  source: 'apps/skills/cast-route/references/members.json',
   observedAt: members.observed_at ?? '',
   installed: members.installed ?? [],
   domains,

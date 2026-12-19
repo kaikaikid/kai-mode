@@ -6,7 +6,7 @@
 <title>kai-mode 中控台</title>
 <meta name="kai-api" content="http://127.0.0.1:8892">
 <meta name="kai-sections" content="home, manual, board, memory, doctor">
-<meta name="kai-build-digest" content="ed50b44c64c70d2f">
+<meta name="kai-build-digest" content="4e472e5e9b50cc25">
 <meta name="description" content="手册、看板、记忆、体检四个分区收在一页；数字来自各自正本，取不到就说取不到。">
 <style>
 /* kai-mode 统一设计系统 · 唯一令牌来源
@@ -648,9 +648,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <path data-edge-from="boardlive" data-edge-to="artifact" data-edge-key="0" data-edge-label="发布" d="M 283 181 L 383 217" class="a-emphasis" data-animate="edge" fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 <text x="20" y="286" fill="currentColor" class="t-muted">图例</text><g data-legend-semantic-kind="external"><rect x="20" y="298" width="12" height="12" rx="3" fill="var(--ink-42)" stroke="none"/><text x="40" y="309" fill="currentColor" class="t-muted">页面</text></g><g data-legend-semantic-kind="security"><rect x="116" y="298" width="12" height="12" rx="3" fill="var(--layer-4)" stroke="none"/><text x="136" y="309" fill="currentColor" class="t-muted">聚合</text></g><g data-legend-semantic-kind="backend"><rect x="212" y="298" width="12" height="12" rx="3" fill="var(--layer-1)" stroke="none"/><text x="232" y="309" fill="currentColor" class="t-muted">数据正本</text></g><g data-legend-semantic-kind="database"><rect x="308" y="298" width="12" height="12" rx="3" fill="var(--layer-2)" stroke="none"/><text x="328" y="309" fill="currentColor" class="t-muted">产物</text></g>
 </svg></figure>
-    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">88</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">73</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">16</b><span class="kai-label">张 · 源 boards/kai-mode/board.db</span></div></div>
-    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 16 张、其中 11 张可领：先动手把手册分区（T13）填起来。</p>
-    <p class="kai-label kc-stamp">构建期读数快照：2026-12-19T20:24:28+08:00（源 board.json）</p>
+    <div class="kai-grid kai-stats"><div class="kai-card kai-stat"><span class="kai-label">技能</span><b class="kai-value">88</b><span class="kai-label">条 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">插件</span><b class="kai-value">7</b><span class="kai-label">个 · 源 registry.json</span></div><div class="kai-card kai-stat"><span class="kai-label">门禁项</span><b class="kai-value">73</b><span class="kai-label">项 · 源 scripts/doctorlib/__init__.py</span></div><div class="kai-card kai-stat"><span class="kai-label">在办票</span><b class="kai-value">17</b><span class="kai-label">张 · 源 boards/kai-mode/board.db</span></div></div>
+    <p class="kai-card kai-card--plain kc-advice"><span class="kai-chip">下一步建议</span>在办 17 张、其中 12 张可领：先动手把手册分区（T13）填起来。</p>
+    <p class="kai-label kc-stamp">构建期读数快照：2026-12-19T21:32:39+08:00（源 board.json）</p>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <h2>五组手册，一页看全</h2>
   <p class="kai-label">按「我现在要做什么」分组，不按文件分。图是链路，表是术语与原文出处。</p>
   <ul class="kai-list">
-    <li>技能 <strong>88</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>73</strong>项 · 在办票 <strong>16</strong>张</li>
+    <li>技能 <strong>88</strong>条 · 插件 <strong>7</strong>个 · 门禁项 <strong>73</strong>项 · 在办票 <strong>17</strong>张</li>
     <li>数字全部构建期从正本取；取不到的项写「本项不提供」，不显示零值。</li>
   </ul>
   <nav class="kai-nav kc-jump">
@@ -717,9 +717,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 <section class="kc-pane" id="pane-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0">
   <div class="kai-card kai-card--plain">
     <h2>kai-mode 任务看板</h2>
-    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-19T20:24:28+08:00｜数据年龄：31 分钟前</p>
+    <p class="kai-label">ADR-0058 校准任务全景｜2026-12-19T21:32:39+08:00｜数据年龄：20 分钟前</p>
     <p class="kai-label">当前没有待发货；施工中 0 张，按审查判词推进。</p>
-    <p class="kai-label">正本 <code>boards\kai-mode\board.db</code>（票全量 16 张）｜阶段配置 <code>boards\kai-mode\board.config.json</code>｜分布：排队 2、施工中 0、审查 0、待发货 0、已收尾 0</p>
+    <p class="kai-label">正本 <code>boards\kai-mode\board.db</code>（票全量 17 张）｜阶段配置 <code>boards\kai-mode\board.config.json</code>｜分布：排队 2、施工中 0、审查 0、待发货 0、已收尾 0</p>
     <div class="kc-toolbar">
       <button class="kai-btn" type="button" id="kc-refresh">立即刷新</button>
       <button class="kai-btn" type="button" id="kc-restart">重启服务</button>
@@ -727,7 +727,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
       <span class="kai-label" id="kc-refresh-msg">刷新走聚合服务 8892 的 /api/refresh（60 秒限流）；实时页按仓内现状现构建，静态产物里的数据定格在构建时刻。</span>
     </div>
   </div>
-  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>16</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>16</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>2</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：31 分钟前</span></div></div>
+  <div class="kai-cards kc-stats"><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">全部票</span><p><strong>17</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">在办</span><p><strong>17</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">已收尾</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">排队</span><p><strong>2</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">施工中</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">审查</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div><div class="kai-card kai-card--plain kc-stat"><span class="kai-label">待发货</span><p><strong>0</strong></p><span class="kai-chip">数据年龄：20 分钟前</span></div></div>
   <div class="kai-card kai-card--plain">
     <h2>任务看板 <span class="kai-chip kc-chip--miss">2 张在链上</span></h2>
     <p class="kai-label">五步链一格一列，票卡点开看判据与来源；列头数字是这一格现算的张数，不是抄来的摘要。</p>
@@ -736,7 +736,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#156</span>技能仓库改土豆姐式布局（总票）：单入口 gold 路由＋playbooks＋平铺技能</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:49:01Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#156</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -744,7 +744,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#129</span>B2 trails 接线：五层五片按序落地，含 4 周基线观察（挂 I1/I4 证据前置，无降幅即回滚删文件）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">29 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">30 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">排队</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">正本没写判据</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-18T07:28:08Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#129</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">正本没写判据 / 下一步</p>
@@ -766,14 +766,22 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   </div>
   
   <div class="kai-card kai-card--plain">
-    <h2>离链：不在正流程里的票 <span class="kai-chip kc-chip--miss">14 张</span></h2>
+    <h2>离链：不在正流程里的票 <span class="kai-chip kc-chip--miss">15 张</span></h2>
     <p class="kai-label">可领、已派未动、挡住、停滞、残留分支都算离链；单列出来，不混进五步链。</p>
     <div class="kc-kb-board kc-kb-board--off"><div class="kc-kb-col kc-kb-col--off" data-stage="ready">
-  <div class="kc-kb-head"><span class="kc-kb-name">可领</span><span class="kc-kb-cnt">11</span></div>
+  <div class="kc-kb-head"><span class="kc-kb-name">可领</span><span class="kc-kb-cnt">12</span></div>
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
+    <span class="kc-kb-ttl"><span class="kc-kb-no">#170</span>人格层精炼：非鲨鱼妹三人收敛为有效锚+话术模板（正本只留本地tools仓）</span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">63 分钟前</span></span>
+  </summary>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T12:50:02Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#170</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
+  <p class="kc-kb-why">标签：可领</p>
+  <a class="kc-kb-link" href="https://github.com/kaikaikid/kai-mode/issues/170">打开票面</a>
+</details><details class="kc-kb-card">
+  <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#169</span>[多会话M6] fleet claim 前置校验＋doctor 账本结构检查（含 fixture 与测试）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:48:38Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#169</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -781,7 +789,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#161</span>[布局R4] 触发五层落地＋route-integrity 门禁</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:44:27Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#161</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -789,7 +797,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#164</span>[多会话M1] 薄总控账本落盘：登记表格式＋模板＋总控读写规矩</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:44:26Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#164</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -797,7 +805,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#168</span>[多会话M5] 双会话试跑：选一个真实小任务验证流程</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:14:02Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#168</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -805,7 +813,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#167</span>[多会话M4] 规划组长／执行组长排班定人（主会话定）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:13:59Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#167</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -813,7 +821,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#166</span>[多会话M3] gold/playbooks 补总控登记步：plan-first 加第0步、施工回执带编号</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:13:57Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#166</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -821,7 +829,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#165</span>[多会话M2] AGENTS.md 常驻入口约定：角色正本加一条并投影</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">3 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">4 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T09:13:54Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#165</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -829,7 +837,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#163</span>[布局R6] 发布收口：重生成、weekly、tag 发布并 apply</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">6 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T07:23:17Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#163</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -837,7 +845,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#162</span>[布局R5] 应用层 12 件迁 apps/skills/（前置解耦先行）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">6 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T07:23:14Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#162</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -845,7 +853,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#160</span>[布局R3] 清退 6＋合并 8（含 Q6 两组）</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">6 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T07:23:09Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#160</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -853,7 +861,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no">#159</span>[布局R2] 删四域壳＋命令入口退役＋domain/layer 字段回填</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">5 小时前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-tag">ready-for-agent</span><span class="kc-kb-age">6 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">可领</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">标签：可领</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T07:23:06Z</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">#159</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">github-issues</span></div>
   <p class="kc-kb-why">标签：可领</p>
@@ -875,15 +883,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kc-kb-cards"><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>run:r-6b266bdeq01x</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">31 分钟前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">88 分钟前</span></span>
   </summary>
-  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">残留分支</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">分支 run-r-6b266bdeq01x 无对应票面</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T20:24:19+08:00</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">git-worktrees</span></div>
+  <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">残留分支</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">分支 run-r-6b266bdeq01x 无对应票面</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T20:24:29+08:00</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">git-worktrees</span></div>
   <p class="kc-kb-why">分支 run-r-6b266bdeq01x 无对应票面</p>
   
 </details><details class="kc-kb-card">
   <summary>
     <span class="kc-kb-ttl"><span class="kc-kb-no kc-kb-no--miss">（无票号）</span>run:r-6b264708dbw5</span>
-    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">81 分钟前</span></span>
+    <span class="kc-kb-meta"><span class="kc-kb-own">未指派</span><span class="kc-kb-age">2 小时前</span></span>
   </summary>
   <div class="kc-kb-kv"><span class="kc-kb-k">承接</span><span class="kc-kb-v">未指派</span><span class="kc-kb-k">阶段</span><span class="kc-kb-v">残留分支</span><span class="kc-kb-k">里程碑</span><span class="kc-kb-v">（未挂里程碑）</span><span class="kc-kb-k">判据 / 下一步</span><span class="kc-kb-v">分支 run-r-6b264708dbw5 无对应票面</span><span class="kc-kb-k">更新</span><span class="kc-kb-v">2026-12-19T19:34:43+08:00</span><span class="kc-kb-k">票号</span><span class="kc-kb-v">（无票号）</span><span class="kc-kb-k">来源</span><span class="kc-kb-v">git-worktrees</span></div>
   <p class="kc-kb-why">分支 run-r-6b264708dbw5 无对应票面</p>
@@ -901,7 +909,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   </div>
   <div class="kai-card kai-card--plain">
     <h2>里程碑进度</h2>
-    <table class="kai-table"><thead><tr><th>里程碑</th><th>已收</th><th>总数</th><th>完成</th></tr></thead><tbody><tr><td>（无里程碑）</td><td>0</td><td>16</td><td>0%</td></tr></tbody></table>
+    <table class="kai-table"><thead><tr><th>里程碑</th><th>已收</th><th>总数</th><th>完成</th></tr></thead><tbody><tr><td>（无里程碑）</td><td>0</td><td>17</td><td>0%</td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2>当前卡在哪一步</h2>
@@ -920,7 +928,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   var out = document.getElementById("kc-refresh-msg");
   if (!btn || !out) return;
   var API = window.KAI_CONSOLE_API || "http://127.0.0.1:8892";
-  var FALLBACK = "python skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30";
+  var FALLBACK = "python apps/skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30";
   function say(text) { out.textContent = text; }
   function isLive() { return location.port === "8892"; }
   function link(url) {
@@ -1015,7 +1023,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--red" aria-hidden="true"></span>体检 红（3 项要修）</h2>
     <p class="kai-label">72 项｜红 3｜黄 2｜绿 67｜结论 红（3 项要修）</p>
-    <p class="kai-label">体检时间 2026-12-19 20:56:30｜读数刚跑过，耗时 23.22 秒｜缓存 60 秒</p>
+    <p class="kai-label">体检时间 2026-12-19 21:53:37｜读数刚跑过，耗时 24.44 秒｜缓存 60 秒</p>
     <p class="kai-label">红＝该跑没过；黄＝按条件跳过（附跳过原因，不算通过）；绿＝过了。
     页面只读聚合服务的缓存读数，不在这里真跑体检——要重跑在终端敲 <code>python scripts/doctor.py</code>。</p>
   </div>
@@ -1054,7 +1062,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
     <h2><span class="kc-dot--red" aria-hidden="true"></span>交接件与台账</h2>
     <p class="kai-label">共 11 项｜红 2｜黄 0｜绿 9</p>
     <table class="kai-table"><thead><tr><th>状态</th><th>项</th><th>说明与修法</th></tr></thead>
-    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>handoff-slots</code></td><td><details class="kc-src"><summary>handoff/ 八槽齐全，257 份文档两级路径·命名·frontmatter 均合规；提…</summary><p class="kai-label">一句话修：<code>补 handoff frontmatter 六字段（date／from／to／scope／status／next）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>board-reconcile</code></td><td><details class="kc-src" open><summary>票卡不一致：issue有卡无 1 张、卡有issue无 0 张、状态不一致 0 张。修法：p…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>trails-integrity</code></td><td><details class="kc-src"><summary>trails.log 未启用（两份落点都无文件）；写入后本项校验列数/日期/符号/`x` 签…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>git-hooks</code></td><td><details class="kc-src"><summary>钩子一致 3/3（D:\kaikaikid\tools\kai-mode\.git\hook…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>sync-alignment</code></td><td><details class="kc-src" open><summary>对齐指纹漂移（记录 05522145fb23… ≠ 现行 fdb954b63b7f…）：真源…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-registry</code></td><td><details class="kc-src"><summary>registry 4 份一致：rules 41（分类计数：agent 5＋rule 36，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals</code></td><td><details class="kc-src"><summary>check-goals 7/7 项通过</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals-ledger</code></td><td><details class="kc-src"><summary>底账 goals 计数与 goals.md 一致：15 条（dropped 6／later …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-assets</code></td><td><details class="kc-src"><summary>agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／pe…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>rule-conflict</code></td><td><details class="kc-src"><summary>规则 41 条：同 id 0 重复；同 scope 同 class 同 title 0 冲突…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>agents-load-audit</code></td><td><details class="kc-src"><summary>加载审计 3 份 AGENTS.md／204 行：每份 ≤120 行且 ≤12KB，零技能判…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
+    <tbody><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>handoff-slots</code></td><td><details class="kc-src"><summary>handoff/ 八槽齐全，257 份文档两级路径·命名·frontmatter 均合规；提…</summary><p class="kai-label">一句话修：<code>补 handoff frontmatter 六字段（date／from／to／scope／status／next）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>board-reconcile</code></td><td><details class="kc-src" open><summary>票卡不一致：issue有卡无 2 张、卡有issue无 0 张、状态不一致 0 张。修法：p…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>trails-integrity</code></td><td><details class="kc-src"><summary>trails.log 未启用（两份落点都无文件）；写入后本项校验列数/日期/符号/`x` 签…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>git-hooks</code></td><td><details class="kc-src"><summary>钩子一致 3/3（D:\kaikaikid\tools\kai-mode\.git\hook…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--red" aria-hidden="true"></span>红</td><td><code>sync-alignment</code></td><td><details class="kc-src" open><summary>对齐指纹漂移（记录 05522145fb23… ≠ 现行 fdb954b63b7f…）：真源…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-registry</code></td><td><details class="kc-src"><summary>registry 4 份一致：rules 41（分类计数：agent 5＋rule 36，不…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals</code></td><td><details class="kc-src"><summary>check-goals 7/7 项通过</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>goals-ledger</code></td><td><details class="kc-src"><summary>底账 goals 计数与 goals.md 一致：15 条（dropped 6／later …</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>governance-assets</code></td><td><details class="kc-src"><summary>agent 资产 5 条；例外 0 条（到期 0）；金样例 10 条（normal 4／pe…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>rule-conflict</code></td><td><details class="kc-src"><summary>规则 41 条：同 id 0 重复；同 scope 同 class 同 title 0 冲突…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr><tr><td><span class="kc-dot--green" aria-hidden="true"></span>绿</td><td><code>agents-load-audit</code></td><td><details class="kc-src"><summary>加载审计 3 份 AGENTS.md／204 行：每份 ≤120 行且 ≤12KB，零技能判…</summary><p class="kai-label">一句话修：<code>python scripts/doctor.py（看该 id 的 detail 再对症改）</code></p></details></td></tr></tbody></table>
   </div>
   <div class="kai-card kai-card--plain">
     <h2><span class="kc-dot--green" aria-hidden="true"></span>统一 UI 面</h2>
@@ -1075,7 +1083,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible,
   <p class="kc-miss" id="kc-err" hidden></p>
 </div>
 <footer class="kc-foot">
-  <span class="kai-chip">数据快照 2026-12-19T20:24:28+08:00</span>
+  <span class="kai-chip">数据快照 2026-12-19T21:32:39+08:00</span>
   <span class="kai-label">聚合服务 http://127.0.0.1:8892（取不到时各分区给一句话命令，不显示零值）</span>
 </footer>
 </div>

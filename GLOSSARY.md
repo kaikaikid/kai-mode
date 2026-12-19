@@ -150,7 +150,7 @@
 - **缺件**：做不到的事按三格登记（缺什么／卡在哪一步／要谁拍），不猜、不假装已做。
 - **兼容口令**：用户还可能敲的旧激活词（`/舰桥`）。它们只是入口别名， <!-- canon:allow-retired -->
   **不是口径**；正文不许拿它们当现行主语。规则见 `docs/skill-layout.md`「别名」。
-- **看板**：技能正名 `board`（`board/skills/board`），中文名「看板」，入口 `/看板`；
+- **看板**：技能正名 `board`（`apps/skills/board`，应用层），中文名「看板」，入口 `/看板`；
   旧名 `flight-info`／「航班信息」已退役，不再作为别名或命令（2026-12-02）。 <!-- canon:allow-retired -->
 - **武器**：创作类技能（原「文娱集团」六岗位）。每把归一个角色认领，认领关系写在 <!-- canon:allow-retired -->
   技能 description 首句与 `metadata.weapon_of`；剧本正本住 `studio/PLAYBOOK.md`。
@@ -209,7 +209,7 @@
 
 ## 工作台 astryx 默认流程
 
-- **astryx 工作台**：新工作台页默认走 astryx React（独立项目目录、模板起架、单文件打包、官方通道发布），流程正本是 `skills/ui-workbench-astryx/SKILL.md`。
+- **astryx 工作台**：新工作台页默认走 astryx React（独立项目目录、模板起架、单文件打包、官方通道发布），流程正本是 `apps/skills/ui-workbench-astryx/SKILL.md`。
 - **强调色**：accent = ochre（`#96702A`，白底 4.52:1）；lilac 只标记 AI 产出，不并行第二套强调色。
 - **令牌派生**：astryx 主题从 `ui/tokens.css` 派生（映射见 `docs/governance/domains/design-ui/tokens-derivation.md`），不两套并行。
 - **统一框架**：单一外壳（`src/workbench-astryx/src/shell.tsx`）＋共享区块（`src/ui/blocks.tsx`）；页面不自带导航、顶栏或主题切换。决策见 ADR-0061。

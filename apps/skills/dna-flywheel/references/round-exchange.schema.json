@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "skills/dna-flywheel/references/round-exchange.schema.json",
+  "$id": "apps/skills/dna-flywheel/references/round-exchange.schema.json",
   "title": "round-exchange v1.0",
   "description": "工作台 → dna-flywheel 的素材标注轮次交换格式。正本文档见同目录 round-exchange-contract.md。产出方 kai-studio asset_category_tag_service.export_exchange，消费方 dna_flywheel.py cmd_evaluate --round-file。",
   "$defs": {

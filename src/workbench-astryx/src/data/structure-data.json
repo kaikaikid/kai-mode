@@ -1,5 +1,5 @@
 {
-  "source": "skills/cast-route/references/members.json",
+  "source": "apps/skills/cast-route/references/members.json",
   "observedAt": "2026-12-11",
   "installed": [
     "codex",
@@ -292,7 +292,7 @@
       "path": "skills/gold/SKILL.md",
       "version": "1.0.0",
       "updated": "2026-12-19",
-      "sha256": "f21c329889a866e936e6b1280c57594fe0e96c336bec2976945098e179b8b416",
+      "sha256": "b2acdf18a7747c2a85138f6e0d1f30193977c53879363fbc0f44f7ec5f02b6f0",
       "lead": "唯一入口路由：接一句话需求，按路由表选一本 playbook 剧本，或直接触发一件技能，或不硬套流程直接答。 身份无关——谁加载都走同一套路由，角色层只影响输出风味与专属记忆。",
       "triggers": [
         "`/gold`、开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
@@ -316,9 +316,9 @@
     }
   },
   "alignment": {
-    "head": "5e14bb0",
-    "digest": "88f30bbe463b9e86afc8c91af7fd6212eea7ccdf9f109a0080b5f145dd90f9b9",
-    "red": 2,
+    "head": "2d225b7",
+    "digest": "01b719c50e18c50f30a41c6e8f3f491bca6807e703ef0977bef87a1ed68528de",
+    "red": 1,
     "checks": [
       {
         "name": "magpie-receipt",
@@ -332,8 +332,8 @@
       },
       {
         "name": "workbench-data",
-        "status": "fail",
-        "detail": "regenerate gen-structure.mjs rc=1"
+        "status": "ok",
+        "detail": "regenerated gen-data/gen-structure, counts and evidence now match"
       },
       {
         "name": "host-faces",
@@ -585,6 +585,7 @@
       "workbench/",
       "src/",
       "skills/",
+      "apps/",
       "projects/",
       "exceptions/",
       "THIRD-PARTY-NOTICES.md",
@@ -753,7 +754,7 @@
   "sourceLedger": [
     {
       "path": "registry.json",
-      "sha1": "87133fac"
+      "sha1": "5636bbe7"
     },
     {
       "path": "ui/pages.json",
@@ -761,15 +762,15 @@
     },
     {
       "path": "manifests/install-profiles.json",
-      "sha1": "4f88e2c5"
+      "sha1": "d82a0024"
     },
     {
       "path": "manifests/capability-registry.json",
-      "sha1": "e4ad5dc6"
+      "sha1": "7838d187"
     },
     {
       "path": "manifests/package-layout.json",
-      "sha1": "5498dda5"
+      "sha1": "d315a53e"
     },
     {
       "path": "adapters/profiles.json",
@@ -780,7 +781,7 @@
       "sha1": "614ac297"
     },
     {
-      "path": "skills/cast-route/references/members.json",
+      "path": "apps/skills/cast-route/references/members.json",
       "sha1": "73ecb95d"
     },
     {
@@ -789,7 +790,7 @@
     },
     {
       "path": "skills/gold/SKILL.md",
-      "sha1": "e3c30a01"
+      "sha1": "e87e741a"
     },
     {
       "path": "skills/staff/SKILL.md",
@@ -797,11 +798,11 @@
     },
     {
       "path": "roles/memory-bank-policy.md",
-      "sha1": "03d84709"
+      "sha1": "55071654"
     },
     {
       "path": "scripts/downstream-sync.py",
-      "sha1": "9a46cbb8"
+      "sha1": "310cb4b6"
     }
   ]
 }

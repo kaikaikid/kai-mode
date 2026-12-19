@@ -126,7 +126,7 @@ ALIGN_INPUTS = [
     "manifests/capability-registry.json",
     "adapters/profiles.json",
     "adapters/role-person-ids.json",
-    "skills/cast-route/references/members.json",
+    "apps/skills/cast-route/references/members.json",
     "skills/priest/SKILL.md",
     "skills/gold/SKILL.md",
     "skills/staff/SKILL.md",

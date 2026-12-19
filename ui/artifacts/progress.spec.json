@@ -113,7 +113,7 @@
     },
     {
       "type": "prose",
-      "text": "技能正本： board/skills/board/SKILL.md ；命令： /refresh 。"
+      "text": "技能正本： apps/skills/board/SKILL.md ；命令： /refresh 。"
     }
   ]
 }

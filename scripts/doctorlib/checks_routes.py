@@ -15,7 +15,9 @@ from __future__ import annotations
 
 from .common import *  # noqa: F401,F403
 
-_SKILL_PATH_RE = re.compile(r"skills/[A-Za-z0-9._/-]+\.(?:md|py)")
+# R5：应用层技能住 apps/skills/，路径引用写作 apps/skills/<名>/...；
+# 可选 apps/ 前缀让 _SKILL_PATH_RE 一次吃全，避免截出半截 skills/<名>/... 误判断链。
+_SKILL_PATH_RE = re.compile(r"(?<![A-Za-z0-9._-])(?:apps/)?skills/[A-Za-z0-9._/-]+\.(?:md|py)")
 _PLAYBOOK_REF_RE = re.compile(r"(?:skills/gold/)?playbooks/([A-Za-z0-9._-]+\.md)")
 _REL_REF_RE = re.compile(r"(?:\.\./)+[A-Za-z0-9._/-]+\.(?:md|py)")
 _REFERENCES_REF_RE = re.compile(r"(?<![A-Za-z0-9._/-])references/[A-Za-z0-9._/-]+\.md")
@@ -201,10 +203,13 @@ def chk_route_integrity(root, ms):
             f"playbooks/{fn}：孤儿剧本（未被 gold 索引，也未被任一主剧本引用）")
 
     # ③ 自动档撞词：同义词条被两件自动档技能声明即红（显式档不计，它不靠模型自判触发）。
+    # R5：应用层技能（apps/skills/）同样是自动发现档面，撞词采集一并扫——
+    # 搬走后若只扫本体 skills/，应用层 12 件的触发词就脱离门禁（静默放宽）。
     token_owner = {}
     collisions, auto_count = [], 0
-    skills_dir = os.path.join(root, "skills")
-    if os.path.isdir(skills_dir):
+    for skills_dir in (os.path.join(root, "skills"), os.path.join(root, "apps", "skills")):
+        if not os.path.isdir(skills_dir):
+            continue
         for name in sorted(os.listdir(skills_dir)):
             md = os.path.join(skills_dir, name, "SKILL.md")
             if name.startswith(".") or not os.path.isfile(md):
@@ -228,7 +233,7 @@ def chk_route_integrity(root, ms):
         for fn in sorted(f for f in os.listdir(workflows_dir) if f.endswith(".md")):
             text = _read(os.path.join(workflows_dir, fn))
             for raw, rel in _path_refs(text, workflows_dir, root):
-                if not (rel.startswith("skills/")):
+                if not (rel.startswith("skills/") or rel.startswith("apps/skills/")):
                     continue
                 wf_refs += 1
                 if not os.path.exists(os.path.join(root, *rel.split("/"))):

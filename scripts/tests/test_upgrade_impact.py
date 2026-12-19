@@ -16,7 +16,7 @@ def test_collect_finds_relations_and_text_hits(tmp_path):
     (reg / "rules.json").write_text(json.dumps(
         [{"id": "demo-rule-001", "title": "示例", "status": "active"}]), encoding="utf-8")
     (reg / "relations.json").write_text(json.dumps(
-        [{"from": "demo-rule-001", "to": "skills/board", "type": "verified-by", "evidence": "x"}]),
+        [{"from": "demo-rule-001", "to": "apps/skills/board", "type": "verified-by", "evidence": "x"}]),
         encoding="utf-8")
     (tmp_path / "note.md").write_text("引用 demo-rule-001 一处\n", encoding="utf-8")
     report = mod.collect(str(tmp_path), "demo-rule-001")

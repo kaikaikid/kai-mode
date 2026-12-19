@@ -64,6 +64,7 @@
   ],
   "scan_roots": [
     "skills",
+    "apps/skills",
     "board",
     "intake",
     "ops",

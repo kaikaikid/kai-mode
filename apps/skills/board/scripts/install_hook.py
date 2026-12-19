@@ -42,12 +42,12 @@ HOOK_BG = """#!/bin/sh
 # 打脏标记 → 后台异步刷一次 → 立即退出（退出码恒 0，绝不阻塞 commit / merge）
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 printf '%s\\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$root/.git/{marker}" 2>/dev/null
-[ -f "$root/skills/board/scripts/refresh_if_dirty.py" ] || exit 0
+[ -f "$root/apps/skills/board/scripts/refresh_if_dirty.py" ] || exit 0
 pyc="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)"
 [ -n "$pyc" ] || exit 0
 for cfg in "$root"/boards/*/board.config.json; do
   [ -f "$cfg" ] || continue
-  ( "$pyc" "$root/skills/board/scripts/refresh_if_dirty.py" \\
+  ( "$pyc" "$root/apps/skills/board/scripts/refresh_if_dirty.py" \\
       --repo-root "$root" --config "$cfg" --max-age 30 --quiet \\
       >> "$root/logs/board-hook.log" 2>&1 & )
 done

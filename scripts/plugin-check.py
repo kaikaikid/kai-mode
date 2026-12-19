@@ -10,8 +10,12 @@
   5. manifests/install-profiles.json 的 core/full 只引用发现的自动技能，core ⊆ full，full 覆盖全部自动技能。
 
 路径驱动（2026-12-15）：技能来源的唯一家是仓根 registry.json 的 skills[].path
-（如 skills/board）与 skills[].plugin；plugin-check 不再硬性要求每个插件目录下
+（如 skills/<名>、apps/skills/smith）与 skills[].plugin；plugin-check 不再硬性要求每个插件目录下
 有非空 skills/（那是旧布局的物理检查）。物理目录是断言对象，不是发现源。
+R5 起应用层技能的 path 指向 apps/skills/<名>、layer=app：发现机制不变
+（按 path 逐个断言 SKILL.md），只是汇总按 layer 分本体（core）／应用层（app）两组计数。
+单技能插件（board／intake／dna）保插件结构：插件目录与 plugin.json 不动，
+技能来源改指 apps/skills/ 后 discover 仍按 registry 路径找得到件，插件不空。
 
 版本钉死：manifests/plugins.lock.json 记录每个插件的 version、内容摘要与逐技能版本。
 默认运行比对锁文件；不一致即红，并提示跑 `--bump` 刷新。`--bump` 重写锁文件。
@@ -81,6 +85,39 @@ def registry_skills_by_plugin(root: str):
             continue
         out.setdefault(plugin, []).append(entry)
     return out
+
+
+def registry_skill_layers(root: str):
+    """registry.json 的技能名 -> layer（core=本体／app=应用层）。
+
+    R5：12 件应用层技能标 layer=app、path 指向 apps/skills/；其余条目
+    标 core。缺 layer 的旧条目按 path 兜底：apps/skills/ 开头算 app，
+    其余算 core（boards 旧写法 body 也归一到 core）。
+    """
+    path = os.path.join(root, *REGISTRY_REL.split("/"))
+    layers = {}
+    if not os.path.isfile(path):
+        return layers
+    try:
+        reg = read_json(path)
+    except (OSError, ValueError):
+        return layers
+    for entry in reg.get("skills", []) if isinstance(reg, dict) else []:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        layer = entry.get("layer")
+        if layer == "app":
+            layers[name] = "app"
+        elif layer in ("core", "body"):
+            layers[name] = "core"
+        elif str(entry.get("path") or "").replace("\\", "/").startswith("apps/skills/"):
+            layers[name] = "app"
+        else:
+            layers[name] = "core"
+    return layers
 
 
 def sha256_file(path: str) -> str:
@@ -478,17 +515,28 @@ def main() -> int:
         problems += check_lock(root, plugins)
 
     if args.json:
+        layers = registry_skill_layers(root)
+        by_layer = {"core": 0, "app": 0}
+        for info in plugins.values():
+            for skill in info["skills"]:
+                by_layer[layers.get(skill, "core")] += 1
         print(json.dumps({"ok": not problems, "problems": problems,
+                          "layers": by_layer,
                           "plugins": {n: {"version": i["version"], "skills": i["skills"]}
                                       for n, i in plugins.items()}}, ensure_ascii=False, indent=2))
     else:
-        total = sum(len(i["skills"]) for i in plugins.values())
+        layers = registry_skill_layers(root)
+        by_layer = {"core": 0, "app": 0}
+        for info in plugins.values():
+            for skill in info["skills"]:
+                by_layer[layers.get(skill, "core")] += 1
+        total = by_layer["core"] + by_layer["app"]
         print(f"plugin-check —— 根 {root}")
         for name, info in sorted(plugins.items()):
             print(f"[绿] {name:<8} v{info['version']:<6} skills={len(info['skills'])}")
         for p in problems:
             print(f"[红] {p}")
-        print(f"总结：{len(plugins)} 个插件 / {total} 个技能 / {len(problems)} 项红"
+        print(f"总结：{len(plugins)} 个插件 / 本体 {by_layer['core']} ＋ 应用层 {by_layer['app']} ＝ {total} 个技能 / {len(problems)} 项红"
               + ("；结论：绿" if not problems else "；结论：红"))
     return 0 if not problems else 1
 

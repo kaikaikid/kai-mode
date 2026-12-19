@@ -51,7 +51,7 @@ export function ProgressPage({embedded = false}: {embedded?: boolean} = {}) {
           <Text>{"<output.root>/<板名>/：board.db、board.json（AI 只读，≤25KB）、index.html（人读）。展示层只读各源，不改票面、不改 run 状态、不写回卡片。"}</Text>
         </Faq>
         <Faq question="怎么加一个源">
-          <Text>模块依赖是单向的：db / stage / sources / collect / render / config；在 sources/ 放一个模块并在 REGISTRY 加一行。技能正本 skills/board/SKILL.md，命令 /看板；刷新用其 scripts/refresh.py，工作台页面的刷新按钮走看板服务 /api/refresh。</Text>
+          <Text>模块依赖是单向的：db / stage / sources / collect / render / config；在 sources/ 放一个模块并在 REGISTRY 加一行。技能正本 apps/skills/board/SKILL.md，命令 /看板；刷新用其 scripts/refresh.py，工作台页面的刷新按钮走看板服务 /api/refresh。</Text>
         </Faq>
       </Section>
     </VStack>

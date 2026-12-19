@@ -8,6 +8,11 @@
   3 门禁校验   WSL ext4 内跑 validate → finalize，四道闸全 pass 才算过
   4 可交互交付 回取原生 Viewer HTML（不抽 SVG），校 sha256 与收据一致
 
+归口交接（R5）：本链（取数→校验→交付）的 owner 不再是 smith 技能本身
+（已迁应用层 `apps/skills/smith/`，只留使用说明）；脚本本身归口在
+`scripts/archify_flow.py`＋`scripts/archify_build.py`，页面门禁归口在
+`scripts/doctorlib/checks_page.py`。改链改这里，不改已迁出的技能正文。
+
 与 publish_structure.py 的区别（后者保留，不要合并）：
 
   * 不抽 SVG。extract_svg 把 Viewer 拆成裸矢量图，再靠五处正则补丁

@@ -63,7 +63,7 @@ export function OthersPage({embedded = false}: {embedded?: boolean} = {}) {
         <Faq question="插件与落点">
           <Text>intake：技能 kai-boom-idea-log，触发说法「记个想法」；只写 paths.ideas_dir 与想法池汇总票，不开票。</Text>
           <Text>ops：技能 incident-response（触发「出事了」）与 runbook（触发「写个运维手册」）；两者只产出记录与票，不直接改生产。</Text>
-          <Text>board：技能 board，命令 /看板（真源 skills/board/SKILL.md），刷新走其 scripts/refresh.py；产物是 board.db / board.json / index.html。看当前施工状态直接说「看现在施工中什么」。</Text>
+          <Text>board：技能 board，命令 /看板（真源 apps/skills/board/SKILL.md），刷新走其 scripts/refresh.py；产物是 board.db / board.json / index.html。看当前施工状态直接说「看现在施工中什么」。</Text>
         </Faq>
         <Faq question="六条原则是什么形态">
           <Text>core 的六条原则是技能，不是命令；它们随会话自动带入，影响 AI 怎么问你、怎么自决、怎么登记缺件。</Text>

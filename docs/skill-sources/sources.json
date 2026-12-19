@@ -41,7 +41,7 @@
       "upstream": "mattpocock/skills",
       "local_copy": "~/.workbuddy/skills/boom-idea-log/SKILL.md",
       "library_copy": "<magpie>/data/library/skills/boom-idea-log/SKILL.md",
-      "specialized_as": "skills/kai-boom-idea-log",
+      "specialized_as": "apps/skills/kai-boom-idea-log",
       "note": "docs/skill-sources/workflow-skills.md#boom-idea-log--skillskai-boom-idea-log",
       "sha256": "15f38202b68446104043baff5061c294862d166fc5b8c53e1036537de45ac83a",
       "source_lines": 77,

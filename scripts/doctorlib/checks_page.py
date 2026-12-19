@@ -16,6 +16,11 @@ T6 把这把尺从「只量结构页那一段」推广成「谁都能量」：
 页面别处的正文里出现 "svg" 字样不算数。
 
 页面是派生产物（不进 git 也不该进），仓里没有就跳过；但只要它在，就必须合格。
+
+归口交接（R5）：本门禁的 owner 不再是 smith 技能本身（smith 已迁应用层
+`apps/skills/smith/`，只保留铸件流水线的使用说明）；结构页门禁的继任归口是
+本文件（doctor `structure-page` 项），图数据侧归口在 `scripts/archify_build.py`
+与 `scripts/archify_flow.py`。改图先改 archify_build 的几何，门禁口径改本文件。
 """
 
 from __future__ import annotations

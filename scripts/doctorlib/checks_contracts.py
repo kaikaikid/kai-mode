@@ -402,9 +402,9 @@ def chk_summary_derived(root: str, ms):
 
     # 反向扫描：三个标记词只许出现在唯一家与两份受准派生件里；别处出现即第二个家。
     sanctioned = {"skills/gold/SKILL.md", "docs/eval-cases.md"}
-    generated = "skills/kai-persona-deep/resources"   # 由 persona depth 生成的投影，不算拷贝
+    generated = "apps/skills/kai-persona-deep/resources"   # 由 persona depth 生成的投影，不算拷贝（R5 已随技能迁 apps/）
     home = "roles/summary-slots.json"                      # 唯一家自身
-    for tree in ("skills", "board", "studio", "engine", "ops", "intake", "dna", "core", "docs", "roles"):
+    for tree in ("skills", "apps/skills", "board", "studio", "engine", "ops", "intake", "dna", "core", "docs", "roles"):
         base = os.path.join(root, *tree.split("/"))
         for dirpath, _dirs, files in os.walk(base):
             rel_dir = os.path.relpath(dirpath, root).replace("\\", "/")

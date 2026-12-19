@@ -93,10 +93,13 @@ ANCHOR_MARKERS = (
     "registry.json",
 )
 # 历史：2026-12-15 前正本住 `<repo>/core/skills/` 等插件子目录，
-# 阶段4 board 已迁顶层 skills/board；钉子改用 skills/board 自身：
+# 阶段4 board 已迁顶层技能目录；钉子改用其自身（R5 后在 apps/skills/board）：
 # 它命中 board 标记但不是仓根（VERSION／打包清单只在仓根）。
+# R5：board 技能迁 apps/skills/board（应用层）——新旧两处都认（旧布局兼容 +
+# 新布局），插件子目录 board/ 靠 apps/skills/board 命中 anchor、仍非仓根。
 ANCHOR_PER_PLUGIN = (
     os.path.join("skills", "board", "SKILL.md"),
+    os.path.join("apps", "skills", "board", "SKILL.md"),
 )
 # 根级独占标记（项目仓落点／marketplace 根）命中即算仓根；只命中相对标记时，
 # 必须另有根级件才算（插件子目录只有 `.claude-plugin/plugin.json`，没有下面这些）。
@@ -280,21 +283,22 @@ def has_anchor(root: str) -> bool:
     found = any(os.path.isfile(os.path.join(root, m)) for m in ANCHOR_MARKERS)
     if found:
         return True
-    # 插件子目录布局：<插件>/skills/<插件名>/SKILL.md（如 board（旧布局，阶段4已迁 skills/board））。
+    # 插件子目录布局：<插件>/skills/<插件名>/SKILL.md（如 board（旧布局，阶段4已迁顶层、R5 再迁 apps/skills/board））。
     # 相对 join 会把根拼两次（board/board/...），用 basename 兜底。
     for m in ANCHOR_PER_PLUGIN:
         if os.path.isfile(os.path.join(root, m)):
             return True
-        # 阶段4后插件子目录 board/ 自身无 skills/：对 board/ 用仓内 skills/board 断言，
-        # board/ 有对应顶层技能即命中（但仍不是仓根）。
+        # 阶段4后插件子目录 board/ 自身无 skills/：对 board/ 用仓内技能断言，
+        # board/ 有对应技能即命中（顶层技能目录或应用层 apps/skills/board，但仍不是仓根）。
         base = os.path.basename(os.path.normpath(root))
-        alt = os.path.join("skills", base, "SKILL.md")
+        alts = [os.path.join("skills", base, "SKILL.md"),
+                os.path.join("apps", "skills", base, "SKILL.md")]
         repo_root = root
         for _ in range(3):
             repo_root = os.path.dirname(repo_root)
-            cand = os.path.join(repo_root, alt)
-            if os.path.isfile(cand):
-                return True
+            for alt in alts:
+                if os.path.isfile(os.path.join(repo_root, alt)):
+                    return True
     return False
 
 
@@ -438,7 +442,8 @@ def install_plan(root: str, profile: str | None = None) -> dict:
 
 def family_candidates(name: str, plan: dict | None = None, root: str | None = None) -> list:
     """某技能的候选源目录（相对正本根）：① 装机源（注册表 source，缺省读配置实例
-    registry.skills）② 注册表 path（框架仓布局，如 `skills/board`）③ `skills/<名>`；
+    registry.skills）② 注册表 path（框架仓布局，本体 `skills/<名>`／应用层 `apps/skills/<名>`，R5 起）
+    ③ `skills/<名>`（老布局兜底；应用层件靠 ② 的 registry path 定位）；
     去重保序（去重按归一化后的路径算：`skills/x` 与 `skills\\x` 是同一个目录）。"""
     info = (plan or {}).get(name) or {}
     out, seen = [], set()

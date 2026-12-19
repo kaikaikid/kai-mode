@@ -506,11 +506,11 @@ def _norm(p):
 
 
 def test_issue2_plugin_subdir_hits_anchor_but_is_not_repo_root(tmp_path):
-    """坑 A 的病灶必须真实存在：插件子目录也命中 anchor（如 board（旧布局，阶段4已迁 skills/board）），
+    """坑 A 的病灶必须真实存在：插件子目录也命中 anchor（如 board（旧布局阶段4已迁顶层、R5 再迁 apps/skills/board）），
     但它不是仓根。先断言 has_anchor(插件子目录) 为真，否则这条尺是空转（永远绿）。
     """
     repo = tmp_path / "repo"
-    _mk_skill(repo / "skills", "board", "# 插件技能 anchor（阶段4后顶层 skills/board）")
+    _mk_skill(repo / "apps" / "skills", "board", "# 插件技能 anchor（R5 后应用层 apps/skills/board）")
     board_skills = repo / "board" / "skills"
     board_skills.mkdir(parents=True)
     (repo / "manifests").mkdir(parents=True)
@@ -522,7 +522,7 @@ def test_issue2_plugin_subdir_hits_anchor_but_is_not_repo_root(tmp_path):
 
 
 def test_issue2_real_repo_plugin_subdir_is_not_root():
-    """本仓实况：插件子目录 board/ 有 anchor（仓内有 skills/board）却不是仓根
+    """本仓实况：插件子目录 board/ 有 anchor（仓内有 apps/skills/board）却不是仓根
     （VERSION／打包清单只在仓根）。
     """
     sub = os.path.join(REPO, "board")
@@ -532,12 +532,12 @@ def test_issue2_real_repo_plugin_subdir_is_not_root():
 
 
 def test_issue2_resolve_root_from_plugin_scripts_lands_on_repo(tmp_path, monkeypatch):
-    """从 <repo>/skills/board/scripts 跑，正本根必须是仓根而不是 board/。"""
+    """从 <repo>/apps/skills/board/scripts 跑，正本根必须是仓根而不是 board/。"""
     repo = tmp_path / "repo"
-    _mk_skill(repo / "skills", "board", "# anchor（阶段4后顶层 skills/board）")
+    _mk_skill(repo / "apps" / "skills", "board", "# anchor（R5 后应用层 apps/skills/board）")
     (repo / "manifests").mkdir(parents=True)
     (repo / "manifests" / "package-layout.json").write_text("{}\n", encoding="utf-8")
-    script = repo / "skills" / "board" / "scripts"
+    script = repo / "apps" / "skills" / "board" / "scripts"
     script.mkdir(parents=True)
     (repo / "manifests" / "install-profiles.json").write_text(
         json.dumps({"schema": ms.PROFILES_SCHEMA, "profiles": {"full": {"skills": ["board"]}}}),

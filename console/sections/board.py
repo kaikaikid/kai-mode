@@ -198,7 +198,7 @@ REFRESH_JS = """
   var out = document.getElementById("kc-refresh-msg");
   if (!btn || !out) return;
   var API = window.KAI_CONSOLE_API || "http://127.0.0.1:8892";
-  var FALLBACK = "python skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30";
+  var FALLBACK = "python apps/skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30";
   function say(text) { out.textContent = text; }
   function isLive() { return location.port === "8892"; }
   function link(url) {
@@ -274,7 +274,7 @@ def render(ctx):
   <div class="kai-card kai-card--plain">
     <h2>看板</h2>
     <p class="kc-miss">本项不提供（%s）</p>
-    <p class="kai-label">一句话修：<code>python skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30</code></p>
+    <p class="kai-label">一句话修：<code>python apps/skills/board/scripts/refresh_if_dirty.py --repo-root . --config boards/kai-mode/board.config.json --max-age 30</code></p>
   </div>
 </section>""" % _esc(why)
 

@@ -10,7 +10,7 @@ status: active
 version: 1.1.0
 owner: kai-mode
 scope: global
-verification: skills/ui-workbench-astryx/SKILL.md 流程 + astryx doctor --built 0 fail + doctor ui-* 绿
+verification: apps/skills/ui-workbench-astryx/SKILL.md 流程 + astryx doctor --built 0 fail + doctor ui-* 绿
 ---
 
 # astryx 默认流程

@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "f21c329889a8"
+    "sha": "b2acdf18a774"
   },
   {
     "id": "warrior",
@@ -50,7 +50,7 @@
   },
   {
     "id": "elite-team-intake",
-    "path": "skills/elite-team-intake",
+    "path": "apps/skills/elite-team-intake",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "9ea3d5e678d4"
@@ -99,10 +99,10 @@
   },
   {
     "id": "kai-persona-deep",
-    "path": "skills/kai-persona-deep",
+    "path": "apps/skills/kai-persona-deep",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "d4f58c62538d"
+    "sha": "f9d052760ac1"
   },
   {
     "id": "principles",
@@ -130,7 +130,7 @@
     "path": "skills/set-kai-mode",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "d39732507e1b"
+    "sha": "e4a0dc8dd386"
   },
   {
     "id": "staff",
@@ -148,31 +148,31 @@
   },
   {
     "id": "BOOK",
-    "path": "skills/BOOK",
+    "path": "apps/skills/BOOK",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "c034067e5023"
   },
   {
     "id": "dream",
-    "path": "skills/dream",
+    "path": "apps/skills/dream",
     "version": "0.3.0",
     "plugin": "core",
     "sha": "ad3ff173ad8d"
   },
   {
     "id": "board",
-    "path": "skills/board",
+    "path": "apps/skills/board",
     "version": "1.4.0",
     "plugin": "board",
     "sha": "08a17a3dec5f"
   },
   {
     "id": "kai-boom-idea-log",
-    "path": "skills/kai-boom-idea-log",
+    "path": "apps/skills/kai-boom-idea-log",
     "version": "1.0.1",
     "plugin": "intake",
-    "sha": "557c6efefdf3"
+    "sha": "5d8817ddf251"
   },
   {
     "id": "incident-response",
@@ -204,7 +204,7 @@
   },
   {
     "id": "astryx-ui",
-    "path": "skills/astryx-ui",
+    "path": "apps/skills/astryx-ui",
     "version": "1.1.0",
     "plugin": "studio",
     "sha": "8b7e88ec041f"
@@ -288,10 +288,10 @@
   },
   {
     "id": "cast-route",
-    "path": "skills/cast-route",
+    "path": "apps/skills/cast-route",
     "version": "0.1.0",
     "plugin": "engine",
-    "sha": "5d03dc7de827"
+    "sha": "bc1e60473ee4"
   },
   {
     "id": "pk",
@@ -309,10 +309,10 @@
   },
   {
     "id": "dna-flywheel",
-    "path": "skills/dna-flywheel",
+    "path": "apps/skills/dna-flywheel",
     "version": "0.1.0",
     "plugin": "dna",
-    "sha": "0528949e7749"
+    "sha": "4996330c1eb2"
   },
   {
     "id": "fork-skills",
@@ -337,14 +337,14 @@
   },
   {
     "id": "smith",
-    "path": "skills/smith",
+    "path": "apps/skills/smith",
     "version": "0.1.0",
     "plugin": "core",
     "sha": "811908f49d37"
   },
   {
     "id": "ui-workbench-astryx",
-    "path": "skills/ui-workbench-astryx",
+    "path": "apps/skills/ui-workbench-astryx",
     "version": "1.0.0",
     "plugin": "core",
     "sha": "0f8d806e71d6"
@@ -358,10 +358,10 @@
   },
   {
     "id": "set-auto-loop",
-    "path": "skills/set-auto-loop",
+    "path": "apps/skills/set-auto-loop",
     "version": "0.1.0",
     "plugin": "core",
-    "sha": "09944b554975"
+    "sha": "2dfdf348f944"
   },
   {
     "id": "ask-matt",
@@ -375,14 +375,14 @@
     "path": "skills/code-review",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "1a1e2f9df839"
+    "sha": "72804df7f1f6"
   },
   {
     "id": "implement",
     "path": "skills/implement",
     "version": "1.0.0",
     "plugin": "core",
-    "sha": "f439c9e1b9ef"
+    "sha": "250f72f1daf5"
   },
   {
     "id": "codebase-design",

@@ -4,11 +4,11 @@ status: active
 approved_by: human:kaikaikid
 approved: 2026-11-13
 sources:
-  - resource: "../../roles/role-instructions/ellen_joe.md"
+  - resource: "../../../roles/role-instructions/ellen_joe.md"
     note: "角色指令正本之一：『身份』段是人物的语气与来历材料（v8 起唯一家）"
-  - resource: "../../scripts/rolelib.py"
+  - resource: "../../../scripts/rolelib.py"
     note: "load_role_instruction()／render_v8_prompt()：角色指令的唯一读取与拼装点"
-  - resource: "../../roles/README.md"
+  - resource: "../../../roles/README.md"
     note: "角色层的目录契约：五个在册人，一人一份角色指令"
 description: >
   深度扮演时把人物的语气与来历讲圆：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，

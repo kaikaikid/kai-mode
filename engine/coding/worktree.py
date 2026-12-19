@@ -27,7 +27,7 @@ def worktree_path(run_id: str, root: Path | None = None) -> Path:
 
 
 # 分支前缀**正本**：执行内核产出的 run 分支只有这一种形态，别处一律不许再写字面量。
-# 看板侧的前缀表（skills/board/boarddata/sources/worktrees.py 的
+# 看板侧的前缀表（apps/skills/board/boarddata/sources/worktrees.py 的
 # DEFAULT_BRANCH_PREFIXES）与技能说明里的默认值必须跟着这里走，
 # 由 scripts/tests/test_branch_naming.py 守住——改一处漏一处会直接红。
 BRANCH_PREFIX = "run-"

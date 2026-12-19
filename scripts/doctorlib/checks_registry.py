@@ -340,6 +340,14 @@ def chk_unregistered(root, ms):
     if legacy_extra:
         problems.append(f"盘上有技能目录没登记：{'、'.join(legacy_extra)}（补市场清单/插件目录）")
 
+    # R5 应用层布局：apps/skills/<名>/SKILL.md 同样必须登记（防应用层孤儿）。
+    apps_dir = os.path.join(root, "apps", "skills")
+    apps_on_disk = {f"apps/skills/{n}" for n in sorted(os.listdir(apps_dir))
+                    if os.path.isfile(os.path.join(apps_dir, n, "SKILL.md"))} if os.path.isdir(apps_dir) else set()
+    apps_extra = sorted(apps_on_disk - inventory)
+    if apps_extra:
+        problems.append(f"盘上有应用层技能目录没登记：{'、'.join(apps_extra)}（补 registry.json 登记）")
+
     # 插件布局：registry.plugins[] 里的每个插件 skills/* 必须在清单里；
     # 旧仓没有 plugins[] 时才回落到市场清单。有 plugin.json 却没登记的目录也红。
     plugins = [x for x in ((data or {}).get("plugins") or []) if isinstance(x, dict)]
@@ -399,4 +407,6 @@ def chk_unregistered(root, ms):
     msg = f"插件源中 {len(on_disk)} 个技能都登记了；插件 {len(names)} 个"
     if legacy_on_disk:
         msg += f"；skills/ 旧布局 {len(legacy_on_disk)} 个都登记了"
+    if apps_on_disk:
+        msg += f"；apps/skills/ 应用层 {len(apps_on_disk)} 个都登记了"
     return "ok", msg

@@ -5,7 +5,7 @@
 用法：python scripts/check-registry.py
 只读：不改任何文件。Python3 标准库，Windows 可跑。
 
-六项：①path 真实存在 ②id 唯一 ③owns 全册无重复 ④domain 取值合法
+六项：①path 真实存在 ②id 唯一 ③owns 全册无重复 ④domain/layer 取值合法
       ⑤load 取值合法 ⑥实体与登记双向无遗漏
 """
 import json
@@ -18,24 +18,31 @@ REG = ROOT / "manifests" / "capability-registry.json"
 
 DOMAINS = (None, "planning", "coding", "design", "ops", "governance", "general")
 LOADS = ("resident", "on-demand", "reference")
+LAYERS = ("core", "app")
 FIELDS = ("id", "kind", "path", "job", "domain", "layer", "scene", "load", "owns", "not_owns")
 
 
 def entities():
-    """实体清单：(kind, 相对仓根 path)。与入册范围一一对应。"""
-    skills = ROOT / "skills"
+    """实体清单：(kind, 相对仓根 path)。与入册范围一一对应。
+
+    R5 起应用层 12 件住 apps/skills/（layer=app），与本体 skills/ 同口径入册：
+    SKILL.md 与 references/*.md 同样双向无遗漏；apps/skills/.retired/ 同理。
+    """
     out = []
-    for p in sorted(skills.glob("*/SKILL.md")):
-        out.append(("skill", p))
-    retired = skills / ".retired"
-    if retired.is_dir():
-        for p in sorted(retired.rglob("SKILL.md")):
+    for skills in (ROOT / "skills", ROOT / "apps" / "skills"):
+        if not skills.is_dir():
+            continue
+        for p in sorted(skills.glob("*/SKILL.md")):
             out.append(("skill", p))
-    for p in sorted(skills.glob("*/references/*.md")):
-        out.append(("playbook", p))
-    if retired.is_dir():
-        for p in sorted(retired.rglob("references/*.md")):
+        retired = skills / ".retired"
+        if retired.is_dir():
+            for p in sorted(retired.rglob("SKILL.md")):
+                out.append(("skill", p))
+        for p in sorted(skills.glob("*/references/*.md")):
             out.append(("playbook", p))
+        if retired.is_dir():
+            for p in sorted(retired.rglob("references/*.md")):
+                out.append(("playbook", p))
     for p in sorted((ROOT / "core" / "commands").glob("*.md")):
         out.append(("command", p))
     retired_cmds = ROOT / "core" / "commands" / ".retired"
@@ -115,17 +122,19 @@ def main():
     else:
         print("PASS ③ owns 无重复 %d/%d" % (len(own), len(own)))
 
-    # ④ domain 取值合法
-    bad = ["%s -> %r" % (c.get("id"), c.get("domain"))
+    # ④ domain/layer 取值合法（layer：本体 core／应用层 app，R5 起双值）
+    bad = ["%s -> domain=%r" % (c.get("id"), c.get("domain"))
            for c in caps if c.get("domain") not in DOMAINS]
+    bad += ["%s -> layer=%r" % (c.get("id"), c.get("layer"))
+            for c in caps if c.get("layer") not in LAYERS]
     ok = len(caps) - len(bad)
     if bad:
         fails += 1
-        print("FAIL ④ domain 合法 %d/%d" % (ok, len(caps)))
+        print("FAIL ④ domain/layer 合法 %d/%d" % (ok, len(caps)))
         for b in bad:
             print("     - 非法取值：%s" % b)
     else:
-        print("PASS ④ domain 合法 %d/%d" % (ok, len(caps)))
+        print("PASS ④ domain/layer 合法 %d/%d" % (ok, len(caps)))
 
     # ⑤ load 取值合法
     bad = ["%s -> %r" % (c.get("id"), c.get("load"))

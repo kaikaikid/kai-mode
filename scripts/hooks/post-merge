@@ -58,11 +58,11 @@ KAI_SYNC_TRIGGER="post-merge" "$PY" scripts/downstream-sync.py >> logs/downstrea
 # 只在产物确有变化时提交；显式 pathspec，绝不用 add -A（board.db 不入库）；失败只写日志。
 BOARD_CFG="boards/kai-mode/board.config.json"
 BOARD_DIR=${BOARD_CFG%/board.config.json}
-if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f skills/board/scripts/refresh_if_dirty.py ]; then
+if [ "${KAI_BOARD_REFRESH:-1}" != "0" ] && [ -f apps/skills/board/scripts/refresh_if_dirty.py ]; then
     printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .git/board-dirty 2>/dev/null || true
     (
         echo "[$(date '+%F %T')] trigger=post-merge board refresh start" >> logs/board-hook.log
-        "$PY" skills/board/scripts/refresh_if_dirty.py \
+        "$PY" apps/skills/board/scripts/refresh_if_dirty.py \
             --repo-root "$ROOT" --config "$BOARD_CFG" --max-age 30 --quiet \
             >> logs/board-hook.log 2>&1
         rc=$?

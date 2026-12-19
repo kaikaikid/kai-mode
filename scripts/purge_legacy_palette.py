@@ -39,7 +39,7 @@ MAP = {
 TARGETS = [
     "kai-mode-manual.html",
     "kai-mode-structure-flow.html",
-    "skills/board/boarddata/assets/render.css",  # 皮肤源：漏登=漂移根因（见 handoff/20-plan/2026-12/2026-12-13-board-token-drift-fixplan.md）
+    "apps/skills/board/boarddata/assets/render.css",  # R5：board 技能已迁 apps/skills/  # 皮肤源：漏登=漂移根因（见 handoff/20-plan/2026-12/2026-12-13-board-token-drift-fixplan.md）
     "boards/kai-mode/index.html",
     "state/jobs/dashboard.html",
     "engine/memory/hindsight/ui/index.html",

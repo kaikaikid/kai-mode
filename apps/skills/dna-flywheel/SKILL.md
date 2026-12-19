@@ -39,20 +39,20 @@ metadata:
 
 ```bash
 # 规则校验（--retired 可把上游已退役的 allele_id 显式标成退役）
-python skills/dna-flywheel/scripts/dna_flywheel.py validate \
+python apps/skills/dna-flywheel/scripts/dna_flywheel.py validate \
   --records records.json --ontology ontology.json [--retired technique-005]
 
 # 评估验收（旧 --gold/--pred 行为不变）
-python skills/dna-flywheel/scripts/dna_flywheel.py evaluate \
+python apps/skills/dna-flywheel/scripts/dna_flywheel.py evaluate \
   --gold gold.json --pred pred.json
 
 # 逐轮交换文件（契约唯一家：Shared/kai-team/dna-audit/round-exchange-contract.md）
 # 自动派生 gold=human 侧、pred=ai 侧；human_allele_id=null 是显式留空样本，不丢弃。
-python skills/dna-flywheel/scripts/dna_flywheel.py evaluate evaluate \
+python apps/skills/dna-flywheel/scripts/dna_flywheel.py evaluate evaluate \
   --round-file round-001.json
 
 # 知识回流（默认只打印提案；--out 才写文件，且不写正本目录）
-python skills/dna-flywheel/scripts/dna_flywheel.py reflux \
+python apps/skills/dna-flywheel/scripts/dna_flywheel.py reflux \
   --confirmed confirmed.json
 ```
 

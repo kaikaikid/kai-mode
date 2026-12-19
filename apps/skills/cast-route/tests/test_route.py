@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
-REPO_ROOT = SKILL_DIR.parents[1]
+REPO_ROOT = SKILL_DIR.parents[2]  # R5：技能在 apps/skills/<名>，仓根在其上两级
 ROUTE = SKILL_DIR / "scripts" / "route.py"
 CONF = SKILL_DIR / "references" / "members.json"
 SCENES_DIR = REPO_ROOT / "roles" / "scenes"

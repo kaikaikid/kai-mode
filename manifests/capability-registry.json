@@ -1,15 +1,15 @@
 {
  "schema": "kai-mode-capability-registry/1",
  "version": 1,
- "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（70）、skills/.retired 下退役技能（21，含四域壳 warrior/druid/hunter/paladin 与 R3 清退/吸收 14 件，load 记 reference）、skills/*/references/*.md 与退役件 references（170，kind=playbook）、core/commands/*.md 与 core/commands/.retired/*.md（8）、scripts/*.py（71）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册；skills/gold/playbooks/ 不是技能，不入册。domain 六值英文：planning（规划）/coding（施工）/design（设计）/ops（运维与装机同步）/governance（治理审计与门禁），general 为通用件；references 继承所属技能 domain，命令继承对应技能 domain，脚本按职责归类（校验审计门禁类 governance、页面构建类 design、安装同步运行类 ops、其余 general）。layer 本轮全册记 core（本体层口径，含本体技能及其 references、命令与脚本）；应用层 12 件（BOOK/elite-team-intake/dream/kai-persona-deep/kai-boom-idea-log/astryx-ui/ui-workbench-astryx/board/smith/dna-flywheel/set-auto-loop/cast-route）位置未迁，本轮不标 app，R5 迁移时再改。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；diagram-design 收编随件按 ADR-0069 登记；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
+ "_note": "ADR-0059 D2 正本：工具层用标签登记，不做目录物理隔离。id 规则：skill.<技能名> / cmd.<命令名> / ref.<所属技能>.<文件名> / script.<脚本名>，四类前缀保证全册唯一（技能与命令、脚本与技能存在同名件）。入册范围：skills/*/SKILL.md（70）、skills/.retired 下退役技能（21，含四域壳 warrior/druid/hunter/paladin 与 R3 清退/吸收 14 件，load 记 reference）、skills/*/references/*.md 与退役件 references（170，kind=playbook）、core/commands/*.md 与 core/commands/.retired/*.md（8）、scripts/*.py（71）。skills/set-kai-mode/templates/verification-skill/SKILL.md 是模板不是能力，不入册；skills/gold/playbooks/ 不是技能，不入册。domain 六值英文：planning（规划）/coding（施工）/design（设计）/ops（运维与装机同步）/governance（治理审计与门禁），general 为通用件；references 继承所属技能 domain，命令继承对应技能 domain，脚本按职责归类（校验审计门禁类 governance、页面构建类 design、安装同步运行类 ops、其余 general）。layer 分两值：本体件（skills/ 下技能及其 references、命令与脚本）记 core；R5 起应用层 12 件（BOOK/elite-team-intake/dream/kai-persona-deep/kai-boom-idea-log/astryx-ui/ui-workbench-astryx/board/smith/dna-flywheel/set-auto-loop/cast-route）已迁 apps/skills/，其技能与 references 条目标 app、path 改指 apps/skills/。load 由文件行数机械判定：≤60 resident、61-120 on-demand、>120 或 references/ 下 reference；diagram-design 收编随件按 ADR-0069 登记；退役件与 references 一律 reference；脚本正文不入上下文、按需执行，记 on-demand。job 取文件自述职责（脚本取文件头 docstring 首句），禁形容词。owns 全册不得重复，冲突时按 D2 只保留最该占的那一件，其余在 not_owns 写明不碰什么。scene 取值来自 roles/scenes/ 七张场景卡：ask/plan/work/design/ops/govern/review。门禁：python scripts/check-registry.py",
  "capabilities": [
   {
    "id": "skill.BOOK",
    "kind": "skill",
-   "path": "skills/BOOK/SKILL.md",
+   "path": "apps/skills/BOOK/SKILL.md",
    "job": "把团长明确要求保存的叙述按四行格式落本地并出记录卡",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "on-demand",
    "owns": [
@@ -45,10 +45,10 @@
   {
    "id": "skill.dream",
    "kind": "skill",
-   "path": "skills/dream/SKILL.md",
+   "path": "apps/skills/dream/SKILL.md",
    "job": "把任务痕迹整理成带证据引用的记忆候选并写入统一记忆 API",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -84,10 +84,10 @@
   {
    "id": "skill.elite-team-intake",
    "kind": "skill",
-   "path": "skills/elite-team-intake/SKILL.md",
+   "path": "apps/skills/elite-team-intake/SKILL.md",
    "job": "用户只说需求时在职权内分诊、读唯一家并按宿主能力转接或执行",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [
     "ask"
    ],
@@ -230,10 +230,10 @@
   {
    "id": "skill.kai-persona-deep",
    "kind": "skill",
-   "path": "skills/kai-persona-deep/SKILL.md",
+   "path": "apps/skills/kai-persona-deep/SKILL.md",
    "job": "深度扮演时从角色正本取语气与来历材料再接话",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [
     "ask"
    ],
@@ -627,10 +627,10 @@
   {
    "id": "skill.astryx-ui",
    "kind": "skill",
-   "path": "skills/astryx-ui/SKILL.md",
+   "path": "apps/skills/astryx-ui/SKILL.md",
    "job": "在新建 React 19+ 界面或项目已依赖 Astryx 时用本地设计系统搭页面",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [
     "work"
    ],
@@ -649,10 +649,10 @@
   {
    "id": "skill.board",
    "kind": "skill",
-   "path": "skills/board/SKILL.md",
+   "path": "apps/skills/board/SKILL.md",
    "job": "把各源采集归一化落库并产出 board.json 与 index.html 的看板展示形态",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -670,10 +670,10 @@
   {
    "id": "skill.cast-route",
    "kind": "skill",
-   "path": "skills/cast-route/SKILL.md",
+   "path": "apps/skills/cast-route/SKILL.md",
    "job": "按四域把任务路由给本机已装助手并把结果交回主会话核实",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "on-demand",
    "owns": [
@@ -753,10 +753,10 @@
   {
    "id": "skill.dna-flywheel",
    "kind": "skill",
-   "path": "skills/dna-flywheel/SKILL.md",
+   "path": "apps/skills/dna-flywheel/SKILL.md",
    "job": "视觉 DNA 阅卷数据工程入口，v1 跑 validate/evaluate/reflux 三个纯文件子命令",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "on-demand",
    "owns": [
@@ -842,10 +842,10 @@
   {
    "id": "skill.kai-boom-idea-log",
    "kind": "skill",
-   "path": "skills/kai-boom-idea-log/SKILL.md",
+   "path": "apps/skills/kai-boom-idea-log/SKILL.md",
    "job": "把想法全文落本地一天一份文件并在汇总票只贴简述",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "on-demand",
    "owns": [
@@ -1074,10 +1074,10 @@
   {
    "id": "skill.smith",
    "kind": "skill",
-   "path": "skills/smith/SKILL.md",
+   "path": "apps/skills/smith/SKILL.md",
    "job": "把仓内代码分析、结构化数据、门禁校验与可交互交付物串成四阶段流水线",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [
     "work"
    ],
@@ -1095,10 +1095,10 @@
   {
    "id": "skill.ui-workbench-astryx",
    "kind": "skill",
-   "path": "skills/ui-workbench-astryx/SKILL.md",
+   "path": "apps/skills/ui-workbench-astryx/SKILL.md",
    "job": "按建项目、生成页面、单文件打包、发布 artifact 四步落地 astryx 工作台",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [
     "work"
    ],
@@ -1115,10 +1115,10 @@
   {
    "id": "ref.BOOK.协议",
    "kind": "playbook",
-   "path": "skills/BOOK/references/协议.md",
+   "path": "apps/skills/BOOK/references/协议.md",
    "job": "BOOK 的回话字段白名单、三个出口落点与确认门禁细则",
    "domain": "general",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1746,10 +1746,10 @@
   {
    "id": "ref.dna-flywheel.cache-key",
    "kind": "playbook",
-   "path": "skills/dna-flywheel/references/cache-key.md",
+   "path": "apps/skills/dna-flywheel/references/cache-key.md",
    "job": "定义 DNA 飞轮 v1 缓存键组成与不落缓存库的边界",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1765,10 +1765,10 @@
   {
    "id": "ref.dna-flywheel.round-exchange-contract",
    "kind": "playbook",
-   "path": "skills/dna-flywheel/references/round-exchange-contract.md",
+   "path": "apps/skills/dna-flywheel/references/round-exchange-contract.md",
    "job": "规定工作台喂给飞轮的素材标注轮次单向交换格式 v1.0",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1784,10 +1784,10 @@
   {
    "id": "ref.dna-flywheel.run-contract",
    "kind": "playbook",
-   "path": "skills/dna-flywheel/references/run-contract.md",
+   "path": "apps/skills/dna-flywheel/references/run-contract.md",
    "job": "规定 DNA 飞轮三个 v1 子命令统一的运行输出 JSON 形状",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1803,10 +1803,10 @@
   {
    "id": "ref.dna-flywheel.stage-rules",
    "kind": "playbook",
-   "path": "skills/dna-flywheel/references/stage-rules.md",
+   "path": "apps/skills/dna-flywheel/references/stage-rules.md",
    "job": "定义 DNA 飞轮七阶段职责、门点与 v1 实现边界",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1934,10 +1934,10 @@
   {
    "id": "ref.smith.embed-viewer",
    "kind": "playbook",
-   "path": "skills/smith/references/embed-viewer.md",
+   "path": "apps/skills/smith/references/embed-viewer.md",
    "job": "说明把原生 Viewer 以 iframe srcdoc 或静态 SVG 接进页面的选路与验收",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -1953,10 +1953,10 @@
   {
    "id": "ref.smith.gate-errors",
    "kind": "playbook",
-   "path": "skills/smith/references/gate-errors.md",
+   "path": "apps/skills/smith/references/gate-errors.md",
    "job": "列出结构交付门禁错误码、根因与对症修法",
    "domain": "design",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [
@@ -4419,10 +4419,10 @@
   {
    "id": "skill.set-auto-loop",
    "kind": "skill",
-   "path": "skills/set-auto-loop/SKILL.md",
+   "path": "apps/skills/set-auto-loop/SKILL.md",
    "job": "初始化本机自动模式面（飞书取任务、region 直调、看板源登记、初始化记录与自检）",
    "domain": "ops",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "on-demand",
    "owns": [
@@ -4438,10 +4438,10 @@
   {
    "id": "ref.set-auto-loop.board-source",
    "kind": "playbook",
-   "path": "skills/set-auto-loop/references/board-source.md",
+   "path": "apps/skills/set-auto-loop/references/board-source.md",
    "job": "看板源登记口径：每 region 的数据位与活数据、验生成方法",
    "domain": "ops",
-   "layer": "core",
+   "layer": "app",
    "scene": [],
    "load": "reference",
    "owns": [

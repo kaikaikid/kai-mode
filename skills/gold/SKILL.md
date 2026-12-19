@@ -6,7 +6,7 @@ approved: 2026-10-31
 sources:
   - resource: "../../skills/fleet/SKILL.md"
     note: "施工与发货的内核；流程执行者只做判断与决策，状态推进走它"
-  - resource: "../../skills/kai-boom-idea-log/SKILL.md"
+  - resource: "../../apps/skills/kai-boom-idea-log/SKILL.md"
     note: "还没成形、不能开工的想法落这里"
 description: >
   唯一入口路由：接一句话需求，按路由表选一本 playbook 剧本，或直接触发一件技能，或不硬套流程直接答。
@@ -59,7 +59,7 @@ metadata:
 | 只想看这段代码怎么运作 | [`../how/SKILL.md`](../how/SKILL.md) |
 | 要查外部事实 | [`../research/SKILL.md`](../research/SKILL.md) |
 | 长期目标增删改（委托榜） | [`../goals/SKILL.md`](../goals/SKILL.md) |
-| 想法还没成形、先记下来 | [`../kai-boom-idea-log/SKILL.md`](../kai-boom-idea-log/SKILL.md) |
+| 想法还没成形、先记下来 | [`../../apps/skills/kai-boom-idea-log/SKILL.md`](../../apps/skills/kai-boom-idea-log/SKILL.md) |
 | 一次性验证某个分叉 | [`../prototype/SKILL.md`](../prototype/SKILL.md) |
 
 上面没列到、你要的活有对应技能（自动发现档）时，可直接按名调用；显式档技能按路径读同样可调。

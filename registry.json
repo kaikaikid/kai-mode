@@ -60,6 +60,7 @@
   {
    "name": "gold",
    "path": "skills/gold",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -71,6 +72,7 @@
   {
    "name": "warrior",
    "path": "skills/.retired/warrior",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -83,6 +85,7 @@
   {
    "name": "druid",
    "path": "skills/.retired/druid",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -95,6 +98,7 @@
   {
    "name": "hunter",
    "path": "skills/.retired/hunter",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -107,6 +111,7 @@
   {
    "name": "paladin",
    "path": "skills/.retired/paladin",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -119,6 +124,7 @@
   {
    "name": "priest",
    "path": "skills/priest",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -130,6 +136,7 @@
   {
    "name": "goals",
    "path": "skills/goals",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -140,7 +147,8 @@
   },
   {
    "name": "elite-team-intake",
-   "path": "skills/elite-team-intake",
+   "path": "apps/skills/elite-team-intake",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "manual",
@@ -152,6 +160,7 @@
   {
    "name": "kai-mode-sync",
    "path": "skills/kai-mode-sync",
+   "layer": "core",
    "kind": "personal",
    "scope": "owner",
    "install": "manual",
@@ -163,6 +172,7 @@
   {
    "name": "how",
    "path": "skills/how",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -174,6 +184,7 @@
   {
    "name": "why",
    "path": "skills/why",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -185,6 +196,7 @@
   {
    "name": "sharpen",
    "path": "skills/sharpen",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -196,6 +208,7 @@
   {
    "name": "harness-audit",
    "path": "skills/harness-audit",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "manual",
@@ -207,6 +220,7 @@
   {
    "name": "handoff",
    "path": "skills/handoff",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -217,7 +231,8 @@
   },
   {
    "name": "kai-persona-deep",
-   "path": "skills/kai-persona-deep",
+   "path": "apps/skills/kai-persona-deep",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -229,6 +244,7 @@
   {
    "name": "principles",
    "path": "skills/principles",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -240,6 +256,7 @@
   {
    "name": "grilling",
    "path": "skills/grilling",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -251,6 +268,7 @@
   {
    "name": "grill-with-docs",
    "path": "skills/grill-with-docs",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -262,6 +280,7 @@
   {
    "name": "set-kai-mode",
    "path": "skills/set-kai-mode",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -273,6 +292,7 @@
   {
    "name": "staff",
    "path": "skills/staff",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -284,6 +304,7 @@
   {
    "name": "upgrade-kai-mode",
    "path": "skills/upgrade-kai-mode",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -294,7 +315,8 @@
   },
   {
    "name": "BOOK",
-   "path": "skills/BOOK",
+   "path": "apps/skills/BOOK",
+   "layer": "app",
    "kind": "personal",
    "scope": "owner",
    "install": "manual",
@@ -305,7 +327,8 @@
   },
   {
    "name": "dream",
-   "path": "skills/dream",
+   "path": "apps/skills/dream",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -316,7 +339,8 @@
   },
   {
    "name": "board",
-   "path": "skills/board",
+   "path": "apps/skills/board",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -327,7 +351,8 @@
   },
   {
    "name": "kai-boom-idea-log",
-   "path": "skills/kai-boom-idea-log",
+   "path": "apps/skills/kai-boom-idea-log",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -339,6 +364,7 @@
   {
    "name": "incident-response",
    "path": "skills/incident-response",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -350,6 +376,7 @@
   {
    "name": "runbook",
    "path": "skills/runbook",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -361,6 +388,7 @@
   {
    "name": "accessibility-audit",
    "path": "skills/accessibility-audit",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -372,6 +400,7 @@
   {
    "name": "alt-text",
    "path": "skills/.retired/alt-text",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -383,7 +412,8 @@
   },
   {
    "name": "astryx-ui",
-   "path": "skills/astryx-ui",
+   "path": "apps/skills/astryx-ui",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -395,6 +425,7 @@
   {
    "name": "design-critique",
    "path": "skills/design-critique",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -406,6 +437,7 @@
   {
    "name": "design-handoff",
    "path": "skills/design-handoff",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -417,6 +449,7 @@
   {
    "name": "director",
    "path": "skills/director",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -428,6 +461,7 @@
   {
    "name": "final-review",
    "path": "skills/final-review",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -439,6 +473,7 @@
   {
    "name": "lead-artist",
    "path": "skills/lead-artist",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -450,6 +485,7 @@
   {
    "name": "lead-writer",
    "path": "skills/lead-writer",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -461,6 +497,7 @@
   {
    "name": "marketing",
    "path": "skills/marketing",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -472,6 +509,7 @@
   {
    "name": "producer",
    "path": "skills/producer",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -483,6 +521,7 @@
   {
    "name": "prototype-demo",
    "path": "skills/prototype-demo",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -494,6 +533,7 @@
   {
    "name": "security-review-desk",
    "path": "skills/security-review-desk",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -505,6 +545,7 @@
   {
    "name": "fleet",
    "path": "skills/fleet",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -515,7 +556,8 @@
   },
   {
    "name": "cast-route",
-   "path": "skills/cast-route",
+   "path": "apps/skills/cast-route",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -527,6 +569,7 @@
   {
    "name": "pk",
    "path": "skills/pk",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -538,6 +581,7 @@
   {
    "name": "live-diagram-evidence",
    "path": "skills/live-diagram-evidence",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -548,7 +592,8 @@
   },
   {
    "name": "dna-flywheel",
-   "path": "skills/dna-flywheel",
+   "path": "apps/skills/dna-flywheel",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -560,6 +605,7 @@
   {
    "name": "fork-skills",
    "path": "skills/fork-skills",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "manual",
@@ -571,6 +617,7 @@
   {
    "name": "card-output",
    "path": "skills/card-output",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -582,6 +629,7 @@
   {
    "name": "make-agent",
    "path": "skills/make-agent",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -592,7 +640,8 @@
   },
   {
    "name": "smith",
-   "path": "skills/smith",
+   "path": "apps/skills/smith",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -603,7 +652,8 @@
   },
   {
    "name": "ui-workbench-astryx",
-   "path": "skills/ui-workbench-astryx",
+   "path": "apps/skills/ui-workbench-astryx",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -615,6 +665,7 @@
   {
    "name": "diagram-design",
    "path": "skills/diagram-design",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -625,7 +676,8 @@
   },
   {
    "name": "set-auto-loop",
-   "path": "skills/set-auto-loop",
+   "path": "apps/skills/set-auto-loop",
+   "layer": "app",
    "kind": "framework",
    "scope": "global",
    "install": "manual",
@@ -637,6 +689,7 @@
   {
    "name": "ask-matt",
    "path": "skills/.retired/ask-matt",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -649,6 +702,7 @@
   {
    "name": "code-review",
    "path": "skills/code-review",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -660,6 +714,7 @@
   {
    "name": "implement",
    "path": "skills/implement",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -671,6 +726,7 @@
   {
    "name": "codebase-design",
    "path": "skills/codebase-design",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -682,6 +738,7 @@
   {
    "name": "diagnosing-bugs",
    "path": "skills/diagnosing-bugs",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -693,6 +750,7 @@
   {
    "name": "domain-modeling",
    "path": "skills/domain-modeling",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -704,6 +762,7 @@
   {
    "name": "implement-spec",
    "path": "skills/.retired/implement-spec",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -716,6 +775,7 @@
   {
    "name": "improve-codebase-architecture",
    "path": "skills/improve-codebase-architecture",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -727,6 +787,7 @@
   {
    "name": "pr",
    "path": "skills/pr",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -738,6 +799,7 @@
   {
    "name": "prototype",
    "path": "skills/prototype",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -749,6 +811,7 @@
   {
    "name": "research",
    "path": "skills/research",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -760,6 +823,7 @@
   {
    "name": "retro",
    "path": "skills/retro",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -771,6 +835,7 @@
   {
    "name": "setup-matt-pocock-skills",
    "path": "skills/.retired/setup-matt-pocock-skills",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -783,6 +848,7 @@
   {
    "name": "tdd",
    "path": "skills/tdd",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -794,6 +860,7 @@
   {
    "name": "to-spec",
    "path": "skills/to-spec",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -805,6 +872,7 @@
   {
    "name": "to-tickets",
    "path": "skills/to-tickets",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -816,6 +884,7 @@
   {
    "name": "triage",
    "path": "skills/triage",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -827,6 +896,7 @@
   {
    "name": "wayfinder",
    "path": "skills/wayfinder",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -838,6 +908,7 @@
   {
    "name": "wizard",
    "path": "skills/wizard",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -849,6 +920,7 @@
   {
    "name": "writing-plans",
    "path": "skills/.retired/writing-plans",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -861,6 +933,7 @@
   {
    "name": "in-your-own-words",
    "path": "skills/.retired/in-your-own-words",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -873,6 +946,7 @@
   {
    "name": "to-questionnaire",
    "path": "skills/to-questionnaire",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -884,6 +958,7 @@
   {
    "name": "wait-what",
    "path": "skills/.retired/wait-what",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -896,6 +971,7 @@
   {
    "name": "writing-for-agents",
    "path": "skills/writing-for-agents",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -907,6 +983,7 @@
   {
    "name": "chief-of-staff",
    "path": "skills/.retired/chief-of-staff",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -919,6 +996,7 @@
   {
    "name": "claude-handoff",
    "path": "skills/claude-handoff",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -930,6 +1008,7 @@
   {
    "name": "loop-me",
    "path": "skills/loop-me",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -941,6 +1020,7 @@
   {
    "name": "setup-ts-deep-modules",
    "path": "skills/.retired/setup-ts-deep-modules",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -953,6 +1033,7 @@
   {
    "name": "writing-beats",
    "path": "skills/.retired/writing-beats",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -965,6 +1046,7 @@
   {
    "name": "writing-fragments",
    "path": "skills/.retired/writing-fragments",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -977,6 +1059,7 @@
   {
    "name": "writing-shape",
    "path": "skills/.retired/writing-shape",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -989,6 +1072,7 @@
   {
    "name": "writing-materials",
    "path": "skills/writing-materials",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -1000,6 +1084,7 @@
   {
    "name": "git-guardrails-claude-code",
    "path": "skills/git-guardrails-claude-code",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",
@@ -1011,6 +1096,7 @@
   {
    "name": "migrate-to-shoehorn",
    "path": "skills/.retired/migrate-to-shoehorn",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -1023,6 +1109,7 @@
   {
    "name": "scaffold-exercises",
    "path": "skills/.retired/scaffold-exercises",
+   "layer": "core",
    "status": "retired",
    "kind": "framework",
    "scope": "global",
@@ -1035,6 +1122,7 @@
   {
    "name": "setup-pre-commit",
    "path": "skills/setup-pre-commit",
+   "layer": "core",
    "kind": "framework",
    "scope": "global",
    "install": "auto",

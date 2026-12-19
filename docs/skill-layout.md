@@ -152,7 +152,24 @@ Claude Code 与 Qoder 两份 `plugin.json` 的 `name`／`version` 必须一致�
 - 人读面：给人看的那份（如自包含 HTML）。
 - 机读面：给 AI / 脚本读的那份（如 JSON 摘要层）。
 - **AI 只读机读层**：不 grep HTML、不正则解析页面、不从页面里抠数据。
-- 例：[`skills/board/SKILL.md`](../skills/board/SKILL.md) —— AI 读 `board.json`，人读 `index.html`。
+- 例：[`apps/skills/board/SKILL.md`](../apps/skills/board/SKILL.md) —— AI 读 `board.json`，人读 `index.html`。
+
+### 8.1 应用层资产（R5 标记，本轮留原位）
+
+两层目录（见设计正本 `docs/design/2026-12-19-folder-layout-and-skill-intake-spec.md` §一）：本体技能住 `skills/`（`layer=core`，58 件），应用层技能住 `apps/skills/`（`layer=app`，12 件：BOOK、elite-team-intake、dream、kai-persona-deep、kai-boom-idea-log、astryx-ui、ui-workbench-astryx、board、smith、dna-flywheel、set-auto-loop、cast-route）。除技能外，其余应用层资产本轮**留原位、不搬家**，统一标记为「应用层资产」：
+
+| 目录 | 是什么 |
+|---|---|
+| `roles/` | 角色指令、场景卡、记忆绑定与 `memory-bank-policy` 正本 |
+| `adapters/` | 宿主适配（OpenBot/Claude/Qoder 等投影与路径表） |
+| `board/` | 看板插件目录（`plugin.json`＋命令桩；技能本体在 `apps/skills/board/`） |
+| `console/` | 中控台分区源码（产物 `console/dist/kai-console.html`） |
+| `workbench/` | 工作台产物（`dist/index.html`，源在 `src/workbench-astryx/`） |
+| `ui/` | 页面注册表、令牌与外壳脚本（全站 UI 单一真源侧） |
+| `manual/` | 手册页（生成物，正文源在 `ui/artifacts/*.spec.json` 与 `manual/_legacy/`） |
+| `engine/` | 执行内核 `fleet` 与记忆控制台运行时 |
+
+后续批次可陆续把这些资产归入 `apps/`，不在 R5 范围；搬家时按 `apps/skills/` 同口径改登记与门禁扫描面。
 
 ## 9. 验证入口
 

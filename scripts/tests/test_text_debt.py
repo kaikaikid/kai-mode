@@ -40,7 +40,7 @@ def _write(path: str, text: str) -> None:
 def _make_repo(tmp_path) -> str:
     root = str(tmp_path)
     _write(os.path.join(root, "skills", ".retired", "paladin", "SKILL.md"), "# paladin\n正文\n")
-    _write(os.path.join(root, "core", "skills", "board", "SKILL.md"), "# board\n")
+    _write(os.path.join(root, "apps", "skills", "board", "SKILL.md"), "# board\n")
     _write(os.path.join(root, "docs", "adr", "0001-x.md"), "# ADR\n一\n二\n")
     _write(os.path.join(root, "README.md"), "# 根文档\n")
     _write(os.path.join(root, "jobs", "text-debt-monthly.json"), "{}\n")
@@ -68,9 +68,9 @@ def test_scope_covers_both_skill_layouts(tmp_path):
     root = _make_repo(tmp_path)
     paths = {e["path"] for e in td.collect(root)}
     assert "skills/.retired/paladin/SKILL.md" in paths
-    # 下面的 core/skills 是 _make_repo(tmp_path) 在临时仓里铺的旧布局夹具路径，
-    # 用来证明「迁移前的老布局也进盘点面」，不是本仓真实目录（本仓正本只住 skills/）。
-    assert "core/skills/board/SKILL.md" in paths
+    # 下面的 apps/skills 是 _make_repo(tmp_path) 在临时仓里铺的应用层布局夹具路径
+    # （*/skills/** 盘点面须覆盖 apps/skills/），与本体 skills/ 同口径进盘点面。
+    assert "apps/skills/board/SKILL.md" in paths
     assert "jobs/text-debt-monthly.json" in paths
 
 

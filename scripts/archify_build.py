@@ -5,6 +5,10 @@
 只复用其 collect(root, run_doctor=False) 返回的字典 D，保证页面图与页面文字同源。
 
 四层口径：场景 → 角色 → 工具 → 执行，记录层横向贯穿，装配不算一层。
+
+归口交接（R5）：本脚本是结构页图数据的继任归口（smith 技能已迁应用层
+`apps/skills/smith/`，不再是本链 owner；页面侧门禁归口在
+`scripts/doctorlib/checks_page.py`）。
 """
 
 from __future__ import annotations

@@ -81,22 +81,22 @@
 | scripts/tests/test_registry.py:333 | assert not os.path.lexists(os.path.join(face, "塔台"))  # canon:al | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
 | scripts/tests/test_registry.py:339 | os.makedirs(os.path.join(lib, "塔台"))  # canon:allow-retired | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
 | scripts/tests/test_registry.py:343 | assert os.path.isdir(os.path.join(lib, "塔台"))  # canon:allow-ret | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
-| skills/board/SKILL.md:28 | > 旧名 flight-info / 中文「航班信息」已退役，不再作为别名或入口；老文档里的比喻叫法只是历史记录。 <!-- c | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
-| skills/board/boarddata/collect.py:19 | DEFAULT_OWNER_INFER = {"to_ship": "tower"}   # 塔台 是历史写者名的接口字面（库与 | 豁免 | 未归类需人判 | <!-- canon:allow-retired -->
-| skills/board/boarddata/sources/tasks.py:11 | / 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /   （历史表头别名，读老任务表要用）  # canon:allow- | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
-| skills/board/boarddata/sources/tasks.py:39 | "note": ("塔台备注", "王牌备注", "备注", "说明", "note", "notes"),  # 前两个是历史 | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
-| skills/board/boarddata/sources/tower_state.py:8 | **历史件（原写者「塔台」已随 V1 删除）**：本源只为读老项目留下的遗留文件，现在恒返回 absent／skipped。   | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
-| skills/board/scripts/install_auto.py:50 | STUB_SIGN = ("kai-mode 板工坊", "skills/看板", ".design/看板",  # 历史残 s | 豁免 | 未归类需人判 | <!-- canon:allow-retired -->
-| skills/board/tests/test_boarddata.py:109 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
-| skills/board/tests/test_boarddata.py:129 | f.write("/ 序 / 票号 / 里程碑 / 一句话 / 王牌备注 /\n"  # 历史表头别名 fixture，读老表要 | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
-| skills/board/tests/test_boarddata.py:144 | f.write("/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要 | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
-| skills/board/tests/test_boarddata.py:896 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
-| skills/board/tests/test_boarddata.py:907 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
+| apps/skills/board/SKILL.md:28 | > 旧名 flight-info / 中文「航班信息」已退役，不再作为别名或入口；老文档里的比喻叫法只是历史记录。 <!-- c | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
+| apps/skills/board/boarddata/collect.py:19 | DEFAULT_OWNER_INFER = {"to_ship": "tower"}   # 塔台 是历史写者名的接口字面（库与 | 豁免 | 未归类需人判 | <!-- canon:allow-retired -->
+| apps/skills/board/boarddata/sources/tasks.py:11 | / 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /   （历史表头别名，读老任务表要用）  # canon:allow- | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
+| apps/skills/board/boarddata/sources/tasks.py:39 | "note": ("塔台备注", "王牌备注", "备注", "说明", "note", "notes"),  # 前两个是历史 | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
+| apps/skills/board/boarddata/sources/tower_state.py:8 | **历史件（原写者「塔台」已随 V1 删除）**：本源只为读老项目留下的遗留文件，现在恒返回 absent／skipped。   | 豁免 | 读老数据别名：历史表头/遗留文件读取口径 | <!-- canon:allow-retired -->
+| apps/skills/board/scripts/install_auto.py:50 | STUB_SIGN = ("kai-mode 板工坊", "skills/看板", ".design/看板",  # 历史残 s | 豁免 | 未归类需人判 | <!-- canon:allow-retired -->
+| apps/skills/board/tests/test_boarddata.py:109 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
+| apps/skills/board/tests/test_boarddata.py:129 | f.write("/ 序 / 票号 / 里程碑 / 一句话 / 王牌备注 /\n"  # 历史表头别名 fixture，读老表要 | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
+| apps/skills/board/tests/test_boarddata.py:144 | f.write("/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要 | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
+| apps/skills/board/tests/test_boarddata.py:896 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
+| apps/skills/board/tests/test_boarddata.py:907 | "/ 序 / 票号 / 里程碑 / 一句话 / 塔台备注 /\n"  # 历史表头别名 fixture，读老表要认  # can | 豁免 | 测试夹具：故意保留退役串验门禁/解析 | <!-- canon:allow-retired -->
 | skills/gold/SKILL.md:25 | alias: 舰桥  # canon:allow-retired | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/harness-audit/scripts/inventory.py:28 | # 只做「历史残留探测」：老装机面里可能还留着旧技能目录「航班信息」，读到就标 legacy。  # canon:allow-r | 豁免 | 审计脚本识别标记本体的自引用 | <!-- canon:allow-retired -->
 | skills/harness-audit/scripts/inventory.py:29 | # 这不是现行口径（现行正名 board / 看板），是反查历史件用的字符串常量。  # canon:allow-retired | 豁免 | 审计脚本识别标记本体的自引用 | <!-- canon:allow-retired -->
 | skills/harness-audit/scripts/inventory.py:30 | LEGACY = {"航班信息", "set-航班信息"}  # canon:allow-retired | 豁免 | 审计脚本识别标记本体的自引用 | <!-- canon:allow-retired -->
-| skills/kai-persona-deep/SKILL.md:56 | **v8 变更**：v7 的 roles/persona/<role_id>.json depth 块与 roles/canon | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
+| apps/skills/kai-persona-deep/SKILL.md:56 | **v8 变更**：v7 的 roles/persona/<role_id>.json depth 块与 roles/canon | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/make-agent/references/playbook-role.md:31 | / role_type / top_router / project_lead / specialist / 队长是 proje | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/make-agent/references/playbook-scene.md:47 | 3. absorbs 只收旧职业模板，不许借它复活职业层。 <!-- canon:allow-retired --> | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->
 | skills/set-kai-mode/SKILL.md:44 | 旧体系（V1：地勤、塔台、机长、副机长、二副、王牌、日表、车道、60 分钟唤醒定时器）已整体下线。 <!-- canon:all | 豁免 | 别名/变更记录留痕：活引用处带标记登记 | <!-- canon:allow-retired -->

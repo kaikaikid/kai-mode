@@ -5,7 +5,7 @@
 槽位由两处造出来，都按 ``<prefix>-<pid>[-<token>]`` 命名：
 
 - 仓根 ``conftest.py`` → ``pytest-*``（pytest 的 TEMP/TMP 与 --basetemp 都钉在这里）
-- ``skills/board/tests/_tmpdir.py`` → ``board-tests-*``
+- ``apps/skills/board/tests/_tmpdir.py`` → ``board-tests-*``
 
 正常路径下进程退出就自清（conftest 与 _tmpdir 都带 24 小时陈旧槽位清扫）；进程被杀、
 句柄占用、磁盘写满时 ``rmtree`` 会静默失败，残留槽位会越堆越多（2026-12-12 实测堆到

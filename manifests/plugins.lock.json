@@ -16,7 +16,7 @@
   "plugins": {
     "board": {
       "version": "1.4.0",
-      "digest": "7f04f0d3b0138438b23f8dec12b14b4dd0e0ec03b7537743e507bfe24785d4d8",
+      "digest": "37d4b43a8a10fb0114f5311b0a53c594df4336f153464dade130269a68f71fbc",
       "skills": {
         "board": "1.8.0"
       },
@@ -96,7 +96,7 @@
     },
     "engine": {
       "version": "0.8.0",
-      "digest": "f9d174a6e3687b29d9b87933c6a56a9761a3186290d4387f84d4536154eddde4",
+      "digest": "a537e1985b091f0b2556e14d9f09dd40ccee0081f2ab57db0c56d84cbf2470bc",
       "skills": {
         "cast-route": "0.1.0",
         "diagram-design": "2.6.0",
@@ -111,7 +111,7 @@
     },
     "intake": {
       "version": "1.0.1",
-      "digest": "0ae13cfec93264a0c4483db5941520c21eb8e2aae2794f5c10c4aca914a81693",
+      "digest": "75f03b87ae43870af365f95a9f2ae74746be0323b20d39fcc9a98fcdde046856",
       "skills": {
         "kai-boom-idea-log": "0.1.4"
       },

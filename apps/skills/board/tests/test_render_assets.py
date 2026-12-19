@@ -132,7 +132,7 @@ class TestOutputContract(unittest.TestCase):
         board 是独立插件（随插件分发，运行时没有仓根 ui/），产物又必须自包含，
         所以只能在插件内带一份派生副本；用这条断言把「副本 = 正本」钉住。
         """
-        # SKILL_ROOT = 仓根/skills/board → 上三级到仓根
+        # SKILL_ROOT = 仓根/apps/skills/board → 上三级到仓根
         repo_root = os.path.normpath(os.path.join(SKILL_ROOT, "..", "..", ".."))
         src = os.path.join(repo_root, "ui", "tokens.css")
         if not os.path.isfile(src):

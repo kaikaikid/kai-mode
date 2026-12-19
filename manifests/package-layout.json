@@ -50,6 +50,7 @@
     "workbench/",
     "src/",
     "skills/",
+    "apps/",
     "projects/",
     "exceptions/",
     "THIRD-PARTY-NOTICES.md",

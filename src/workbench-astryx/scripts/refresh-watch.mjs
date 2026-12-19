@@ -27,7 +27,7 @@ const WATCH_FILES = [
   'ui/pages.json',
   'manifests/install-profiles.json',
   'manifests/capability-registry.json',
-  'skills/cast-route/references/members.json',
+  'apps/skills/cast-route/references/members.json',
   'skills/gold/playbooks/feature.md',
   'skills/gold/playbooks/design.md',
   'skills/gold/playbooks/ops.md',

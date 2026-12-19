@@ -95,8 +95,15 @@ def scene_meta(scene: str) -> dict[str, str]:
 
 def _library_via_magpie_sync() -> Path | None:
     """沿用本仓既有的一条发现链（magpie-sync.find_library），不另立硬路径。"""
-    script = SKILL_DIR.parents[1] / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py"
-    if not script.is_file():
+    # 布局两态：装机库内 SKILL_DIR 在 <库>/skills/<名>（parents[1]＝库根）；
+    # 仓内正本 R5 起在 apps/skills/<名>（parents[2]＝仓根）。两处都试、先命中先用。
+    script = None
+    for base in SKILL_DIR.parents:
+        cand = base / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py"
+        if cand.is_file():
+            script = cand
+            break
+    if script is None:
         return None
     try:
         spec = importlib.util.spec_from_file_location("_kai_magpie_sync", script)
