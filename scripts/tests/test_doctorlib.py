@@ -74,6 +74,7 @@ EXPECTED_IDS = [
     "handoff-slots",
     "board-reconcile",
     "trails-integrity",
+    "coordination-ledger",
     "git-hooks",
     "sync-alignment",
     "governance-registry",

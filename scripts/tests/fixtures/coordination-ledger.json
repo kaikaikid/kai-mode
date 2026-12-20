@@ -1,0 +1,70 @@
+{
+  "schema": "coordination-ledger/1",
+  "entries": [
+    {
+      "id": "CTR-0001",
+      "title": "fixture: fleet claim 前置校验示例条目",
+      "region_id": "kai-mode",
+      "touchset": [
+        "engine/coding/cli.py"
+      ],
+      "owner": "kai-team",
+      "ticket": "#169",
+      "status": "frozen",
+      "ac_hash": "238401d9d4456f41",
+      "created_at": "2026-12-19T10:00:00",
+      "updated_at": "2026-12-19T10:00:00",
+      "checksum": "99aa00e14633301d"
+    },
+    {
+      "id": "CTR-0002",
+      "title": "fixture: doctor 账本结构检查示例条目",
+      "region_id": "kai-mode",
+      "touchset": [
+        "scripts/doctorlib/checks_coordination.py"
+      ],
+      "owner": "kai-team",
+      "ticket": "#169",
+      "status": "claimed",
+      "ac_hash": "7016d80ab7680d36",
+      "claimed_by": "exec-lead",
+      "created_at": "2026-12-19T10:00:00",
+      "updated_at": "2026-12-19T10:05:00",
+      "checksum": "bd0e7e1d9f4a4a91"
+    },
+    {
+      "id": "CTR-0003",
+      "title": "fixture: 已收口终态条目（closed）",
+      "region_id": "kai-mode",
+      "touchset": [
+        "docs/guide.md"
+      ],
+      "owner": "kai-team",
+      "ticket": "#169",
+      "status": "closed",
+      "ac_hash": "4394552edd71879c",
+      "claimed_by": "exec-lead",
+      "close_reason": "fixture: 正常收口留痕",
+      "created_at": "2026-12-19T10:00:00",
+      "updated_at": "2026-12-19T10:20:00",
+      "checksum": "5994aecb147b1faa"
+    },
+    {
+      "id": "CTR-0004",
+      "title": "fixture: 超期终态条目（expired）",
+      "region_id": "kai-mode",
+      "touchset": [
+        "scripts/legacy.py"
+      ],
+      "owner": "kai-team",
+      "ticket": "#169",
+      "status": "expired",
+      "ac_hash": "e584c00de2f6dd58",
+      "claimed_by": "exec-lead",
+      "expire_reason": "fixture: 超期未更新，人工过期留痕",
+      "created_at": "2026-12-01T10:00:00",
+      "updated_at": "2026-12-10T10:00:00",
+      "checksum": "fe5cff34f8694c0f"
+    }
+  ]
+}
