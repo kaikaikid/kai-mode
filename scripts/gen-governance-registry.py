@@ -25,7 +25,11 @@ def sha(path: str) -> str | None:
     if not os.path.isfile(path):
         return None
     with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()[:12]
+        data = f.read()
+    # 行尾归一（同 align-03 投影指纹口径）：CRLF/CR 与 LF 是同一内容，
+    # 不归一则生成物摘要随 checkout 行尾变，主树与干净树之间永远震荡一轮。
+    data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()[:12]
 
 
 def _scalar(raw: str):
