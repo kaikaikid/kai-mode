@@ -55,6 +55,8 @@ SPLIT_RE = re.compile(r"[（）()·\s]")
 HISTORY_HINT = re.compile(r"退役|下线|历史|已清退|前任")
 AMBIGUOUS_RE = re.compile(r"退役|下线")
 OLD_TITLES = ("参谋长",)
+# 2026-12-20 v5 改名：参谋是现行职务词，不得进入 OLD_TITLES（只退役参谋长）。
+CURRENT_TITLES = ("参谋",)
 COUNT_RE = re.compile(
     r"(?<![0-9A-Za-z])([0-9]+|[一二两三四五六七八九十]{1,3})\s*(?:名|个)?\s*(?:席|常驻)"
 )
@@ -241,6 +243,7 @@ def check_coverage(root, entries):
 
 
 def audit(root, registry):
+    assert not (set(CURRENT_TITLES) & set(OLD_TITLES)), "现行职务词与退役头衔不可交叠"
     entries = registry_entries(registry)
     retired, known_ids = load_registry(registry)
     actives = [e for e in entries if e.get("status") == "active"]

@@ -136,3 +136,12 @@ def test_old_title_marked_passes(tmp_path):
     root, reg = _repo(tmp_path, files={
         "permission-matrix.md": "在岗甲 active1。旧称参谋长（历史） <!-- canon:allow-retired -->\n"})
     assert _load().audit(str(root), str(reg))["ok"]
+
+
+def test_current_title_counselor_passes(tmp_path):
+    """v5 改名后参谋是现行词：fixture 里参谋现行表述不报 old-title，参谋长仍报（见 test_old_title_fails）。"""
+    root, reg = _repo(tmp_path, files={
+        "permission-matrix.md": "在岗甲 active1。参谋现行负责方案核对。\n"})
+    report = _load().audit(str(root), str(reg))
+    assert report["ok"]
+    assert not any(v["kind"] == "old-title" for v in report["violations"])

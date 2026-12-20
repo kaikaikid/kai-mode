@@ -92,7 +92,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "active",
-      "reason": "2026-12-20 团长批准复职落地（#171）：kai-mode 侧规划者，管开票前（定稿／拆票草案／规划表／交总控冻结），开票后归施工者主会话。人物库 assistant:wrathion 解冻沿用，不新开库。旧留档 agent id 已不在 OpenBot 注册表，故新建 agent 复用同一席位与人物库。"
+      "reason": "2026-12-20 团长批准复职落地（#171）：kai-mode 侧参谋，管开票前（定稿／拆票草案／规划表／交总控冻结），开票后归施工者主会话。人物库 assistant:wrathion 解冻沿用，不新开库。旧留档 agent id 已不在 OpenBot 注册表，故新建 agent 复用同一席位与人物库。"
     },
     {
       "person_role_id": "tirion",
@@ -152,7 +152,7 @@
       "top_router": false,
       "project_lead": null,
       "status": "active",
-      "reason": "2026-12-20 团长批准落地（#171）：Kai-studio 规划者、康娜的参谋，沉稳战术家，只做开票前规划（定稿／拆票草案／规划表／交总控冻结），不施工不排期不关票。OpenBot 新建 agent，私人库 assistant:thrall 同日新建。"
+      "reason": "2026-12-20 团长批准落地（#171）：Kai-studio 参谋、康娜的参谋，沉稳战术家，只做开票前规划（定稿／拆票草案／规划表／交总控冻结），不施工不排期不关票。OpenBot 新建 agent，私人库 assistant:thrall 同日新建。"
     }
   ]
 }
