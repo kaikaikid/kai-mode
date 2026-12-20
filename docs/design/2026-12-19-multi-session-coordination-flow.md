@@ -289,3 +289,11 @@ flowchart TB
 | V6 | fleet 前置校验跨仓不可行：别的项目仓不装 kai-mode 的 fleet 时，claim 前置校验无处落 | 中 | 前置校验只在装了 fleet 的仓生效（脚本探测本仓有 fleet 集成才启用），未装的仓只靠账本登记＋doctor 周检兜底；不强推全仓改造 |
 
 结论：无结构性漏洞，V1–V6 均为可补的工程缺口，处置全部并进既有票（#164 账本脚本、#161 route-integrity 扩项），不需要推翻方案。ADR-0076 钉死本流程与物理锁口径后即可开工。
+
+## 双会话试跑记录（2026-12-20，#168／CTR-0009）
+
+真实小任务正向走完一轮：`register`（CTR-0009，touch=本流程稿＋ADR-0076）→`freeze`（ac_hash=1a991773c1da849d）→`claim`（by=reinhardt）→施工（ADR-0076 转 accepted、本节回写）→`close`（reason 留痕）。全程只认落盘件（账本＋票面文件），不靠聊天记忆。
+
+- **冲突拦截触发（正例）**：登记时与历史条目 CTR-0001（touch=`docs/design`，#156 时代遗留、状态仍 registered）触碰面重叠，被脚本拒绝；确认无碍后加 `--allow-overlap` 留痕登记。探针条目同样被拒。
+- **暴露的真问题**：CTR-0001～0004、CTR-0008 五条历史条目停在 registered 未收口（票早已发货），且 `close`/`expire` 只作用于 claimed/closing，registered 僵尸条目会长期挡新登记。处置建议：给脚本加 registered 超期回收（或登记时自动提示清理清单），本票只记录不扩围。
+- **结论**：状态流、冻结哈希、认领、收口四件事均可机检走通；重叠拦截在登记口生效。试跑通过，#168 关票，ADR-0076 转 accepted。

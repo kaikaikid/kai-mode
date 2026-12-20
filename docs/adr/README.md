@@ -3,7 +3,7 @@
 > 本文件由 `python scripts/gen-adr-index.py` 生成，**不要手改**——单一真相是各 ADR 正文，
 > 索引只是派生视图。改完 ADR 的 Status 或新增 ADR 后跑一次生成器，`--check` 不一致即 rc=1。
 
-共 77 份 ｜ accepted 58 ｜ proposed 7 ｜ retired 12
+共 77 份 ｜ accepted 59 ｜ proposed 6 ｜ retired 12
 
 | 编号 | 标题 | 状态 | 文件 |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@
 | 0073 | 0073 收编件进中央库：撤上游原版，只注册本仓版 | accepted | [0073-forked-skills-into-central-library.md](0073-forked-skills-into-central-library.md) |
 | 0074 | 0074 grill-with-docs 改造收编：手动入口件，取代 ADR-0068 的不引入例外 | proposed | [0074-grill-with-docs-manual-entry-fork.md](0074-grill-with-docs-manual-entry-fork.md) |
 | 0075 | 0075 单人方法库布局：单入口 gold 路由＋playbooks＋平铺技能，删四域壳 | accepted | [0075-single-entry-router-playbooks-layout.md](0075-single-entry-router-playbooks-layout.md) |
-| 0076 | 0076 多会话协调：薄总控账本＋脚本物理锁，规划组长分项目 | proposed | [0076-multi-session-ledger-and-physical-locks.md](0076-multi-session-ledger-and-physical-locks.md) |
+| 0076 | 0076 多会话协调：薄总控账本＋脚本物理锁，规划组长分项目 | accepted | [0076-multi-session-ledger-and-physical-locks.md](0076-multi-session-ledger-and-physical-locks.md) |
 | 0077 | 0077 set-kai-mode 拆分：中央安装归 home、子仓接入归本体，指令审计并入 harness-audit | accepted | [0077-set-kai-mode-split-home-and-project.md](0077-set-kai-mode-split-home-and-project.md) |
