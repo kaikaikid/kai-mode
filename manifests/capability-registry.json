@@ -2558,6 +2558,22 @@
    ]
   },
   {
+   "id": "script.kai-team-align-check",
+   "kind": "script",
+   "path": "scripts/kai-team-align-check.py",
+   "job": "Kai-team align check: stale retired names, unknown agent ids and roster-vs-registry drift in Shared/kai-team live docs.",
+   "domain": "governance",
+   "layer": "core",
+   "scene": [],
+   "load": "on-demand",
+   "owns": [
+    "Shared 活文档退役名与 roster 对账"
+   ],
+   "not_owns": [
+    "不自动改文档（只报告）"
+   ]
+  },
+  {
    "id": "script.new-skill",
    "kind": "script",
    "path": "scripts/new-skill.py",

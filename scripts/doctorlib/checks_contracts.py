@@ -48,6 +48,36 @@ def chk_naming(root, ms):
         for v in bad[:6]) + tail
 
 
+def chk_kai_team_align(root, ms):
+    """kai-team 活文档单一源对齐：退役名／未知 agent id／roster 与 registry 一致。
+
+    扫描面在仓外（~/OpenBot/Shared/kai-team），本机未装 OpenBot 或未设
+    KAI_TEAM_ROOT 时跳过，不判红（跨机可移植）。
+    """
+    script = os.path.join(root, "scripts", "kai-team-align-check.py")
+    if not os.path.isfile(script):
+        return "skip", "没有 scripts/kai-team-align-check.py（旧仓不适用）"
+    shared = os.environ.get("KAI_TEAM_ROOT") or os.path.join(
+        os.path.expanduser("~"), "OpenBot", "Shared", "kai-team")
+    if not os.path.isdir(shared):
+        return "skip", f"本机未找到 Shared/kai-team（{shared}），跳过"
+    p = subprocess.run([sys.executable, script, "--root", shared, "--json"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        data = json.loads(p.stdout)
+    except ValueError:
+        return "fail", f"kai-team-align-check 输出不是 JSON：{(p.stderr or p.stdout or '').strip()[:160]}"
+    if data.get("ok"):
+        return "ok", (f"Shared 活文档对齐通过：扫描 {data.get('scanned')} 件、"
+                      f"allowlist {len(data.get('allowlisted') or [])} 件历史豁免、"
+                      "roster 与 registry 一致")
+    bad = data.get("violations") or []
+    tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
+    return "fail", "；".join(
+        f"{v.get('kind')} {v.get('file')}:{v.get('line')} {v.get('term') or v.get('match')}"
+        for v in bad[:6]) + tail
+
+
 def chk_zero_copy(root, ms):
     """53 零拷贝门禁：agent  face 上的库技能必须是 junction；本地独有名册齐全。"""
     script = os.path.join(root, "scripts", "openbot-zero-copy.py")
