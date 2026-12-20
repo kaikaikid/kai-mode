@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, NoReturn
 
-from . import TASK_SCHEMA_VERSION, auto, command, dirty, events, scheduler, state as st, worktree
+from . import TASK_SCHEMA_VERSION, auto, command, coordination_gate, dirty, events, scheduler, state as st, worktree
 from .shipping import _close_issue as _close_ship_issue
 from .shipping import apply_plan as _apply_ship_plan
 from .shipping import plan_ship as _plan_ship_effect
@@ -476,6 +476,9 @@ def cmd_plan(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> None
                 # #C 返工：任务卡双栏——ac（可机检）之外另带 expected_output
                 # （交付物形状／位置／证据形态）；缺省 ""＝旧任务行为不变。
                 "expected_output": t.get("expected_output", ""),
+                # #169/ADR-0076：可选 coordination_id（账本条目号，如 CTR-0001）；
+                # 缺省 ""＝旧任务行为不变（旧任务不回填），claim 时按账本门未带分支处理。
+                "coordination_id": str(t.get("coordination_id") or ""),
                 "ui": bool(t.get("ui", False)),
                 "status": "pending",
                 "attempts": 0,
@@ -588,6 +591,11 @@ def cmd_claim(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
             if sess.get("status") == "timeout":
                 _save(s)
                 _err(f"task {t['id']} session timed out; task failed (needs a human)")
+            # #169 幂等重放也过账本门：条目仍须 frozen/claimed 且校验和未变（未被 release/手改），
+            # 否则拒绝重放，不能凭已 running 绕过账本状态。
+            gate_err = coordination_gate.claim_gate_error(t)
+            if gate_err:
+                _err(gate_err)
             print(json.dumps(_claim_card(s, t, sess), ensure_ascii=False, indent=2))
             return
 
@@ -602,6 +610,13 @@ def cmd_claim(args: argparse.Namespace, ctx: "command.Ctx | None" = None) -> Non
         for other, others in scheduler.other_runs_touchsets(s, root):
             if scheduler.touchsets_overlap(touchset, others):
                 _err(f"touchset overlaps an in-flight task in run {other}")
+        # #169/ADR-0076 D3：账本门——带 coordination_id 须条目在位(frozen/claimed)、校验和对、
+        # 任务 touchset 落在该条目登记面内、且不与其他进行中条目重叠；未带则与账本
+        # frozen/claimed/closing 条目触碰面重叠（scheduler 同口径 glob 匹配＋生成物豁免）即拒。
+        # 账本不存在跳过（V6）。
+        gate_err = coordination_gate.claim_gate_error(t)
+        if gate_err:
+            _err(gate_err)
         ok, why = scheduler.can_spawn(s, t, root)
         if not ok:
             _err(f"cannot claim: {why}")

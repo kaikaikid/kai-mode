@@ -114,6 +114,9 @@ from .checks_ui import (
     chk_diagram_contrast,
 )
 
+from .checks_coordination import (
+    chk_coordination_ledger,
+)
 from .checks_artifact import (
     chk_fact_sync,
 )
@@ -164,6 +167,7 @@ CHECKS = (
     ("handoff-slots", "交接文档分类（槽位/命名/归位）", chk_handoff),
     ("board-reconcile", "看板票卡对账（GitHub issue 与本地卡一致；gh 不可达 skip）", chk_board_reconcile),
     ("trails-integrity", "trails 账本结构（列数/日期/符号/`x` 签核）", chk_trails),
+    ("coordination-ledger", "协调账本结构（schema/校验和/frozen ac_hash/进行中重叠留痕；真实账本缺失 skip）", chk_coordination_ledger),
     ("git-hooks", "已安装钩子与 scripts/hooks 源一致", chk_git_hooks),
     ("sync-alignment", "提交对齐状态（真源哈希＋下游回执）", chk_sync_alignment),
     ("governance-registry", "G1/G6 Registry 生成物一致（禁手改）", chk_governance_registry),
