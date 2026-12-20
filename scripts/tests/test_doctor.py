@@ -1212,3 +1212,53 @@ def test_pointer_runtime_classifier_deletion_test(tmp_path):
     _rc, data = run_doctor(root)
     assert status_of(data, "pointer-targets") == "fail"
     assert "state/jobs/scheduler-mode.json" in detail_of(data, "pointer-targets")
+
+
+def _board_reconcile_root(tmp_path, reconcile_out):
+    """造只够 chk_board_reconcile 跑的假根：handoff-board.py 用桩模块冒充，
+    对账输出由参数定，不然要真 gh 和真卡才测得了零卡跳过口径。"""
+    root = tmp_path / "repo"
+    script_dir = root / "skills" / "handoff" / "scripts"
+    script_dir.mkdir(parents=True)
+    (root / "handoff" / "60-board").mkdir(parents=True)
+    stub = (
+        "OUT = %r\n"
+        "def _sync_repo(root):\n"
+        "    return 'x/y'\n"
+        "def cmd_reconcile(a):\n"
+        "    return OUT\n"
+    ) % reconcile_out
+    (script_dir / "handoff-board.py").write_text(stub, encoding="utf-8")
+    return str(root)
+
+
+def test_board_reconcile_skips_zero_local_cards(tmp_path):
+    """干净 checkout：卡片是 gitignore 本机件、本地零卡时整仓 issue 不算缺卡，skip 不判红。"""
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from doctorlib.checks_handoff import chk_board_reconcile
+
+    out = (
+        "对账 repo=x/y：本地卡片 0 张（含归档），GitHub issue 174 张\n"
+        "issue 有卡无：174 张（open 3 / closed 171）\n"
+        "卡有 issue 无：0 张\n"
+        "状态不一致：0 张\n"
+        "未开票的本地卡（ticket=-，open/claimed）：0 张"
+    )
+    status, detail = chk_board_reconcile(_board_reconcile_root(tmp_path, out), None)
+    assert status == "skip" and "本地看板零卡" in detail
+
+
+def test_board_reconcile_fails_when_cards_exist_but_incomplete(tmp_path):
+    """本地有卡时照常判红：零卡跳过不能把真缺卡也放过去。"""
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from doctorlib.checks_handoff import chk_board_reconcile
+
+    out = (
+        "对账 repo=x/y：本地卡片 5 张（含归档），GitHub issue 6 张\n"
+        "issue 有卡无：1 张（open 1 / closed 0）\n"
+        "卡有 issue 无：0 张\n"
+        "状态不一致：0 张\n"
+        "未开票的本地卡（ticket=-，open/claimed）：0 张"
+    )
+    status, detail = chk_board_reconcile(_board_reconcile_root(tmp_path, out), None)
+    assert status == "fail" and "issue有卡无 1 张" in detail

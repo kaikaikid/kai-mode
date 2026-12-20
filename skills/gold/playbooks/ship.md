@@ -8,7 +8,7 @@
 2. **发货**：只有速推路径自动发货；开团停在验收门，手动挡走 `fleet gate <run> g2 approve`。push 目标按项目自身配置（本仓不代记项目名与分支）；速推内自动推工作分支，非工作分支、tag、release 属红线。终点：远端回读与本地 HEAD 一致，该关的票已关（带 `#N` 的票自动关）。
 3. **知识对齐（硬门）**：发货之后、回报之前同类全文再搜旧名；改一处判断同类还剩几处；命令与路径先跑通再写进文档；对齐靠删旧与改准，不靠追加解释。只报范围外的错记提请单，不顺手扩范围。
 4. **全面同步**：按 `skills/kai-mode-sync/SKILL.md` 固定顺序跑完六面同点对齐并留回执。
-5. **装机与升级**：新仓初始化按 `skills/set-kai-mode/SKILL.md`；框架升级按 `skills/upgrade-kai-mode/SKILL.md`。
+5. **装机与升级**：子仓接入 kai-mode 管理按 `skills/set-kai-mode/SKILL.md`；框架装到宿主按 `skills/set-kai-mode-home/SKILL.md`；框架升级按 `skills/upgrade-kai-mode/SKILL.md`。
 
 ## 回报
 
