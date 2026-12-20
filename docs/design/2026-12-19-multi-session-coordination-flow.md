@@ -296,4 +296,5 @@ flowchart TB
 
 - **冲突拦截触发（正例）**：登记时与历史条目 CTR-0001（touch=`docs/design`，#156 时代遗留、状态仍 registered）触碰面重叠，被脚本拒绝；确认无碍后加 `--allow-overlap` 留痕登记。探针条目同样被拒。
 - **暴露的真问题**：CTR-0001～0004、CTR-0008 五条历史条目停在 registered 未收口（票早已发货），且 `close`/`expire` 只作用于 claimed/closing，registered 僵尸条目会长期挡新登记。处置建议：给脚本加 registered 超期回收（或登记时自动提示清理清单），本票只记录不扩围。
+- **2026-12-20 守卫落地**：`expire` 纳入 registered/drafting（仍须超 `EXPIRE_DAYS` 未更新且 `--reason` 留痕，不给 id 时同样扫描）；`check` 默认离线对 ACTIVE 超期条目报「已 N 天未更新＋状态＋票号」只提示不判红，镜像票对账走显式 `check --reconcile`（`gh` 查票，已关条目还活着判红，无 gh/无网 skip 不红，默认 check 不依赖网络）；doctor `coordination-ledger` 项同步同一离线提示口径进详情。frozen 不纳入 expire（回收走 `release`）。
 - **结论**：状态流、冻结哈希、认领、收口四件事均可机检走通；重叠拦截在登记口生效。试跑通过，#168 关票，ADR-0076 转 accepted。

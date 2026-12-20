@@ -1,8 +1,11 @@
 """scripts/coordination.py 状态机补全（#169 第 3 件）：close 与 expire。
 
 - close：claimed/closing → 终态 closed，--reason 留痕；终态拒绝重复 close。
-- expire：超过 EXPIRE_DAYS 未更新的 claimed/closing → 终态 expired，--reason 留痕；
-  未超期或非 claimed/closing 拒绝；显式命令，不自动释放。
+- expire：超过 EXPIRE_DAYS 未更新的 registered/drafting/claimed/closing → 终态 expired，
+  --reason 留痕；未超期或非可过期状态（frozen/终态）拒绝；显式命令，不自动释放。
+  registered/drafting 纳入可过期（2026-12-20 对账守卫，防镜像票已关的僵尸条目）。
+- check：离线对 ACTIVE 超期条目只提示；--reconcile 显式走 gh 对镜像票，
+  票已关条目还活着判红，无 gh/无网 skip 不红。
 - 两命令都走 stamp 重算 checksum，账本保持自洽（check 返回 0）。
 - 终态 closed/expired/released 不进 ACTIVE，不参与触碰面重叠检查。
 """
@@ -160,11 +163,14 @@ def test_expire_rejects_not_overdue_and_wrong_status(tmp_path):
     r = run(ledger, "expire", "CTR-0001", "--reason", "太早", expect=2)
     assert "拒绝过期" in r.stdout and "未超期" in r.stdout
     for eid, state in (("CTR-0002", "frozen"), ("CTR-0003", "closed"),
-                       ("CTR-0004", "expired"), ("CTR-0005", "registered")):
+                       ("CTR-0004", "expired")):
         r = run(ledger, "expire", eid, "--reason", "非在途", expect=2)
-        assert "拒绝过期" in r.stdout and "claimed/closing" in r.stdout
+        assert "拒绝过期" in r.stdout and "registered/drafting/claimed/closing" in r.stdout
         assert entry_of(ledger, eid)["status"] == state
         assert entry_of(ledger, eid)["checksum"] == _checksum(entry_of(ledger, eid))
+    # registered 超期现在可 expire（对账守卫新增口径）
+    run(ledger, "expire", "CTR-0005", "--reason", "僵尸条目回收")
+    assert entry_of(ledger, "CTR-0005")["status"] == "expired"
 
 
 def test_expire_without_id_rejects_when_nothing_overdue(tmp_path):
@@ -235,20 +241,24 @@ def test_close_and_expire_reject_empty_reason(tmp_path):
 
 
 def test_expire_scan_only_touches_inflight_states(tmp_path):
-    """存活变异之一：批量 expire 只扫 claimed/closing，超期的终态/非在途态不动。"""
+    """存活变异之一：批量 expire 只扫可过期四态，超期 frozen/终态不动。"""
     ledger = write_ledger(tmp_path / "ledger.json", [
         _seed_entry("CTR-0001", "registered", updated_at=_days_ago(30)),
         _seed_entry("CTR-0002", "frozen", touchset=("docs/a.md",), updated_at=_days_ago(30)),
         _seed_entry("CTR-0003", "closed", touchset=("docs/b.md",), updated_at=_days_ago(30)),
         _seed_entry("CTR-0004", "released", touchset=("docs/c.md",), updated_at=_days_ago(30)),
         _seed_entry("CTR-0005", "expired", touchset=("docs/d.md",), updated_at=_days_ago(30)),
+        _seed_entry("CTR-0006", "drafting", touchset=("docs/e.md",), updated_at=_days_ago(30)),
     ])
-    r = run(ledger, "expire", "--reason", "批量", expect=2)
-    assert "拒绝过期" in r.stdout
+    r = run(ledger, "expire", "--reason", "批量")
+    assert "CTR-0001" in r.stdout and "CTR-0006" in r.stdout
     assert [entry_of(ledger, eid)["status"] for eid in
-            ("CTR-0001", "CTR-0002", "CTR-0003", "CTR-0004", "CTR-0005")] == [
-        "registered", "frozen", "closed", "released", "expired"]
-    for eid in ("CTR-0001", "CTR-0002", "CTR-0003", "CTR-0004", "CTR-0005"):
+            ("CTR-0001", "CTR-0002", "CTR-0003", "CTR-0004", "CTR-0005", "CTR-0006")] == [
+        "expired", "frozen", "closed", "released", "expired", "expired"]
+    for eid in ("CTR-0001", "CTR-0006"):
+        e = entry_of(ledger, eid)
+        assert e["expire_reason"] == "批量"
+    for eid in ("CTR-0002", "CTR-0003", "CTR-0004", "CTR-0005"):
         e = entry_of(ledger, eid)
         assert e["checksum"] == _checksum(e)
         assert "expire_reason" not in e
@@ -297,3 +307,91 @@ def test_expire_requires_reason_even_when_overdue(tmp_path):
     e = entry_of(ledger, "CTR-0001")
     assert e["status"] == "expired" and e["expire_reason"] == "超期人工确认"
     assert e["checksum"] == _checksum(e)
+
+
+# ---------------------------------------------------------------------------
+# 对账守卫（2026-12-20）：registered/drafting 超期回收、check 离线提示、--reconcile
+
+def test_expire_registered_and_drafting_overdue_and_rejects_fresh(tmp_path):
+    ledger = write_ledger(tmp_path / "ledger.json", [
+        _seed_entry("CTR-0001", "registered", updated_at=_days_ago(10)),
+        _seed_entry("CTR-0002", "drafting", touchset=("docs/a.md",), updated_at=_days_ago(9)),
+        _seed_entry("CTR-0003", "registered", touchset=("docs/b.md",), updated_at=_days_ago(1)),
+    ])
+    for eid in ("CTR-0001", "CTR-0002"):
+        run(ledger, "expire", eid, "--reason", "镜像票已关僵尸回收")
+        assert entry_of(ledger, eid)["status"] == "expired"
+    r = run(ledger, "expire", "CTR-0003", "--reason", "太早", expect=2)
+    assert "拒绝过期" in r.stdout and "未超期" in r.stdout
+    assert entry_of(ledger, "CTR-0003")["status"] == "registered"
+    run(ledger, "check")
+
+
+def test_check_offline_hint_for_stale_active_with_ticket(tmp_path):
+    """默认 check（离线）：超期 ACTIVE 且有镜像票号只提示天数+状态+票号，不判红。"""
+    ledger = write_ledger(tmp_path / "ledger.json", [
+        _seed_entry("CTR-0001", "registered", updated_at=_days_ago(12)),
+    ])
+    # _seed_entry 默认 ticket=#169
+    r = run(ledger, "check")
+    assert "提示" in r.stdout and "CTR-0001" in r.stdout
+    assert "12 天未更新" in r.stdout and "registered" in r.stdout and "#169" in r.stdout
+    # 未超期不提示
+    ledger2 = write_ledger(tmp_path / "ledger2.json", [
+        _seed_entry("CTR-0001", "registered", updated_at=_days_ago(1)),
+    ])
+    r2 = run(ledger2, "check")
+    assert "天未更新" not in r2.stdout
+
+
+def _fake_gh(tmp_path: Path) -> Path:
+    """假 gh：issue view <num> --json state → #156 CLOSED、其余 OPEN。"""
+    script = tmp_path / "fake_gh.py"
+    script.write_text(
+        "import json, sys\n"
+        "num = sys.argv[sys.argv.index('view') + 1] if 'view' in sys.argv else ''\n"
+        "print(json.dumps({'state': 'CLOSED' if num == '156' else 'OPEN'}))\n",
+        encoding="utf-8")
+    return script
+
+
+def _gh_env(tmp_path: Path) -> str:
+    return f'"{PY}" "{_fake_gh(tmp_path)}"'
+
+
+def test_check_reconcile_closed_ticket_is_red_open_is_green(tmp_path, monkeypatch):
+    ledger = write_ledger(tmp_path / "ledger.json", [
+        _seed_entry("CTR-0001", "registered", updated_at=_days_ago(12)),
+    ])
+    entry = entry_of(ledger, "CTR-0001")
+    entry["ticket"] = "#156"
+    entry["checksum"] = _checksum(entry)
+    data = read_ledger(ledger)
+    data["entries"][0] = entry
+    ledger.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    monkeypatch.setenv("KAI_COORD_GH", _gh_env(tmp_path))
+    r = run(ledger, "check", "--reconcile", expect=1)
+    assert "FAIL" in r.stdout and "CTR-0001" in r.stdout
+    assert "#156" in r.stdout and "已关闭" in r.stdout
+    # 同一条改成 #157（OPEN）→ 不报红
+    entry = entry_of(ledger, "CTR-0001")
+    entry["ticket"] = "#157"
+    entry["checksum"] = _checksum(entry)
+    data = read_ledger(ledger)
+    data["entries"][0] = entry
+    ledger.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    r = run(ledger, "check", "--reconcile")
+    assert "对账通过" in r.stdout and "#157" in r.stdout and "账本 OK" in r.stdout
+
+
+def test_check_reconcile_without_gh_skips_not_red(tmp_path, monkeypatch):
+    """无 gh/无网：--reconcile 明确 skip 并说明，默认 check 同样不依赖网络、rc=0。"""
+    ledger = write_ledger(tmp_path / "ledger.json", [
+        _seed_entry("CTR-0001", "registered", updated_at=_days_ago(12)),
+    ])
+    monkeypatch.setenv("KAI_COORD_GH", str(tmp_path / "no-such-gh-binary"))
+    r = run(ledger, "check", "--reconcile")
+    assert "对账 skip" in r.stdout and "不判红" in r.stdout
+    assert "账本 OK" in r.stdout
+    r = run(ledger, "check")
+    assert "账本 OK" in r.stdout and "对账 skip" not in r.stdout
