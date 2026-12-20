@@ -72,6 +72,7 @@ from .checks_contracts import (
     chk_emoji_derivation,
     chk_canon,
     chk_naming,
+    chk_kai_team_align,
     chk_zero_copy,
     chk_adr_index,
 )
@@ -181,6 +182,7 @@ CHECKS = (
     ("command-surface", "技能声明的命令在自己工具面里", chk_command_surface),
     ("canon-dup", "判据一个家（退役词/平行正本）", chk_canon),
     ("naming-vocabulary", "命名审计（旧词／AI 称团长／宿主私有化）", chk_naming),
+    ("kai-team-align", "Shared 活文档单一源对齐（退役名/未知 agent id/roster 一致）", chk_kai_team_align),
     ("openbot-zero-copy", "技能面零实体拷贝（库技能全 junction）", chk_zero_copy),
     ("payload-budget", "安装面字节预算（分层反膨胀）", chk_payload_budget),
     ("fork-drift", "收编漂移（source.md 四件／收编清单／中央库只认本仓版）", chk_fork_drift),

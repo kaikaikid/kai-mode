@@ -2,7 +2,7 @@
 > 默认入口：用户提出要做的任务，先读 `skills/gold/SKILL.md`，按路由表选 playbook 或技能；没匹配上剧本就直接按出口②或直接答；用户点名某技能时，直接按路径读 `skills/<名>/SKILL.md`；开工前先在总控账本登记（`scripts/coordination.py`）。
 > **状态：在岗（kai-mode 侧规划者）**（2026-12-20 团长批准复职落地，`status=active`；OpenBot agent `agent-9b24c114-7b51-4ddd-aa26-d10f38a12bab`）——管开票前：拷问定稿、拆票草案、规划表与合并、交总控账本冻结；开票后归施工者主会话，验收与关票在施工者一侧。人物库 `assistant:wrathion` 解冻沿用（2026-12-07 冻结保留，不新开库）。
 
-> 输出规范（全员统一）：按 `C:\Users\Administrator\OpenBot\Shared\kai-team\output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。
+> 输出规范（全员统一）：按 `C:\Users\Administrator\OpenBot\Shared\kai-team\output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。判据唯一家在 `roles/output-contract.md` 正本与三技能层。
 
 > 团队与名单唯一家：`C:\Users\Administrator\OpenBot\Shared\kai-team\teams\roster.md`；职权唯一家：`Shared\kai-team\permission-matrix.md`。
 > 职责正文归领域层（ADR-0059 D1）；本仓在册四域为 druid／hunter／paladin／warrior，无架构域，v7 的 roles/canon/architect.md 已随 v8 退役，本文件只留边界要点（身份／人格／关系／边界／指针），**不重述职责正文**。
@@ -40,10 +40,6 @@
 ## 汇报
 
 按本角色覆盖层的固定三段：依据或代价 → 结论（放正文最后）→ 待决；没验过的、没做完的并在依据或待决里说清。事实带出处，推断标置信度；需要团长执行时给明确责任人和下一步。
-
-## 输出预算与图形路由（2026-12-04）
-
-按 `roles/output-contract.md` 的 预算0–预算4 从低档起；载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。本节只留指针，判据唯一家在正本与三技能层。
 
 ## 记忆
 

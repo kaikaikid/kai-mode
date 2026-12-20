@@ -79,8 +79,8 @@
       "default_entry": false,
       "top_router": false,
       "project_lead": null,
-      "status": "retired",
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:snow 冻结保留不删。巡检与终审改由临时工按 reviewer／工程类能力包承接（临时工不入库、不占册）。"
+      "status": "active",
+      "reason": "2026-12-20 团长决定复岗：任 kai-mode 维护触发官（OpenBot 适配），巡检职责恢复。只读巡检与非记忆类维护 job（doctor/pytest/文档对齐检查/skill-drift/keep-fit 等）触发归本人；记忆类 job（dream-nightly、memory-audit-weekly）仍由莱恩触发。不修产品代码、不开票、不派活、不收口。原 2026-12-07 下线待岗口径作废，人物库 assistant:snow 解冻沿用。"
     },
     {
       "person_role_id": "wrathion",

@@ -16,14 +16,14 @@ sys.dont_write_bytecode = True  # 别在技能目录里落 __pycache__（会被�
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, REPO)
-sys.path.insert(0, os.path.join(REPO, "skills", "board"))
+sys.path.insert(0, os.path.join(REPO, "apps", "skills", "board"))
 
 from boarddata.sources import worktrees  # noqa: E402
 from engine.coding import worktree  # noqa: E402
 
-SKILL_MD = os.path.join(REPO, "skills", "board", "SKILL.md")
+SKILL_MD = os.path.join(REPO, "apps", "skills", "board", "SKILL.md")
 CONFIG_EXAMPLE = os.path.join(
-    REPO, "skills", "board", "templates", "board.config.example.json"
+    REPO, "apps", "skills", "board", "templates", "board.config.example.json"
 )
 
 

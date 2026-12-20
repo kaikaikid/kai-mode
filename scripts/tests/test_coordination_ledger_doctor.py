@@ -195,6 +195,45 @@ def test_missing_everywhere_is_skip_with_reason(tmp_path, monkeypatch):
     assert "未在场" in detail
 
 
+"""doctor coordination-ledger 对账守卫补充：离线提示进详情但不判红。"""
+
+def test_stale_active_hint_in_ok_detail(tmp_path, monkeypatch):
+    """ACTIVE 超期+有票号：doctor 详情带「已 N 天未更新」提示，状态仍 ok（默认离线不判红）。"""
+    import time as _time
+    ledger = tmp_path / "ledger.json"
+    data = _copy_fixture(ledger)
+    e = data["entries"][0]
+    e["status"] = "registered"
+    e["ac_hash"] = ""
+    e["ticket"] = "#156"
+    e["updated_at"] = _time.strftime("%Y-%m-%dT%H:%M:%S", _time.localtime(_time.time() - 30 * 86400))
+    e["checksum"] = _checksum(e)
+    ledger.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    fake_root = tmp_path / "repo"
+    fake_root.mkdir()
+    monkeypatch.setenv("KAI_COORD_LEDGER", str(ledger))
+    status, detail = chk_coordination_ledger(str(fake_root), None)
+    assert status == "ok", detail
+    assert "CTR-0001" in detail and "30 天未更新" in detail and "registered" in detail and "#156" in detail
+    assert "对账提示" in detail
+
+
+def test_fresh_active_has_no_stale_hint(tmp_path, monkeypatch):
+    """未超期条目不产生对账提示（fixture 其余条目日期近期时详情无该字样亦可）。"""
+    ledger = tmp_path / "ledger.json"
+    data = _copy_fixture(ledger)
+    for e in data["entries"]:
+        e["updated_at"] = "2999-01-01T00:00:00"
+        e["checksum"] = _checksum(e)
+    ledger.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    fake_root = tmp_path / "repo"
+    fake_root.mkdir()
+    monkeypatch.setenv("KAI_COORD_LEDGER", str(ledger))
+    status, detail = chk_coordination_ledger(str(fake_root), None)
+    assert status == "ok", detail
+    assert "对账提示" not in detail
+
+
 def test_validate_rejects_bad_schema():
     problems = validate_ledger_data({"schema": "nope/9", "entries": []}, "x")
     assert problems and "schema" in problems[0]

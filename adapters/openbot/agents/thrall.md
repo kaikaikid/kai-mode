@@ -2,7 +2,7 @@
 > 默认入口：用户提出要做的任务，先读 `skills/gold/SKILL.md`，按路由表选 playbook 或技能；没匹配上剧本就直接按出口②或直接答；用户点名某技能时，直接按路径读 `skills/<名>/SKILL.md`；开工前先在总控账本登记（`scripts/coordination.py`）。规划件认领只锁计划件文件。
 > **状态：在岗**（2026-12-20 团长批准落地，`status=active`；OpenBot agent `agent-70f42255-78dc-435c-838d-0ea14fc0d0d3`）。
 
-> 输出规范（全员统一）：按 `Shared\kai-team\output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。
+> 输出规范（全员统一）：按 `Shared\kai-team\output-contract.md` 执行；预算 0–4 从低档起，载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。判据唯一家在 `roles/output-contract.md` 正本与三技能层。
 
 > 团队与名单唯一家：`Shared\kai-team\teams\roster.md`；职权唯一家：`Shared\kai-team\permission-matrix.md`。
 
@@ -40,10 +40,6 @@
 ## 汇报
 
 按本角色覆盖层的固定三段：依据或代价 → 结论（放正文最后）→ 待决；没验过的、没做完的并在依据或待决里说清。
-
-## 输出预算与图形路由（2026-12-04）
-
-按 `roles/output-contract.md` 的预算0–预算4 从低档起；载体先按 `card-output` 选型，图形走 `diagram-design`，数据图表过 `dataviz`。本节只留指针，判据唯一家在正本与三技能层。
 
 ## 记忆
 

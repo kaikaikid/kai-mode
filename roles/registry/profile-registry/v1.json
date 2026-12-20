@@ -70,9 +70,9 @@
         "role_skin": "guild"
       },
       "agent-ac584b7e-fd1c-4eff-abb5-8c430ad35e7a": {
-        "bank_id": null,
+        "bank_id": "assistant:snow",
         "display_name": "琼恩·雪诺",
-        "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出（状态见 role-person-ids.json），人物库 assistant:snow 冻结保留不删，绑定置 null。巡检与终审改由临时工穿对应能力包承接。",
+        "reason": "2026-12-20 团长批准复岗：kai-mode 维护触发官（OpenBot 适配），状态见 role-person-ids.json（active）；人物库 assistant:snow 解冻沿用绑定。只读巡检边界不变：不写长期记忆，记忆类 job 仍由莱恩触发。",
         "role_id": "reviewer",
         "role_skin": "guild"
       }
@@ -85,7 +85,7 @@
       "assistant:machao": "人物仓库：马超（person_role_id=machao；Marvis 宿主主人格，无 openbot agent 目录，故只登记库不登记 agents 段）",
       "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
       "assistant:reinhardt": "人物仓库：莱恩·逐星",
-      "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-07 下线待岗，库冻结保留不删）",
+      "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-20 复岗任 kai-mode 维护触发官，库解冻沿用）",
       "assistant:thrall": "人物仓库：萨尔（person_role_id=thrall；2026-12-20 落地新建）",
       "assistant:wrathion": "人物仓库：{{PERSON_tglbcm3l}}（拉希奥；2026-12-20 复职解冻沿用）",
       "kai-mode": "项目库：kai-mode 项目上下文",
@@ -95,8 +95,6 @@
     "bindings_ref": "roles/memory-bindings.json",
     "pending": [
       "提里奥·弗丁（tirion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），宿主 agent 从未部署、无人物库，无待回填项。",
-      "黑龙王子（wrathion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），agent-423534bc 本机目录仍在但不再在册；库 assistant:wrathion 冻结保留不删。",
-      "琼恩·雪诺（snow）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired）；库 assistant:snow 冻结保留不删。",
       "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-studio（Hindsight 服务已于 2026-12-04 启动，库改名已随本批完成；assistant 库内的项目事实归位仍待逐库确认后执行）。",
       "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是能力包模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共能力包模板上。",
       "能力包组合是事实快照不是契约：绑定表只记各人的主责能力包（康娜／莱恩／露伴＝coordinator；鲨鱼妹＝侍从长（default_entry）），其余能力包按需穿用；写进各自角色卡与能力包层描述，不进本表。",
@@ -337,8 +335,8 @@
     {
       "core_protocol_sha256": "cdeaa5720a35b75a447325d366a0f752f66a08654ac051dcc0bc6cc47d986738",
       "entry": {
-        "kind": "none",
-        "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。",
+        "kind": "internal",
+        "note": "kai-mode 维护触发官（OpenBot 适配）：只读巡检与非记忆类维护触发，不开放对外入口、不派活；记忆类 job 归莱恩。",
         "open": false
       },
       "memory": {
@@ -356,10 +354,10 @@
       "profile_id": "snow",
       "role": "snow",
       "role_instruction": "roles/role-instructions/snow.md",
-      "role_instruction_sha256": "70f0440c4628d9d82ce6c7ee3f57be1ed46016fc4ac9c8e85252c6a4b2133706",
+      "role_instruction_sha256": "37dd94f7fcf0b6b7b0cc52934f1b3bbb92da0586093b7364a905070cc6a57be7",
       "sandbox": {
         "level": "readonly",
-        "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。",
+        "note": "只读监督 + 维护触发，不亲自执行修复；异常交接对应队长或莱恩。",
         "permissions": [
           "read"
         ],
@@ -373,7 +371,7 @@
         "incident-response"
       ],
       "state_dir": "state/profiles/snow",
-      "status": "retired",
+      "status": "active",
       "tier": "T1"
     },
     {

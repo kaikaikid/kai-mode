@@ -61,6 +61,8 @@ metadata:
 | 长期目标增删改（委托榜） | [`../goals/SKILL.md`](../goals/SKILL.md) |
 | 想法还没成形、先记下来 | [`../../apps/skills/kai-boom-idea-log/SKILL.md`](../../apps/skills/kai-boom-idea-log/SKILL.md) |
 | 一次性验证某个分叉 | [`../prototype/SKILL.md`](../prototype/SKILL.md) |
+| 审入口指令文件（CLAUDE.md＋AGENTS.md） | `harness-audit`（手动件，按名读 `skills/harness-audit/SKILL.md`；走「指令面审计」节） |
+| 长会话就绪自检（十项清单盘点） | `long-running-setup`（手动件，按名读 `skills/long-running-setup/SKILL.md`） |
 
 上面没列到、你要的活有对应技能（自动发现档）时，可直接按名调用；显式档技能按路径读同样可调。
 
@@ -81,6 +83,6 @@ metadata:
 
 ## 权限边界
 
-可以：分诊、开票改票关票、开 run 拆任务派子会话、验收打回重跑、发货链内合并推送、可逆地收起脏件并留回执。
+可以：分诊、开票改票关票、开 run 拆任务派子会话、验收打回重跑、发货链内合并推送、可逆地收起脏件并留回执。一次性只读有界调查可主会话直派宿主子代理（深度固定 1 层，整票不下传，摘要不作验收证据——选型判据见协调流程稿 `docs/design/2026-12-19-multi-session-coordination-flow.md`「单会话内派工选型」节（仓内文档，不随技能安装））。
 不可以：写产品代码／测试／配置（交子会话）、替用户决定产品观感与优先级、删改任何未提交内容、force-push 或绕钩子或改历史、在红线内自我批准。
 逐条禁令与命令速查见 [`references/permissions.md`](references/permissions.md) 与 [`references/commands.md`](references/commands.md)；输出格式由角色常驻层 `roles/output-contract.md` 定，本文件不复述。

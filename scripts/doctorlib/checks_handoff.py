@@ -184,7 +184,8 @@ def chk_board_reconcile(root, ms):
 
     对账逻辑只有一份实现，住 skills/handoff/scripts/handoff-board.py 的
     cmd_reconcile（本项只导入它跑并读计数，不复制判据）。未挂 GitHub 的仓、
-    无看板目录、gh 不可达/未登录时 skip——离线 doctor 不因网络判红。
+    无看板目录、本地零卡（卡片是 gitignore 的本机件，干净 checkout 不带卡）、
+    gh 不可达/未登录时 skip——离线 doctor 不因网络或缺本机件判红。
     判红口径：issue 有卡无、卡有 issue 无、状态不一致任一非零；
     未开票 open/claimed 卡只登记计数，不在此判红扩围。"""
     import importlib.util
@@ -226,6 +227,9 @@ def chk_board_reconcile(root, ms):
         counts[key] = int(m.group(1)) if m else -1
     if counts["missing"] < 0 or counts["orphan"] < 0 or counts["mismatch"] < 0:
         return "skip", f"对账输出形状不认识（{out.splitlines()[:1]}），票卡对账未核"
+    m_cards = re.search(r"本地卡片 (\d+) 张", out)
+    if m_cards and int(m_cards.group(1)) == 0:
+        return "skip", "本地看板零卡（卡片为本机忽略件，干净 checkout 不带卡）：票卡对账不适用"
     if counts["missing"] or counts["orphan"] or counts["mismatch"]:
         return "fail", (f"票卡不一致：issue有卡无 {counts['missing']} 张、卡有issue无 {counts['orphan']} 张、"
                         f"状态不一致 {counts['mismatch']} 张。修法：python skills/handoff/scripts/handoff-board.py reconcile --limit 20 看明细后补卡/开票/对齐")

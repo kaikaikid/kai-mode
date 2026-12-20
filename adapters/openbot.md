@@ -84,3 +84,8 @@ OpenBot 是**常驻 agent + 持久会话**的宿主：每个角色是一个独�
 - **重建步骤**（画布丢了按此重建，不入仓存快照）：新建 workflow → 按 workflows/kai-mode-sync.md 对表顺序加节点：manual trigger → agent(reinhardt)「§0 现场＋§1 门禁（只读验证）」→ approval「拍板点 A 改动面确认」→ agent(reinhardt)「§2 提交推送＋§3 拉起」→ approval「拍板点 B 发布写入确认」→ agent(reinhardt)「§4–§7 同步」→ agent(reinhardt)「§8 回执」→ output(notify)。节点任务文本只写节号指针与本轮改动面，不粘判据原文。现行画布（2026-12-18 #106 建，manual 触发、默认不自动跑）与此重建步骤一致，read_workflow 回读 8 节点边序无误。
 - **失败停点**：任一节点回报门禁红/远端分叉/落点漂 → 停在该节点出回执（缺件三格：缺什么/卡在哪步/要谁看），不自动重试、不跳步；approval 不通过即停，tag/release 不执行。
 - **降级**：画布不可用时按 workflows/kai-mode-sync.md 的降级腿手工跑 §0–§8，流程不依赖画布存在。
+
+
+## 9. 投影瘦身细则索引（2026-12-20 拆分）
+
+各席正本瘦身搬出的细则全文住 `adapters/openbot-slim-notes.md`（§9 鲨鱼妹／§10 康娜／§11 莱恩，章节号不变），本文件只留指针；细则不删除。拆分原因：`adapters/*.md` 单件 16KB 预算（doctor payload-budget）。

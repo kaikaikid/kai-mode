@@ -224,7 +224,7 @@
       "profile_id": "snow",
       "role": "snow",
       "role_instruction": "roles/role-instructions/snow.md",
-      "status": "retired",
+      "status": "active",
       "tier": "T1",
       "model": {
         "tier": "strong",
@@ -232,8 +232,8 @@
       },
       "entry": {
         "open": false,
-        "kind": "none",
-        "note": "下线待岗：不开放入口、不派活、不投影。定时任务改由 jobs/ 体系承担。"
+        "kind": "internal",
+        "note": "kai-mode 维护触发官（OpenBot 适配）：只读巡检与非记忆类维护触发，不开放对外入口、不派活；记忆类 job 归莱恩。"
       },
       "state_dir": "state/profiles/snow",
       "sandbox": {
@@ -242,7 +242,7 @@
           "read"
         ],
         "scope": "scheduled-tasks",
-        "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。"
+        "note": "只读监督 + 维护触发，不亲自执行修复；异常交接对应队长或莱恩。"
       },
       "skills": [
         "card-output",
@@ -256,9 +256,8 @@
           "agent-30bc9422"
         ],
         "write": [],
-        "note": "模板保留：专项角色默认不写长期记忆（写者唯一归记忆治理）。人物库 assistant:snow 冻结保留不删，但不再写入。"
-      },
-      "retired_note": "2026-12-07 团长裁定下线待岗。本 Profile 保留作**专项角色模板**——将来建记忆治理、基础设施维护这类跨项目专项角色，照这份改。启用时把 status 转 active 并补 entry/state_dir。"
+        "note": "专项角色默认不写长期记忆（写者唯一归记忆治理）；人物库 assistant:snow 解冻，只读巡检跳过回写并说明。"
+      }
     },
     {
       "profile_id": "wrathion",

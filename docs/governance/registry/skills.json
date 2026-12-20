@@ -4,7 +4,7 @@
     "path": "skills/gold",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "d538eae332ec"
+    "sha": "41b49996b46f"
   },
   {
     "id": "warrior",
@@ -109,7 +109,7 @@
     "path": "apps/skills/kai-persona-deep",
     "version": "1.4.0",
     "plugin": "core",
-    "sha": "e8b5617215a9"
+    "sha": "9586040573f3"
   },
   {
     "id": "principles",
@@ -214,14 +214,14 @@
     "path": "apps/skills/astryx-ui",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "8b7e88ec041f"
+    "sha": "571cfac0ebad"
   },
   {
     "id": "design-critique",
     "path": "skills/design-critique",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "ebae3b26a9d8"
+    "sha": "9a03586eb9bf"
   },
   {
     "id": "design-handoff",
@@ -235,7 +235,7 @@
     "path": "skills/director",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "17b90ab9ba2a"
+    "sha": "bcd118ad9336"
   },
   {
     "id": "final-review",
@@ -249,28 +249,28 @@
     "path": "skills/lead-artist",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "2e5acd8188ba"
+    "sha": "28d934097466"
   },
   {
     "id": "lead-writer",
     "path": "skills/lead-writer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "8179917d48d6"
+    "sha": "da824e299232"
   },
   {
     "id": "marketing",
     "path": "skills/marketing",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "8854a735af37"
+    "sha": "677cff0d79a5"
   },
   {
     "id": "producer",
     "path": "skills/producer",
     "version": "1.1.0",
     "plugin": "studio",
-    "sha": "9208cd1fc690"
+    "sha": "f90c8cf0a351"
   },
   {
     "id": "prototype-demo",

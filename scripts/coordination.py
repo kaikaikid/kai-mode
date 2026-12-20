@@ -24,6 +24,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shlex
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -35,6 +38,10 @@ TERMINAL = ("closed", "released", "expired")
 # 生成物豁免：构建产物天然多人同改，只在收口时重生成，不参与触碰面拦截。
 GENERATED_PREFIXES = ("docs/adr/README.md", "manual/", "boards/", "handoff/60-board/")
 EXPIRE_DAYS = 7
+# 可过期状态：registered/drafting 是「只登记未认领」的僵尸高发态（镜像票已关、
+# 条目还活着挡触碰面），2026-12-20 起与 claimed/closing 一并可 expire；
+# frozen 不在内（已冻验收文本、还没认领，回收走 release 显式释放）。
+EXPIRE_STATES = ("registered", "drafting", "claimed", "closing")
 
 
 def default_ledger() -> Path:
@@ -219,6 +226,45 @@ def _age_days(entry: dict):
     return (time.time() - time.mktime(t)) / 86400
 
 
+def _ticket_number(ticket: str):
+    """从镜像票号（#156 / 156 / xxx#156 等形态）里取纯数字号；取不到返回 None。"""
+    ticket = (ticket or "").strip()
+    m = re.search(r"#(\d+)", ticket)
+    if m:
+        return m.group(1)
+    if ticket.isdigit():
+        return ticket
+    return None
+
+
+def _gh_ticket_state(ticket: str):
+    """--reconcile 时用 gh 查镜像票状态。返回 (state 或 None, 说明)。
+
+    gh 不在场、无网络或查询失败一律返回 (None, 原因)，由调用方打印 skip 不判红；
+    命令可被 env KAI_COORD_GH 覆盖（测试注入假 gh 用），值可用引号带参数。
+    """
+    num = _ticket_number(ticket)
+    if num is None:
+        return None, f"票号 {ticket!r} 里没有数字号，无法对账"
+    cmd = shlex.split(os.environ.get("KAI_COORD_GH", "gh"))
+    if not cmd:
+        return None, "gh 命令为空"
+    try:
+        r = subprocess.run([*cmd, "issue", "view", num, "--json", "state"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=20)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, f"gh 不可用/无网络（{exc}）"
+    if r.returncode != 0:
+        err = (r.stderr or r.stdout or "").strip().splitlines()
+        return None, f"gh 查询失败 rc={r.returncode}：{err[0] if err else '无输出'}"
+    try:
+        state = json.loads(r.stdout).get("state", "")
+    except (ValueError, AttributeError):
+        return None, f"gh 输出解析不了：{r.stdout.strip()[:80]!r}"
+    return state, ""
+
+
 def _reason_or_reject(args, action: str):
     """留痕必填：--reason 空串/纯空白一律拒绝（rc=2），不留空痕。返回 None 表示可继续。"""
     reason = (getattr(args, "reason", "") or "")
@@ -252,10 +298,10 @@ def cmd_close(args) -> int:
 
 
 def cmd_expire(args) -> int:
-    """显式过期：超过 EXPIRE_DAYS 未更新的 claimed/closing → 终态 expired，必填 --reason 留痕（空/纯空白拒）。
+    """显式过期：超过 EXPIRE_DAYS 未更新的 EXPIRE_STATES → 终态 expired，必填 --reason 留痕（空/纯空白拒）。
 
-    不自动释放（check 里只报告提示）；给 id 时只处理该条，未超期或非 claimed/closing 拒绝；
-    不给 id 时扫描全部 claimed/closing，把已超期的逐条转 expired，无一条超期则拒绝。"""
+    不自动释放（check 里只报告提示）；给 id 时只处理该条，未超期或非可过期状态拒绝；
+    不给 id 时扫描全部可过期状态，把已超期的逐条转 expired，无一条超期则拒绝。"""
     rejected = _reason_or_reject(args, "expire")
     if rejected is not None:
         return rejected
@@ -264,8 +310,8 @@ def cmd_expire(args) -> int:
         data = load(ledger)
         if args.id:
             e = find(data, args.id)
-            if e["status"] not in ("claimed", "closing"):
-                print(f"拒绝过期：{e['id']} 状态是 {e['status']}，仅 claimed/closing 可 expire")
+            if e["status"] not in EXPIRE_STATES:
+                print(f"拒绝过期：{e['id']} 状态是 {e['status']}，仅 {'/'.join(EXPIRE_STATES)} 可 expire")
                 return 2
             age = _age_days(e)
             if age is None or age <= EXPIRE_DAYS:
@@ -280,7 +326,7 @@ def cmd_expire(args) -> int:
             return 0
         done = []
         for e in data["entries"]:
-            if e.get("status") not in ("claimed", "closing"):
+            if e.get("status") not in EXPIRE_STATES:
                 continue
             age = _age_days(e)
             if age is not None and age > EXPIRE_DAYS:
@@ -289,7 +335,7 @@ def cmd_expire(args) -> int:
                 stamp(e)
                 done.append(e["id"])
         if not done:
-            print(f"拒绝过期：没有超过 {EXPIRE_DAYS} 天未更新的 claimed/closing 条目")
+            print(f"拒绝过期：没有超过 {EXPIRE_DAYS} 天未更新的 {'/'.join(EXPIRE_STATES)} 条目")
             return 2
         save(ledger, data)
     print(f"已过期 expired：{', '.join(done)}：{args.reason}")
@@ -321,15 +367,21 @@ def cmd_check(args) -> int:
                     if hits and not e.get("overlap_note"):
                         problems.append(f"{e['id']} 与 {o['id']} 触碰面重叠未留痕：{'; '.join(hits)}")
             seen_active.append(e)
-        if e["status"] in ("claimed", "closing"):
-            upd = e.get("updated_at", "")
-            try:
-                t = time.strptime(upd[:19], "%Y-%m-%dT%H:%M:%S")
-                age = (time.time() - time.mktime(t)) / 86400
-                if age > EXPIRE_DAYS:
-                    print(f"提示：{e['id']} 状态 {e['status']} 已 {age:.0f} 天未更新（只报告，不自动释放）")
-            except (ValueError, TypeError):
-                pass
+        # 离线僵尸提示：ACTIVE 条目超期未更新就报（镜像票是否已关离线判不了，
+        # 只报天数和状态；要对票状态须显式 --reconcile 走 gh，默认 check 不碰网络）。
+        if e["status"] in ACTIVE:
+            age = _age_days(e)
+            if age is not None and age > EXPIRE_DAYS:
+                ticket_part = f" ticket={e['ticket']}" if e.get("ticket") else ""
+                print(f"提示：{e['id']} 状态 {e['status']} 已 {age:.0f} 天未更新{ticket_part}（只报告，不自动释放；可用 expire 回收，或 check --reconcile 对账镜像票）")
+        if getattr(args, "reconcile", False) and e["status"] in ACTIVE and e.get("ticket"):
+            state, note = _gh_ticket_state(e["ticket"])
+            if state is None:
+                print(f"对账 skip：{e['id']} ticket={e['ticket']} {note}（无网络/gh 时不判红）")
+            elif state.upper() == "CLOSED":
+                problems.append(f"{e['id']}：镜像票 {e['ticket']} 已关闭但条目仍为 {e['status']}（僵尸条目，建议 expire/release 回收）")
+            else:
+                print(f"对账通过：{e['id']} ticket={e['ticket']} 状态 {state.upper()}")
     if problems:
         for p in problems:
             print(f"FAIL {p}")
@@ -382,6 +434,8 @@ def main() -> int:
     p.set_defaults(fn=cmd_list)
 
     p = sub.add_parser("check")
+    p.add_argument("--reconcile", action="store_true",
+                   help="显式对账：用 gh 查 ACTIVE 条目的镜像票状态，票已关条目还活着判红；无 gh/无网 skip 不红（默认不开启，不依赖网络）")
     p.set_defaults(fn=cmd_check)
 
     args = ap.parse_args()

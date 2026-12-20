@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 from .common import *  # noqa: F401,F403  (KEEP: root/ms conventions)
@@ -31,6 +32,7 @@ ACTIVE = ("registered", "drafting", "frozen", "claimed", "closing")
 TERMINAL = ("closed", "released", "expired")
 GENERATED_PREFIXES = ("docs/adr/README.md", "manual/", "boards/", "handoff/60-board/")
 KNOWN_STATUSES = ACTIVE + TERMINAL
+EXPIRE_DAYS = 7  # 同 coordination.py：ACTIVE 条目超此天数未更新只提示、不判红（离线口径）
 FIXTURE_REL = os.path.join("scripts", "tests", "fixtures", "coordination-ledger.json")
 
 
@@ -53,6 +55,32 @@ def _overlaps(a, b):
             if x == y or str(x).startswith(str(y) + "/") or str(y).startswith(str(x) + "/"):
                 hits.append(f"{x} × {y}")
     return hits
+
+
+def _age_days(entry):
+    """复刻 coordination.py _age_days：距 updated_at 的天数，解析不了返回 None。"""
+    try:
+        t = time.strptime((entry.get("updated_at") or "")[:19], "%Y-%m-%dT%H:%M:%S")
+    except (ValueError, TypeError):
+        return None
+    return (time.time() - time.mktime(t)) / 86400
+
+
+def stale_hints(data, label: str) -> list[str]:
+    """离线僵尸提示（与 coordination.py cmd_check 同口径）：ACTIVE 超期未更新的条目
+    列成提示串进 ok 详情，不判红；镜像票是否已关离线判不了，要对账走
+    coordination.py check --reconcile（显式开关、走 gh），doctor 默认不碰网络。"""
+    hints: list[str] = []
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+        return hints
+    for e in data["entries"]:
+        if not isinstance(e, dict) or e.get("status") not in ACTIVE:
+            continue
+        age = _age_days(e)
+        if age is not None and age > EXPIRE_DAYS:
+            ticket_part = f" ticket={e['ticket']}" if e.get("ticket") else ""
+            hints.append(f"{label} {e.get('id')} 状态 {e.get('status')} 已 {age:.0f} 天未更新{ticket_part}")
+    return hints
 
 
 def validate_ledger_data(data, label: str) -> list[str]:
@@ -88,15 +116,15 @@ def validate_ledger_data(data, label: str) -> list[str]:
     return problems
 
 
-def _validate_file(path: Path, label: str) -> tuple[list[str], int]:
-    """验一个账本文件，返回 (问题列表, 条目数)。读不出/解析不了也算问题（在场就得合规）。"""
+def _validate_file(path: Path, label: str) -> tuple[list[str], int, list[str]]:
+    """验一个账本文件，返回 (问题列表, 条目数, 离线提示列表)。读不出/解析不了也算问题（在场就得合规）。"""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        return [f"{label}：账本读不出/解析失败（{exc!r}）"], 0
+        return [f"{label}：账本读不出/解析失败（{exc!r}）"], 0, []
     problems = validate_ledger_data(data, label)
     n = len(data.get("entries") or []) if isinstance(data, dict) else 0
-    return problems, n
+    return problems, n, stale_hints(data, label)
 
 
 def _real_ledger_path() -> Path:
@@ -114,17 +142,20 @@ def chk_coordination_ledger(root, ms):
 
     problems: list[str] = []
     checked: list[str] = []
+    hints: list[str] = []
     missing_reasons: list[str] = []
     for label, path in targets:
         if not path.exists():
             missing_reasons.append(f"{label} 缺失（{path}）")
             continue
-        probs, n = _validate_file(path, label)
+        probs, n, file_hints = _validate_file(path, label)
         problems.extend(probs)
+        hints.extend(file_hints)
         checked.append(f"{label} {path}：{n} 条")
     if problems:
         return "fail", "；".join(problems[:6]) + (f"（共 {len(problems)} 处）" if len(problems) > 6 else "")
     if not checked:
         return "skip", "协调账本未在场：" + "；".join(missing_reasons) + "（真实账本缺失跳过本机面，仓内 fixture 缺失跳过 CI 面）"
     tail = ("；未在场：" + "；".join(missing_reasons)) if missing_reasons else ""
-    return "ok", "协调账本结构合规（" + "；".join(checked) + "；schema/校验和/ac_hash/重叠留痕全过）" + tail
+    hint_tail = ("；对账提示（离线：" + "；".join(hints) + "）") if hints else ""
+    return "ok", "协调账本结构合规（" + "；".join(checked) + "；schema/校验和/ac_hash/重叠留痕全过）" + hint_tail + tail
