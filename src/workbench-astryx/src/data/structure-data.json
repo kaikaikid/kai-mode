@@ -131,6 +131,53 @@
         "accessibility-audit",
         "dna-flywheel"
       ]
+    },
+    {
+      "profileId": "snow",
+      "role": "snow",
+      "tier": "T1",
+      "entry": "internal",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "runbook",
+        "incident-response"
+      ]
+    },
+    {
+      "profileId": "wrathion",
+      "role": "wrathion",
+      "tier": "T1",
+      "entry": "internal",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ]
+    },
+    {
+      "profileId": "thrall",
+      "role": "thrall",
+      "tier": "T1",
+      "entry": "internal",
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ]
     }
   ],
   "roles": [
@@ -164,6 +211,30 @@
       "defaultEntry": false,
       "topRouter": false,
       "projectLead": "创作域",
+      "status": "active"
+    },
+    {
+      "id": "snow",
+      "name": "琼恩·雪诺",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "",
+      "status": "active"
+    },
+    {
+      "id": "wrathion",
+      "name": "黑龙王子（拉希奥）",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "",
+      "status": "active"
+    },
+    {
+      "id": "thrall",
+      "name": "萨尔",
+      "defaultEntry": false,
+      "topRouter": false,
+      "projectLead": "",
       "status": "active"
     }
   ],
@@ -293,7 +364,7 @@
       "path": "skills/gold/SKILL.md",
       "version": "1.0.0",
       "updated": "2026-12-19",
-      "sha256": "18bbafd47177b299078fabf1efe0f4e05c28952b6e9955da4d0aa29904f53ef6",
+      "sha256": "41b49996b46fbdd2b4450fb75407268126ef4efc3298da8b88fa46a8f9eb6e20",
       "lead": "唯一入口路由：接一句话需求，按路由表选一本 playbook 剧本，或直接触发一件技能，或不硬套流程直接答。 身份无关——谁加载都走同一套路由，角色层只影响输出风味与专属记忆。",
       "triggers": [
         "`/gold`、开团 <任务>、速推 <任务>（工程别名 `/warp <任务>`、`/rush <任务>`",
@@ -317,14 +388,14 @@
     }
   },
   "alignment": {
-    "head": "0559407",
-    "digest": "4f7b1e320b9137a344564e3311712adeb719544fe75118ebbab7742b834a2e5a",
+    "head": "16bb9b0",
+    "digest": "5c7ac07fa30e58bd6bd9405ff14ad37fd86a21a3e46307a8abb4ccc026b529e0",
     "red": 0,
     "checks": [
       {
         "name": "magpie-receipt",
         "status": "ok",
-        "detail": "commit=0559407e229a skills=64"
+        "detail": "commit=16bb9b0bff5d skills=65"
       },
       {
         "name": "openbot-agents",
@@ -468,7 +539,9 @@
       "kona.md",
       "machao.md",
       "reinhardt.md",
-      "snow.md"
+      "snow.md",
+      "thrall.md",
+      "wrathion.md"
     ],
     "contracts": [
       "envelope-header.md",
@@ -486,6 +559,7 @@
       "kona",
       "reinhardt",
       "snow",
+      "thrall",
       "tirion",
       "wrathion"
     ]
@@ -767,7 +841,7 @@
     },
     {
       "path": "manifests/capability-registry.json",
-      "sha1": "5379946e"
+      "sha1": "4b09eab6"
     },
     {
       "path": "manifests/package-layout.json",
@@ -775,11 +849,11 @@
     },
     {
       "path": "adapters/profiles.json",
-      "sha1": "b207647b"
+      "sha1": "bedb19f1"
     },
     {
       "path": "adapters/role-person-ids.json",
-      "sha1": "614ac297"
+      "sha1": "34148e9e"
     },
     {
       "path": "apps/skills/cast-route/references/members.json",
@@ -791,7 +865,7 @@
     },
     {
       "path": "skills/gold/SKILL.md",
-      "sha1": "3ea3efc5"
+      "sha1": "9c436bf0"
     },
     {
       "path": "skills/staff/SKILL.md",
