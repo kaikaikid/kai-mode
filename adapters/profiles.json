@@ -1,7 +1,7 @@
 {
   "schema": "kai-profiles/1",
   "version": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-20",
   "_note": "Profile 正本（v1.1 §4.1）：一个 Agent 的独立运行配置与状态空间。Profile 是多 Agent 模式的基础单位——不是角色（Role），也不是 Bot。Role 是逻辑责任，Profile 是运行空间，Bot 是 Profile 可选的对外入口，Subagent 是临时执行者。四个概念不许互相翻译。关键约束：不同 Profile 不共用同一个运行状态目录；Profile 不等于 Sandbox（文件与系统权限由工具层真正校验，不靠提示词）。",
   "policy": {
     "one_profile_per_role": "一个在岗角色一个 Profile；待岗角色保留 Profile 模板但 status=retired，不启动、不投影。",
@@ -30,16 +30,35 @@
       "state_dir": "state/profiles/shark",
       "sandbox": {
         "level": "standard",
-        "permissions": ["read", "write", "exec"],
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
         "note": "总调度需要跨项目读写与执行；红线（花钱／对外发布／不可逆／删未提交）仍由核心协议拦住问人。"
       },
       "skills": [
-        "card-output", "principles", "handoff", "BOOK", "kai-persona-deep",
-        "elite-team-intake", "staff", "gold", "board", "kai-boom-idea-log"
+        "card-output",
+        "principles",
+        "handoff",
+        "BOOK",
+        "kai-persona-deep",
+        "elite-team-intake",
+        "staff",
+        "gold",
+        "board",
+        "kai-boom-idea-log"
       ],
       "memory": {
-        "read": ["agent-30bc9422", "personal", "project:*"],
-        "write": ["assistant:ellen_joe", "personal"],
+        "read": [
+          "agent-30bc9422",
+          "personal",
+          "project:*"
+        ],
+        "write": [
+          "assistant:ellen_joe",
+          "personal"
+        ],
         "note": "可读全部项目库（跨项目协调需要）；可写自己的库与 personal（团长亲口说的偏好）。项目库与团队库只提候选。"
       }
     },
@@ -61,17 +80,36 @@
       "state_dir": "state/profiles/kona",
       "sandbox": {
         "level": "project",
-        "permissions": ["read", "write", "exec"],
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
         "scope": "project:mainline",
         "note": "项目内读写与执行；跨项目操作需明确授权。"
       },
       "skills": [
-        "card-output", "principles", "handoff", "gold", "staff", "fleet",
-        "how", "why", "sharpen", "board"
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "how",
+        "why",
+        "sharpen",
+        "board"
       ],
       "memory": {
-        "read": ["agent-30bc9422", "project:mainline", "assistant:kona"],
-        "write": ["assistant:kona", "project:mainline"],
+        "read": [
+          "agent-30bc9422",
+          "project:mainline",
+          "assistant:kona"
+        ],
+        "write": [
+          "assistant:kona",
+          "project:mainline"
+        ],
         "note": "只读本项目库与团队库；写自己的库与本项目库。不默认读其他项目库。"
       }
     },
@@ -93,18 +131,40 @@
       "state_dir": "state/profiles/reinhardt",
       "sandbox": {
         "level": "project",
-        "permissions": ["read", "write", "exec"],
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
         "scope": "project:framework",
         "note": "本仓正本读写与发布；记忆治理需要跨库写授权。"
       },
       "skills": [
-        "card-output", "principles", "handoff", "gold", "staff", "fleet",
-        "harness-audit", "set-kai-mode", "upgrade-kai-mode", "kai-mode-sync",
-        "how", "why", "sharpen"
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "fleet",
+        "harness-audit",
+        "set-kai-mode",
+        "upgrade-kai-mode",
+        "kai-mode-sync",
+        "how",
+        "why",
+        "sharpen"
       ],
       "memory": {
-        "read": ["agent-30bc9422", "project:*", "assistant:*"],
-        "write": ["agent-30bc9422", "project:*", "assistant:reinhardt"],
+        "read": [
+          "agent-30bc9422",
+          "project:*",
+          "assistant:*"
+        ],
+        "write": [
+          "agent-30bc9422",
+          "project:*",
+          "assistant:reinhardt"
+        ],
         "note": "记忆治理归口：唯一可写团队库、项目库与各人物库的角色（写者唯一）。跨库写是职责不是越权——但每条仍按 memory-bank-policy 分层判据判归属，判不了就不写。"
       }
     },
@@ -126,19 +186,37 @@
       "state_dir": "state/profiles/araki",
       "sandbox": {
         "level": "project",
-        "permissions": ["read", "write"],
+        "permissions": [
+          "read",
+          "write"
+        ],
         "scope": "project:creation",
         "note": "创作域只读写，不执行工程命令——创作不走开票施工那套。"
       },
       "skills": [
-        "card-output", "principles", "handoff",
-        "lead-artist", "lead-writer", "director", "producer", "marketing",
-        "design-critique", "design-handoff", "prototype-demo",
-        "accessibility-audit", "dna-flywheel"
+        "card-output",
+        "principles",
+        "handoff",
+        "lead-artist",
+        "lead-writer",
+        "director",
+        "producer",
+        "marketing",
+        "design-critique",
+        "design-handoff",
+        "prototype-demo",
+        "accessibility-audit",
+        "dna-flywheel"
       ],
       "memory": {
-        "read": ["agent-30bc9422", "personal", "assistant:koichi_araki"],
-        "write": ["assistant:koichi_araki"],
+        "read": [
+          "agent-30bc9422",
+          "personal",
+          "assistant:koichi_araki"
+        ],
+        "write": [
+          "assistant:koichi_araki"
+        ],
         "note": "创作域项目库**待定**（团长裁定先空着，不预建空库）。当前只写自己的库；团长审美偏好可读 personal 但不写。真接第一件活儿时再定项目库归属。"
       }
     },
@@ -160,19 +238,125 @@
       "state_dir": "state/profiles/snow",
       "sandbox": {
         "level": "readonly",
-        "permissions": ["read"],
+        "permissions": [
+          "read"
+        ],
         "scope": "scheduled-tasks",
         "note": "模板保留：专项角色通常是只读监督 + 调度，不亲自执行。将来启用时按实际职责调整。"
       },
       "skills": [
-        "card-output", "principles", "handoff", "runbook", "incident-response"
+        "card-output",
+        "principles",
+        "handoff",
+        "runbook",
+        "incident-response"
       ],
       "memory": {
-        "read": ["agent-30bc9422"],
+        "read": [
+          "agent-30bc9422"
+        ],
         "write": [],
         "note": "模板保留：专项角色默认不写长期记忆（写者唯一归记忆治理）。人物库 assistant:snow 冻结保留不删，但不再写入。"
       },
       "retired_note": "2026-12-07 团长裁定下线待岗。本 Profile 保留作**专项角色模板**——将来建记忆治理、基础设施维护这类跨项目专项角色，照这份改。启用时把 status 转 active 并补 entry/state_dir。"
+    },
+    {
+      "profile_id": "wrathion",
+      "role": "wrathion",
+      "role_instruction": "roles/role-instructions/wrathion.md",
+      "status": "active",
+      "tier": "T1",
+      "model": {
+        "tier": "strong",
+        "effort": "high"
+      },
+      "entry": {
+        "open": false,
+        "kind": "internal",
+        "note": "kai-mode 侧规划者内部席，不开对外入口；开票前规划在此收口。"
+      },
+      "state_dir": "state/profiles/wrathion",
+      "sandbox": {
+        "level": "project",
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
+        "scope": "project:planning",
+        "note": "kai-mode 侧规划者内部席，不开对外入口；开票前规划在此收口。"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ],
+      "memory": {
+        "read": [
+          "agent-30bc9422",
+          "kai-mode",
+          "assistant:wrathion"
+        ],
+        "write": [
+          "assistant:wrathion"
+        ],
+        "note": "规划者：读团队库与本项目库、写自己的人物库；项目库只提候选。"
+      }
+    },
+    {
+      "profile_id": "thrall",
+      "role": "thrall",
+      "role_instruction": "roles/role-instructions/thrall.md",
+      "status": "active",
+      "tier": "T1",
+      "model": {
+        "tier": "strong",
+        "effort": "high"
+      },
+      "entry": {
+        "open": false,
+        "kind": "internal",
+        "note": "Kai-studio 规划者内部席，不开对外入口；只出规划建议不施工。"
+      },
+      "state_dir": "state/profiles/thrall",
+      "sandbox": {
+        "level": "project",
+        "permissions": [
+          "read",
+          "write",
+          "exec"
+        ],
+        "scope": "project:planning",
+        "note": "Kai-studio 规划者内部席，不开对外入口；只出规划建议不施工。"
+      },
+      "skills": [
+        "card-output",
+        "principles",
+        "handoff",
+        "gold",
+        "staff",
+        "how",
+        "why",
+        "sharpen",
+        "board"
+      ],
+      "memory": {
+        "read": [
+          "agent-30bc9422",
+          "kai-studio",
+          "assistant:thrall"
+        ],
+        "write": [
+          "assistant:thrall"
+        ],
+        "note": "规划者：读团队库与本项目库、写自己的人物库；项目库只提候选。"
+      }
     }
   ],
   "invariants": [

@@ -86,6 +86,34 @@
         "ask": "待团长定时段、频率或执行目标（怎么问按「原则合集」那一份）"
       },
       "former_functional_role": null
+    },
+    "wrathion": {
+      "title": "判完了",
+      "done": "判完",
+      "open": "还没定的",
+      "ask": "等你点",
+      "none": "无待决",
+      "tone_cap": "直接、带依据和代价；不绕弯，不省略条件。",
+      "slot_sources": {
+        "done": "本次交差与落点（本人 `status` 不变；交付写可核验位置）",
+        "open": "未完成项与阻塞（`protocol` 未满足的环节、待团长批的 `project_lead` 事项）",
+        "ask": "待团长拍板的事项（怎么问按「原则合集」那一份，本表不抄判据）"
+      },
+      "former_functional_role": "architect"
+    },
+    "thrall": {
+      "title": "局看清了",
+      "done": "看清了",
+      "open": "还差一步",
+      "ask": "等你定",
+      "none": "无待定",
+      "tone_cap": "沉稳克制，话不多但落点清楚；不抢话，不省略边界。",
+      "slot_sources": {
+        "done": "本次交差与落点（本人 `status` 不变；交付写可核验位置）",
+        "open": "未完成项与阻塞（`protocol` 未满足的环节、待团长批的 `project_lead` 事项）",
+        "ask": "待团长拍板的事项（怎么问按「原则合集」那一份，本表不抄判据）"
+      },
+      "former_functional_role": "architect"
     }
   }
 }

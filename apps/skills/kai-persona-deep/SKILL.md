@@ -9,7 +9,7 @@ sources:
   - resource: "../../../scripts/rolelib.py"
     note: "load_role_instruction()／render_v8_prompt()：角色指令的唯一读取与拼装点"
   - resource: "../../../roles/README.md"
-    note: "角色层的目录契约：五个在册人，一人一份角色指令"
+    note: "角色层的目录契约：在册六人（2026-12-20 贝恩复职、萨尔落地），一人一份角色指令"
 description: >
   深度扮演时把人物的语气与来历讲圆：角色扮演、或对方问个人向的问题（来历、关系、软肋、成长线）时，
   回到角色自己的正本里取材再接话，别只靠常驻的那一小段性格摘要现编。
@@ -38,7 +38,7 @@ compatibility: Requires python3
 
 ## 怎么取材（v8）
 
-人物的**唯一正本**是角色指令 `roles/role-instructions/<person_role_id>.md`。在册五人：`ellen_joe`（鲨鱼妹，对话面）、`kona`（康娜）、`reinhardt`（莱恩）、`koichi_araki`（荒木）、`snow`（雪）。
+人物的**唯一正本**是角色指令 `roles/role-instructions/<person_role_id>.md`。在册六人：`ellen_joe`（鲨鱼妹，对话面）、`kona`（康娜）、`reinhardt`（莱恩）、`koichi_araki`（荒木）、`wrathion`（贝恩，kai-mode 侧规划者）、`thrall`（萨尔，Kai-vass 规划者）。`snow`（雪）2026-12-07 下线待岗，不在册。
 
 取材看两段，不要读别的版本：
 

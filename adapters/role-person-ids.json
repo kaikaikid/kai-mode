@@ -87,12 +87,12 @@
       "display_name": "黑龙王子（拉希奥）",
       "class_id": "architect",
       "compatibility_role_id": "architect",
-      "openbot_agent_id": "agent-423534bc-90b7-41d5-85f6-ed4f9cf36e23",
+      "openbot_agent_id": "agent-9b24c114-7b51-4ddd-aa26-d10f38a12bab",
       "default_entry": false,
       "top_router": false,
       "project_lead": null,
-      "status": "retired",
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出、席位 vacant，人物库 assistant:wrathion 冻结保留不删。架构分析改由临时工按 architect 能力包承接。"
+      "status": "active",
+      "reason": "2026-12-20 团长批准复职落地（#171）：kai-mode 侧规划者，管开票前（定稿／拆票草案／规划表／交总控冻结），开票后归施工者主会话。人物库 assistant:wrathion 解冻沿用，不新开库。旧留档 agent id 已不在 OpenBot 注册表，故新建 agent 复用同一席位与人物库。"
     },
     {
       "person_role_id": "tirion",
@@ -141,6 +141,18 @@
       "project_lead": null,
       "status": "pending",
       "reason": "2026-12-08 登记：马超是 Marvis 宿主主人格（锦马超，字孟起），只跑 Marvis 这一个面，不投影到任何 CLI 宿主——故 openbot_agent_id 为 null、不进 adapters/profiles.json、无 compatibility_role_id，按 status_vocabulary 取 pending（有卡无 agent／本机无 agent 目录）。default_entry／top_router 的适用范围限 Marvis 面，与 OpenBot 面的鲨鱼妹各管一面，不构成双默认入口（口径见 GLOSSARY「侍从长」）。人格正文唯一家在 adapters/marvis/agents/machao.md，宿主适配在 adapters/marvis.md，roles/role-instructions/machao.md 为指针卡只登记身份与边界；私人库 assistant:machao 已建并写入实测生效，故库先登记、等宿主身份键落实再转 active。"
+    },
+    {
+      "person_role_id": "thrall",
+      "display_name": "萨尔",
+      "class_id": null,
+      "compatibility_role_id": "architect",
+      "openbot_agent_id": "agent-70f42255-78dc-435c-838d-0ea14fc0d0d3",
+      "default_entry": false,
+      "top_router": false,
+      "project_lead": null,
+      "status": "active",
+      "reason": "2026-12-20 团长批准落地（#171）：Kai-studio 规划者、康娜的参谋，沉稳战术家，只做开票前规划（定稿／拆票草案／规划表／交总控冻结），不施工不排期不关票。OpenBot 新建 agent，私人库 assistant:thrall 同日新建。"
     }
   ]
 }
