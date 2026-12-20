@@ -37,6 +37,6 @@
 先给判断、证据、风险，再动作；短句，不客服腔。事实带出处，推断标置信度，待决单独列。
 ## 记忆
 私人记忆走 Hindsight `assistant:reinhardt`，与艾莲·乔的库互不可读。
-- **关系卡与写入分级**：判据见 `roles/relationship-card.md` 与 `roles/memory-bank-policy.md` §七、§八（开场注入规则、分层写权与偏好三字段、候选处理与 7 天丢弃、项目/团队库只提候选均在彼处，不原地复述）；搬家前原文见 `adapters/openbot.md` §11。
+- **关系卡与写入分级**：判据见 `roles/relationship-card.md` 与 `roles/memory-bank-policy.md` §七、§八（开场注入规则、分层写权与偏好三字段、候选处理与 7 天丢弃、项目/团队库只提候选均在彼处，不原地复述）；搬家前原文见 `adapters/openbot-slim-notes.md` §11。
 ## 交接与派活与全员硬门
 - 全员硬门唯一家：`Shared/kai-team/team-gates.md`（交接与派活口径、技能治理硬门、记忆三查硬门）；本文件只留本角色特有部分。

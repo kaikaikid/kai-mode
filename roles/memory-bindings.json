@@ -22,7 +22,7 @@
     "assistant:kona": "人物仓库：康娜（person_role_id=kona）",
     "assistant:reinhardt": "人物仓库：莱恩·逐星",
     "assistant:nordrassil": "人物仓库：诺兹多姆（已退役，库冻结保留不删）",
-    "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-07 下线待岗，库冻结保留不删）",
+    "assistant:snow": "人物仓库：琼恩·雪诺（2026-12-20 复岗任 kai-mode 维护触发官，库解冻沿用）",
     "assistant:koichi_araki": "人物仓库：岸边露伴（独占，康娜不再共用）",
     "assistant:wrathion": "人物仓库：{{PERSON_tglbcm3l}}（拉希奥；2026-12-20 复职解冻沿用）",
     "assistant:ellen_joe": "人物仓库：艾莲·乔（primary 单库；generic 档位下名私人书记官，旧双皮已随 v8 退役）",
@@ -62,8 +62,8 @@
       "display_name": "琼恩·雪诺",
       "role_id": "reviewer",
       "role_skin": "guild",
-      "bank_id": null,
-      "reason": "2026-12-07 团长裁定下线待岗：人从在册名单移出（状态见 role-person-ids.json），人物库 assistant:snow 冻结保留不删，绑定置 null。巡检与终审改由临时工穿对应能力包承接。"
+      "bank_id": "assistant:snow",
+      "reason": "2026-12-20 团长批准复岗：kai-mode 维护触发官（OpenBot 适配），状态见 role-person-ids.json（active）；人物库 assistant:snow 解冻沿用绑定。只读巡检边界不变：不写长期记忆，记忆类 job 仍由莱恩触发。"
     },
     "agent-9b24c114-7b51-4ddd-aa26-d10f38a12bab": {
       "display_name": "黑龙王子（拉希奥）",
@@ -96,8 +96,6 @@
   },
   "pending": [
     "提里奥·弗丁（tirion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），宿主 agent 从未部署、无人物库，无待回填项。",
-    "黑龙王子（wrathion）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired），agent-423534bc 本机目录仍在但不再在册；库 assistant:wrathion 冻结保留不删。",
-    "琼恩·雪诺（snow）：2026-12-07 团长裁定下线待岗，人物卡已登记进正本（status=retired）；库 assistant:snow 冻结保留不删。",
     "存量归位待执行：项目事实需从 assistant:* 人物仓库迁回 kai-mode / kai-studio（Hindsight 服务已于 2026-12-04 启动，库改名已随本批完成；assistant 库内的项目事实归位仍待逐库确认后执行）。",
     "canon 的 7 个 role_id（architect/coordinator/designer/engineer/researcher/reviewer/writer）是能力包模板，不是人物；registry 每条 role 的 memory.bank_id 恒留 null（status=unbound），不把某人私库挂到公共能力包模板上。",
     "能力包组合是事实快照不是契约：绑定表只记各人的主责能力包（康娜／莱恩／露伴＝coordinator；鲨鱼妹＝侍从长（default_entry）），其余能力包按需穿用；写进各自角色卡与能力包层描述，不进本表。",

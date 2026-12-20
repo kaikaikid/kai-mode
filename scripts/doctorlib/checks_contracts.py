@@ -49,7 +49,8 @@ def chk_naming(root, ms):
 
 
 def chk_kai_team_align(root, ms):
-    """kai-team 活文档单一源对齐：退役名／未知 agent id／roster 与 registry 一致。
+    """kai-team 活文档单一源对齐：退役名／未知 agent id／在册覆盖／席位计数／
+    歧义退役／旧头衔／roster 与 registry 一致（align-02 四守卫）。
 
     扫描面在仓外（~/OpenBot/Shared/kai-team），本机未装 OpenBot 或未设
     KAI_TEAM_ROOT 时跳过，不判红（跨机可移植）。
@@ -70,7 +71,7 @@ def chk_kai_team_align(root, ms):
     if data.get("ok"):
         return "ok", (f"Shared 活文档对齐通过：扫描 {data.get('scanned')} 件、"
                       f"allowlist {len(data.get('allowlisted') or [])} 件历史豁免、"
-                      "roster 与 registry 一致")
+                      "在册覆盖与席位计数守卫通过、roster 与 registry 一致")
     bad = data.get("violations") or []
     tail = f"（共 {len(bad)} 处）" if len(bad) > 6 else ""
     return "fail", "；".join(
