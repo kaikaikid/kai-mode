@@ -6,7 +6,7 @@ approved: 2026-11-14
 sources: []
 description: >
   只在「新建 React 19+ 界面／原型／内部工具」或「项目已依赖 @astryxdesign/*」时使用本地 Astryx 设计系统；
-  不接 Vue、不改造既有 Kai-vass 页面、不做全局安装。触发：新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册。
+  不接 Vue、不改造既有 kai-studio 页面、不做全局安装。触发：新建 React 页面、React 原型、内部工具页面、Astryx 组件库、astryx 设计系统、找设计组件、新前端页面、用组件库搭页面、设计手册。
 version: 0.1.1
 updated: 2026-11-27
 allowed-tools: Read Grep Bash
@@ -23,15 +23,15 @@ metadata:
 
 ## 角色定位
 
-这是**组件库与设计系统的进场判据**，不是 UI 设计方法，也不是 Kai-vass 前端规范。
-Kai-vass 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有前端一律不接**，继续走项目自己的设计系统。
+这是**组件库与设计系统的进场判据**，不是 UI 设计方法，也不是 kai-studio 前端规范。
+kai-studio 现有前端是 Vue 3 ＋ Tailwind，Astryx 要 React 19＋：**现有前端一律不接**，继续走项目自己的设计系统。
 
 ## 进场闸门（先过，再动手）
 
 同时满足才用本技能：
 
 1. 任务是**新建 React 19+ 页面／原型／内部工具**，或目标项目已依赖 `@astryxdesign/*`。
-2. 目标不是 Vue／现有 Kai-vass 前端，也不是「只评审既有界面」。
+2. 目标不是 Vue／现有 kai-studio 前端，也不是「只评审既有界面」。
 3. 用户没有指定其它组件库或手写 HTML/CSS。
 
 任一不满足 ⇒ 不调用 Astryx，按项目既有栈与团队技能走（岸边露伴用 design-critique／design-handoff 等，项目 worker 按项目工程规范）。**不为 Vue 活引入 Astryx，不把通用 UI 触发词当进场许可。**

@@ -38,7 +38,7 @@ compatibility: Requires python3
 
 ## 怎么取材（v8）
 
-人物的**唯一正本**是角色指令 `roles/role-instructions/<person_role_id>.md`。在册六人：`ellen_joe`（鲨鱼妹，对话面）、`kona`（康娜）、`reinhardt`（莱恩）、`koichi_araki`（荒木）、`wrathion`（贝恩，kai-mode 侧规划者）、`thrall`（萨尔，Kai-vass 规划者）。`snow`（雪）2026-12-07 下线待岗，不在册。
+人物的**唯一正本**是角色指令 `roles/role-instructions/<person_role_id>.md`。在册六人：`ellen_joe`（鲨鱼妹，对话面）、`kona`（康娜）、`reinhardt`（莱恩）、`koichi_araki`（荒木）、`wrathion`（贝恩，kai-mode 侧规划者）、`thrall`（萨尔，kai-studio 规划者）。`snow`（雪）2026-12-07 下线待岗，不在册。
 
 取材看两段，不要读别的版本：
 

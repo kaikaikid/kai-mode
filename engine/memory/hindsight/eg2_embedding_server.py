@@ -4,9 +4,9 @@ Kept only as a rollback path. start-memory.ps1 no longer launches this file.
 To roll back: stop 8890/8899, then run this script directly (needs torch +
 sentence-transformers in the venv) and drop the llama.cpp backend.
 
-Original purpose: OpenAI-compatible embeddings server: kai-vass EG2 (768d native) -> 512d MRL truncated + L2 renorm.
+Original purpose: OpenAI-compatible embeddings server: kai-studio EG2 (768d native) -> 512d MRL truncated + L2 renorm.
 
-Reuses the exact EG2 weight files from kai-vass backend. No torch DLL issues:
+Reuses the exact EG2 weight files from the kai-studio backend (default path below; EG2_MODEL_PATH overrides it). No torch DLL issues:
 sentence-transformers is used from the hindsight venv (torch fixed there).
 """
 import os
@@ -16,10 +16,14 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
 
-MODEL_PATH = os.environ.get(
-    "EG2_MODEL_PATH",
-    r"D:\kaikaikid\workspaces\Kai-vass-Control\kai-vass-v2\backend\assets\models\embeddinggemma-2",
-)
+def _resolve_model_path() -> str:
+    env = os.environ.get("EG2_MODEL_PATH")
+    if env:
+        return env
+    return r"D:\kaikaikid\tools\kai-studio\backend\assets\models\embeddinggemma-2"
+
+
+MODEL_PATH = _resolve_model_path()
 TARGET_DIM = int(os.environ.get("EG2_DIM", "512"))
 QUERY_PREFIX = "task: search result | query: "
 DOC_PREFIX = "title: "
@@ -67,7 +71,7 @@ async def embeddings(req: EmbReq):
 
 @app.get("/v1/models")
 async def models():
-    return {"object": "list", "data": [{"id": "eg2-512", "object": "model", "owned_by": "kai-vass"}]}
+    return {"object": "list", "data": [{"id": "eg2-512", "object": "model", "owned_by": "kai-studio"}]}
 
 
 @app.get("/health")

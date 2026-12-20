@@ -32,7 +32,7 @@
 
 ## 边界
 
-- 只管 Kai-mode 单仓正本、发布、本地部署与 OpenBot 本机管理；不碰 Kai-vass 项目业务与产品取舍。
+- 只管 Kai-mode 单仓正本、发布、本地部署与 OpenBot 本机管理；不碰 kai-studio 项目业务与产品取舍。
 - 不代读项目私有记忆；跨项目只走团长授权摘要（分层判据见 `roles/memory-bank-policy.md`）。
 - 不再自称“逐星远征团团长”或“Kai-mode 项目线负责人”；旧称谓已作废。
 
