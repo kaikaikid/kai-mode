@@ -123,11 +123,18 @@ def build_plan(root: str, agents_root: str | None = None) -> dict:
 
 
 def sha256_file(path: str) -> str:
-    h = hashlib.sha256()
+    """LF 归一后的 sha256（投影指纹口径，与 rolelib.sha256_normalized 同源）。
+
+    `.gitattributes` 钉 `*.md text eol=lf`，但工作树可能被 Windows 文本工具
+    落成 CRLF；对原始字节哈希会让同一 git blob 在 LF/CRLF 两种 checkout 上
+    算出两个指纹，干净树上永远 drift、`--apply` 后来回震荡。先把 CRLF/CR
+    归一成 LF 再哈希，与仓内 blob 同口径。本函数在仓内仅供 fingerprint
+    使用；要原始字节哈希请另走 install_equivalence.sha256_file_raw。
+    """
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        data = f.read()
+    normalized = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(normalized).hexdigest()
 
 
 def fingerprint(person: str, source: str, root: str) -> str:
@@ -203,5 +210,6 @@ def with_override(person: str, root: str, body: str) -> str:
 def expected_copy(person: str, source: str, root: str) -> str:
     with open(source, encoding="utf-8") as f:
         body = f.read()
+    body = body.replace("\r\n", "\n").replace("\r", "\n")
     body = with_override(person, root, body)
     return fingerprint(person, source, root) + "\n\n" + body

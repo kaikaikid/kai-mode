@@ -146,6 +146,51 @@ def test_corrupt_mapping_is_a_problem_not_silent(tmp_path):
     assert p["problems"]
 
 
+# ── fingerprint EOL stability (align-03) ────────────────────────────────────
+def test_fingerprint_same_for_lf_and_crlf_source(root_ok):
+    """同一正文 LF/CRLF/CR 三种行尾落地，指纹与期望投影全文必须一致。
+
+    复现 align-03：仓内钉 eol=lf，但某次投影从 CRLF 工作树写入后，干净 LF
+    树上 --check 永远 drift。归一口径与 rolelib.sha256_normalized 同源。
+    """
+    import hashlib
+
+    src = root_ok / "adapters" / "openbot" / "agents" / "alice.md"
+    body_lf = "第一行\n第二行\n第三行\n"
+    fps, copies = [], []
+    for body in (body_lf, body_lf.replace("\n", "\r\n"), body_lf.replace("\n", "\r")):
+        src.write_bytes(body.encode("utf-8"))
+        fps.append(plan.fingerprint("alice", str(src), str(root_ok)))
+        copies.append(plan.expected_copy("alice", str(src), str(root_ok)))
+    assert len(set(fps)) == 1, fps
+    assert len(set(copies)) == 1
+    want_sha = hashlib.sha256(body_lf.encode("utf-8")).hexdigest()
+    assert f"sha256={want_sha}" in fps[0]
+    src.write_bytes(body_lf.replace("\n", "\r\n").encode("utf-8"))
+    assert plan.sha256_file(str(src)) == want_sha
+
+
+def test_fingerprint_still_differs_when_body_differs(root_ok):
+    src = root_ok / "adapters" / "openbot" / "agents" / "alice.md"
+    src.write_bytes("甲\n乙\n".encode("utf-8"))
+    fp_a = plan.fingerprint("alice", str(src), str(root_ok))
+    src.write_bytes("甲\r\n丙\r\n".encode("utf-8"))
+    fp_b = plan.fingerprint("alice", str(src), str(root_ok))
+    assert fp_a != fp_b
+
+
+def test_cli_check_synced_after_source_eol_flip(root_ok, tmp_path):
+    """LF 源 --apply 后把源改成 CRLF 落地，--check 仍 synced（不震荡）。"""
+    agents = tmp_path / "agents"
+    src = root_ok / "adapters" / "openbot" / "agents" / "alice.md"
+    src.write_bytes("爱丽丝\n正文\n".encode("utf-8"))
+    assert _cli().main(["--apply", "--root", str(root_ok),
+                        "--agents-root", str(agents)]) == 0
+    src.write_bytes("爱丽丝\r\n正文\r\n".encode("utf-8"))
+    assert _cli().main(["--check", "--root", str(root_ok),
+                        "--agents-root", str(agents)]) == 0
+
+
 # ── CLI consumes the same plan ────────────────────────────────────────────
 def _cli():
     return _load("_ro_cli", SCRIPTS / "render-openbot.py")
