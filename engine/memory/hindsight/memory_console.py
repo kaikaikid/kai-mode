@@ -327,10 +327,140 @@ def list_models():
     return out
 
 
+_QUANT_SUFFIX = (
+    "-bf16", "-f16", "-f32", "-q8_0", "-q6_k", "-q5_k_m", "-q5_k_s",
+    "-q4_k_m", "-q4_k_s", "-q3_k_l", "-q3_k_m", "-q2_k", "-iq4_xs",
+)
+
+
 def _find_mmproj(model_name: str):
-    """embeddinggemma-2-Q8_0.gguf -> mmproj-embeddinggemma-2-Q8_0.gguf if present."""
-    cand = os.path.join(MODELS_DIR, "mmproj-" + model_name)
-    return cand if os.path.isfile(cand) else None
+    """主模型 -> 配套投影器。
+
+    1) 精确同名：<model>.gguf -> mmproj-<model>.gguf
+    2) 去掉量化后缀的基名回退：google-x-q8_0.gguf -> mmproj-google-x-bf16.gguf
+    3) 目录内只有一个投影器时直接用
+    """
+    if not os.path.isdir(MODELS_DIR):
+        return None
+    exact = os.path.join(MODELS_DIR, "mmproj-" + model_name)
+    if os.path.isfile(exact):
+        return exact
+    stem = model_name[:-5] if model_name.lower().endswith(".gguf") else model_name
+    base = stem.lower()
+    for q in _QUANT_SUFFIX:
+        if base.endswith(q):
+            base = base[: -len(q)]
+            break
+    all_mm = [
+        n
+        for n in sorted(os.listdir(MODELS_DIR))
+        if n.lower().endswith(".gguf") and "mmproj" in n.lower()
+    ]
+    matched = [n for n in all_mm if base and base in n.lower() and n.lower() != model_name.lower()]
+    if len(matched) == 1:
+        return os.path.join(MODELS_DIR, matched[0])
+    return None
+
+
+_cmdline_cache = {"ts": 0.0, "pid": None, "data": ""}
+
+
+def proc_cmdline(pid):
+    """进程命令行（WMI/CIM，不依赖 psutil）。短 TTL 缓存，供 status() 高频巡检复用。"""
+    if not pid:
+        return ""
+    now = time.time()
+    if _cmdline_cache["pid"] == pid and now - _cmdline_cache["ts"] < 8:
+        return _cmdline_cache["data"]
+    data = ""
+    try:
+        script = "(Get-CimInstance Win32_Process -Filter 'ProcessId=%d').CommandLine" % int(pid)
+        data = (
+            subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                capture_output=True,
+                text=True,
+                timeout=8,
+                creationflags=CREATE_NO_WINDOW,
+            ).stdout
+            or ""
+        ).strip()
+    except Exception:  # noqa: BLE001
+        data = ""
+    _cmdline_cache.update({"ts": now, "pid": pid, "data": data})
+    return data
+
+
+def warn_log(msg: str):
+    """自检告警落盘，便于事后翻账。"""
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        with open(os.path.join(LOG_DIR, "mmproj-selfcheck.log"), "a", encoding="utf-8") as f:
+            f.write("%s WARN %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def mmproj_selfcheck(port: int, label: str, expect: bool, quiet: bool = False):
+    """启动自检：后端在跑时验 --mmproj 是否真的挂在进程命令行上。
+
+    expect=True（用户开了对应的 mmproj 开关）却没挂上，即判定为失败并发告警；
+    这样"启动参数被 llama-server 拒绝后静默退回无投影"不会被当成正常启动。
+    """
+    res = {"label": label, "port": port, "expect": bool(expect), "running": False,
+           "mounted": None, "file": None, "ok": None, "warn": ""}
+    if not port_open(port):
+        return res
+    res["running"] = True
+    pid = pid_on_port(port)
+    cmd = proc_cmdline(pid)
+    res["pid"] = pid
+    if not cmd:
+        res["warn"] = "%s(%d) 无法读取进程命令行，多模态投影状态未能确认" % (label, port)
+        if not quiet:
+            warn_log(res["warn"])
+        return res
+    mounted = "--mmproj" in cmd
+    res["mounted"] = mounted
+    if mounted:
+        try:
+            rest = cmd.split("--mmproj", 1)[1].strip()
+            if rest[:1] in ('"', "'"):  # 带引号的路径：取到同名引号为止
+                mm = rest[1:].split(rest[0], 1)[0]
+            else:  # 无引号：只取第一个 token，别把 -c/-ngl 一起吞进来
+                mm = rest.split(" ")[0].split("\t")[0] if rest.split() else ""
+            res["file"] = mm
+            if mm and not os.path.isfile(mm):
+                res["warn"] = "%s(%d) 已挂 --mmproj，但文件不存在: %s" % (label, port, mm)
+        except Exception:  # noqa: BLE001
+            pass
+    if not res["warn"]:
+        if expect and not mounted:
+            res["warn"] = "%s(%d) 未挂载多模态投影（进程无 --mmproj），图文输入不可用" % (label, port)
+        elif mounted and not expect:
+            res["warn"] = "%s(%d) 已挂载 --mmproj，但配置开关为关，配置与实际不一致" % (label, port)
+    res["ok"] = not res["warn"]
+    if res["warn"] and not quiet:
+        warn_log(res["warn"])
+    return res
+
+
+_sc_cache = {"ts": 0.0, "data": None}
+
+
+def mmproj_checks(force: bool = False):
+    """两个后端的投影自检汇总（15s 缓存，避免 status 轮询里反复起 powershell）。"""
+    now = time.time()
+    if not force and _sc_cache["data"] is not None and now - _sc_cache["ts"] < 15:
+        return _sc_cache["data"]
+    s = load_settings()
+    data = {
+        "embed": mmproj_selfcheck(EMBED_PORT, "嵌入后端", bool(s["load_mmproj"]), quiet=True),
+        "chat": mmproj_selfcheck(CHAT_PORT, "对话后端", bool(s["chat_mmproj"]), quiet=True),
+    }
+    data["alerts"] = [v["warn"] for k, v in data.items() if isinstance(v, dict) and v.get("warn")]
+    _sc_cache.update({"ts": now, "data": data})
+    return data
 
 
 def status():
@@ -374,6 +504,7 @@ def status():
         health["chat"] = chat_now
 
     active = backend_props()
+    _checks = mmproj_checks()
     return {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
         "build": BUILD,
@@ -397,6 +528,8 @@ def status():
         },
         "idle": idle_state(),
         "job": job_snapshot(),
+        "mmproj_check": _checks,
+        "alerts": _checks["alerts"],
     }
 
 
@@ -420,6 +553,16 @@ def _spawn(args, cwd, log_name):
     finally:  # the child keeps its own duplicates; drop ours so no handle leaks
         out.close()
         err.close()
+
+
+def _started(msg, port, label, expect_mm):
+    """启动收尾：立刻跑一次多模态投影自检，告警直接并进返回文案。"""
+    chk = mmproj_selfcheck(port, label, expect_mm)
+    if chk["warn"]:
+        return True, msg + "；自检告警: " + chk["warn"]
+    if chk.get("mounted"):
+        return True, msg + "（自检通过: --mmproj 已挂载）"
+    return True, msg
 
 
 def start_embed_backend(model_file: str | None = None):
@@ -446,8 +589,15 @@ def start_embed_backend(model_file: str | None = None):
         "mean",
         "--embd-normalize",
         "2",
+        # -b/-ub 8192 + -c 8192: 与 start-memory.ps1 对齐（2026-12-10 决策）。
+        # 缺 -b/-ub 时物理批默认 512，超过 512 token 的文本直接被后端 500 拒绝
+        # （实测 620 token 即 "increase the physical batch size"），长文档/长记忆全部阵亡。
+        "-b",
+        "8192",
+        "-ub",
+        "8192",
         "-c",
-        "4096",
+        "8192",
         "-ngl",
         "99",
         "--host",
@@ -461,7 +611,7 @@ def start_embed_backend(model_file: str | None = None):
     plan = []
     if mmproj:
         with_mm = list(args)
-        with_mm[2:2] = ["--mmproj", mmproj]
+        with_mm[3:3] = ["--mmproj", mmproj]
         plan.append((with_mm, "，含多模态投影"))
     plan.append((args, ""))
 
@@ -481,17 +631,21 @@ def start_embed_backend(model_file: str | None = None):
         proc = _spawn(argv, LLAMA_DIR, "llama-embed")
         if _await_port(proc, 240):
             save_settings({"active_model": _basename(model_path)})
-            return True, "嵌入后端已启动 (%s%s)" % (_basename(model_path), tag)
+            return _started("嵌入后端已启动 (%s%s)" % (_basename(model_path), tag), EMBED_PORT, "嵌入后端", bool(mmproj))
         if idx == 0 and not _proc_exited(proc):
             # mmproj variant is still loading (slow start, not a rejected flag):
             # keep waiting on the SAME process instead of spawning a rival for
             # the same port, and do not silently flip the user's setting off.
             if _await_port(proc, 240):
                 save_settings({"active_model": _basename(model_path)})
-                return True, "嵌入后端已启动 (%s%s)" % (_basename(model_path), tag)
+                return _started("嵌入后端已启动 (%s%s)" % (_basename(model_path), tag), EMBED_PORT, "嵌入后端", bool(mmproj))
         if idx == 0 and _proc_exited(proc):
             # this llama-server build rejected --mmproj (exited at once):
             # remember that and retry plainly
+            warn_log(
+                "嵌入后端带 --mmproj 启动即退出（llama-server 拒绝该参数），已退回无投影模式并置 load_mmproj=false；投影器: %s"
+                % (mmproj or "无")
+            )
             save_settings({"load_mmproj": False})
     return False, "启动超时，见 %s\\llama-embed.err.log" % LOG_DIR
 
@@ -557,14 +711,24 @@ def start_chat_backend(model_file: str | None = None):
     ]
     mm = _find_mmproj(_basename(model_path)) if cfg["chat_mmproj"] else None
     if mm:
-        args[2:2] = ["--mmproj", mm]
+        args[3:3] = ["--mmproj", mm]
+    elif cfg["chat_mmproj"]:
+        warn_log(
+            "对话后端已开 chat_mmproj，但 models 目录里找不到 %s 的配套 mmproj（期望 mmproj-%s），本次以纯文本启动"
+            % (_basename(model_path), _basename(model_path))
+        )
     _spawn(args, LLAMA_DIR, "llama-chat")
     save_settings({"chat_model": _basename(model_path)})
     for _ in range(400):  # 6.5 GB 级别的模型加载可达两分钟
         if port_open(CHAT_PORT):
-            return True, "对话后端已启动 (%s%s)" % (
-                _basename(model_path),
-                "，含多模态投影" if mm else "",
+            return _started(
+                "对话后端已启动 (%s%s)" % (
+                    _basename(model_path),
+                    "，含多模态投影" if mm else "",
+                ),
+                CHAT_PORT,
+                "对话后端",
+                bool(cfg["chat_mmproj"]),
             )
         time.sleep(0.3)
     return False, "启动超时，见 %s\\llama-chat.err.log" % LOG_DIR

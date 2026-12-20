@@ -183,6 +183,14 @@ async function refresh(){
     $('banner').textContent='控制台 (8891) 无响应 —— 记忆控制台服务可能已停止。可以运行 start-memory.ps1 重新拉起，或重开本页。';
     $('svc').innerHTML='<div class="note">离线</div>';return;
   }
+  // 多模态投影自检：配置要挂却没挂上（或挂了但开关是关）时在顶部横幅直接报出来
+  var al=d.alerts||[],bn=$('banner');
+  if(al.length){
+    bn.style.display='block';
+    bn.textContent='多模态投影自检告警：'+al.join(' ｜ ');
+  }else if((bn.textContent||'').indexOf('多模态投影自检告警')===0){
+    bn.style.display='none';bn.textContent='';
+  }
   var j=d.job||{},jb=$('jobbox');
   if(j.msgs&&j.msgs.length){
     jb.style.display='block';jb.className=j.running?'':'off';
