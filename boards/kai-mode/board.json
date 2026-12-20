@@ -4,44 +4,58 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-20T19:12:26+08:00",
- "run_id": "20261220T111224Z",
+ "generated_at": "2026-12-20T20:34:51+08:00",
+ "run_id": "20261220T123448Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
- "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
+ "direction": "下一轮：先发 2 张待发货，再给任务表补位。",
  "kpi": {
-  "total": 8,
-  "open": 8,
+  "total": 204,
+  "open": 5,
   "by_stage": {
-   "assigned": 1,
-   "queued": 2,
-   "unresolved": 5
+   "assigned": 2,
+   "closed": 199,
+   "stale": 1,
+   "to_ship": 2
   },
   "in_flight": 0,
-  "to_ship": 0,
+  "to_ship": 2,
   "ready": 0,
-  "queued": 2,
+  "queued": 0,
   "hold": 0,
-  "stale": 0,
-  "unresolved": 5,
-  "closed": 0,
-  "open_with_face": 3,
-  "open_no_face": 5,
+  "stale": 1,
+  "unresolved": 0,
+  "closed": 199,
+  "open_with_face": 2,
+  "open_no_face": 3,
   "closed_today": 0,
-  "planned": 0,
-  "ready_plus_queued": 2
+  "planned": 7,
+  "ready_plus_queued": 0
  },
- "flights": [],
+ "flights": [
+  {
+   "ticket": "#169",
+   "title": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
+   "stage": "to_ship",
+   "stage_label": "待发货",
+   "next_label": "等提交推送",
+   "owner": "kaikaikid-6b26aa83ci4k",
+   "why": "V2 run closing",
+   "updated_at": "2026-12-20T12:13:27+08:00",
+   "milestone": ""
+  },
+  {
+   "ticket": "#156",
+   "title": "R3-R5 技能仓库布局收敛（#156 接续 R2）",
+   "stage": "to_ship",
+   "stage_label": "待发货",
+   "next_label": "等提交推送",
+   "owner": "kaikaikid-6b266bdexxb5",
+   "why": "V2 run closing",
+   "updated_at": "2026-12-19T22:18:58+08:00",
+   "milestone": ""
+  }
+ ],
  "degraded": [
-  {
-   "id": "cards",
-   "status": "absent",
-   "detail": "看板为空（handoff/60-board/{open,claimed,done}/ 无卡片）"
-  },
-  {
-   "id": "coding",
-   "status": "absent",
-   "detail": ".coding/runs 不存在（还没跑过 V2）"
-  },
   {
    "id": "ship-queue",
    "status": "skipped",
@@ -55,42 +69,314 @@
  ],
  "trend": [
   {
-   "run_id": "20261220T111224Z",
-   "at": "2026-12-20T19:12:26+08:00",
+   "run_id": "20261220T041543Z",
+   "at": "2026-12-20T12:15:45+08:00",
    "kpi": {
-    "total": 8,
-    "open": 8,
+    "total": 204,
+    "open": 10,
     "in_flight": 0,
-    "to_ship": 0,
-    "ready": 0,
+    "to_ship": 3,
+    "ready": 3,
     "queued": 2,
     "hold": 0,
     "stale": 0,
-    "unresolved": 5,
-    "closed": 0,
-    "open_with_face": 3,
-    "open_no_face": 5,
+    "unresolved": 0,
+    "closed": 194,
+    "open_with_face": 6,
+    "open_no_face": 4,
     "closed_today": 0,
-    "planned": 0,
-    "ready_plus_queued": 2
+    "planned": 7,
+    "ready_plus_queued": 5
    },
    "by_stage": {
-    "assigned": 1,
+    "assigned": 2,
+    "closed": 194,
     "queued": 2,
-    "unresolved": 5
+    "ready": 3,
+    "to_ship": 3
    },
    "degraded": [
-    "cards",
-    "coding",
     "ship-queue",
     "tower"
    ],
    "coding_trend": {
-    "runs": 0,
+    "runs": 7,
     "blocked": 0,
-    "gate_pending": 0,
+    "gate_pending": 3,
     "urgent": 0,
-    "needs_person": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T041545Z",
+   "at": "2026-12-20T12:15:47+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 10,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 3,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 194,
+    "open_with_face": 6,
+    "open_no_face": 4,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 5
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 194,
+    "queued": 2,
+    "ready": 3,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T043957Z",
+   "at": "2026-12-20T12:40:00+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 8,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 2,
+    "queued": 1,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 196,
+    "open_with_face": 5,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 3
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 196,
+    "queued": 1,
+    "ready": 2,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T044511Z",
+   "at": "2026-12-20T12:45:13+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 6,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 1,
+    "queued": 0,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 198,
+    "open_with_face": 3,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 1
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 198,
+    "ready": 1,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T044629Z",
+   "at": "2026-12-20T12:46:32+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 5,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 0,
+    "queued": 0,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 199,
+    "open_with_face": 2,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 0
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 199,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T065117Z",
+   "at": "2026-12-20T14:51:19+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 5,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 0,
+    "queued": 0,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 199,
+    "open_with_face": 2,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 0
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 199,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T103232Z",
+   "at": "2026-12-20T18:32:35+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 5,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 0,
+    "queued": 0,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 199,
+    "open_with_face": 2,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 0
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 199,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
+  },
+  {
+   "run_id": "20261220T123448Z",
+   "at": "2026-12-20T20:34:51+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 5,
+    "in_flight": 0,
+    "to_ship": 2,
+    "ready": 0,
+    "queued": 0,
+    "hold": 0,
+    "stale": 1,
+    "unresolved": 0,
+    "closed": 199,
+    "open_with_face": 2,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 0
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 199,
+    "stale": 1,
+    "to_ship": 2
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
     "truncated": false
    }
   }
@@ -106,14 +392,14 @@
  },
  "sources": {
   "cards": {
-   "status": "absent",
-   "rows": 0,
-   "detail": "看板为空（handoff/60-board/{open,claimed,done}/ 无卡片）"
+   "status": "ok",
+   "rows": 197,
+   "detail": "197 张卡片（1 张读不动已跳过）"
   },
   "coding": {
-   "status": "absent",
-   "rows": 0,
-   "detail": ".coding/runs 不存在（还没跑过 V2）"
+   "status": "ok",
+   "rows": 14,
+   "detail": "7 个 run"
   },
   "worktrees": {
    "status": "ok",
@@ -132,8 +418,8 @@
   },
   "issues-kai-mode": {
    "status": "ok",
-   "rows": 3,
-   "detail": "3 张票"
+   "rows": 2,
+   "detail": "2 张票"
   },
   "issues-kai-studio": {
    "status": "ok",
@@ -143,25 +429,778 @@
  },
  "runtime": {},
  "coding": {
-  "fleets": [],
-  "needs_person": [],
-  "runs": [],
+  "fleets": [
+   {
+    "fleet_id": "kaikaikid-6b116e1c3dpn",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b264708psac",
+    "ships": 1,
+    "ship_limit": 1,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b266bdexxb5",
+    "ships": 1,
+    "ship_limit": 1,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b26a5c1urda",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b26a67dgt9w",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b26a722kec1",
+    "ships": 0,
+    "ship_limit": 0,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   },
+   {
+    "fleet_id": "kaikaikid-6b26aa83ci4k",
+    "ships": 1,
+    "ship_limit": 1,
+    "crew": 0,
+    "crew_limit": 5,
+    "urgent": 0
+   }
+  ],
+  "needs_person": [
+   {
+    "run_id": "r-6b264708dbw5",
+    "issue": "R2-R6 技能仓库改土豆姐式布局（#156）",
+    "phase": "closing",
+    "kind": "gate",
+    "why": "等 G2 发货",
+    "age_min": 1616
+   },
+   {
+    "run_id": "r-6b266bdeq01x",
+    "issue": "R3-R5 技能仓库布局收敛（#156 接续 R2）",
+    "phase": "closing",
+    "kind": "gate",
+    "why": "等 G2 发货",
+    "age_min": 1336
+   },
+   {
+    "run_id": "r-6b26aa834ww8",
+    "issue": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
+    "phase": "closing",
+    "kind": "gate",
+    "why": "等 G2 发货",
+    "age_min": 501
+   },
+   {
+    "run_id": "r-6b26a5c198je",
+    "issue": "#172",
+    "phase": "cancelled",
+    "kind": "ship",
+    "why": "root has tracked changes; commit or stash first:  M adapters/openbot/agents/koichi_araki.md |  M adapters/openbot/agents/kona.md |  M adapters/openbot/agents/re…",
+    "age_min": 1199
+   }
+  ],
+  "runs": [
+   {
+    "run_id": "r-6b264708dbw5",
+    "issue": "R2-R6 技能仓库改土豆姐式布局（#156）",
+    "phase": "closing",
+    "stage": "to_ship",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b264708psac",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 1,
+     "done": 1,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7670870826",
+      "task_id": "t1-r2-retire-shells",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7673075532",
+      "task_id": "t1-r2-retire-shells",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "next",
+    "updated_at": "2026-12-19T17:37:55",
+    "age_min": 1616,
+    "branch": "run-r-6b264708dbw5",
+    "worktree": ".coding/worktrees/r-6b264708dbw5"
+   },
+   {
+    "run_id": "r-6b266bdeq01x",
+    "issue": "R3-R5 技能仓库布局收敛（#156 接续 R2）",
+    "phase": "closing",
+    "stage": "to_ship",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b266bdexxb5",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 3,
+     "done": 3,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7680112384",
+      "task_id": "t1-r3-retire-and-merge",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7683029399",
+      "task_id": "t1-r3-retire-and-merge",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7683082844",
+      "task_id": "t2-r4-trigger-layers",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7687433256",
+      "task_id": "t2-r4-trigger-layers",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7687479952",
+      "task_id": "t3-r5-app-layer",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7689903109",
+      "task_id": "t3-r5-app-layer",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "next",
+    "updated_at": "2026-12-19T22:18:23",
+    "age_min": 1336,
+    "branch": "run-r-6b266bdeq01x",
+    "worktree": ".coding/worktrees/r-6b266bdeq01x"
+   },
+   {
+    "run_id": "r-6b26aa834ww8",
+    "issue": "M6 fleet claim 账本门＋doctor 账本检查（#169）",
+    "phase": "closing",
+    "stage": "to_ship",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26aa83ci4k",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 1,
+     "done": 1,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7696135039",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7699569003",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7700023084",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7701436208",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7701793525",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7703618914",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7703630398",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7707778392",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7707784923",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7712028295",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7712028713",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7717006264",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7717006646",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7739996076",
+      "task_id": "t1-m6-coord-gate",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "next",
+    "updated_at": "2026-12-20T12:13:16",
+    "age_min": 501,
+    "branch": "run-r-6b26aa834ww8",
+    "worktree": ".coding/worktrees/r-6b26aa834ww8"
+   },
+   {
+    "run_id": "r-6b26a5c198je",
+    "issue": "#172",
+    "phase": "cancelled",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26a5c1urda",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "approved"
+    },
+    "tasks": {
+     "total": 2,
+     "done": 2,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7695013908",
+      "task_id": "t1-manual-legacy-sync",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695997868",
+      "task_id": "t1-manual-legacy-sync",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695998306",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7697239324",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7697253415",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7697562773",
+      "task_id": "t2-verify-retire",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {
+     "ok": false,
+     "message": "root has tracked changes; commit or stash first:  M adapters/openbot/agents/koichi_araki.md |  M adapters/openbot/agents/kona.md |  M adapters/openbot/agents/reinhardt.md |  M apps/skills/kai-persona-deep/resources/depth/coordinator.md |  M docs/design/2026-12-19-skill-convergence-decisions-ledger.md",
+     "issue_closed": false,
+     "issue_message": "",
+     "receipt": {
+      "ok": false,
+      "message": "root has tracked changes; commit or stash first:  M adapters/openbot/agents/koichi_araki.md |  M adapters/openbot/agents/kona.md |  M adapters/openbot/agents/reinhardt.md |  M apps/skills/kai-persona-deep/resources/depth/coordinator.md |  M docs/design/2026-12-19-skill-convergence-decisions-ledger.md",
+      "steps": {
+       "release_verification": {
+        "decision": "not_applicable",
+        "reason": "no local-deploy config",
+        "repo": "D:\\kaikaikid\\tools\\kai-mode",
+        "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+       },
+       "checked_root": true
+      },
+      "at": 1797697612.0387661
+     },
+     "release_verification": {
+      "decision": "not_applicable",
+      "reason": "no local-deploy config",
+      "repo": "D:\\kaikaikid\\tools\\kai-mode",
+      "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+     }
+    },
+    "next_action": "stopped",
+    "updated_at": "2026-12-20T00:35:05",
+    "age_min": 1199,
+    "branch": "run-r-6b26a5c198je",
+    "worktree": ".coding/worktrees/r-6b26a5c198je"
+   },
+   {
+    "run_id": "r-6b116e1cxldv",
+    "issue": "R1-R14 架构修复全部落盘",
+    "phase": "done",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b116e1c3dpn",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "approved"
+    },
+    "tasks": {
+     "total": 6,
+     "done": 6,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-6304443705",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6305592645",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308056395",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308622688",
+      "task_id": "t1-engine",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6308629078",
+      "task_id": "t2-jobs",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6309396733",
+      "task_id": "t2-jobs",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6309402617",
+      "task_id": "t3-board",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310091099",
+      "task_id": "t3-board",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310096392",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310913649",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6310919849",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6311503247",
+      "task_id": "t4-deploy",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6311508502",
+      "task_id": "t5-roles",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6313664398",
+      "task_id": "t5-roles",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6313679238",
+      "task_id": "t6-governance",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-6314187322",
+      "task_id": "t6-governance",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {
+     "ok": true,
+     "message": "shipped",
+     "issue_closed": false,
+     "issue_message": "",
+     "receipt": {
+      "ok": true,
+      "message": "shipped",
+      "steps": {
+       "release_verification": {
+        "decision": "not_applicable",
+        "reason": "no local-deploy config",
+        "repo": "D:\\kaikaikid\\tools\\kai-mode",
+        "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+       },
+       "checked_root": true,
+       "merged": true,
+       "merge_skipped": false,
+       "finished": false,
+       "pushed": true,
+       "issue_closed": false,
+       "cleaned": true
+      },
+      "at": 1796315735.0200915
+     },
+     "release_verification": {
+      "decision": "not_applicable",
+      "reason": "no local-deploy config",
+      "repo": "D:\\kaikaikid\\tools\\kai-mode",
+      "config": "D:\\kaikaikid\\tools\\kai-mode\\.coding\\local-deploy.json"
+     }
+    },
+    "next_action": "done",
+    "updated_at": "2026-12-04T00:35:35",
+    "age_min": 24239,
+    "branch": "run-r-6b116e1cxldv",
+    "worktree": ".coding/worktrees/r-6b116e1cxldv"
+   },
+   {
+    "run_id": "r-6b26a67d7o5m",
+    "issue": "拆分收口：#173 #174 #175 对账、验收与入库同步",
+    "phase": "cancelled",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26a67dgt9w",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 4,
+     "done": 0,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7695201056",
+      "task_id": "t1",
+      "status": "released",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "stopped",
+    "updated_at": "2026-12-19T23:47:46",
+    "age_min": 1247,
+    "branch": "run-r-6b26a67d7o5m",
+    "worktree": ".coding/worktrees/r-6b26a67d7o5m"
+   },
+   {
+    "run_id": "r-6b26a722gqlt",
+    "issue": "#173 #174 #175 拆分收口（main 在途改动纳入正式流程）",
+    "phase": "cancelled",
+    "stage": "closed",
+    "priority": "normal",
+    "fleet_id": "kaikaikid-6b26a722kec1",
+    "gates": {
+     "g0": "approved",
+     "g1": "skipped",
+     "g2": "pending"
+    },
+    "tasks": {
+     "total": 4,
+     "done": 4,
+     "running": 0,
+     "blocked": 0
+    },
+    "sessions": [
+     {
+      "id": "s-7695284870",
+      "task_id": "t1",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695363199",
+      "task_id": "t1",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695368021",
+      "task_id": "t2",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695481618",
+      "task_id": "t2",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695502999",
+      "task_id": "t3",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695627943",
+      "task_id": "t3",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7695634467",
+      "task_id": "t4",
+      "status": "finished",
+      "pid": 0
+     },
+     {
+      "id": "s-7696525804",
+      "task_id": "t4",
+      "status": "finished",
+      "pid": 0
+     }
+    ],
+    "ship": {},
+    "next_action": "stopped",
+    "updated_at": "2026-12-20T00:23:40",
+    "age_min": 1211,
+    "branch": "run-r-6b26a722gqlt",
+    "worktree": "."
+   }
+  ],
   "counts": {
-   "runs": 0,
+   "runs": 7,
    "blocked": 0,
-   "gate_pending": 0,
+   "gate_pending": 3,
    "urgent": 0,
-   "needs_person": 0,
+   "needs_person": 4,
    "truncated": false
   },
   "trend": [
    {
-    "at": "2026-12-20T19:12:26+08:00",
-    "runs": 0,
+    "at": "2026-12-20T12:13:50+08:00",
+    "runs": 7,
     "blocked": 0,
-    "gate_pending": 0,
+    "gate_pending": 3,
     "urgent": 0,
-    "needs_person": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:13:52+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:13:54+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:15:00+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:15:45+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:15:47+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:40:00+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:45:13+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:46:32+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T14:51:19+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T18:32:35+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T20:34:51+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
     "truncated": false
    }
   ]
@@ -170,15 +1209,15 @@
  "milestones": [
   {
    "name": "（无里程碑）",
-   "total": 8,
-   "done": 0
+   "total": 204,
+   "done": 199
   }
  ],
  "handoffs": [],
  "counts": {
-  "flights_total": 0,
-  "flights_included": 0,
+  "flights_total": 2,
+  "flights_included": 2,
   "flights_truncated": false,
-  "open_total": 8
+  "open_total": 5
  }
 }
