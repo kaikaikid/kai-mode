@@ -4,9 +4,12 @@
 
 > 历史版本节（0.40.0 及更早）已于 2026-12-15 归档（可从 git 历史查阅），本文件只留最近 20 个版本节；归档不删历史、不改原文，退役口径以现行 `docs/canon.json` 为准。
 
-## 未发布 — 2026-12-19（续）
+## 0.62.0 — 2026-12-20
 
 - **`set-kai-mode` 拆分（ADR-0077，团长拍板）**：`set-kai-mode` 定为通用面唯一家（缺口扫描、默认入口、环境自检、开票守卫、子代理模板、缺件三格、红线四类、改配置四规矩，中央场景同读一份，不重复维护），并管子仓接入（十一问＋双仓五题、实例生成、骨架铺设、登记完整判定）；新建 `set-kai-mode-home` 只管中央仓专属面（中央库回写、落点安装回执、V1 卸载，迁入四脚本与 V1 退役腿）。共用 references 与模板归通用件，全仓路径引用同步更新；`instruction-audit` 并入 `harness-audit`「指令面审计」节（扫描脚本与测试随迁，`CLAUDE.md`＋`AGENTS.md` 双审不变），`harness-audit` 仍为手动技能、audit 剧本作其叶子入口；`setup-matt-pocock-skills` 的并入随 R3 退役确认（规范三件归 `set-kai-mode` 派生视图）。中央库入库待 `magpie-sync apply` 后生效。
+- **多会话协调全流程收口（ADR-0076 accepted，#164–#169）**：薄总控账本 `scripts/coordination.py` 落盘（登记／冻结／认领／收口状态机，含 close／expire 与校验和）；gold playbooks 四步补总控登记与回执编号纪律（#166）；#167 定案不新增常驻执行组长、沿用队长主会话开 run；#168 双会话试跑走通 register→freeze→claim→close（CTR-0009）且重叠拦截触发；#169 fleet claim 前置过账本门＋doctor `coordination-ledger` 项，七轮审查终审 accept（逃逸枚举 4160772 组零漏放）。规划者职责边界统一三份正本：开票前归规划者、开票后归施工者主会话、验收关票在施工者侧。
+- **贝恩复职＋萨尔落地（#171）**：两名规划者正式在册（贝恩＝kai-mode 侧 `wrathion`、萨尔＝Kai-vass 侧 `thrall`），OpenBot 新助理已建并投影 synced，人物库解冻／新建，Shared 名单与权限矩阵同步；已知会康娜。
+- **技能残留清扫**：周检孤儿副本扫描 121 处候选归档至 `Shared/kai-team/archive/residue-20261220`（含 manifest，可回滚），复扫剩 9 处为第三方工具自带件留置（Codex／opencode）；旧壳副本与 workbench/dist 旧路径、看板票卡对账清零（0／0／0）。
 
 ## 0.61.0 — 2026-12-19
 

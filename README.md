@@ -1,6 +1,6 @@
 # kai-mode —— 酒馆冒险团与执行内核
 
-> **状态：0.61.0（2026-12-19 技能仓库改土豆姐式布局落地：单入口 `gold` 路由＋playbooks＋平铺技能，删四域壳，本体 58 件＋应用层 12 件进 `apps/skills/`，ADR-0075 accepted；7 插件 70 技能，详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
+> **状态：0.62.0（2026-12-20 多会话协调全流程收口：薄总控账本＋fleet claim 账本门，ADR-0076 accepted；贝恩复职、萨尔落地两名规划者；7 插件 72 技能，详见 [`CHANGELOG.md`](CHANGELOG.md)）。** <!-- canon:allow-retired -->
 > `kai-mode` → `staff`；角色实例的入口必须属于当前宿主（优先原生子代理，宿主本身就是命令行工具时可用它自己的进程）；通用方法不再 fork，按名用宿主中央库原版；
 > 详见 [`CHANGELOG.md`](CHANGELOG.md) 与 [`docs/method-pointers.md`](docs/method-pointers.md)）。**
 >
