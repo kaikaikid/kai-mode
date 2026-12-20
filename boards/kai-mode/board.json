@@ -4,8 +4,8 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-20T03:17:05+08:00",
- "run_id": "20261219T191703Z",
+ "generated_at": "2026-12-20T12:13:27+08:00",
+ "run_id": "20261220T041323Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
@@ -170,6 +170,47 @@
     "needs_person": 0,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261220T041323Z",
+   "at": "2026-12-20T12:13:27+08:00",
+   "kpi": {
+    "total": 11,
+    "open": 11,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 3,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 5,
+    "closed": 0,
+    "open_with_face": 6,
+    "open_no_face": 5,
+    "closed_today": 0,
+    "planned": 0,
+    "ready_plus_queued": 5
+   },
+   "by_stage": {
+    "assigned": 1,
+    "queued": 2,
+    "ready": 3,
+    "unresolved": 5
+   },
+   "degraded": [
+    "cards",
+    "coding",
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 0,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -243,6 +284,15 @@
    },
    {
     "at": "2026-12-20T03:17:05+08:00",
+    "runs": 0,
+    "blocked": 0,
+    "gate_pending": 0,
+    "urgent": 0,
+    "needs_person": 0,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:13:27+08:00",
     "runs": 0,
     "blocked": 0,
     "gate_pending": 0,
