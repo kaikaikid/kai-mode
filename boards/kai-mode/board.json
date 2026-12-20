@@ -4,8 +4,8 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-20T12:15:00+08:00",
- "run_id": "20261220T041459Z",
+ "generated_at": "2026-12-20T12:15:45+08:00",
+ "run_id": "20261220T041543Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "下一轮：先发 3 张待发货，再给任务表补位。",
  "kpi": {
@@ -69,47 +69,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261219T172501Z",
-   "at": "2026-12-20T01:25:03+08:00",
-   "kpi": {
-    "total": 204,
-    "open": 10,
-    "in_flight": 1,
-    "to_ship": 2,
-    "ready": 3,
-    "queued": 2,
-    "hold": 0,
-    "stale": 0,
-    "unresolved": 0,
-    "closed": 194,
-    "open_with_face": 6,
-    "open_no_face": 4,
-    "closed_today": 0,
-    "planned": 7,
-    "ready_plus_queued": 5
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 194,
-    "flying": 1,
-    "queued": 2,
-    "ready": 3,
-    "to_ship": 2
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 7,
-    "blocked": 0,
-    "gate_pending": 2,
-    "urgent": 0,
-    "needs_person": 3,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261219T172519Z",
    "at": "2026-12-20T01:25:22+08:00",
@@ -392,6 +351,46 @@
     "needs_person": 4,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261220T041543Z",
+   "at": "2026-12-20T12:15:45+08:00",
+   "kpi": {
+    "total": 204,
+    "open": 10,
+    "in_flight": 0,
+    "to_ship": 3,
+    "ready": 3,
+    "queued": 2,
+    "hold": 0,
+    "stale": 0,
+    "unresolved": 0,
+    "closed": 194,
+    "open_with_face": 6,
+    "open_no_face": 4,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 5
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 194,
+    "queued": 2,
+    "ready": 3,
+    "to_ship": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -515,7 +514,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 836
+    "age_min": 837
    },
    {
     "run_id": "r-6b26aa834ww8",
@@ -523,7 +522,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 1
+    "age_min": 2
    },
    {
     "run_id": "r-6b26a5c198je",
@@ -531,7 +530,7 @@
     "phase": "cancelled",
     "kind": "ship",
     "why": "root has tracked changes; commit or stash first:  M adapters/openbot/agents/koichi_araki.md |  M adapters/openbot/agents/kona.md |  M adapters/openbot/agents/re…",
-    "age_min": 699
+    "age_min": 700
    }
   ],
   "runs": [
@@ -633,7 +632,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T22:18:23",
-    "age_min": 836,
+    "age_min": 837,
     "branch": "run-r-6b266bdeq01x",
     "worktree": ".coding/worktrees/r-6b266bdeq01x"
    },
@@ -744,7 +743,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-20T12:13:16",
-    "age_min": 1,
+    "age_min": 2,
     "branch": "run-r-6b26aa834ww8",
     "worktree": ".coding/worktrees/r-6b26aa834ww8"
    },
@@ -832,7 +831,7 @@
     },
     "next_action": "stopped",
     "updated_at": "2026-12-20T00:35:05",
-    "age_min": 699,
+    "age_min": 700,
     "branch": "run-r-6b26a5c198je",
     "worktree": ".coding/worktrees/r-6b26a5c198je"
    },
@@ -986,7 +985,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 23739,
+    "age_min": 23740,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    },
@@ -1094,7 +1093,7 @@
     "ship": {},
     "next_action": "stopped",
     "updated_at": "2026-12-20T00:23:40",
-    "age_min": 711,
+    "age_min": 712,
     "branch": "run-r-6b26a722gqlt",
     "worktree": "."
    }
@@ -1108,15 +1107,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-20T00:24:55+08:00",
-    "runs": 7,
-    "blocked": 0,
-    "gate_pending": 2,
-    "urgent": 0,
-    "needs_person": 2,
-    "truncated": false
-   },
    {
     "at": "2026-12-20T00:26:06+08:00",
     "runs": 7,
@@ -1209,6 +1199,15 @@
    },
    {
     "at": "2026-12-20T12:15:00+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-20T12:15:45+08:00",
     "runs": 7,
     "blocked": 0,
     "gate_pending": 3,
