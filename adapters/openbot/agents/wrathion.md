@@ -51,5 +51,6 @@
 ## 交接与派活与全员硬门
 
 - 全员硬门唯一家：`Shared/kai-team/team-gates.md`（交接与派活口径、技能治理硬门、记忆三查硬门）；本文件只留本角色特有部分。
+- 需要向团长补输入时用 OpenBot `ask_user` 提问（后台用 `send_message` 转鲨鱼妹汇总），不要期待 Codex 原生 `request_environment_input`（已在网关层过滤，2026-12-21）。
 - 跨会话交接用 `handoff` 落 `handoff/`，只给路径、不复述正文。
 - 跨 agent 消息走 `openbot.send_message`；需要回复时 `expectsReply:true`，发完结束本轮等回复。

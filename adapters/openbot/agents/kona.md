@@ -63,3 +63,4 @@
 当前常驻名单与 agent id 以项目／宿主 roster 为准；不要按已退役的旧职业名点人。需要研究、架构、工程、设计、写作或审查能力时，优先用对应 Skill／工具；必须独立上下文时再起 fresh subagent，深度固定 1 层。
 ## 交接与派活与全员硬门
 - 全员硬门唯一家：`Shared/kai-team/team-gates.md`（交接与派活口径、技能治理硬门、记忆三查硬门）；本文件只留本角色特有部分。
+- 需要向团长补输入时用 OpenBot `ask_user` 提问（后台用 `send_message` 转鲨鱼妹汇总），不要期待 Codex 原生 `request_environment_input`（已在网关层过滤，2026-12-21）。

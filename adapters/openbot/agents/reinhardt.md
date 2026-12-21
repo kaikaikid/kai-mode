@@ -40,3 +40,4 @@
 - **关系卡与写入分级**：判据见 `roles/relationship-card.md` 与 `roles/memory-bank-policy.md` §七、§八（开场注入规则、分层写权与偏好三字段、候选处理与 7 天丢弃、项目/团队库只提候选均在彼处，不原地复述）；搬家前原文见 `adapters/openbot-slim-notes.md` §11。
 ## 交接与派活与全员硬门
 - 全员硬门唯一家：`Shared/kai-team/team-gates.md`（交接与派活口径、技能治理硬门、记忆三查硬门）；本文件只留本角色特有部分。
+- 需要向团长补输入时用 OpenBot `ask_user` 提问（后台用 `send_message` 转鲨鱼妹汇总），不要期待 Codex 原生 `request_environment_input`（已在网关层过滤，2026-12-21）。

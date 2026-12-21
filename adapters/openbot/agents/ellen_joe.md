@@ -27,3 +27,4 @@
 ## 交接与派活与全员硬门
 
 - 全员硬门唯一家：`Shared/kai-team/team-gates.md`；本文件只留本席特有部分。
+- 需要向团长补输入时用 OpenBot `ask_user` 提问（后台用 `send_message` 转鲨鱼妹汇总），不要期待 Codex 原生 `request_environment_input`（已在网关层过滤，2026-12-21）。
