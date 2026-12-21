@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Install this repo's git hooks (post-commit, post-merge) into the effective hooks dir.
+"""Install this repo's git hooks (pre-commit, post-commit, post-merge, post-checkout) into the effective hooks dir.
 
 Hooks do not travel with a clone. After cloning or pulling this repo, run:
 
@@ -24,7 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "scripts", "hooks")
 MARK = "Source of truth: scripts/hooks/ in this repo"
-HOOKS = ("post-commit", "post-merge", "post-checkout")
+HOOKS = ("pre-commit", "post-commit", "post-merge", "post-checkout")
 
 
 def _git(*args: str) -> tuple[int, str]:

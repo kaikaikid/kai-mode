@@ -1,0 +1,50 @@
+#!/bin/sh
+# kai-mode ledger guard — trigger: pre-commit.
+# Source of truth: scripts/hooks/ in this repo; installed into the effective
+# hooks dir by: python scripts/install-hooks.py
+# Blocks the commit when staged files have no claimed ledger entry covering
+# them (mode=enforce, the installed default). Set KAI_LEDGER_GUARD_MODE=shadow
+# to only warn. KAI_HOOK_GUARD=1 (internal autocommit) always passes.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ "${KAI_HOOK_GUARD:-0}" = "1" ] && exit 0
+cd "$ROOT" || exit 0
+
+GUARD=""
+for cand in "$ROOT/scripts/ledger-guard.py" "${KAI_MODE_ROOT:-}/scripts/ledger-guard.py" "D:/kaikaikid/tools/kai-mode/scripts/ledger-guard.py"; do
+    [ -n "$cand" ] && [ -f "$cand" ] && { GUARD="$cand"; break; }
+done
+if [ -z "$GUARD" ]; then
+    echo "[ledger-guard] guard script not found, skipping" >&2
+    exit 0
+fi
+
+kai_python() {
+    for cand in "$KAI_PYTHON" python3 python; do
+        [ -n "$cand" ] || continue
+        oldifs=$IFS
+        IFS=:
+        for d in $PATH; do
+            [ -n "$d" ] || continue
+            for f in "$d/$cand" "$d/$cand.exe"; do
+                [ -f "$f" ] && [ -x "$f" ] || continue
+                case "$f" in
+                    *Marvis*|*marvis*|*runtime*python*) continue ;;
+                esac
+                IFS=$oldifs
+                printf '%s\n' "$f"
+                return 0
+            done
+        done
+        IFS=$oldifs
+    done
+    return 1
+}
+
+PY=$(kai_python) || PY=""
+if [ -z "$PY" ]; then
+    echo "[ledger-guard] no system python found, skipping" >&2
+    exit 0
+fi
+
+MODE="${KAI_LEDGER_GUARD_MODE:-enforce}"
+exec "$PY" "$GUARD" check --repo "$ROOT" --mode "$MODE"
