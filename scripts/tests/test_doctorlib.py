@@ -88,6 +88,7 @@ EXPECTED_IDS = [
     "command-surface",
     "canon-dup",
     "naming-vocabulary",
+    "kai-team-align",
     "openbot-zero-copy",
     "payload-budget",
     "fork-drift",

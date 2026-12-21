@@ -68,6 +68,7 @@ DOMAIN_OF = {
     "output-contract": "core",
     "summary-derived": "core",
     "openbot-projection": "core",
+    "kai-team-align": "core",
     "openbot-zero-copy": "core",
     "emoji-derived": "core",
     "slot-binding": "core",

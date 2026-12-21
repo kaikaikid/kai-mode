@@ -99,9 +99,12 @@ def _library_via_magpie_sync() -> Path | None:
     # 仓内正本 R5 起在 apps/skills/<名>（parents[2]＝仓根）。两处都试、先命中先用。
     script = None
     for base in SKILL_DIR.parents:
-        cand = base / "skills" / "set-kai-mode" / "scripts" / "magpie-sync.py"
-        if cand.is_file():
-            script = cand
+        for holder in ("set-kai-mode-home", "set-kai-mode"):
+            cand = base / "skills" / holder / "scripts" / "magpie-sync.py"
+            if cand.is_file():
+                script = cand
+                break
+        if script is not None:
             break
     if script is None:
         return None
