@@ -4,8 +4,8 @@
  "name": "kai-mode",
  "title": "kai-mode 任务看板",
  "subtitle": "ADR-0058 校准任务全景",
- "generated_at": "2026-12-21T16:30:20+08:00",
- "run_id": "20261221T083017Z",
+ "generated_at": "2026-12-21T19:15:30+08:00",
+ "run_id": "20261221T111527Z",
  "stage_chain": "排队 → 施工中 → 审查 → 待发货 → 已收尾",
  "direction": "当前没有待发货；施工中 0 张，按审查判词推进。",
  "kpi": {
@@ -45,45 +45,6 @@
   }
  ],
  "trend": [
-  {
-   "run_id": "20261220T150917Z",
-   "at": "2026-12-20T23:09:19+08:00",
-   "kpi": {
-    "total": 205,
-    "open": 5,
-    "in_flight": 0,
-    "to_ship": 1,
-    "ready": 0,
-    "queued": 0,
-    "hold": 0,
-    "stale": 2,
-    "unresolved": 0,
-    "closed": 200,
-    "open_with_face": 2,
-    "open_no_face": 3,
-    "closed_today": 0,
-    "planned": 7,
-    "ready_plus_queued": 0
-   },
-   "by_stage": {
-    "assigned": 2,
-    "closed": 200,
-    "stale": 2,
-    "to_ship": 1
-   },
-   "degraded": [
-    "ship-queue",
-    "tower"
-   ],
-   "coding_trend": {
-    "runs": 7,
-    "blocked": 0,
-    "gate_pending": 3,
-    "urgent": 0,
-    "needs_person": 4,
-    "truncated": false
-   }
-  },
   {
    "run_id": "20261220T150922Z",
    "at": "2026-12-20T23:09:24+08:00",
@@ -352,6 +313,45 @@
     "needs_person": 4,
     "truncated": false
    }
+  },
+  {
+   "run_id": "20261221T111527Z",
+   "at": "2026-12-21T19:15:30+08:00",
+   "kpi": {
+    "total": 210,
+    "open": 10,
+    "in_flight": 0,
+    "to_ship": 0,
+    "ready": 0,
+    "queued": 5,
+    "hold": 0,
+    "stale": 3,
+    "unresolved": 0,
+    "closed": 200,
+    "open_with_face": 7,
+    "open_no_face": 3,
+    "closed_today": 0,
+    "planned": 7,
+    "ready_plus_queued": 5
+   },
+   "by_stage": {
+    "assigned": 2,
+    "closed": 200,
+    "queued": 5,
+    "stale": 3
+   },
+   "degraded": [
+    "ship-queue",
+    "tower"
+   ],
+   "coding_trend": {
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   }
   }
  ],
  "schedules": [],
@@ -467,7 +467,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 2812
+    "age_min": 2977
    },
    {
     "run_id": "r-6b266bdeq01x",
@@ -475,7 +475,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 2531
+    "age_min": 2697
    },
    {
     "run_id": "r-6b26aa834ww8",
@@ -483,7 +483,7 @@
     "phase": "closing",
     "kind": "gate",
     "why": "等 G2 发货",
-    "age_min": 1697
+    "age_min": 1862
    },
    {
     "run_id": "r-6b26a5c198je",
@@ -491,7 +491,7 @@
     "phase": "cancelled",
     "kind": "ship",
     "why": "root has tracked changes; commit or stash first:  M adapters/openbot/agents/koichi_araki.md |  M adapters/openbot/agents/kona.md |  M adapters/openbot/agents/re…",
-    "age_min": 2395
+    "age_min": 2560
    }
   ],
   "runs": [
@@ -530,7 +530,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T17:37:55",
-    "age_min": 2812,
+    "age_min": 2977,
     "branch": "run-r-6b264708dbw5",
     "worktree": ".coding/worktrees/r-6b264708dbw5"
    },
@@ -593,7 +593,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-19T22:18:23",
-    "age_min": 2531,
+    "age_min": 2697,
     "branch": "run-r-6b266bdeq01x",
     "worktree": ".coding/worktrees/r-6b266bdeq01x"
    },
@@ -704,7 +704,7 @@
     "ship": {},
     "next_action": "next",
     "updated_at": "2026-12-20T12:13:16",
-    "age_min": 1697,
+    "age_min": 1862,
     "branch": "run-r-6b26aa834ww8",
     "worktree": ".coding/worktrees/r-6b26aa834ww8"
    },
@@ -792,7 +792,7 @@
     },
     "next_action": "stopped",
     "updated_at": "2026-12-20T00:35:05",
-    "age_min": 2395,
+    "age_min": 2560,
     "branch": "run-r-6b26a5c198je",
     "worktree": ".coding/worktrees/r-6b26a5c198je"
    },
@@ -946,7 +946,7 @@
     },
     "next_action": "done",
     "updated_at": "2026-12-04T00:35:35",
-    "age_min": 25434,
+    "age_min": 25599,
     "branch": "run-r-6b116e1cxldv",
     "worktree": ".coding/worktrees/r-6b116e1cxldv"
    },
@@ -979,7 +979,7 @@
     "ship": {},
     "next_action": "stopped",
     "updated_at": "2026-12-19T23:47:46",
-    "age_min": 2442,
+    "age_min": 2607,
     "branch": "run-r-6b26a67d7o5m",
     "worktree": ".coding/worktrees/r-6b26a67d7o5m"
    },
@@ -1054,7 +1054,7 @@
     "ship": {},
     "next_action": "stopped",
     "updated_at": "2026-12-20T00:23:40",
-    "age_min": 2406,
+    "age_min": 2571,
     "branch": "run-r-6b26a722gqlt",
     "worktree": "."
    }
@@ -1068,15 +1068,6 @@
    "truncated": false
   },
   "trend": [
-   {
-    "at": "2026-12-20T20:35:19+08:00",
-    "runs": 7,
-    "blocked": 0,
-    "gate_pending": 3,
-    "urgent": 0,
-    "needs_person": 4,
-    "truncated": false
-   },
    {
     "at": "2026-12-20T20:36:38+08:00",
     "runs": 7,
@@ -1169,6 +1160,15 @@
    },
    {
     "at": "2026-12-21T16:30:20+08:00",
+    "runs": 7,
+    "blocked": 0,
+    "gate_pending": 3,
+    "urgent": 0,
+    "needs_person": 4,
+    "truncated": false
+   },
+   {
+    "at": "2026-12-21T19:15:30+08:00",
     "runs": 7,
     "blocked": 0,
     "gate_pending": 3,
